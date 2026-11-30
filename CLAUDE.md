@@ -186,7 +186,10 @@ that Heather sent"; "use her excels for the backfill as much as we can and ortho
    Comfort % and OECD stay typed (Ortho2 only).
    (Monthly Report FINISHED 30/11: Nov New starts filled by Heather's rule - Carlsbad 17, Clovis 24, FFO 18, LCO 10, Hobbs 20,
     Lubbock 21, Mansfield 19, San Angelo 23; A/R ages in.)
-   [~] 5. BUILT IN SANDBOX hc297 (waits for "deploy"): tc.js TARGETS/targetTone/targets(); Numbers tab "Are we on target?" six tiles
+   WAITING ON HEATHER (30/11, Cory sent/sending): does she have Jan-Oct Active patients, comprehensive + Phase I debonds, OECD,
+   kept clinical + comfort appointments for any office? If a spreadsheet comes: import like her monitor reports (empty boxes
+   only, dry run -> one save -> read back). If not: office managers look them up in Ortho2 (past months are still editable).
+   [x] 5. LIVE hc297 (Cory "deploy", verified): tc.js TARGETS/targetTone/targets(); Numbers tab "Are we on target?" six tiles
         (colour + word), Conversion card = Selene's way (started within 30 days of the exam), "How each number is counted" card, All TCs
         table coloured. Follow-up counted from 18/11 (call log start; CALLLOG_FROM); same-day eligible = private pay, not observation.
         AFTER 1-4 (Cory 30/11: "only when we have finished but don't forget"): TC Tracker green/yellow/red targets from
