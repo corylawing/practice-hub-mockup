@@ -125,7 +125,7 @@ t('a month is final, sent, still going ("so far"), late after the due day, or no
 t('the month to report at the start of a month is the one before (January reports December)', JSON.stringify(M.lastMonth('2026-01-03'))==='{"y":2025,"m":12}' && M.lastMonth(NOW).m===10);
 
 /* who reads what (Heather 18/11: "All office managers can see all offices. I currently send this as an email to all OMs and TCs") */
-t('by default everyone who can open the report reads every office; Heather can turn that off', M.cleanSettings(null).everyone===true && M.cleanSettings({everyone:false}).everyone===false);
+t('by default each person reads only their own office(s) - like Production and Payroll (Cory 30/11); Heather can turn "everyone reads every office" on', M.cleanSettings(null).everyone===false && M.cleanSettings({}).everyone===false && M.cleanSettings({everyone:true}).everyone===true);
 t('…the page shows every office then, typing still only for your own', /if\(WHO\.offices==='all' \|\| SET\.everyone\) return all;/.test(P) && /function canType\(o,r\)\{ if\(!at\('edit'\) \|\| !mine\(o\)/.test(P));
 t('TCs read it too (Office Managers fill in their own)', /'tcs':[^\n]*monthly:'view'/.test(U) && /set\('TCs',\{monthly:'view',/.test(A));
 
@@ -203,6 +203,12 @@ t('the summary for leadership is copied for Teams or email', /async function cop
 t('no real figures in the files (the sandbox makes its own)', !/\b(483|1206|1181)\b/.test(P) && !/\b(483|1206|1181)\b/.test(read('monthly.js')));
 
 console.log(ok.map(s=>'  PASS  '+s).join('\n'));
+
+/* OFFICE MANAGERS (30/11/2026, Cory: "extremely good ux ... easy to use for the OMs") */
+{ const H=fs.readFileSync(path.join(__dirname,'..','v1','monthly.html'),'utf8');
+  t('whoever fills in their own office (not the whole report) opens on My report, every time', /else if\(at\('edit'\) && !at\('manage'\) && WHO\.offices!=='all'\) TAB='office';/.test(H));
+  t('...unless a link asked for a tab (monthly.html#year)', /if\(\['overview','office','year','settings'\]\.indexOf\(hz\)>=0\) TAB=hz;\s*\/\*[\s\S]*?\*\/\s*else if/.test(H));
+  t('three steps until the report is sent: type, check, send', /if\(typ && s!=='sent' && s!=='final'\) h\+='<ol class="steps"/.test(H) && /Type the yellow boxes/.test(H) && /Send the report/.test(H)); }
 if(bad.length) console.log(bad.map(s=>'  FAIL  '+s).join('\n'));
 console.log('\n'+ok.length+' passed, '+bad.length+' failed');
 process.exit(bad.length?1:0);

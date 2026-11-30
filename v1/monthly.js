@@ -153,10 +153,12 @@
     const med=Array.isArray(s.medicaid) ? s.medicaid.filter(x=>typeof x==='string' && x.trim()).map(x=>x.trim().slice(0,80)) : DEF_MEDICAID.slice();
     const g={}; Object.keys(DEF_GOALS).forEach(k=>{ const a=(s.goals||{})[k]; g[k]=Array.isArray(a) && a.length===2 && a.every(x=>x!=='' && x!==null && isFinite(+x)) && +a[0]<=+a[1] ? [+a[0], +a[1]] : DEF_GOALS[k].slice(); });
     const due=Math.min(28, Math.max(1, Math.round(+s.due)||5));
-    /* Heather 18/11: "All office managers can see all offices. I currently send this as an email to all OMs and TCs" -
-       so by default everyone who can open the report reads every office (typing stays with each office's own people). */
+    /* WHO READS WHICH OFFICE (30/11/2026, Cory: "it should be like Production numbers and payroll where OMs see their Monthly
+       report only unless Admin gives them access to others"): by default each person reads only their own office(s) - the
+       ones Admin -> People gives them. (Heather 18/11 had asked "All office managers can see all offices": that is still
+       there as the Settings switch "Everyone reads every office", now off unless she turns it on.) */
     const old=Array.isArray(s.oldsys) ? s.oldsys.filter(x=>typeof x==='string' && x.trim()).map(x=>x.trim().slice(0,80)) : DEF_OLDSYS.slice();
-    return {medicaid:[...new Set(med)], oldsys:[...new Set(old)], goals:g, due, everyone:s.everyone!==false};
+    return {medicaid:[...new Set(med)], oldsys:[...new Set(old)], goals:g, due, everyone:s.everyone===true};
   }
   const fieldsFor=(office, settings)=>FIELDS.filter(f=>!f.auto && (!f.medicaid || ((settings||{}).medicaid||[]).indexOf(office)>=0) &&
     (!f.oldsys || ((settings||{}).oldsys||[]).indexOf(office)>=0));

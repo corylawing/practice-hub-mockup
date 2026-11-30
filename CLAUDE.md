@@ -90,7 +90,14 @@ input it already? I would like them to submit things in there this month"; Cory:
 go"): production's own copy (hc277) + MONTHLY_LIVE=true only (+ the two tests that said "off"); verified (stamp, switches,
 404s, server up). LIVE ACCESS 30/11 (read-only): Office Managers = Fill in (8 people), TCs / Executive / Leadership = See,
 Admin = Everything, Clinic Managers / Doctors / Staff = none. Heather can change any of it in Teams & Access (Monthly
-column) or per person in Admin -> People. The sandbox (hc276) has the same switch now. NEXT SANDBOX STAMP >= hc279. Personal-email sign-in = invite staff as Entra GUESTS with
+column) or per person in Admin -> People. The sandbox (hc276) has the same switch now. NEXT SANDBOX STAMP >= hc279.
+OFFICE MANAGERS, 30/11 (sandbox hc280; production copy hc279 ready in scratchpad prodpatch3 = live hc278 + only these):
+(1) Cory: "it should be like Production numbers and payroll where OMs see their Monthly report only unless Admin gives them
+access to others" -> monthly.js cleanSettings everyone = s.everyone===true (was !==false: Heather 18/11 "All office managers
+can see all offices" - live had NO settings saved, so every OM read every office for the first hours). Now each person
+reads the offices Admin -> People gives them; Heather's Settings switch "Everyone reads every office" still exists, off.
+(2) Cory: "extremely good ux ... easy to use for the OMs" -> whoever fills in (edit, not manage, own offices) opens on My
+report every time (the month due); three steps (type the yellow boxes / check At a glance / Send the report) until sent. Personal-email sign-in = invite staff as Entra GUESTS with
 the email one-time passcode (Cory to ask staff + IT); guests stay out of patient data (TC Tracker via Teams & Access). NEXT (Cory's plan): "Your day" card on Home for
 doctors/OMs (and take the app tiles off Home - Cory: they repeat the menu), then a morning phone alert.
 

@@ -194,6 +194,10 @@
   .ohead{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
   .ohead h2{font-size:20px;margin:0;color:var(--navy)}
   .saver{background:var(--teal-soft);color:var(--teal-600);border-radius:10px;padding:8px 12px;font-size:13px;font-weight:600}
+  .steps{list-style:none;counter-reset:st;display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 4px;padding:0}
+  .steps li{counter-increment:st;flex:1 1 160px;display:flex;align-items:flex-start;gap:8px;background:#F7F9FB;border:1px solid var(--line);border-radius:10px;padding:9px 11px;font-size:13px;line-height:1.35;color:var(--soft)}
+  .steps li b{color:var(--navy)}
+  .steps li::before{content:counter(st);flex:none;width:22px;height:22px;border-radius:50%;background:var(--navy);color:#fff;font-weight:800;font-size:12px;display:grid;place-items:center}
   .grp{margin-top:16px}
   .grp h3{margin:0 0 2px;font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--soft)}
   .grp .gsub{font-size:12.5px;color:var(--soft);margin-bottom:6px}
@@ -324,13 +328,13 @@
   }
   @media (prefers-reduced-motion: reduce){ *,*::before,*::after{animation-duration:.01ms !important;transition-duration:.01ms !important} }
 </style>
-<script src="user.js?v=hc276"></script>
+<script src="user.js?v=hc280"></script>
   <script src="https://cdn.jsdelivr.net/npm/@azure/msal-browser@3.30.0/lib/msal-browser.min.js"></script>
-  <script src="store.js?v=hc276"></script>
-  <script src="gate.js?v=hc276"></script>
-  <script src="prodbook.js?v=hc276"></script>
-  <script src="monthly.js?v=hc276"></script>
-  <script src="orthofi.js?v=hc276"></script>
+  <script src="store.js?v=hc280"></script>
+  <script src="gate.js?v=hc280"></script>
+  <script src="prodbook.js?v=hc280"></script>
+  <script src="monthly.js?v=hc280"></script>
+  <script src="orthofi.js?v=hc280"></script>
 </head>
 <body>
 <div class="ribbon">MOCK-UP for Heather — made-up numbers. Try it as an office manager first, then as Heather.</div>
@@ -413,7 +417,8 @@
     return {id:p.id, level:p.level, offices:p.offices, name:p.name, email:p.name};
   }
   const at=l=>RANK[(WHO&&WHO.level)||'none']>=RANK[l];
-  /* Heather 18/11: "All office managers can see all offices" - Settings "everyone" (on by default). Typing stays with
+  /* Each person reads their own office(s) from Admin -> People (30/11/2026, Cory); Settings "everyone" (off unless Heather turns
+     it on - she asked for it 18/11) lets everyone read every office. Typing stays with
      each office's own people (mine) and Heather (manage). */
   function myOffices(){ const all=PH.officeNames(); if(WHO.offices==='all' || SET.everyone) return all; return all.filter(o=>WHO.offices.indexOf(o)>=0); }
   const seesMany=()=>myOffices().length>1;
@@ -673,6 +678,8 @@
     const rn=runAt(o,y,m), ms=rn>=3 && freshMilestone(o,y,m,rn);
     if(rn>=1) h+='<div class="skban">'+(ms?burstHTML():'')+flame(rn>=3)+'<div><b><span data-count="'+rn+'">'+rn+'</span> '+(rn===1?'month':'months')+' in a row on every target'+(M.MILESTONES.indexOf(rn)>=0?' 🎉':'')+'</b>'+
       '<span>'+(isOpen(y,m) ? 'Through '+M.MONTHS[step(y,m,-1).m-1]+' — keep '+M.MONTHS[m-1]+' on target to make it '+(rn+1)+'.' : rn===1 ? 'One more month on target starts a run.' : 'Collection, adjustments and late accounts all on target.')+'</span></div></div>';
+    /* THREE STEPS, until it's sent (30/11/2026, for the office managers' first month): what to do, in order. */
+    if(typ && s!=='sent' && s!=='final') h+='<ol class="steps" aria-label="How to send your report"><li><span><b>Type the yellow boxes</b> from your practice software</span></li><li><span><b>Check “At a glance”</b> - it works itself out as you type</span></li><li><span><b>Press “Send the report”</b> - Heather sees it straight away</span></li></ol>';
     /* WHAT TO TYPE FIRST (Cory: "saving time"): a box OrthoFi has filled is not a box - it goes in the grid below. */
     const locked=f=>f.from==='orthofi' && r.src[f.k]==='orthofi' && !CORRECT[f.k];
     const groups=[
@@ -1216,7 +1223,10 @@
     if(ORTHOFI_CONNECTED){ el('ofstate').classList.add('on'); el('ofstate').querySelector('span').textContent=LIVE ? 'OrthoFi: connected · filled in each day' : 'OrthoFi: made-up numbers here · filled in each day once live'; }
     try{ TAB=localStorage.getItem('ph_monthly_tab'); }catch(_){}
     /* a link can open a tab: monthly.html#year (24/11/2026 - the link sent to Jessica for the Year sheet) */
-    { const hz=String(location.hash||'').replace('#',''); if(['overview','office','year','settings'].indexOf(hz)>=0) TAB=hz; }
+    { const hz=String(location.hash||'').replace('#',''); if(['overview','office','year','settings'].indexOf(hz)>=0) TAB=hz;
+      /* OFFICE MANAGERS OPEN ON THEIR OWN REPORT (30/11/2026, Cory: "extremely good ux ... easy to use for the OMs"): whoever
+         fills in their office's report (and doesn't run the whole thing) lands on it - the month that's due - every time. */
+      else if(at('edit') && !at('manage') && WHO.offices!=='all') TAB='office'; }
     await loadSettings();
     await render();
     if(window.PH && PH.loadDone) PH.loadDone('page');
@@ -1229,7 +1239,7 @@
 })();
 </script>
 <script>PH.nav('monthly');PH.dechrome();document.addEventListener('ph-signed-in',function(){PH.mount();PH.dechrome();if(PH.reloadPeople)PH.reloadPeople();if(PH.reloadAccess)PH.reloadAccess();});</script>
-<script src="tour.js?v=hc276"></script>
+<script src="tour.js?v=hc280"></script>
 <script>
 Tour.init([
   {sel:'.statusline, .openbanner', title:'Who has sent it', body:'Every office’s report for the month, in one line: final, waiting for you, or late. No chasing eight Excel files.'},
