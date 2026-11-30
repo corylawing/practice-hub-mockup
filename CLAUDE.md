@@ -97,7 +97,11 @@ access to others" -> monthly.js cleanSettings everyone = s.everyone===true (was 
 can see all offices" - live had NO settings saved, so every OM read every office for the first hours). Now each person
 reads the offices Admin -> People gives them; Heather's Settings switch "Everyone reads every office" still exists, off.
 (2) Cory: "extremely good ux ... easy to use for the OMs" -> whoever fills in (edit, not manage, own offices) opens on My
-report every time (the month due); three steps (type the yellow boxes / check At a glance / Send the report) until sent. Personal-email sign-in = invite staff as Entra GUESTS with
+report every time (the month due); three steps (type the yellow boxes / check At a glance / Send the report) until sent.
+DEPLOYED = PRODUCTION hc279 (30/11, Cory "deploy"; verified: stamp, own-office default, landing, steps, switches, found
+tag, 404s, roster, server UP). Production is still NOT the sandbox: review.js / yourday.js / Usage fix / did-work /
+Monthly Report hc266-268 charts are sandbox only. Production patches so far are built from f52f837 + edits (scratchpad
+prodpatch*). NEXT STAMP >= hc281 (sandbox is hc280). Personal-email sign-in = invite staff as Entra GUESTS with
 the email one-time passcode (Cory to ask staff + IT); guests stay out of patient data (TC Tracker via Teams & Access). NEXT (Cory's plan): "Your day" card on Home for
 doctors/OMs (and take the app tiles off Home - Cory: they repeat the menu), then a morning phone alert.
 
