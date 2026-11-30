@@ -11,6 +11,10 @@ let pass=0, fail=0;
 const t=(name, ok)=>{ if(ok) pass++; else { fail++; console.log('  FAIL  '+name); } };
 const R=f=>fs.readFileSync(path.join(__dirname,'..','v1',f),'utf8');
 const SRC=R('chatgraph.js'), GATE=R('gate.js'), CHAT=R('chat.html'), USER=R('user.js');
+/* CHAT FOR EVERYONE since 30/11/2026 (CHAT_LIVE=true). The pilot and test rules are still in the code (they come back the
+   moment CHAT_LIVE is false), so the checks below keep running them on a copy with CHAT_LIVE=false; {everyone:true} runs
+   the source as it ships. */
+const PILOT_SRC=SRC.replace(/const CHAT_LIVE=true;[^\n]*/, 'const CHAT_LIVE=false;');
 const D='farnsworthorthodontics.com';
 const ME={id:'u-me', name:'Priya Tatum', email:'priya.tatum@'+D};
 const QUINN={id:'u-q', name:'Quinn Quill', email:'quinn.quill@'+D};
@@ -35,7 +39,7 @@ function load(opts){
     return {ok:status>=200 && status<300, status, headers:{get:k=>r && r.headers ? r.headers[k] : null},
       json:async ()=>body, blob:async ()=>({})};
   };
-  vm.createContext(w); vm.runInContext(SRC, w);
+  vm.createContext(w); vm.runInContext(opts.everyone ? SRC : PILOT_SRC, w);
   return {w, C:w.PH_CHATG, LS, calls, scopes};
 }
 const json=s=>{ try{ return JSON.parse(s); }catch(_){ return null; } };
@@ -43,9 +47,19 @@ const testersLS=list=>({ph_chat_testers:JSON.stringify(list.map(p=>({email:p.ema
 const chatWith=(...people)=>({id:'19:abc@thread.v2', type:people.length>2?'group':'person', people});
 
 (async ()=>{
+  /* ---- 0. LIVE FOR EVERYONE (30/11/2026, Heather: "Good to go live"), as it ships ---- */
+  {
+    const meP={id:'u-me', displayName:'Priya Tatum', mail:ME.email, userPrincipalName:ME.email};
+    const guestP={id:'u-g', displayName:'Gina Guest', mail:'gina@othercompany.example', userPrincipalName:'gina_othercompany.example#EXT#@practice.onmicrosoft.com'};
+    t('everyone: a signed-in person of the practice has the real chat - no list needed', load({live:true, everyone:true, profile:meP}).C.mode()==='real');
+    t('everyone: a guest still has no chat (until one guest has tried it)', load({live:true, everyone:true, profile:guestP}).C.mode()==='off');
+    t('everyone: not signed in = no chat', load({live:true, everyone:true, noProfile:true}).C.mode()==='off');
+    t('everyone: not a test any more - a message can go to anyone in the practice', load({live:true, everyone:true, profile:meP}).C.TEST===false);
+    t('user.js: every signed-in non-guest has the chat button and alerts (CHAT_EVERYONE)', /var CHAT_EVERYONE=true;/.test(USER) && /if\(CHAT_EVERYONE\) return !!\(PROFILE && PROFILE\.id\) && !chatGuest\(\);/.test(USER));
+  }
   /* ---- 1. Who gets it ---- */
   {
-    t('the live site is OFF: CHAT_LIVE=false in the source', /const CHAT_LIVE=false;/.test(SRC));
+    t('the live site has the chat for everyone (30/11/2026): CHAT_LIVE=true in the source', /const CHAT_LIVE=true;/.test(SRC));
     t('live: off, even for an Admin who switched it on', load({live:true, admin:true, ls:{ph_chat_real:'1'}}).C.mode()==='off');
     t('sandbox: the mock-up for someone who is not an Admin, switch or not', load({admin:false, ls:{ph_chat_real:'1'}}).C.mode()==='demo');
     t('sandbox: the mock-up for an Admin who has not switched it on', load({admin:true}).C.mode()==='demo');
@@ -59,7 +73,7 @@ const chatWith=(...people)=>({id:'19:abc@thread.v2', type:people.length>2?'group
   /* ---- 1b. THE LIVE PILOT (17/11/2026) - Cory: "only people in this tenant can use it, and only me heather, jessica can
      use it first until we verify its good". Admin -> Chat's list (SharePoint 'ph_chat_pilot'), never a guest. ---- */
   {
-    t('pilot on, guests off, CHAT_LIVE still false (in the source)', /const CHAT_PILOT=true;/.test(SRC) && /const CHAT_GUESTS=false;/.test(SRC) && /const CHAT_LIVE=false;/.test(SRC));
+    t('guests still off; the pilot rules still there for if it is ever switched back (in the source)', /const CHAT_PILOT=true;/.test(SRC) && /const CHAT_GUESTS=false;/.test(SRC) && /const CHAT_LIVE=true;/.test(SRC));
     const meP={id:'u-me', displayName:'Priya Tatum', mail:ME.email, userPrincipalName:ME.email};
     const guestP={id:'u-g', displayName:'Gina Guest', mail:'gina@othercompany.example', userPrincipalName:'gina_othercompany.example#EXT#@practice.onmicrosoft.com'};
     const store=(list, how)=>({get:k=>{ store.asked=(store.asked||[]).concat(k); return how==='reject' ? Promise.reject(new Error('no')) : Promise.resolve(list ? {list} : null); },

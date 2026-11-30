@@ -15,7 +15,7 @@ const w={ localStorage:{getItem:k=>k in LS?LS[k]:null, setItem:(k,v)=>{LS[k]=Str
 w.window=w; w.PH={isLive:()=>false, isAdmin:()=>true, profileOf:()=>({id:'u-me', displayName:'Priya Tatum'})};
 w.PH_AUTH={tokenFor:()=>Promise.resolve('TOK')};
 w.fetch=async (url, o)=>{ o=o||{}; calls.push({url, method:o.method||'GET', body:o.body ? JSON.parse(o.body) : null}); return {ok:true, status:204, headers:{get:()=>null}, json:async ()=>({})}; };
-vm.createContext(w); vm.runInContext(SRC, w);
+vm.createContext(w); vm.runInContext(SRC.replace(/const CHAT_LIVE=true;[^\n]*/, 'const CHAT_LIVE=false;'), w);   // the pilot / test locks (CHAT_LIVE=false) - chat is live for everyone since 30/11/2026, chat.test.js checks that
 const C=w.PH_CHATG;
 const chat={id:'19:abc@thread.v2', type:'person', people:[{id:'u-me', email:'priya.tatum@'+D}, {id:'u-q', email:'quinn.quill@'+D}]};
 const fails=async f=>{ try{ await f(); return ''; }catch(e){ return e.message; } };

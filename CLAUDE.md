@@ -101,7 +101,19 @@ report every time (the month due); three steps (type the yellow boxes / check At
 DEPLOYED = PRODUCTION hc279 (30/11, Cory "deploy"; verified: stamp, own-office default, landing, steps, switches, found
 tag, 404s, roster, server UP). Production is still NOT the sandbox: review.js / yourday.js / Usage fix / did-work /
 Monthly Report hc266-268 charts are sandbox only. Production patches so far are built from f52f837 + edits (scratchpad
-prodpatch*). NEXT STAMP >= hc281 (sandbox is hc280). Personal-email sign-in = invite staff as Entra GUESTS with
+prodpatch*). NEXT STAMP >= hc281 (sandbox is hc280).
+CHAT LIVE FOR EVERYONE = PRODUCTION hc281 (30/11/2026; Heather "Good to go live", Cory "deploy chat"): chatgraph.js
+CHAT_LIVE=true (TEST off, pilot off) + user.js CHAT_EVERYONE=true (chatPilotMe() = signed in and not a guest -> chat button,
+unread badge, instant chat alerts for all). Guests still off (CHAT_GUESTS=false in both files). Admin -> Chat's pilot list
+stays but limits nobody. Tests: chat.test.js checks "everyone" on the shipping source and still runs the pilot/test locks
+on a CHAT_LIVE=false copy (chatv2/chatgroups/chathide too). Verified. Sandbox synced (hc282). NEXT STAMP >= hc283.
+HEATHER'S REPLY 30/11: Monthly review "much easier to read"; Monthly Report "feels a lot better"; likes Your day but wants
+it "per tier" (doctors one line-up, leadership another) - building an Admin setting; TC Tracker "fully live in January"
+(Selene told the offices - explains November's gap; Mansfield waits on its email switch); personal-email sign-in: she asked
+about security (answered: guests + one-time code, remove on leaving; TC/Payroll possible but test one guest first - Jenny
+at LCO, a guest, couldn't open Payroll on 16/11); doctors' morning question: she'll come back. NO BACKFILL of Jessica's
+new lines (starts, active patients, debonds, OECD, comfort): not in Heather's sheets and the old-system offices weren't
+on OrthoFi - they start with November (label them so). Personal-email sign-in = invite staff as Entra GUESTS with
 the email one-time passcode (Cory to ask staff + IT); guests stay out of patient data (TC Tracker via Teams & Access). NEXT (Cory's plan): "Your day" card on Home for
 doctors/OMs (and take the app tiles off Home - Cory: they repeat the menu), then a morning phone alert.
 

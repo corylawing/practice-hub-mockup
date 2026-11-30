@@ -22,7 +22,7 @@
    Nothing from Teams is ever put into the page as HTML: message bodies become plain text (parts()). */
 (function(global){
   'use strict';
-  const CHAT_LIVE=false;                                         // the live site: OFF until Cory confirms it works
+  const CHAT_LIVE=true;                                          // LIVE FOR EVERYONE 30/11/2026 (Heather: "Good to go live"; Cory: "deploy chat") - guests still off (CHAT_GUESTS)
   const TENANT='edb81e45-7fa8-4147-982f-2f31c6298086';            // public by design (gate.js)
   const G='https://graph.microsoft.com/v1.0';
   const EXTRA=['Chat.ReadWrite'];

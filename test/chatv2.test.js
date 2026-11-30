@@ -22,7 +22,7 @@ function load(){
   w.PH_AUTH={tokenFor:()=>Promise.resolve('TOK')};
   w.fetch=async (url, o)=>{ o=o||{}; calls.push({url, method:o.method||'GET', body:o.body ? JSON.parse(o.body) : null});
     return {ok:true, status:200, headers:{get:()=>null}, json:async ()=>({id:'m1', messageType:'message', createdDateTime:'2026-11-18T10:00:00Z', body:{contentType:'html', content:'hi'}}), blob:async ()=>({})}; };
-  vm.createContext(w); vm.runInContext(SRC, w);
+  vm.createContext(w); vm.runInContext(SRC.replace(/const CHAT_LIVE=true;[^\n]*/, 'const CHAT_LIVE=false;'), w);   // the pilot / test locks (CHAT_LIVE=false) - chat is live for everyone since 30/11/2026, chat.test.js checks that
   return {C:w.PH_CHATG, calls, LS, w};
 }
 const {C, calls, LS}=load();
