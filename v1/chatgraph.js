@@ -40,7 +40,7 @@
   const CHAT_PILOT=true;
   /* GUESTS (Cory 17/11: "If there is no problem using chat with the guest users and they can chat then we go live with
      the rest"): OFF until one guest (e.g. a Cruces LCO or Mansfield person) has tried it in the pilot and it works. */
-  const CHAT_GUESTS=false;
+  const CHAT_GUESTS=true;                                        // ON 30/11/2026 (Cory: "turn on guests") - a guest signs in, chats, and shows in the people search
   const PILOT_KEY='ph_chat_pilot';
   let PILOT=null;                                                // null = not read yet; a read that failed = [] (closed)
 
@@ -318,12 +318,13 @@
     if(!msg.mine) throw new Error('You can only delete your own messages.');
     return call('POST', '/users/'+encodeURIComponent(meId)+'/chats/'+encodeURIComponent(chat.id)+'/messages/'+encodeURIComponent(msg.id)+'/'+(back ? 'undoSoftDelete' : 'softDelete'));
   }
-  /* People in the practice's own Microsoft 365 (Adam, 12/11: current tenant only - guests are left out). */
+  /* People in the practice's own Microsoft 365 - and its guests since 30/11/2026 (CHAT_GUESTS; Adam 12/11 had asked for the
+     current tenant only, Cory: "turn on guests"). */
   async function searchPeople(q){
     const s=String(q||'').trim().replace(/'/g, "''"); if(s.length<2) return [];
     const f="startswith(displayName,'"+s+"') or startswith(givenName,'"+s+"') or startswith(surname,'"+s+"') or startswith(mail,'"+s+"')";
     const j=await call('GET', '/users?$top=15&$select=id,displayName,mail,userPrincipalName,jobTitle&$filter='+encodeURIComponent(f));
-    return (j.value||[]).filter(u=>u && !/#EXT#/i.test(u.userPrincipalName||'')).map(u=>({id:u.id, name:u.displayName||'', email:lc(u.mail||u.userPrincipalName), title:u.jobTitle||''}));
+    return (j.value||[]).filter(u=>u && (CHAT_GUESTS || !/#EXT#/i.test(u.userPrincipalName||''))).map(u=>({id:u.id, name:u.displayName||'', email:lc(u.mail||u.userPrincipalName), title:u.jobTitle||''}));
   }
   async function userById(id){
     const u=await call('GET', '/users/'+encodeURIComponent(String(id||''))+'?$select=id,displayName');

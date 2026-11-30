@@ -14,7 +14,7 @@ const SRC=R('chatgraph.js'), GATE=R('gate.js'), CHAT=R('chat.html'), USER=R('use
 /* CHAT FOR EVERYONE since 30/11/2026 (CHAT_LIVE=true). The pilot and test rules are still in the code (they come back the
    moment CHAT_LIVE is false), so the checks below keep running them on a copy with CHAT_LIVE=false; {everyone:true} runs
    the source as it ships. */
-const PILOT_SRC=SRC.replace(/const CHAT_LIVE=true;[^\n]*/, 'const CHAT_LIVE=false;');
+const PILOT_SRC=SRC.replace(/const CHAT_LIVE=true;[^\n]*/, 'const CHAT_LIVE=false;').replace(/const CHAT_GUESTS=true;[^\n]*/, 'const CHAT_GUESTS=false;');
 const D='farnsworthorthodontics.com';
 const ME={id:'u-me', name:'Priya Tatum', email:'priya.tatum@'+D};
 const QUINN={id:'u-q', name:'Quinn Quill', email:'quinn.quill@'+D};
@@ -52,9 +52,10 @@ const chatWith=(...people)=>({id:'19:abc@thread.v2', type:people.length>2?'group
     const meP={id:'u-me', displayName:'Priya Tatum', mail:ME.email, userPrincipalName:ME.email};
     const guestP={id:'u-g', displayName:'Gina Guest', mail:'gina@othercompany.example', userPrincipalName:'gina_othercompany.example#EXT#@practice.onmicrosoft.com'};
     t('everyone: a signed-in person of the practice has the real chat - no list needed', load({live:true, everyone:true, profile:meP}).C.mode()==='real');
-    t('everyone: a guest still has no chat (until one guest has tried it)', load({live:true, everyone:true, profile:guestP}).C.mode()==='off');
+    t('everyone: a guest has the chat too (guests on 30/11/2026)', load({live:true, everyone:true, profile:guestP}).C.mode()==='real');
     t('everyone: not signed in = no chat', load({live:true, everyone:true, noProfile:true}).C.mode()==='off');
     t('everyone: not a test any more - a message can go to anyone in the practice', load({live:true, everyone:true, profile:meP}).C.TEST===false);
+    t('chat.html: the "CHAT PILOT" bar only while it is a pilot (chat for everyone: none)', /if\(!\(CG\.pilotLive && CG\.pilotLive\(\)\)\)\{ if\(b\) b\.remove\(\); return; \}/.test(CHAT));
     t('user.js: every signed-in non-guest has the chat button and alerts (CHAT_EVERYONE)', /var CHAT_EVERYONE=true;/.test(USER) && /if\(CHAT_EVERYONE\) return !!\(PROFILE && PROFILE\.id\) && !chatGuest\(\);/.test(USER));
   }
   /* ---- 1. Who gets it ---- */
@@ -73,7 +74,7 @@ const chatWith=(...people)=>({id:'19:abc@thread.v2', type:people.length>2?'group
   /* ---- 1b. THE LIVE PILOT (17/11/2026) - Cory: "only people in this tenant can use it, and only me heather, jessica can
      use it first until we verify its good". Admin -> Chat's list (SharePoint 'ph_chat_pilot'), never a guest. ---- */
   {
-    t('guests still off; the pilot rules still there for if it is ever switched back (in the source)', /const CHAT_PILOT=true;/.test(SRC) && /const CHAT_GUESTS=false;/.test(SRC) && /const CHAT_LIVE=true;/.test(SRC));
+    t('guests on; the pilot rules still there for if it is ever switched back (in the source)', /const CHAT_PILOT=true;/.test(SRC) && /const CHAT_GUESTS=true;/.test(SRC) && /const CHAT_LIVE=true;/.test(SRC));
     const meP={id:'u-me', displayName:'Priya Tatum', mail:ME.email, userPrincipalName:ME.email};
     const guestP={id:'u-g', displayName:'Gina Guest', mail:'gina@othercompany.example', userPrincipalName:'gina_othercompany.example#EXT#@practice.onmicrosoft.com'};
     const store=(list, how)=>({get:k=>{ store.asked=(store.asked||[]).concat(k); return how==='reject' ? Promise.reject(new Error('no')) : Promise.resolve(list ? {list} : null); },
@@ -103,9 +104,9 @@ const chatWith=(...people)=>({id:'19:abc@thread.v2', type:people.length>2?'group
     t('sandbox, a guest Admin who switched it on: the mock-up, never the real chat', x.C.mode()==='demo');
     x=load({admin:true, profile:meP, ls:{ph_chat_real:'1'}});
     t('sandbox, unchanged: an Admin who switched it on gets the real test (testers on this device)', x.C.mode()==='real' && x.C.pilotKnown()===true);
-    t('user.js: the chat button on live only for the pilot (same rule: on the list, signed in, not a guest; a list that didn’t read = nobody)',
+    t('user.js: the pilot rule is still there (on the list, signed in; a list that didn’t read = nobody) - and guests are on since 30/11/2026',
       /\{k:'chat',[^\n]*show:\(\)=>env\(\)!=='live' \|\| chatPilotMe\(\)/.test(USER) && /if\(!CHATPILOT \|\| !PROFILE \|\| !PROFILE\.id \|\| chatGuest\(\)\) return false;/.test(USER) &&
-      /CHATPILOT=failed \? \(CHATPILOT\|\|\[\]\) : cleanChatPilot\(x\);/.test(USER) && /var CHAT_GUESTS=false;/.test(USER));
+      /CHATPILOT=failed \? \(CHATPILOT\|\|\[\]\) : cleanChatPilot\(x\);/.test(USER) && /var CHAT_GUESTS=true;/.test(USER));   // guests on 30/11/2026 (the pilot rule above still there)
     t('user.js: the header re-checks the chat button whenever who-this-is changes (a pilot member had none on Home: the list lands after the header)',
       /const bw=bar\.querySelector\('\.ph-bw'\);\n\s*if\(bw\)\{ bw\.removeAttribute\('data-snap'\); if\(navShown\(true\)\.some\(x=>x\.k==='chat'\)!==!!bw\.querySelector\('\.ph-chat'\)\) bell\(\); \}/.test(USER));
     t('user.js: the page waits for the pilot list before saying "no access" (one more late source on live)', /if\(isLive\(\)\)\{ LATE\+\+; Promise\.resolve\(reloadChatPilot\(\)\)\.then\(lateLanded, lateLanded\)/.test(USER));

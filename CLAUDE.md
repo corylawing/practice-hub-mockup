@@ -107,6 +107,14 @@ CHAT_LIVE=true (TEST off, pilot off) + user.js CHAT_EVERYONE=true (chatPilotMe()
 unread badge, instant chat alerts for all). Guests still off (CHAT_GUESTS=false in both files). Admin -> Chat's pilot list
 stays but limits nobody. Tests: chat.test.js checks "everyone" on the shipping source and still runs the pilot/test locks
 on a CHAT_LIVE=false copy (chatv2/chatgroups/chathide too). Verified. Sandbox synced (hc282). NEXT STAMP >= hc283.
+hc283 (live): chat.html ribbon() showed "CHAT PILOT - only the pilot group" whenever the real chat ran on live (Cory: "I still
+see this bar") - now only while CG.pilotLive(). hc285 (live, Cory "turn on guests"): CHAT_GUESTS=true in chatgraph.js AND
+user.js; the people search keeps guests (#EXT#) too. GUEST CHECK 30/11 (read-only, Cory's Safari): 17 guest accounts in
+the tenant - 9 on personal emails (gmail/outlook/hotmail/yahoo/me.com), lascrucessmiles.com 4, fortholascruces.com 2,
+sunflowerorthomansfield.com 2; 7 of them on the team list. Not provable without a guest signing in: whether the
+practice's Teams lets guests chat (IT setting) - a guest who can't just gets an error, nothing else. Sandbox hc286 =
+production chat + the Monthly Report tile alignment (labels keep two lines so the numbers line up - Cory 30/11; NOT live
+yet, waits for "deploy"). NEXT STAMP >= hc287.
 HEATHER'S REPLY 30/11: Monthly review "much easier to read"; Monthly Report "feels a lot better"; likes Your day but wants
 it "per tier" (doctors one line-up, leadership another) - building an Admin setting; TC Tracker "fully live in January"
 (Selene told the offices - explains November's gap; Mansfield waits on its email switch); personal-email sign-in: she asked

@@ -3345,7 +3345,7 @@
       if(e && /@/.test(e) && !/#ext#/.test(e) && !seen[e]){ seen[e]=1; out.push({email:e, name:String((t && t.name)||e).slice(0,80)}); } });
     return out;
   }
-  var CHAT_GUESTS=false;   // guests: off until one has tried it in the pilot (Cory 17/11) - chatgraph.js has the same switch
+  var CHAT_GUESTS=true;    // guests ON 30/11/2026 (Cory: "turn on guests") - chatgraph.js has the same switch
   function chatGuest(){ return !CHAT_GUESTS && /#ext#/i.test(String((PROFILE && PROFILE.userPrincipalName)||'')); }
   /* CHAT FOR EVERYONE (30/11/2026, Heather: "Good to go live"; Cory: "deploy chat"): every signed-in person of the practice
      has the chat - not guests (CHAT_GUESTS, here and in chatgraph.js, until one guest has tried it). The pilot list in

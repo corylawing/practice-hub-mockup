@@ -23,7 +23,7 @@ function load(scp){
   w.PH_AUTH={tokenFor:()=>Promise.resolve(tok)};
   w.fetch=async (url, o)=>{ o=o||{}; calls.push({url, method:o.method||'GET', body:o.body ? JSON.parse(o.body) : null});
     return {ok:true, status:(o.method==='DELETE'||o.method==='PATCH') ? 204 : 201, headers:{get:()=>null}, json:async ()=>({id:'19:g1@thread.v2', chatType:'group'}), blob:async ()=>({})}; };
-  vm.createContext(w); vm.runInContext(SRC.replace(/const CHAT_LIVE=true;[^\n]*/, 'const CHAT_LIVE=false;'), w);   // the pilot / test locks (CHAT_LIVE=false) - chat is live for everyone since 30/11/2026, chat.test.js checks that
+  vm.createContext(w); vm.runInContext(SRC.replace(/const CHAT_LIVE=true;[^\n]*/, 'const CHAT_LIVE=false;').replace(/const CHAT_GUESTS=true;[^\n]*/, 'const CHAT_GUESTS=false;'), w);   // the pilot / test locks (CHAT_LIVE=false) - chat is live for everyone since 30/11/2026, chat.test.js checks that
   return {C:w.PH_CHATG, calls};
 }
 const Q={id:'u-q', name:'Quinn Quill', email:'quinn.quill@'+D}, J={id:'u-j', name:'Jordan Ellis', email:'jordan.ellis@'+D}, A={id:'u-a', name:'Avery Brooks', email:'avery.brooks@'+D};
