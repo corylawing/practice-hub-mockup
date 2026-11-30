@@ -4089,6 +4089,9 @@
       '.phpk-o.on{background:var(--teal-wash,#eef8f7)}'+
       '.phpk-o[aria-selected="true"] .phpk-t{font-weight:650;color:var(--teal-600,#0F766E)}'+
       '.phpk-o .phpk-k{width:16px;flex:none;color:var(--teal-600,#0F766E);font-weight:700;text-align:center}'+
+      /* a person's photo or initials beside their name (30/11/2026, Cory: "Use their photos if they have them") - <option data-photo / data-ini> */
+      '.phpk-o .phpk-av{width:26px;height:26px;border-radius:50%;flex:none;background:#E5F4F3;color:#0F827E;font-size:10.5px;font-weight:800;display:grid;place-items:center;overflow:hidden}'+
+      '.phpk-o .phpk-av img{width:100%;height:100%;object-fit:cover;display:block}'+
       '.phpk-o .phpk-box{width:18px;height:18px;border:1.5px solid #B8C3D1;border-radius:5px;flex:none;display:grid;place-items:center;font-size:12px;line-height:1;color:transparent}'+
       '.phpk-o[aria-selected="true"] .phpk-box{background:var(--teal,#0F766E);border-color:var(--teal,#0F766E);color:#fff}'+
       '.phpk-o.dis{opacity:.45;cursor:default}'+
@@ -4160,6 +4163,9 @@
         if(o.hidden) return;
         const [t,s]=pickSplit(o.text), el=document.createElement('div'); el.className='phpk-o'+(o.disabled?' dis':''); el.id=id+'-'+(n++); el.setAttribute('role','option');
         const mark=document.createElement('span'); mark.className=multi ? 'phpk-box' : 'phpk-k'; mark.textContent=multi ? '✓' : ''; el.appendChild(mark);
+        if(o.dataset && (o.dataset.photo || o.dataset.ini)){ const av=document.createElement('span'); av.className='phpk-av'; av.setAttribute('aria-hidden','true');
+          if(o.dataset.photo && /^(data:image\/|https:\/\/)/.test(o.dataset.photo)){ const im=document.createElement('img'); im.src=o.dataset.photo; im.alt=''; av.appendChild(im); } else av.textContent=String(o.dataset.ini||'').slice(0,2);
+          el.appendChild(av); }
         const tt=document.createElement('span'); tt.className='phpk-t'; tt.textContent=t; el.appendChild(tt);
         if(s){ const ss=document.createElement('span'); ss.className='phpk-s'; ss.textContent=s; el.appendChild(ss); }
         items.push({o, el, hay:o.text+' '+(grp||''), g:gEl});

@@ -231,7 +231,7 @@ const C=[
     const H=require('fs').readFileSync(require('path').join(__dirname,'..','v1','tc.html'),'utf8');
     t('Medicaid: no Medicaid conversion rate shown anywhere', !/Conversion · Medicaid|Conversion rate · Medicaid|Conv\. Medicaid|pct\(M\.rate\)|pct\(c\.Medicaid\.rate\)|conversion\.Medicaid\.rate/.test(H));
     t('Medicaid: the conversion counts next to the rate are private pay too (they add up)', !/'\+(c|cv|r\.conversion|x\.s\.conversion)\.total\.(consults|starts)\+'/.test(H));
-    t('Medicaid: still tracked - exams and starts as counts, and every status in the results', /Medicaid <span class="small">\(tracked, not in the rate\)/.test(H) &&
+    t('Medicaid: still tracked - exams and starts as counts, and every status in the results', /Medicaid exams \/ starts \(tracked, not in the rate\)/.test(H) &&
       /R\('Submitted to Medicaid'/.test(H) && /R\('Medicaid approved'/.test(H) && /R\('Medicaid denied'/.test(H) && /Waiting on Medicaid/.test(H));
     const c=TC.conversion([{id:'a', office:'Hobbs', date:'2026-10-02', name:'Ann', chart:'1', outcome:'Started', payer:'Medicaid'},
                            {id:'b', office:'Hobbs', date:'2026-10-03', name:'Bo', chart:'2', outcome:'Pending'}], '2026-10');
@@ -449,7 +449,10 @@ const C=[
   t('Selene\u2019s lines: green / yellow / red, compared as the whole percent shown', TC.targetTone('slotFill',0.846)==='green' && TC.targetTone('slotFill',0.70)==='yellow' && TC.targetTone('slotFill',0.694)==='red' &&
     TC.targetTone('noShow',0.08)==='green' && TC.targetTone('noShow',0.12)==='yellow' && TC.targetTone('noShow',0.126)==='red' && TC.targetTone('ppConv',null)==='');
   const HT=require('fs').readFileSync(require('path').join(__dirname,'..','v1','tc.html'),'utf8');
-  t('the screen: six tiles with the colour AND the word, and how each is counted', /Are we on target\?/.test(HT) && /tchip '\+\(x\.tone\|\|'none'\)/.test(HT) && /How each number is counted/.test(HT)); }
+  t('the screen: six tiles with the colour AND the word, and how each is counted', /Are we on target\?/.test(HT) && /tchip '\+\(x\.tone\|\|'none'\)/.test(HT) && /How each number is counted/.test(HT));
+  t('Numbers as pictures: each section has its chart and the table folded under "Show ..."', /function tTrend\(/.test(HT) && /function mixBar\(/.test(HT) && /function yearChart\(/.test(HT) && (HT.match(/<details class="more"><summary>Show /g)||[]).length>=4);
+  t('a TC is a person: old consults saved under a mailbox\u2019s role name show, group and filter as the person behind its email', /const tcOf=r=>/.test(HT) && /ROLE_NAME=n=>/.test(HT) && !/r\.tc===tcFilter/.test(HT) && !/EVERY\.map\(r=>r\.tc\)/.test(HT));
+  t('...and their photo where they have one (the shared dropdown shows it too)', /function tcFace\(/.test(HT) && /data-photo|attr\('photo'/.test(HT) && /phpk-av/.test(require('fs').readFileSync(require('path').join(__dirname,'..','v1','user.js'),'utf8'))); }
 console.log(ok.map(s=>'  PASS  '+s).join('\n'));
 if(bad.length) console.log(bad.map(s=>'  FAIL  '+s).join('\n'));
 console.log('\n'+ok.length+' passed, '+bad.length+' failed');

@@ -186,6 +186,15 @@ that Heather sent"; "use her excels for the backfill as much as we can and ortho
    Comfort % and OECD stay typed (Ortho2 only).
    (Monthly Report FINISHED 30/11: Nov New starts filled by Heather's rule - Carlsbad 17, Clovis 24, FFO 18, LCO 10, Hobbs 20,
     Lubbock 21, Mansfield 19, San Angelo 23; A/R ages in.)
+   TC NUMBERS AS PICTURES (sandbox hc298, waits for "deploy"; Cory 30/11: "do like we did on the Year sheet with graphs ... a lot
+   of the sections look like excel sheets"; OrthoFi conversion per TC dropped - "stick with Selines because if we redo it with
+   orthofi numbers it would be wrong"): Are we on target? (six tiles + last six months each), Consults (tiles = Selene's counts,
+   outcome mix bar), Open work (tiles), Logged vs OrthoFi (pill per office, cards folded), By office + Every TC (rows of
+   target bars with the green line, photo or initials per TC), the year (completed vs started by month + conversion under),
+   tables under "Show ..."; How each number is counted at the bottom. A TC IS A PERSON: tcOf(r) = the name the TC email has on
+   its other consults (role names never count) else the staff list -> "Carlsbad Treatment Coordinator" (jennifer@) = Jennifer
+   Peters, "Melinda Angelo Treatment Coordinator" (melinda@) = Melinda Tavarez (checked live). Shared dropdown: <option
+   data-photo|data-ini> draws a photo / initials.
    WAITING ON HEATHER (30/11, Cory sent/sending): does she have Jan-Oct Active patients, comprehensive + Phase I debonds, OECD,
    kept clinical + comfort appointments for any office? If a spreadsheet comes: import like her monitor reports (empty boxes
    only, dry run -> one save -> read back). If not: office managers look them up in Ortho2 (past months are still editable).
