@@ -172,7 +172,8 @@ that Heather sent"; "use her excels for the backfill as much as we can and ortho
         bound names: Over90 = 120Day+Over120 etc.; buckets = outstanding to the cent, all 8 offices, Oct). Insurance: rep
         claims, dollarsAged_* - confirm on OrthoFi's Insurance A/R report (portal) if possible.
    [x] 2. DONE 30/11: 31 boxes (FFO May-Oct all three, LCO May-Jul + Aug gp/gc + Sep gp, Mansfield Jul old A/R $53,114.51);
-        LCO Aug-Oct where her sheet < OrthoFi (Sep collections $3,845 vs $38,464) left out -> ask Heather. FFO Oct now = her sheet.
+        LCO Aug-Oct where her sheet < OrthoFi (Sep collections $3,845 vs $38,464) left out - ALREADY ASKED Heather (Cory 30/11:
+        "We already asked her this") - don't raise it again; fill those months when she answers. FFO Oct now = her sheet.
         OLD-SOFTWARE split, Cruces FFO + Cruces LCO May-Oct: osp/osc/osar = Heather's sheet total - OrthoFi part; fixes
         October's totals (we kept OrthoFi's there). Mansfield's sheet = OrthoFi to the dollar -> nothing.
    [x] 3. CHECKED 30/11 - NOT POSSIBLE: OrthoFi has ZERO braces-off dates (applianceRemovalDate) in all 8 offices, so no
@@ -183,7 +184,12 @@ that Heather sent"; "use her excels for the backfill as much as we can and ortho
    [x] 4. DONE 30/11 hc295 (DEMO_V 9: no 2025, FFO/LCO from May, Mansfield from July, Mansfield no old system). SANDBOX made-up numbers only where production really has numbers (it showed A/R ages, actives, debonds, old
         system filled - Cory thought they were confirmed).
    Comfort % and OECD stay typed (Ortho2 only).
-   [ ] 5. AFTER 1-4 (Cory 30/11: "only when we have finished but don't forget"): TC Tracker green/yellow/red targets from
+   (Monthly Report FINISHED 30/11: Nov New starts filled by Heather's rule - Carlsbad 17, Clovis 24, FFO 18, LCO 10, Hobbs 20,
+    Lubbock 21, Mansfield 19, San Angelo 23; A/R ages in.)
+   [~] 5. BUILT IN SANDBOX hc297 (waits for "deploy"): tc.js TARGETS/targetTone/targets(); Numbers tab "Are we on target?" six tiles
+        (colour + word), Conversion card = Selene's way (started within 30 days of the exam), "How each number is counted" card, All TCs
+        table coloured. Follow-up counted from 18/11 (call log start; CALLLOG_FROM); same-day eligible = private pay, not observation.
+        AFTER 1-4 (Cory 30/11: "only when we have finished but don't forget"): TC Tracker green/yellow/red targets from
         Selene (via Heather): consult slot fill >=85 / 70-85 / <70; private-pay conversion >=75 / 60-75 / <60; same-day
         contracts >=40 / 25-40 / <25; no-show <=8 / 8-12 / >12; follow-up completion >=95 / 85-95 / <85; RIP sold per
         start >=50 / 35-50 / <35 - plus her formulas + examples (get the full email text from Cory; not pasted yet).

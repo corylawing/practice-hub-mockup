@@ -330,6 +330,69 @@
       missing:m.filter(r=>!r.outcome && r.date<today).length
     };
   }
+  /* SELENE'S TARGETS (30/11/2026, Heather: "add red, yellow, and green measurements" from Selene's email). Six numbers, each
+     worked out the way her email says, with her green / yellow / red lines. Rates are 0-1 (like rate()).
+       Consult slot fill      - booked consults (cancelled / rescheduled ones free their slot) / available slots, same dates
+       Private-pay conversion - private-pay exams that month (each patient once, not observation, not Medicaid) that started
+                                within 30 days of the exam. Exams from the last 30 days can still start, so a month still
+                                going can rise.
+       Same-day contracts     - eligible completed consults (private pay, not observation) / those that signed that day
+       No-show rate           - consults due by today (advance cancellations and reschedules left out) / missed ones
+       Follow-up completion   - follow-ups due by today (each due date set on a consult or by a call-list action) / done by
+                                their own due date (a call-list action logged between the date being set and the due date;
+                                a note alone isn't a follow-up). Counted from the call log, which started 18/11/2026.
+       RIP sold per start     - RIP sales by sale date / every start by start date, same office and month */
+  const TARGETS=[
+    {k:'slotFill',  n:'Consult slot fill',      green:0.85, yellow:0.70, low:false, rule:'Green 85% or more · Yellow 70–84% · Red under 70%'},
+    {k:'ppConv',    n:'Private-pay conversion', green:0.75, yellow:0.60, low:false, rule:'Green 75% or more · Yellow 60–74% · Red under 60%'},
+    {k:'sameDay',   n:'Same-day contracts',     green:0.40, yellow:0.25, low:false, rule:'Green 40% or more · Yellow 25–39% · Red under 25%'},
+    {k:'noShow',    n:'No-show rate',           green:0.08, yellow:0.12, low:true,  rule:'Green 8% or less · Yellow over 8% to 12% · Red over 12%'},
+    {k:'fuOnTime',  n:'Follow-up completion',   green:0.95, yellow:0.85, low:false, rule:'Green 95% or more · Yellow 85–94% · Red under 85%'},
+    {k:'ripPerStart', n:'RIP sold per start',   green:0.50, yellow:0.35, low:false, rule:'Green 50% or more · Yellow 35–49% · Red under 35%'}];
+  /* 'green' | 'yellow' | 'red' | '' (no number) - compared as the whole percent people see (84.6% shows 85% and is green) */
+  function targetTone(k, v){ const t=TARGETS.find(x=>x.k===k); if(!t || v===null || v===undefined || !isFinite(v)) return '';
+    const p=Math.round(v*100)/100;
+    if(t.low) return p<=t.green ? 'green' : p<=t.yellow ? 'yellow' : 'red';
+    return p>=t.green ? 'green' : p>=t.yellow ? 'yellow' : 'red'; }
+  const GONE=['Rescheduled / Cancelled','Cancelled'];
+  /* the call list has logged each action only since 18/11/2026 - a follow-up due before that can't be checked, so it isn't counted */
+  const CALLLOG_FROM='2026-11-18';
+  function targets(consults, ym, slots, today, keep, pats){
+    keep=keep||(()=>true);
+    const all=(consults||[]).filter(live), m=all.filter(keep).filter(r=>inMonth(r.date, ym));
+    /* slot fill */
+    const booked=m.filter(r=>GONE.indexOf(r.outcome)<0).length; slots=Number(slots)||0;
+    /* private-pay conversion: the patient's counted exam this month, a start within 30 days */
+    let ppExams=0, pp30=0;
+    (pats||patients(all)).forEach(p=>{ if(!p.counts || !inMonth(p.exam.date, ym) || !keep(p.exam) || payerOf(p.exam)!=='Private pay') return; ppExams++;
+      if(p.start){ const d=daysBetween(p.exam.date, p.start.date); if(d!==null && d>=0 && d<=30) pp30++; } });
+    /* same-day contracts */
+    const elig=m.filter(r=>COMPLETED.indexOf(r.outcome)>=0 && r.outcome!=='Observation' && payerOf(r)==='Private pay'), signed=elig.filter(r=>r.sameDay==='Yes').length;
+    /* no-shows */
+    const due=m.filter(r=>r.date<=today && GONE.indexOf(r.outcome)<0), missed=due.filter(r=>r.outcome==='No Show').length;
+    /* follow-ups due this month (by today) and done by their own due date */
+    let fuDue=0, fuDone=0;
+    all.filter(keep).forEach(r=>{
+      const calls=cleanCalls(r.calls).filter(c=>c.day), acts=calls.filter(c=>c.what && !/Note/i.test(c.what));
+      const dues={}; calls.forEach(c=>{ if(c.next && !dues[c.next]) dues[c.next]={set:c.day, by:c}; });
+      if(r.nextFU && !dues[r.nextFU]) dues[r.nextFU]={set:r.date, by:null};
+      Object.keys(dues).forEach(D=>{ if(!inMonth(D, ym) || D>today || D<CALLLOG_FROM) return; const t=dues[D];
+        const done=acts.some(c=>c!==t.by && c.day>=t.set && c.day<=D);
+        if(!done && CLOSED_FU.indexOf(r.fuStatus)>=0) return;           // closed by its outcome, not a missed call
+        fuDue++; if(done) fuDone++; }); });
+    /* RIP per start (all payers) */
+    const rip=all.filter(keep).filter(r=>r.rpi==='Yes' && inMonth(r.rpiDate, ym) && r.rpiDate<=today).length;
+    let starts=0; (pats||patients(all)).forEach(p=>{ if(p.start && inMonth(p.start.date, ym) && p.start.date<=today && keep(p.start.r)) starts++; });
+    const out={
+      slotFill:{v:rate(booked, slots), a:booked, b:slots, txt:booked+' booked of '+slots+' slots'},
+      ppConv:{v:rate(pp30, ppExams), a:pp30, b:ppExams, txt:pp30+' started within 30 days of '+ppExams+' private-pay exam'+(ppExams===1?'':'s')},
+      sameDay:{v:rate(signed, elig.length), a:signed, b:elig.length, txt:signed+' signed that day of '+elig.length+' eligible consult'+(elig.length===1?'':'s')},
+      noShow:{v:rate(missed, due.length), a:missed, b:due.length, txt:missed+' missed of '+due.length+' due'},
+      fuOnTime:{v:rate(fuDone, fuDue), a:fuDone, b:fuDue, txt:(ym<CALLLOG_FROM.slice(0,7) ? 'Counted from 18 November 2026, when the call list started logging' : fuDone+' on time of '+fuDue+' due'+(ym===CALLLOG_FROM.slice(0,7) ? ' (from 18 November)' : ''))},
+      ripPerStart:{v:rate(rip, starts), a:rip, b:starts, txt:rip+' RIP sold for '+starts+' start'+(starts===1?'':'s')}};
+    Object.keys(out).forEach(k=>{ out[k].tone=targetTone(k, out[k].v); });
+    return out;
+  }
   /* "Open work" - across every consult, not one month (Dashboard F6-F12). */
   function openWork(consults, today){
     const all=(consults||[]).filter(live), acts=all.map(r=>action(r, today));
@@ -614,6 +677,11 @@
             else if(end<0.65) DO.called(r, addDays(d, 1));
             else if(end<0.75) DO.declined(r, addDays(d, 3));
           }
+          /* made up: the call log production has had since 18/11/2026 - most follow-ups called by their due date */
+          if(r.nextFU && r.nextFU>='2026-11-18' && r.nextFU<=today && rnd()<0.9){
+            const from=r.date>'2026-11-18' ? r.date : '2026-11-18', span=Math.max(0, daysBetween(from, r.nextFU));
+            r.calls=[{at:addDays(from, Math.floor(rnd()*(span+1)))+'T15:00:00Z', day:addDays(from, Math.floor(rnd()*(span+1))), by:'TC', what:'📞 Called', note:'', next:''}];
+          }
           out.push(r);
         }
       }
@@ -666,7 +734,7 @@
     iso, parse, addDays, addMonths, daysBetween, monthOf, inMonth, monthDays, shiftMonth,
     action, daysWaiting, setOutcome, DO, monthStats, openWork, dailyView, yearTotals, callList,
     slotsOn, slotsInMonth, usualOn, setUsual, lastDayOf, openFrom, slug, LOG_PREFIX, logKey, slotsKey, LISTS_KEY, newId, consultsFrom, mergeConsult, mergeCalls,
-    SHEET_COLS, csv, demo, live, talkText, joinTalk, talkError, cleanCalls, addCall, callLine
+    SHEET_COLS, csv, demo, live, talkText, joinTalk, talkError, cleanCalls, addCall, callLine, TARGETS, targetTone, targets
   };
   global.TC=TC;
   if(typeof module!=='undefined' && module.exports) module.exports=TC;

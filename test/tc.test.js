@@ -231,7 +231,7 @@ const C=[
     const H=require('fs').readFileSync(require('path').join(__dirname,'..','v1','tc.html'),'utf8');
     t('Medicaid: no Medicaid conversion rate shown anywhere', !/Conversion · Medicaid|Conversion rate · Medicaid|Conv\. Medicaid|pct\(M\.rate\)|pct\(c\.Medicaid\.rate\)|conversion\.Medicaid\.rate/.test(H));
     t('Medicaid: the conversion counts next to the rate are private pay too (they add up)', !/'\+(c|cv|r\.conversion|x\.s\.conversion)\.total\.(consults|starts)\+'/.test(H));
-    t('Medicaid: still tracked - exams and starts as counts, and every status in the results', /Medicaid <span class="small">\(tracked, not in conversion\)/.test(H) &&
+    t('Medicaid: still tracked - exams and starts as counts, and every status in the results', /Medicaid <span class="small">\(tracked, not in the rate\)/.test(H) &&
       /R\('Submitted to Medicaid'/.test(H) && /R\('Medicaid approved'/.test(H) && /R\('Medicaid denied'/.test(H) && /Waiting on Medicaid/.test(H));
     const c=TC.conversion([{id:'a', office:'Hobbs', date:'2026-10-02', name:'Ann', chart:'1', outcome:'Started', payer:'Medicaid'},
                            {id:'b', office:'Hobbs', date:'2026-10-03', name:'Bo', chart:'2', outcome:'Pending'}], '2026-10');
@@ -426,6 +426,30 @@ const C=[
   t('the consult itself shows its whole call log under Notes', /function notesField\(\)\{ return noteField\('notes', 'Notes'\)\+callLogHTML\(DLG\.rec\); \}/.test(HT));
 }
 
+/* SELENE'S TARGETS (30/11/2026, via Heather) - made-up records only */
+{ const recs=[
+    {id:'1',office:'A',date:'2026-11-03',outcome:'Started',payer:'Private pay',sameDay:'Yes',startDate:'2026-11-03',tc:'X',rpi:'Yes',rpiDate:'2026-11-03',chart:'1'},
+    {id:'2',office:'A',date:'2026-11-04',outcome:'Pending',payer:'Private pay',tc:'X',chart:'2',nextFU:'2026-11-20',calls:[{day:'2026-11-09',what:'📞 Called',next:'2026-11-20',at:'x'}]},
+    {id:'3',office:'A',date:'2026-11-05',outcome:'No Show',payer:'Private pay',tc:'X',chart:'3'},
+    {id:'4',office:'A',date:'2026-11-06',outcome:'Rescheduled / Cancelled',payer:'Private pay',tc:'X',chart:'4'},
+    {id:'5',office:'A',date:'2026-11-07',outcome:'Observation',payer:'Private pay',tc:'X',chart:'5'},
+    {id:'6',office:'A',date:'2026-11-08',outcome:'Pending',payer:'Medicaid',tc:'X',chart:'6'},
+    {id:'7',office:'A',date:'2026-10-02',outcome:'Pending',payer:'Private pay',tc:'X',chart:'7',startDate:'2026-11-20',fuStatus:'Closed - started'}];
+  const T=TC.targets(recs,'2026-11',10,'2026-11-30');
+  t('slot fill: booked consults (a rescheduled one frees its slot) / available slots', T.slotFill.a===5 && T.slotFill.b===10 && T.slotFill.tone==='red');
+  t('private-pay conversion: this month\u2019s private-pay exams (no Medicaid, no observation, no no-show) that started within 30 days', T.ppConv.b===2 && T.ppConv.a===1);
+  t('...an October exam starting in November is not November\u2019s conversion (49 days later it isn\u2019t October\u2019s either)', TC.targets(recs,'2026-10',10,'2026-11-30').ppConv.a===0);
+  t('same-day: eligible completed consults (private pay, not observation) that signed that day', T.sameDay.b===2 && T.sameDay.a===1);
+  t('no-show: consults due by today, cancellations / reschedules left out', T.noShow.b===5 && T.noShow.a===1 && T.noShow.tone==='red');
+  t('follow-up: due by today and done by its own due date - the call that SET a date doesn\u2019t complete it', T.fuOnTime.b===1 && T.fuOnTime.a===0);
+  const R2=recs.map(r=>r.id==='2' ? Object.assign({}, r, {calls:r.calls.concat([{day:'2026-11-18',what:'📞 Called',next:'',at:'y'}])}) : r);
+  t('...a call logged before the due date makes it on time; a note alone would not', TC.targets(R2,'2026-11',10,'2026-11-30').fuOnTime.a===1 &&
+    TC.targets(recs.map(r=>r.id==='2' ? Object.assign({}, r, {calls:r.calls.concat([{day:'2026-11-18',what:'📝 Note',note:'x',at:'z'}])}) : r),'2026-11',10,'2026-11-30').fuOnTime.a===0);
+  t('RIP per start: sales by sale date / every start by start date', T.ripPerStart.a===1 && T.ripPerStart.b===2 && T.ripPerStart.tone==='green');
+  t('Selene\u2019s lines: green / yellow / red, compared as the whole percent shown', TC.targetTone('slotFill',0.846)==='green' && TC.targetTone('slotFill',0.70)==='yellow' && TC.targetTone('slotFill',0.694)==='red' &&
+    TC.targetTone('noShow',0.08)==='green' && TC.targetTone('noShow',0.12)==='yellow' && TC.targetTone('noShow',0.126)==='red' && TC.targetTone('ppConv',null)==='');
+  const HT=require('fs').readFileSync(require('path').join(__dirname,'..','v1','tc.html'),'utf8');
+  t('the screen: six tiles with the colour AND the word, and how each is counted', /Are we on target\?/.test(HT) && /tchip '\+\(x\.tone\|\|'none'\)/.test(HT) && /How each number is counted/.test(HT)); }
 console.log(ok.map(s=>'  PASS  '+s).join('\n'));
 if(bad.length) console.log(bad.map(s=>'  FAIL  '+s).join('\n'));
 console.log('\n'+ok.length+' passed, '+bad.length+' failed');

@@ -249,6 +249,19 @@
   .ofspin{display:inline-block;width:10px;height:10px;border:2px solid var(--teal-soft);border-top-color:var(--teal);border-radius:50%;animation:ofspin .8s linear infinite;vertical-align:-1px;margin-right:4px}
   @keyframes ofspin{to{transform:rotate(360deg)}}
   .kpi{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;box-shadow:var(--shadow)}
+  /* Selene's targets (30/11/2026): green / yellow / red, always with the word - never colour alone */
+  .tgts{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+  .tg{background:#fff;border:1px solid var(--line);border-left:6px solid #cbd5e1;border-radius:12px;padding:12px 14px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:4px}
+  .tg.green{border-left-color:#2E9E6B} .tg.yellow{border-left-color:#E0A526} .tg.red{border-left-color:#D7503A}
+  .tg .k{font-size:13px;font-weight:700;color:var(--navy)}
+  .tg .row{display:flex;align-items:center;gap:10px}
+  .tg .v{font-size:28px;font-weight:800;color:var(--navy);line-height:1.1;font-variant-numeric:tabular-nums}
+  .tchip{font-size:12px;font-weight:800;border-radius:99px;padding:3px 10px}
+  .tchip.green{background:#E3F4EC;color:#1d6b46} .tchip.yellow{background:#FFF3D6;color:#7a5200} .tchip.red{background:#FBE7E3;color:#9a2f1e} .tchip.none{background:#eef1f5;color:var(--soft)}
+  .tg .s{font-size:12.5px;color:var(--ink)} .tg .rule{font-size:11.5px;color:var(--soft);margin-top:2px}
+  .tdot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:1px;background:#cbd5e1}
+  .tdot.green{background:#2E9E6B} .tdot.yellow{background:#E0A526} .tdot.red{background:#D7503A}
+  dl.howc{margin:0;display:grid;gap:10px} dl.howc dt{font-weight:700;color:var(--navy);font-size:13.5px} dl.howc dd{margin:2px 0 0;font-size:13px;color:var(--ink);line-height:1.45}
   .kpi .k{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--soft)}
   .kpi .v{font-size:24px;font-weight:800;color:var(--navy);line-height:1.2;font-variant-numeric:tabular-nums}
   .kpi .s{font-size:12px;color:var(--soft)}
@@ -363,15 +376,15 @@
     *,*::before,*::after{animation-duration:.01ms !important;transition-duration:.01ms !important}
   }
 </style>
-<script src="user.js?v=hc296"></script>
+<script src="user.js?v=hc297"></script>
   <script src="https://cdn.jsdelivr.net/npm/@azure/msal-browser@3.30.0/lib/msal-browser.min.js"></script>
-  <script src="store.js?v=hc296"></script>
-  <script src="gate.js?v=hc296"></script>
-  <script src="_staff.js?v=hc296"></script>
-  <script src="tc.js?v=hc296"></script>
-  <script src="tcstore.js?v=hc296"></script>
-  <script src="orthofi.js?v=hc296"></script>
-  <script src="schedrec.js?v=hc296"></script>
+  <script src="store.js?v=hc297"></script>
+  <script src="gate.js?v=hc297"></script>
+  <script src="_staff.js?v=hc297"></script>
+  <script src="tc.js?v=hc297"></script>
+  <script src="tcstore.js?v=hc297"></script>
+  <script src="orthofi.js?v=hc297"></script>
+  <script src="schedrec.js?v=hc297"></script>
 </head>
 <body>
 <div class="ribbon">SANDBOX — made-up patients. Use “Try it as” to see it as a TC, an office manager or Selene.</div>
@@ -1028,12 +1041,12 @@
     const R=(k,v,r,cls)=>'<tr'+(cls?' class="'+cls+'"':'')+'><td>'+k+'</td><td class="v">'+v+'</td><td class="r">'+(r===undefined?'':pct(r))+'</td></tr>';
     let h='<div class="tools">'+mpick()+tcPick()+'<span class="grow"></span><span class="small muted">'+esc(inView().length>1?(office?office:'All '+(myOffices().length===allOffices().length?'offices':'my offices')):inView()[0]||'')+(tcFilter?' · '+esc(tcFilter):'')+'</span></div>';
     h+='<div class="stack">';
-    h+='<div class="kpis">'+K('Consults scheduled', m.scheduled, m.slots?pct(m.capacity)+' of '+m.slots+' slots':'no slots set')+
-      K('Conversion', pct(P.rate), P.starts+' start'+(P.starts===1?'':'s')+' ÷ '+P.consults+' consult'+(P.consults===1?'':'s')+(med?' · private pay':''))+
-      K('Same-day contracts', m.sameDay, pct(m.sameDayRate)+' of completed')+
-      K('No-show rate', pct(m.noShowRate), m.noShow+' no-show'+(m.noShow===1?'':'s'))+
-      K('Follow-up completion', pct(m.fuRate), m.fuYes+' of '+(m.fuYes+m.fuNo)+' done')+
-      K('RIP sold', m.rpi, 'by sale date')+'</div>';
+    /* SELENE'S TARGETS (30/11/2026, Heather: "add red, yellow, and green measurements" so "the TCs will know what good
+       looks like"): six tiles, each worked out the way her email says (tc.js targets), with its colour AND the word. */
+    const TG=TC.targets(list, month, slotsMonth(month), d, keep), TW={green:'Green', yellow:'Yellow', red:'Red'};
+    h+='<div class="card"><h2>Are we on target?</h2><p class="sub">'+esc(fmtM(month))+' &middot; Selene’s targets. How each one is counted is further down.</p><div class="tgts">'+
+      TC.TARGETS.map(t=>{ const x=TG[t.k]; return '<div class="tg '+(x.tone||'')+'"><div class="k">'+esc(t.n)+'</div><div class="row"><span class="v">'+pct(x.v)+'</span>'+
+        '<span class="tchip '+(x.tone||'none')+'">'+(x.tone ? TW[x.tone] : 'No number yet')+'</span></div><div class="s">'+esc(x.txt)+'</div><div class="rule">'+esc(t.rule)+'</div></div>'; }).join('')+'</div></div>';
     if(m.missing) h+='<div class="note warn">⚠️ <b>'+m.missing+' consult'+(m.missing===1?'':'s')+'</b> in '+esc(fmtM(month))+' still need'+(m.missing===1?'s':'')+' an outcome, so these numbers aren’t final.</div>';
     h+=ofCheck();
     const CV=(label, g)=>'<tr><td>'+label+'</td><td class="n">'+g.consults+'</td><td class="n">'+g.starts+'</td><td class="n"><b>'+pct(g.rate)+'</b></td></tr>';
@@ -1041,10 +1054,11 @@
        their status? Medicaid approval is outside the TCs’ control." Conversion everywhere is private pay only; Medicaid
        exams and starts still show here as counts (no rate), and every Medicaid status stays in Monthly results,
        Open work, Monthly totals and the call list. tc.js still works Medicaid out - the monthly monitor sheet needs it. */
-    h+='<div class="card"><h2>Conversion</h2><p class="sub">'+esc(fmtM(month))+' &middot; each patient’s exam counts once, in the month of their first exam (not observation). '+
-      'A start counts in the month treatment begins, so a month can pass 100%.'+(med?' Private pay only &mdash; Medicaid approval is outside the TC’s control, so Medicaid is tracked but not counted.':'')+'</p>'+
-      '<div class="tblwrap" style="box-shadow:none"><table class="t"><thead><tr><th></th><th class="n">Consults</th><th class="n">Starts</th><th class="n">Conversion</th></tr></thead><tbody>'+
-      CV(med?'Private pay':'All consults', P)+(med?'<tr class="muted"><td>Medicaid <span class="small">(tracked, not in conversion)</span></td><td class="n">'+M.consults+'</td><td class="n">'+M.starts+'</td><td class="n">&mdash;</td></tr>':'')+
+    h+='<div class="card"><h2>Conversion</h2><p class="sub">'+esc(fmtM(month))+' &middot; Selene’s way: private-pay exams this month (each patient once, not observation) and how many started within 30 days of their exam. '+
+      'Exams from the last 30 days can still start, so a month that is still going can rise.'+(med?' Medicaid approval is outside the TC’s control, so Medicaid is tracked but not in the rate.':'')+'</p>'+
+      '<div class="tblwrap" style="box-shadow:none"><table class="t"><thead><tr><th></th><th class="n">Exams</th><th class="n">Started within 30 days</th><th class="n">Conversion</th></tr></thead><tbody>'+
+      '<tr><td>Private pay</td><td class="n">'+TG.ppConv.b+'</td><td class="n">'+TG.ppConv.a+'</td><td class="n"><span class="tdot '+(TG.ppConv.tone||'')+'"></span><b>'+pct(TG.ppConv.v)+'</b></td></tr>'+
+      (med?'<tr class="muted"><td>Medicaid <span class="small">(tracked, not in the rate)</span></td><td class="n">'+M.consults+'</td><td class="n">'+M.starts+' <span class="small">started this month</span></td><td class="n">&mdash;</td></tr>':'')+
       '</tbody></table></div></div>';
     h+='<div class="three">';
     h+='<div class="card"><h2>Monthly results</h2><p class="sub">'+esc(fmtM(month))+'</p><table class="mt">'+
@@ -1060,11 +1074,13 @@
       R('Observation review due', w.observationDue)+R('No-show follow-up', w.noShow)+R('Missing outcome', m.missing)+R('All open follow-ups', w.allOpen)+'</table>'+
       (w.allOpen?'<button class="btn ghost sm" style="margin-top:10px" data-act="tab" data-v="calls">Open the call list →</button>':'')+'</div>';
     const A=(k,v,c)=>'<tr><td>'+k+'</td><td class="v">'+v+'</td><td class="c">'+c+'</td></tr>';
-    h+='<div class="card"><h2>TC accountability</h2><p class="sub">'+esc(fmtM(month))+'</p><table class="mt">'+
-      A('Conversion rate', pct(P.rate), 'Starts ÷ consults'+(med?' (private pay)':''))+
-      A('Same-day contract rate', pct(m.sameDayRate), 'Same-day ÷ completed')+
-      A('No-show rate', pct(m.noShowRate), 'No-shows ÷ scheduled')+A('Follow-up completion rate', pct(m.fuRate), 'Done ÷ all Yes/No follow-ups')+
-      A('Same-day contracts', m.sameDay, 'Count')+A('Follow-ups completed', m.fuYes, 'Count')+'</table></div>';
+    h+='<div class="card"><h2>How each number is counted</h2><p class="sub">Selene’s definitions</p><dl class="howc">'+
+      '<dt>Consult slot fill</dt><dd>Booked consults ÷ available consult slots, same dates. Cancelled and rescheduled consults free their slot. Example: 85 booked of 100 = 85%.</dd>'+
+      '<dt>Private-pay conversion</dt><dd>Private-pay exams that month, each patient once, no Medicaid or observation — how many started within 30 days of the exam. Example: 30 of 40 = 75%.</dd>'+
+      '<dt>Same-day contracts</dt><dd>Eligible completed consults (private pay, not observation) — how many signed on the consult day. Example: 12 of 30 = 40%.</dd>'+
+      '<dt>No-show rate</dt><dd>Consults due by today — how many were missed without notice. Cancellations and reschedules made ahead are left out. Example: 4 of 50 = 8%.</dd>'+
+      '<dt>Follow-up completion</dt><dd>Follow-ups due by today — how many were done by their own due date (a call-list action logged in time; a note alone doesn’t count). Counted from the call list, which started 18 November. Example: 38 of 40 = 95%.</dd>'+
+      '<dt>RIP sold per start</dt><dd>RIP sales by sale date ÷ every start by start date, same office and month. Example: 20 of 40 = 50%.</dd></dl></div>';
     h+='</div>';
     /* BY OFFICE. Leaders: the offices in view, as before. Everyone else sees EVERY office
        (Selene, 19/10: "we do want the Treatment Coordinators to be able to see one another's
@@ -1090,14 +1106,15 @@
       const names=[...new Set(EVERY.map(r=>r.tc).filter(Boolean))], pc={};   // patients worked out once per set of offices (21/11/2026, code review)
       const rows=names.map(n=>{
         const mineR=EVERY.filter(r=>r.tc===n), offs=[...new Set(mineR.map(r=>r.office))], L=EVERY.filter(r=>offs.indexOf(r.office)>=0), pk=offs.slice().sort().join('|');
-        const s=TC.monthStats(L, month, 0, d, r=>r.tc===n, pc[pk]||(pc[pk]=TC.patients(L)));
-        return {n, office:offs.join(', '), s};
+        const pats=pc[pk]||(pc[pk]=TC.patients(L)), s=TC.monthStats(L, month, 0, d, r=>r.tc===n, pats);
+        return {n, office:offs.join(', '), s, t:TC.targets(L, month, 0, d, r=>r.tc===n, pats)};
       }).filter(x=>x.s.scheduled || x.s.conversion.total.starts).sort((a,b)=>a.office<b.office?-1:a.office>b.office?1:(a.n<b.n?-1:1));
       h+='<div class="card"><h2>All TCs · TC accountability</h2><p class="sub">'+esc(fmtM(month))+' &middot; rates and counts only &mdash; no patient details. Everyone sees the same table.</p>'+
-        '<div class="tblwrap" style="box-shadow:none"><table class="t"><thead><tr><th>TC</th><th>Office</th><th class="n">Consults</th><th class="n">Starts</th><th class="n">Conversion</th><th class="n">Same-day</th><th class="n">No-show</th><th class="n">Follow-up</th></tr></thead><tbody>'+
+        '<div class="tblwrap" style="box-shadow:none"><table class="t"><thead><tr><th>TC</th><th>Office</th><th class="n">Private-pay exams</th><th class="n">Started in 30 days</th><th class="n">Conversion</th><th class="n">Same-day</th><th class="n">No-show</th><th class="n">Follow-up</th><th class="n">RIP per start</th></tr></thead><tbody>'+
         (rows.length?rows.map(x=>{ const c=x.s.conversion;
-          return '<tr><td><b>'+esc(x.n)+'</b></td><td>'+esc(x.office)+'</td><td class="n">'+c['Private pay'].consults+'</td><td class="n">'+c['Private pay'].starts+'</td><td class="n"><b>'+pct(c['Private pay'].rate)+'</b></td>'+
-            '<td class="n">'+pct(x.s.sameDayRate)+'</td><td class="n">'+pct(x.s.noShowRate)+'</td><td class="n">'+pct(x.s.fuRate)+'</td></tr>'; }).join('')
+          const T=x.t, cell=k=>'<td class="n"><span class="tdot '+(T[k].tone||'')+'"></span>'+pct(T[k].v)+'</td>';
+          return '<tr><td><b>'+esc(x.n)+'</b></td><td>'+esc(x.office)+'</td><td class="n">'+T.ppConv.b+'</td><td class="n">'+T.ppConv.a+'</td>'+cell('ppConv')+
+            cell('sameDay')+cell('noShow')+cell('fuOnTime')+cell('ripPerStart')+'</tr>'; }).join('')
           :'<tr><td colspan="9" class="muted">Nothing logged this month yet.</td></tr>')+
         '</tbody></table></div></div>';
     }
@@ -1684,7 +1701,7 @@
 })();
 </script>
 <script>PH.nav('tc');PH.dechrome();document.addEventListener('ph-signed-in',function(){PH.mount();PH.dechrome();if(PH.reloadPeople)PH.reloadPeople();if(PH.reloadAccess)PH.reloadAccess();if(window.TCPAGE)TCPAGE.identity();});document.addEventListener('ph-identity',function(){if(window.TCPAGE)TCPAGE.identity();});</script>
-<script src="tour.js?v=hc296"></script>
+<script src="tour.js?v=hc297"></script>
 <script>
 Tour.init([
   {sel:'#offbar', title:'Your office', body:'You see the offices you work at. Heather, Selene and leadership see every office and can pick one.'},
