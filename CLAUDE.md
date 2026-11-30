@@ -137,7 +137,19 @@ that Heather sent"; "use her excels for the backfill as much as we can and ortho
    Admin's own teams x 6 boxes (where, consults, pay, prod, monthly NEW, week), "suggested" until changed (by team name),
    each tick saves one team via PH_STORE.update (ph_yourday {v:1,teams:{team:[keys]}}), preview below. Two teams = both
    line-ups. Doctors' week = where they work each day. Monthly box: own office's last-month report or "N of M in".
- NEXT STAMP >= hc291.
+
+ * ORTHOFI NEW STARTS CHECK (30/11, Cory "yes do the orthofi new starts check"; read-only via his Safari, totals only):
+   start-counts (fields full/phasei/phaseii/limited/sameDay/other) = treatments by contract-signed date grouped by
+   treatmentTypeName, exactly. Against Heather's Sep+Oct sheets: PHASE 1 = OrthoFi phasei in all 16 office-months.
+   COMPREHENSIVE does NOT line up one way: full matches FFO, Hobbs Sep, Lubbock Sep, Mansfield, Clovis Oct; full+Phase 2
+   matches San Angelo (25+2=27, 44+4=48), Lubbock Oct (11+3), Clovis Sep (9+1); Hobbs Oct and LCO Oct need re-treatments;
+   LCO Sep 15 vs 17; Carlsbad 12 vs 22 (Sep), 14 vs 20 (Oct) - her Medicaid starts, which OrthoFi doesn't have, likely.
+   appliance-date (braces on) is further off. NOT PROVEN -> starts stays typed (form: Comprehensive + Phase 1). To
+   prove: ask Heather where her comprehensive count comes from (Ortho2?) and whether Phase 2 / re-treatments / Medicaid
+   are in it.
+ * hc291 LIVE (Cory: "Your day put into production please, do generic settings until heather sets them"): Your day on
+   Home (tiles + "Sees N sections" gone) + Admin -> Your day; teams get the suggested line-up until Heather ticks.
+   Sandbox = production (hc291). NEXT STAMP >= hc292.
 HEATHER'S REPLY 30/11: Monthly review "much easier to read"; Monthly Report "feels a lot better"; likes Your day but wants
 it "per tier" (doctors one line-up, leadership another) - building an Admin setting; TC Tracker "fully live in January"
 (Selene told the offices - explains November's gap; Mansfield waits on its email switch); personal-email sign-in: she asked
