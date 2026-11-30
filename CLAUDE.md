@@ -147,6 +147,12 @@ that Heather sent"; "use her excels for the backfill as much as we can and ortho
    appliance-date (braces on) is further off. NOT PROVEN -> starts stays typed (form: Comprehensive + Phase 1). To
    prove: ask Heather where her comprehensive count comes from (Ortho2?) and whether Phase 2 / re-treatments / Medicaid
    are in it.
+   DECIDED 30/11 (Cory): (1) New starts from OrthoFi - yes, but HOLD until Heather answers his email (which types count:
+   Comprehensive / Phase 1 / Phase 2 / Re-treatment / Limited). Her sheet's own "Limited/ReTX/50% off" column = OrthoFi
+   limited + re-treatment in 13 of 16 office-months -> those are NOT starts. Proposed rule: Comprehensive + Phase 2 +
+   Phase 1 (OrthoFi start-counts full + phaseii + phasei). (2) Carlsbad's backfilled starts STAY as her sheet's N+S
+   ("her excel sheet is what they look at today") even though Carlsbad's N already holds every start - change only if
+   Heather's answer changes the rule.
  * hc291 LIVE (Cory: "Your day put into production please, do generic settings until heather sets them"): Your day on
    Home (tiles + "Sees N sections" gone) + Admin -> Your day; teams get the suggested line-up until Heather ticks.
    Sandbox = production (hc291). NEXT STAMP >= hc292.
