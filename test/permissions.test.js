@@ -234,7 +234,7 @@ const t=(n,v)=>{ (v?ok:bad).push(n); };
   t('an office manager gets her own office only',
     JSON.stringify(OM.PH.offices())==='["Cruces FFO"]');
   t('an office manager does NOT get Admin', OM.PH.can('admin')==='none');
-  t('...and does NOT see the Monthly Report on the live site yet (staff wait for its switch; only admins see it)', OM.tabs().indexOf('monthly')<0 && OM.PH.monthlyOn()===false);
+  t('...and SEES the Monthly Report on the live site (MONTHLY_LIVE 30/11/2026 - Heather: "I would like them to submit things in there this month")', OM.tabs().indexOf('monthly')>=0 && OM.PH.monthlyOn()===true);
 }
 
 /* ---- 6c. HOME AND DOCUMENTS RENDER THE SIGNED-IN PERSON, NOT THE DEMO ADMIN.

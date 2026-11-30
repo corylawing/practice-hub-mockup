@@ -84,7 +84,13 @@ production's own commit f52f837 (all 72 live files checked byte-for-byte first) 
 deployed from a copy (scratchpad prodpatch, untracked deploy files copied in); all green, server UP, 404s ok, switches
 unchanged, review.js/yourday.js 404 on live (Monthly review, Your day, Usage fix, did-work, Monthly Report charts are
 still SANDBOX ONLY, waiting on Jessica's OK). The sandbox is hc276 and already has the same found tag: THE NEXT STAMP
-MUST BE hc278 OR HIGHER (hc277 = production's patch). Personal-email sign-in = invite staff as Entra GUESTS with
+MUST BE hc278 OR HIGHER (hc277 = production's patch).
+MONTHLY REPORT LIVE FOR STAFF = PRODUCTION hc278 (30/11/2026; Heather: "Is everyone able to see the monthly reporting and
+input it already? I would like them to submit things in there this month"; Cory: "It can go out she already gave me the
+go"): production's own copy (hc277) + MONTHLY_LIVE=true only (+ the two tests that said "off"); verified (stamp, switches,
+404s, server up). LIVE ACCESS 30/11 (read-only): Office Managers = Fill in (8 people), TCs / Executive / Leadership = See,
+Admin = Everything, Clinic Managers / Doctors / Staff = none. Heather can change any of it in Teams & Access (Monthly
+column) or per person in Admin -> People. The sandbox (hc276) has the same switch now. NEXT SANDBOX STAMP >= hc279. Personal-email sign-in = invite staff as Entra GUESTS with
 the email one-time passcode (Cory to ask staff + IT); guests stay out of patient data (TC Tracker via Teams & Access). NEXT (Cory's plan): "Your day" card on Home for
 doctors/OMs (and take the app tiles off Home - Cory: they repeat the menu), then a morning phone alert.
 

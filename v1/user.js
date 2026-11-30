@@ -2154,7 +2154,7 @@
      it off the live site until Cory says "monthly live". ADMINS SEE IT ON THE LIVE SITE (24/11/2026, Cory: "make sure
      heather and jessica have access in production" - both are Admin) in their menu, no special link needed; everyone else
      waits for the switch. monthly.html?monthlypreview still works (it does nothing more now). */
-  const MONTHLY_LIVE=false;
+  const MONTHLY_LIVE=true;     // LIVE 30/11/2026 - Heather: "I would like them to submit things in there this month"
   /* CELEBRATIONS (18/11/2026): birthdays + work anniversaries on Home (party.js). LIVE 19/11/2026 (Cory: "heather said to
      go to production with birthday and workiversery"). false = the live site goes back to no Home card, no admin dates,
      no profile switches (the dates already saved stay in ph_celebrate). */
