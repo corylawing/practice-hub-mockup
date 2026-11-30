@@ -175,7 +175,10 @@ that Heather sent"; "use her excels for the backfill as much as we can and ortho
         LCO Aug-Oct where her sheet < OrthoFi (Sep collections $3,845 vs $38,464) left out -> ask Heather. FFO Oct now = her sheet.
         OLD-SOFTWARE split, Cruces FFO + Cruces LCO May-Oct: osp/osc/osar = Heather's sheet total - OrthoFi part; fixes
         October's totals (we kept OrthoFi's there). Mansfield's sheet = OrthoFi to the dollar -> nothing.
-   [ ] 3. ACTIVE PATIENTS + DEBONDS: server COUNT_FIELDS + applianceDate/applianceRemovalDate, then check. OrthoFi "Patient
+   [x] 3. CHECKED 30/11 - NOT POSSIBLE: OrthoFi has ZERO braces-off dates (applianceRemovalDate) in all 8 offices, so no
+        debonds, and "active" only grows (= everyone ever started, Carlsbad 1,823). Stay typed from Ortho2; the empty cards
+        say so ("isn't in the old monthly sheets or in OrthoFi"). Server keeps the two date fields (harmless).
+        ACTIVE PATIENTS + DEBONDS: server COUNT_FIELDS + applianceDate/applianceRemovalDate, then check. OrthoFi "Patient
         Started" = everyone ever started (Carlsbad 1,825) - needs braces-off; Mansfield/Cruces older patients not in OrthoFi.
    [x] 4. DONE 30/11 hc295 (DEMO_V 9: no 2025, FFO/LCO from May, Mansfield from July, Mansfield no old system). SANDBOX made-up numbers only where production really has numbers (it showed A/R ages, actives, debonds, old
         system filled - Cory thought they were confirmed).

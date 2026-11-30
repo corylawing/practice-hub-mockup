@@ -348,13 +348,13 @@
   }
   @media (prefers-reduced-motion: reduce){ *,*::before,*::after{animation-duration:.01ms !important;transition-duration:.01ms !important} }
 </style>
-<script src="user.js?v=hc295"></script>
+<script src="user.js?v=hc296"></script>
   <script src="https://cdn.jsdelivr.net/npm/@azure/msal-browser@3.30.0/lib/msal-browser.min.js"></script>
-  <script src="store.js?v=hc295"></script>
-  <script src="gate.js?v=hc295"></script>
-  <script src="prodbook.js?v=hc295"></script>
-  <script src="monthly.js?v=hc295"></script>
-  <script src="orthofi.js?v=hc295"></script>
+  <script src="store.js?v=hc296"></script>
+  <script src="gate.js?v=hc296"></script>
+  <script src="prodbook.js?v=hc296"></script>
+  <script src="monthly.js?v=hc296"></script>
+  <script src="orthofi.js?v=hc296"></script>
 </head>
 <body>
 <div class="ribbon">MOCK-UP for Heather — made-up numbers. Try it as an office manager first, then as Heather.</div>
@@ -976,7 +976,7 @@
       const st=M.SINCE[k];
       if(st && !M.tracked(k, y, 1)){
         if(!has(k)) return '<div class="hcard"><div class="hhead"><div class="k">'+n+'</div><div class="v">—</div><div class="d">tracked from '+esc(M.sinceTxt(k))+'</div></div>'+
-          '<div class="ychart empty">'+(M.tracked(k, y, 12) ? 'Starts with the '+esc(M.sinceTxt(k))+' report.' : 'Not tracked before '+esc(M.sinceTxt(k))+'.')+' The old monthly sheets didn’t have it.</div></div>';
+          '<div class="ychart empty">'+(M.tracked(k, y, 12) ? 'Starts with the '+esc(M.sinceTxt(k))+' report.' : 'Not tracked before '+esc(M.sinceTxt(k))+'.')+' Each office types it from its practice software — it isn’t in the old monthly sheets or in OrthoFi.</div></div>';
         if(sub===yr) sub='since '+MON[st[1]-1]+' '+st[0]; else if(sub==='average of the months') sub='average since '+MON[st[1]-1];
       }
       return '<div class="hcard"><div class="hhead"><div class="k">'+n+'</div><div class="v">'+v+'</div><div class="d">'+(sub||'&nbsp;')+'</div></div>'+
@@ -990,7 +990,7 @@
       card('OECD', fmt('%',avg('oecd')), 'average of the months', 'oecd', '%', true)+
       card('Comfort %', fmt('%',pc(tot('cmfa'),tot('appts'))), 'comfort appts ÷ kept clinical appts', 'cmfpct', '%', true)+
       card('New patient exams', fmt('#',tot('npe')), yr+' · also tracked', 'npe', '#')+'</div>'+
-      (!M.tracked('act', y, 1) ? '<p class="ynote">Active patients, debonds, OECD and comfort % start with the '+esc(M.sinceTxt('act'))+' report. The old monthly sheets didn’t have them, so earlier months stay empty.</p>' : '')+
+      (!M.tracked('act', y, 1) ? '<p class="ynote">Active patients, debonds, OECD and comfort % start with the '+esc(M.sinceTxt('act'))+' report. Each office types them from its practice software: the old monthly sheets didn’t have them, and OrthoFi doesn’t keep braces-off dates or appointments — so earlier months stay empty.</p>' : '')+
       months('ph', [col('act','#','Active patients',{grp:'Practice health'}), col('starts','#','New starts'), col('rip','#','RIP sold'), col('dbc','#','Comprehensive debonds'), col('dbp','#','Phase I debonds'),
              col('oecd','%','OECD'), col('cmfpct','%','Comfort %'), col('npe','#','New patient exams',{grp:'Also tracked'})], false)+'</section>';
 
@@ -1305,7 +1305,7 @@
 })();
 </script>
 <script>PH.nav('monthly');PH.dechrome();document.addEventListener('ph-signed-in',function(){PH.mount();PH.dechrome();if(PH.reloadPeople)PH.reloadPeople();if(PH.reloadAccess)PH.reloadAccess();});</script>
-<script src="tour.js?v=hc295"></script>
+<script src="tour.js?v=hc296"></script>
 <script>
 Tour.init([
   {sel:'.statusline, .openbanner', title:'Who has sent it', body:'Every office’s report for the month, in one line: final, waiting for you, or late. No chasing eight Excel files.'},

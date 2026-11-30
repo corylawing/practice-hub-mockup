@@ -223,7 +223,7 @@ console.log(ok.map(s=>'  PASS  '+s).join('\n'));
   t('a month before an office\u2019s first report is "before" (not reporting yet), never late; a missing month after it is still late',
     M.status(null,2026,3,{due:5},'2026-11-30',{y:2026,m:7})==='before' && M.status(null,2026,8,{due:5},'2026-11-30',{y:2026,m:7})==='late' && M.status(null,2026,3,{due:5},'2026-11-30')==='late');
   t('the overview counts only offices that were reporting that month', /const due_=rows\.filter\(x=>x\.s!=='before'\)/.test(H) && /before:'Not reporting yet'/.test(H));
-  t('a line not tracked yet says so instead of an empty box', /tracked from '\+esc\(M\.sinceTxt\(k\)\)/.test(H) && /The old monthly sheets didn’t have it\./.test(H));
+  t('a line not tracked yet says so instead of an empty box', /tracked from '\+esc\(M\.sinceTxt\(k\)\)/.test(H) && /it isn’t in the old monthly sheets or in OrthoFi\./.test(H));
 }
 if(bad.length) console.log(bad.map(s=>'  FAIL  '+s).join('\n'));
 console.log('\n'+ok.length+' passed, '+bad.length+' failed');
