@@ -177,6 +177,26 @@
   .st{display:inline-block;font-size:11.5px;font-weight:700;border-radius:999px;padding:3px 9px;white-space:nowrap}
   .st.final{background:var(--navy);color:#fff} .st.sent{background:var(--teal-soft);color:var(--teal-600)}
   .st.late{background:var(--bad-soft);color:var(--bad)} .st.open{background:var(--blue-soft);color:var(--blue)}
+  /* Settings in plain words (30/11/2026) */
+  .picks{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px}
+  .pick{display:flex;gap:12px;align-items:flex-start;text-align:left;background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;font:inherit;cursor:pointer;color:var(--ink)}
+  .pick:hover{border-color:var(--teal)} .pick.on{border-color:var(--teal);background:var(--teal-soft)}
+  .pick .dot{flex:none;width:18px;height:18px;border-radius:50%;border:2px solid #b6c2cf;margin-top:2px;background:#fff}
+  .pick.on .dot{border-color:var(--teal);box-shadow:inset 0 0 0 4px #fff;background:var(--teal)}
+  .pick b{display:block;color:var(--navy);font-size:14.5px} .pick small{display:block;color:var(--soft);font-size:12.5px;margin-top:2px;line-height:1.4}
+  table.settbl{width:100%;border-collapse:collapse;min-width:520px}
+  table.settbl th{text-align:left;font-size:12.5px;color:var(--navy);padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:bottom;text-transform:none;letter-spacing:0;width:38%}
+  table.settbl th:first-child{width:24%}
+  table.settbl th small{display:block;font-weight:500;color:var(--soft);font-size:11.5px;margin-top:2px;max-width:320px;line-height:1.35}
+  table.settbl td{padding:8px 10px;border-bottom:1px solid #eef1f5;font-size:14px;font-weight:600;color:var(--ink);text-align:left}
+  table.settbl .odot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:8px}
+  .yn{display:inline-flex;align-items:center;gap:8px;background:none;border:none;font:inherit;font-size:13.5px;font-weight:700;color:var(--soft);cursor:pointer;padding:2px}
+  .yn .sw{width:34px;height:20px;border-radius:99px;background:#d5dce4;position:relative;transition:background .15s}
+  .yn .sw::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:left .15s;box-shadow:0 1px 2px rgba(0,0,0,.2)}
+  .yn.on{color:var(--teal-600,#0F827E)} .yn.on .sw{background:var(--teal)} .yn.on .sw::after{left:16px}
+  ul.oflist{list-style:none;margin:4px 0 0;padding:0;display:grid;gap:2px}
+  ul.oflist li{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:7px 0;border-bottom:1px solid #eef1f5;font-size:14px}
+  ul.oflist li b{color:var(--navy);font-weight:600} ul.oflist li span{color:var(--soft)}
   .st.started{background:#eef1f5;color:var(--soft)} .st.none,.st.before{background:#f3f4f6;color:#8a96aa}
 
   .tn{display:inline-block;font-size:11.5px;font-weight:700;border-radius:999px;padding:2px 8px;white-space:nowrap}
@@ -328,13 +348,13 @@
   }
   @media (prefers-reduced-motion: reduce){ *,*::before,*::after{animation-duration:.01ms !important;transition-duration:.01ms !important} }
 </style>
-<script src="user.js?v=hc292"></script>
+<script src="user.js?v=hc293"></script>
   <script src="https://cdn.jsdelivr.net/npm/@azure/msal-browser@3.30.0/lib/msal-browser.min.js"></script>
-  <script src="store.js?v=hc292"></script>
-  <script src="gate.js?v=hc292"></script>
-  <script src="prodbook.js?v=hc292"></script>
-  <script src="monthly.js?v=hc292"></script>
-  <script src="orthofi.js?v=hc292"></script>
+  <script src="store.js?v=hc293"></script>
+  <script src="gate.js?v=hc293"></script>
+  <script src="prodbook.js?v=hc293"></script>
+  <script src="monthly.js?v=hc293"></script>
+  <script src="orthofi.js?v=hc293"></script>
 </head>
 <body>
 <div class="ribbon">MOCK-UP for Heather — made-up numbers. Try it as an office manager first, then as Heather.</div>
@@ -1012,15 +1032,28 @@
   function settingsHTML(){
     const offs=PH.officeNames(), G=SET.goals;
     const sw=(on,act,label,extra)=>'<button type="button" class="tchip'+(on?' on':' off')+'" role="switch" aria-checked="'+on+'" onclick="'+act+'"'+(extra||'')+'><span class="sw"></span>'+label+'</button>';
-    let h='<div class="stack">'+importCard();
-    /* ORTHOFI (20/11/2026): connect, match OrthoFi's locations to the offices, and check its numbers against Heather's -
-       orthofi.html, admins only (it shows the practice's real OrthoFi totals). */
-    if(!LIVE || (PH.isAdmin && PH.isAdmin(PH.realMe ? PH.realMe() : PH.me()))) h+='<div class="card"><h2>OrthoFi</h2><div class="sub">Connect to OrthoFi, say which of its locations is which office, and check its numbers against Heather’s before they fill themselves in.</div><div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn" href="orthofi.html" style="text-decoration:none;display:inline-flex">Open the OrthoFi connection →</a>'+
-      (LIVE ? '<button class="btn ghost" onclick="MONTHLY.fillNow()">Fill in from OrthoFi now</button>' : '')+'</div>'+
-      (LIVE && OFMAP ? '<div class="note" style="margin-top:10px">'+(function(){ const A=OFMAP.auto||{}, p=[]; Object.keys(PH_ORTHOFI.AUTO).forEach(k=>{ const n=(A[k]||[]).length; if(n) p.push(PH_ORTHOFI.AUTO[k].label+': '+n+' office'+(n===1?'':'s')); }); return p.length ? 'Filling itself in — '+esc(p.join(' · '))+'.' : 'Nothing fills itself in yet — tick the offices on the OrthoFi connection (step 3).'; })()+'</div>' : '')+'</div>';
-    h+='<div class="card"><h2>Who reads the reports</h2><div class="sub">Like your email to the office managers and TCs today — without the email.</div>'+
-      sw(SET.everyone, "MONTHLY.setEveryone("+(!SET.everyone)+")", SET.everyone ? 'Everyone reads every office' : 'Each office reads only its own')+
-      '<div class="note" style="margin-top:10px">Only each office’s own people (and you) can type its numbers. Who can open the Monthly Report at all is set in Admin → Teams &amp; Access.</div></div>';
+    /* SETTINGS IN PLAIN WORDS (30/11/2026, Cory: "I don't understand its kind of confusing your settings"): every card answers
+       one question and says what is set now - no switch whose label changes with it. */
+    let h='<div class="stack">';
+    /* 1. who sees the reports - two choices, the one that's set is marked */
+    const pick=(on,act,t,d)=>'<button type="button" class="pick'+(on?' on':'')+'" role="radio" aria-checked="'+on+'" onclick="'+act+'"><span class="dot" aria-hidden="true"></span><span><b>'+t+'</b><small>'+d+'</small></span></button>';
+    h+='<div class="card"><h2>Who sees the reports?</h2><div class="sub">Typing is always only each office’s own people (and admins). This is about reading.</div><div class="picks" role="radiogroup" aria-label="Who sees the reports">'+
+      pick(!SET.everyone, 'MONTHLY.setEveryone(false)', 'Each office sees only its own', 'Office managers and TCs see their own office. Admins see every office.')+
+      pick(!!SET.everyone, 'MONTHLY.setEveryone(true)', 'Everyone sees every office', 'Anyone who can open the Monthly Report reads all offices’ reports.')+
+      '</div><div class="note" style="margin-top:10px">Who can open the Monthly Report at all is set in Admin → Teams &amp; Access.</div></div>';
+    /* 2. what each office types - one table, Yes / No */
+    const yn=(on,act,o,what)=>'<button type="button" class="yn'+(on?' on':'')+'" role="switch" aria-checked="'+on+'" aria-label="'+esc(o)+': '+what+'" data-o="'+esc(o)+'" onclick="'+act+'"><span class="sw"></span>'+(on?'Yes':'No')+'</button>';
+    h+='<div class="card"><h2>What does each office type?</h2><div class="sub">Everything else comes from OrthoFi or is the same for every office. A new office added in Admin → Locations shows up here by itself.</div>'+
+      '<div class="tablewrap"><table class="settbl"><thead><tr><th>Office</th><th>Medicaid numbers<small>submissions, denials, approvals, bandings, production, collections</small></th>'+
+      '<th>Old-software numbers<small>production, collections and A/R from the old practice software, added to OrthoFi’s — switch to No once the office is fully on OrthoFi</small></th></tr></thead><tbody>'+
+      offs.map(o=>{ const c=(PH.colorForOffice(o)||{}).dot||'#94a3b8';
+        return '<tr><td><i class="odot" style="background:'+esc(c)+'"></i>'+esc(o)+'</td><td>'+yn(SET.medicaid.indexOf(o)>=0, 'MONTHLY.setMed(this.dataset.o)', o, 'Medicaid numbers')+'</td>'+
+          '<td>'+yn(SET.oldsys.indexOf(o)>=0, 'MONTHLY.setOld(this.dataset.o)', o, 'old-software numbers')+'</td></tr>'; }).join('')+'</tbody></table></div></div>';
+    /* 3. due date */
+    h+='<div class="card"><h2>When are reports due?</h2><div class="sub">Offices see the due date on their report, and you see who’s late.</div>'+
+      '<label class="duesel">Due on the <select class="sel" onchange="MONTHLY.setDue(+this.value)" aria-label="Due day">'+
+      Array.from({length:28},(_, i)=>i+1).map(d=>'<option value="'+d+'" '+(d===SET.due?'selected':'')+'>'+ord(d)+'</option>').join('')+'</select> of the next month</label></div>';
+    /* 4. targets */
     h+='<div class="card"><h2>Targets</h2><div class="sub">The same for every office. Every colour and every “worth a conversation” line uses these. Changes save as you go.</div><div class="tgts">'+
       TGT.map(t=>{ const g=G[t.k], lo=Math.max(0, g[0]-(g[1]-g[0]||1)*3), hi=g[1]+(g[1]-g[0]||1)*3, X=x=>(x-lo)/(hi-lo)*100;
         return '<div class="tgt"><div class="tl"><b>'+t.n+'</b><span>'+t.how+'</span></div>'+
@@ -1028,15 +1061,18 @@
           '<span class="soft">to</span><span class="tin"><input type="number" inputmode="decimal" step="'+t.step+'" value="'+g[1]+'" aria-label="'+t.n+' to" onchange="MONTHLY.setTarget(\''+t.k+'\',1,this)"><i>'+t.unit+'</i></span></div>'+
           '<div class="gbar tb" aria-hidden="true"><span class="band" style="left:'+X(g[0])+'%;width:'+(X(g[1])-X(g[0]))+'%"></span></div><div class="tx">'+t.ex+'</div></div>'; }).join('')+
       '</div></div>';
-    h+='<div class="card"><h2>Offices that bill Medicaid</h2><div class="sub">These offices get the Medicaid boxes. A new office added in Admin → Locations shows up here by itself.</div><div class="ochips">'+
-      offs.map(o=>{ const on=SET.medicaid.indexOf(o)>=0, c=(PH.colorForOffice(o)||{}).dot||'#94a3b8';
-        return sw(on, "MONTHLY.setMed(this.dataset.o)", '<i class="odot" style="background:'+esc(c)+'"></i>'+esc(o), ' data-o="'+esc(o)+'"'); }).join('')+'</div></div>';
-    h+='<div class="card"><h2>Offices still on an old system</h2><div class="sub">Their office manager types the old system’s production, collections and A/R; Home-Brace adds them to OrthoFi’s. Switch an office off once its old system is done.</div><div class="ochips">'+
-      offs.map(o=>{ const on=SET.oldsys.indexOf(o)>=0, c=(PH.colorForOffice(o)||{}).dot||'#94a3b8';
-        return sw(on, "MONTHLY.setOld(this.dataset.o)", '<i class="odot" style="background:'+esc(c)+'"></i>'+esc(o), ' data-o="'+esc(o)+'"'); }).join('')+'</div></div>';
-    h+='<div class="card"><h2>When reports are due</h2><div class="sub">Offices see the due date on their report, and you see who’s late.</div>'+
-      '<label class="duesel">Due on the <select class="sel" onchange="MONTHLY.setDue(+this.value)" aria-label="Due day">'+
-      Array.from({length:28},(_, i)=>i+1).map(d=>'<option value="'+d+'" '+(d===SET.due?'selected':'')+'>'+ord(d)+'</option>').join('')+'</select> of the next month</label></div>';
+    /* 5. OrthoFi - what fills itself in, as a short list (admins) */
+    if(!LIVE || (PH.isAdmin && PH.isAdmin(PH.realMe ? PH.realMe() : PH.me()))){
+      let list='';
+      if(LIVE && OFMAP && window.PH_ORTHOFI){ const A=OFMAP.auto||{}, withLoc=offs.filter(o=>PH_ORTHOFI.locsOf(OFMAP, o).length);
+        list='<ul class="oflist">'+Object.keys(PH_ORTHOFI.AUTO).map(k=>{ const on=(A[k]||[]).filter(o=>withLoc.indexOf(o)>=0), off=withLoc.filter(o=>on.indexOf(o)<0);
+          return '<li><b>'+esc(PH_ORTHOFI.AUTO[k].label)+'</b><span>'+(!on.length ? 'Typed by the offices' : !off.length ? 'All '+withLoc.length+' offices' : on.length+' of '+withLoc.length+' offices — typed at '+esc(off.join(', ')))+'</span></li>'; }).join('')+'</ul>'; }
+      h+='<div class="card"><h2>What fills itself in from OrthoFi?</h2><div class="sub">OrthoFi’s numbers come in every day. A number an office or you typed always wins.</div>'+list+
+        '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">'+(LIVE ? '<button class="btn" onclick="MONTHLY.fillNow()">Fill in from OrthoFi now</button>' : '')+
+        '<a class="btn ghost" href="orthofi.html">OrthoFi settings →</a></div></div>';
+    }
+    /* 6. past months from Excel - a one-time tool, last */
+    h+=importCard();
     return h+'</div>';
   }
   /* one setting changed: merged into whatever is saved now (another admin's change is kept), then said */
@@ -1219,7 +1255,7 @@
     tidy(inp){ const k=inp.dataset.k, f=M.BY[k], n=M.num(inp.value); if(!f || n===null || f.t==='%') return; const s=showIn(f.t, n); if(s!==inp.value){ inp.value=s; if(EDIT[k]!==undefined) EDIT[k]=s; } },
     typed(inp){ EDIT[inp.dataset.k]=inp.value; inp.classList.toggle('empty', inp.value.trim()===''); const n=el('savenote'); if(n) n.textContent='Not saved yet'; glance(); },
     correct(k){ CORRECT[k]=true; render(); },
-    setEveryone(on){ saveSet({everyone:!!on}, on ? 'Everyone now reads every office' : 'Each office now reads only its own'); },
+    setEveryone(on){ saveSet({everyone:!!on}, on ? 'Saved: everyone sees every office' : 'Saved: each office sees only its own'); },
     setOld(o){ const on=SET.oldsys.indexOf(o)<0, old=on ? SET.oldsys.concat([o]) : SET.oldsys.filter(x=>x!==o); saveSet({oldsys:old}, on ? o+' now has the old-system boxes' : o+' no longer has the old-system boxes'); },
     fillNow:()=>autoFill(true),
     setMed(o){ const on=SET.medicaid.indexOf(o)<0, med=on ? SET.medicaid.concat([o]) : SET.medicaid.filter(x=>x!==o); saveSet({medicaid:med}, on ? o+' now has the Medicaid boxes' : o+' no longer has the Medicaid boxes'); },
@@ -1257,7 +1293,7 @@
 })();
 </script>
 <script>PH.nav('monthly');PH.dechrome();document.addEventListener('ph-signed-in',function(){PH.mount();PH.dechrome();if(PH.reloadPeople)PH.reloadPeople();if(PH.reloadAccess)PH.reloadAccess();});</script>
-<script src="tour.js?v=hc292"></script>
+<script src="tour.js?v=hc293"></script>
 <script>
 Tour.init([
   {sel:'.statusline, .openbanner', title:'Who has sent it', body:'Every office’s report for the month, in one line: final, waiting for you, or late. No chasing eight Excel files.'},

@@ -165,6 +165,12 @@ that Heather sent"; "use her excels for the backfill as much as we can and ortho
  * hc291 LIVE (Cory: "Your day put into production please, do generic settings until heather sets them"): Your day on
    Home (tiles + "Sees N sections" gone) + Admin -> Your day; teams get the suggested line-up until Heather ticks.
    Sandbox = production (hc291). NEXT STAMP >= hc293.
+ * MONTHLY SETTINGS IN PLAIN WORDS (sandbox hc293, Cory 30/11: "I don't understand its kind of confusing your settings"):
+   each card is a question with its answer showing - "Who sees the reports?" (two choices, the set one marked - the old
+   switch read "Each office reads only its own" while OFF), "What does each office type?" (one table, Medicaid /
+   old-software Yes/No per office), due date, targets, "What fills itself in from OrthoFi?" (a list: all N offices /
+   N of M - typed at ...), Excel import last. Same saves (setEveryone/setMed/setOld). NOT live until "deploy".
+   NEXT STAMP >= hc294.
 HEATHER'S REPLY 30/11: Monthly review "much easier to read"; Monthly Report "feels a lot better"; likes Your day but wants
 it "per tier" (doctors one line-up, leadership another) - building an Admin setting; TC Tracker "fully live in January"
 (Selene told the offices - explains November's gap; Mansfield waits on its email switch); personal-email sign-in: she asked
