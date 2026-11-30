@@ -203,6 +203,16 @@ const call=async (body, origin)=>{ const ctx={}; await F(ctx, {method:'POST', he
     t('...an office with no contracts signed that month is 0, not unknown', (O.ways({stt:{rows:3, by:{'99':{n:3,sum:{},nz:{},cnt:{},groups:{'Comprehensive':G(3,3)}}}}}, [11], {}).starts||[]).find(x=>x.way==='stt.heather').v===0);
     t('...fills itself in from November 2026 only - the past keeps Heather\u2019s sheets (and the ticks on the OrthoFi page decide which offices)',
       O.AUTO.starts && O.AUTO.starts.since.join()==='2026,11' && O.AUTO.starts.lists.join()==='stt' && /const after=k=>!AUTO\[k\]\.since/.test(require('fs').readFileSync(require('path').join(__dirname,'..','v1','orthofi.js'),'utf8')));
+    /* A/R BY AGE (30/11/2026): Carlsbad's October numbers - the buckets add up to the outstanding total to the cent */
+    { const par={rows:9, by:{'11':{n:9, nz:{}, cnt:{}, groups:{}, sum:{outstandingBalance:1451968.17, currentBalance:1404054.77, pastDue10Day:7238.81, pastDue30Day:9099.07,
+        pastDue60Day:10138.14, pastDue90Day:6422.61, pastDueOver90Day:15014.77}}}};
+      const iar={rows:4, by:{'11':{n:4, sum:{}, nz:{}, cnt:{rep:3}, groups:{}, csum:{rep:{sum:{outstandingBalance:131033.58, dollarsAged_1_30_Days:2234.38, dollarsAged_31_60_Days:1385.97, dollarsAged_61_90_Days:0, dollarsAgedOver_90_Days:90.73}, nz:{}}}}}};
+      const P=O.autoParts({par, iar}, [11], ['arage']);
+      t('A/R by age: patient current = not yet 31 days past due (current + 1-10 + 11-30); 31-60, 61-90, 91+ are OrthoFi\u2019s own buckets',
+        P.pa_cur===1420392.65 && P.pa_31===10138.14 && P.pa_61===6422.61 && P.pa_91===15014.77 && P.pa_tot===1451968.17);
+      t('...and they add up to the outstanding total to the cent', Math.round((P.pa_cur+P.pa_31+P.pa_61+P.pa_91)*100)===Math.round(P.pa_tot*100));
+      t('...insurance: the report\u2019s claims, current = the rest', P.ia_tot===131033.58 && P.ia_31===1385.97 && P.ia_61===0 && P.ia_91===90.73 && P.ia_cur===129556.88);
+      t('...one switch on the OrthoFi page fills all ten boxes', O.AUTO.arage.fields.length===10 && O.AUTO.arage.lists.join()==='par,iar' && Object.keys(P).length===10); }
     t('...the treatments list asks for the $4,500 count by type', (O.plan(2026,11).find(q=>q.id==='stt')||{}).count[0].min.treatmentFee===4500.01); }
   { const W5=O.ways({adjr:{rows:2, by:{'11':{n:2,sum:{netAdjustment:-500.25},nz:{},cnt:{},groups:{}}}}, misc:{rows:2, by:{'11':{n:2,sum:{},nz:{},cnt:{},csum:{adhoc:{sum:{miscellaneousChargeAmount:200},nz:{}}},groups:{}}}},
       disc:{rows:1, by:{'11':{n:1,sum:{},nz:{},cnt:{},csum:{misc:{sum:{discountAmount:50},nz:{}}},groups:{}}}}, fee:{rows:3, by:{'11':{n:3,sum:{},nz:{},cnt:{},csum:{late:{sum:{feeAmount:75}},nsf:{sum:{feeAmount:25}}},groups:{}}}},

@@ -175,6 +175,17 @@
       act: [{way:'trs.active', label:'Treatments in treatment / active', v:groupCount(A.trs, ids, ACTIVE)}, {way:'par.rows', label:'Patient accounts (all)', v:s('par','n')}],
       disc:[{way:'disc.amount', label:'Discounts given this month', v:s('disc','sum','discountAmount')}, {way:'trm.discounts', label:'Discounts on contracts signed this month', v:s('trm','sum','discounts')}],
       rip: [{way:'trm.rip', label:'Retainer Insurance Program on contracts signed this month', v:groupCount(A.trm, ids, RIP)}],
+      /* A/R BY AGE (30/11/2026, Cory "yes"): OrthoFi's own age fields. Patient - named by each bucket's top: pastDue10Day = 1-10
+         days, pastDue30Day = 11-30, pastDue60Day = 31-60, pastDue90Day = 61-90, pastDueOver90Day = 91+ (= pastDue120Day +
+         pastDueOver120Day, and so on down); current + the buckets = outstanding TO THE CENT (October, all 8 offices). The
+         Monthly Report's "current" = not yet 31 days past due. Insurance - the claims in OrthoFi's own report (the proven A/R
+         total's part) and its dollarsAged_* fields; current = the rest. */
+      ...(()=>{ const P=f=>s('par','sum',f), I=f=>s('iar','csum','rep.'+f), sum=(...a)=>a.some(x=>x===null) ? null : r2(a.reduce((t,x)=>t+x,0));
+        const it=I('outstandingBalance'), i31=I('dollarsAged_31_60_Days'), i61=I('dollarsAged_61_90_Days'), i91=I('dollarsAgedOver_90_Days');
+        const one=v=>[{way:'age', label:'OrthoFi A/R by age', v}];
+        return {pa_tot:one(P('outstandingBalance')), pa_cur:one(sum(P('currentBalance'), P('pastDue10Day'), P('pastDue30Day'))), pa_31:one(P('pastDue60Day')),
+          pa_61:one(P('pastDue90Day')), pa_91:one(P('pastDueOver90Day')),
+          ia_tot:one(it), ia_cur:one(it===null||i31===null||i61===null||i91===null ? null : r2(it-i31-i61-i91)), ia_31:one(i31), ia_61:one(i61), ia_91:one(i91)}; })(),
       starts:(()=>{ const c=t=>typeCount(A.stt, ids, TT[t]), o=t=>typeCount(A.stt, ids, TT[t], 'over4500');
         const comp=c('comp'), p1=c('p1'), p2=c('p2'), rx=o('retx'), lm=o('lim'); if([comp, p1, p2, rx, lm].some(x=>x===null)) return [];
         return [{way:'stt.heather', label:'Comprehensive + Phase 2 + re-treatments and limited over $4,500, + Phase 1 (Heather’s rule)', v:comp+p2+rx+lm+p1},
@@ -216,11 +227,13 @@
               np:{way:'bs.np', check:'bs.np+mdp', lists:['bh','adjr','misc','disc','fee','int'], label:'Net production', plus:'(the balance sheet’s Adjusted Production) + Medicaid + old system, as typed'},
               ar:{way:'par+iar.rep', check:'par+iar.rep', lists:['par','iar'], label:'Accounts receivable', plus:'+ old system, as typed'},
               deln:{way:'del.d30', check:'del.d30', lists:['del'], label:'Delinquent accounts past 30 days', plus:'Delinquent report, everyone 30+ days past due — counted on the day it fills in', snapshot:true},
+              arage:{way:'age', check:'age', lists:['par','iar'], label:'A/R by age (patient and insurance)', plus:'— OrthoFi’s own age buckets; they add up to the A/R total', fields:['pa_tot','pa_cur','pa_31','pa_61','pa_91','ia_tot','ia_cur','ia_31','ia_61','ia_91']},
               starts:{way:'stt.heather', check:'stt.heather', lists:['stt'], label:'New starts', plus:'— comprehensive, Phase 2, re-treatments and limited over $4,500, and Phase 1 (Heather’s rule), from November 2026', since:[2026,11]}};
   /* one office's OrthoFi parts for the boxes it is ticked for -> {gp:n, ar:n} (a box OrthoFi has nothing for is left out) */
   function autoParts(answers, ids, boxes){
     const W=ways(answers, ids, {}), out={};
-    (boxes||Object.keys(AUTO)).forEach(k=>{ const w=(W[k]||[]).find(x=>x.way===AUTO[k].way); if(w && w.v!==null && w.v!==undefined && isFinite(w.v)) out[k]=w.v; });
+    (boxes||Object.keys(AUTO)).forEach(k=>{ (AUTO[k].fields || [k]).forEach(f=>{                 // a switch may fill several boxes (A/R by age)
+      const w=(W[f]||[]).find(x=>x.way===AUTO[k].way); if(w && w.v!==null && w.v!==undefined && isFinite(w.v)) out[f]=w.v; }); });
     return out;
   }
   /* the offices ticked for each box -> {office:[boxes]}; only offices that have an OrthoFi location */

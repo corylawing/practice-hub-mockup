@@ -348,13 +348,13 @@
   }
   @media (prefers-reduced-motion: reduce){ *,*::before,*::after{animation-duration:.01ms !important;transition-duration:.01ms !important} }
 </style>
-<script src="user.js?v=hc293"></script>
+<script src="user.js?v=hc295"></script>
   <script src="https://cdn.jsdelivr.net/npm/@azure/msal-browser@3.30.0/lib/msal-browser.min.js"></script>
-  <script src="store.js?v=hc293"></script>
-  <script src="gate.js?v=hc293"></script>
-  <script src="prodbook.js?v=hc293"></script>
-  <script src="monthly.js?v=hc293"></script>
-  <script src="orthofi.js?v=hc293"></script>
+  <script src="store.js?v=hc295"></script>
+  <script src="gate.js?v=hc295"></script>
+  <script src="prodbook.js?v=hc295"></script>
+  <script src="monthly.js?v=hc295"></script>
+  <script src="orthofi.js?v=hc295"></script>
 </head>
 <body>
 <div class="ribbon">MOCK-UP for Heather — made-up numbers. Try it as an office manager first, then as Heather.</div>
@@ -449,12 +449,19 @@
   /* ---------- reading and the made-up sandbox year ---------- */
   function rng(seed){ return function(){ seed=seed+0x6D2B79F5|0; let t=Math.imul(seed^seed>>>15,1|seed); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
   function hash(s){ let h=2166136261; for(let i=0;i<s.length;i++){ h^=s.charCodeAt(i); h=Math.imul(h,16777619); } return h>>>0; }
+  /* THE SANDBOX LOOKS LIKE PRODUCTION (30/11/2026, Cory: "I swear we confirmed all this in the sandbox" - it was showing
+     made-up numbers in boxes production can't fill yet). Made-up numbers only where production has real ones: no year
+     before 2026 (production has none), Mansfield's reports from July and both Cruces offices' from May (Heather's sheets),
+     no old-software numbers for Mansfield (her sheet = OrthoFi's), Jessica's new lines from November (M.SINCE). */
+  const DEMO_FIRST={'Cruces FFO':5, 'Cruces LCO':5, 'Mansfield':7}, DEMO_NO_OLD=['Mansfield'];
   function demoYear(y){
     const rec={v:1,o:{}}, last=y<NOW_Y ? 12 : NOW_M, med=M.DEF_MEDICAID;
+    if(y<2026) return rec;
     PH.officeNames().forEach((o,i)=>{
       const R=rng(hash(o+':'+y)), base=170000+R()*250000, colBase=0.895+R()*0.06, arx=5.3+R()*0.8, accts=500+Math.round(R()*800), pts=700+Math.round(R()*1300);
       rec.o[o]={};
       for(let m=1;m<=last;m++){
+        if(DEMO_FIRST[o] && m<DEMO_FIRST[o]){ R(); continue; }                 // not reporting yet that month, like production
         const open=isOpen(y,m), frac=open ? Math.min(1, Math.max(0.2, NOW.getDate()/30)) : 1;
         const season=1+0.07*Math.sin((m+i)/12*2*Math.PI), full=base*season*(0.93+R()*0.14), gp=full*frac;
         let col=colBase+(R()-0.5)*0.05, adjp=0.06+R()*0.04, del=3.5+R()*4;
@@ -471,7 +478,7 @@
         { const pt=v.ar*(0.74+R()*0.1), it=v.ar-pt, sp=(t,c,a,b)=>{ const x31=t*a, x61=t*b, x91=t*(0.03+R()*0.05); return [t, t-x31-x61-x91, x31, x61, x91]; };
           [v.pa_tot, v.pa_cur, v.pa_31, v.pa_61, v.pa_91]=sp(pt, 0, 0.04+R()*0.03, 0.02+R()*0.02);
           [v.ia_tot, v.ia_cur, v.ia_31, v.ia_61, v.ia_91]=sp(it, 0, 0.12+R()*0.08, 0.06+R()*0.05); }
-        if(!open && M.DEF_OLDSYS.indexOf(o)>=0){ v.osp=gp*(0.04+R()*0.06); v.osc=v.gc*(0.04+R()*0.06); v.osar=v.ar*(0.05+R()*0.08); }   // made up: the old system's share
+        if(!open && M.DEF_OLDSYS.indexOf(o)>=0 && DEMO_NO_OLD.indexOf(o)<0){ v.osp=gp*(0.04+R()*0.06); v.osc=v.gc*(0.04+R()*0.06); v.osar=v.ar*(0.05+R()*0.08); }   // made up: the old system's share
         if(!open){ v.oecd=5+R()*12; v.appts=Math.round(600+R()*500); v.cmfa=Math.round(v.appts*(0.03+R()*0.06)); v.dbc=Math.round(14+R()*24); v.dbp=Math.round(2+R()*8);
           if(med.indexOf(o)>=0){ v.mds=Math.round(8+R()*26); v.mdd=Math.round(v.mds*(0.05+R()*0.22)); v.mda=Math.max(0,v.mds-v.mdd-Math.round(R()*3));
             v.mdb=Math.round(v.mda*(0.6+R()*0.35)); v.mdp=25000+R()*85000; v.mdc=v.mdp*(0.75+R()*0.25); } }
@@ -498,7 +505,7 @@
     return M.cleanYear(rec);
   }
   /* the sandbox's made-up years are remade when their story changes (DEMO_V) - real years never */
-  const DEMO_V='8';      // 7: Jessica's year sheet (new starts, debonds, A/R by age) - 24/11/2026
+  const DEMO_V='9';      // 9: looks like production (30/11/2026) - no 2025, offices' first months, Mansfield no old system      // 7: Jessica's year sheet (new starts, debonds, A/R by age) - 24/11/2026
   async function loadYear(y, fresh){
     if(DATA[y] && !fresh) return DATA[y];
     let rec=null; try{ rec=await PH_STORE.get(M.KEY(y)); }catch(_){}
@@ -991,7 +998,12 @@
       h+='<section class="ychunk"><div class="yhead"><h2>Medicaid'+(all?' — the Medicaid offices together':'')+'</h2><span class="soft">'+esc(yr)+'</span></div>'+
         '<div class="tiles">'+tile('Submissions', fmt('#',sub))+tile('Approvals', fmt('#',app), sub ? fmt('%',app/sub*100)+' of submissions' : '')+tile('Denials', fmt('#',tot('mdd')))+tile('Bandings', fmt('#',tot('mdb')))+tile('Medicaid production', fmt('$',prod,true))+tile('Medicaid collections', fmt('$',tot('mdc'),true))+'</div>'+
         months('md', medF, false)+'</section>'; }
-    if(hasOld) h+='<section class="ychunk"><div class="yhead"><h2>Old system'+(all?' — those offices together':'')+'</h2><span class="soft">already inside gross production, collections and A/R above</span></div>'+
+    /* OLD SYSTEM in plain words (30/11/2026, Cory: "What is this?"): which offices, what it is, and - while nothing is typed
+       yet - a sentence saying so instead of three dashes */
+    const oldOffs=(all ? offs : [OFF]).filter(o=>SET.oldsys.indexOf(o)>=0), oldNone=!has('osp') && !has('osc') && !has('osar');
+    if(hasOld && oldNone) h+='<section class="ychunk"><div class="yhead"><h2>Old practice software</h2><span class="soft">'+esc(oldOffs.join(', '))+'</span></div>'+
+      '<p class="note" style="margin:0">'+esc(oldOffs.join(', '))+(oldOffs.length===1?' still has':' still have')+' older patients in their old practice software. Each month the office manager types its production, collections and A/R, and Home-Brace adds them to OrthoFi’s numbers above. Nothing typed yet — the first is the November report.</p></section>';
+    else if(hasOld) h+='<section class="ychunk"><div class="yhead"><h2>Old practice software — '+esc(oldOffs.join(', '))+'</h2><span class="soft">already inside gross production, collections and A/R above</span></div>'+
       '<div class="tiles">'+tile('Old system production', fmt('$',tot('osp'),true), yr)+tile('Old system collections', fmt('$',tot('osc'),true), yr)+tile('Old system A/R', fmt('$',(latest('osar')||{}).v,true), asOf(latest('osar')))+'</div>'+
       months('os', oldF, false)+'</section>';
     return h+'<p class="note" style="margin-top:10px">In “Show the months”, quarter and year rows average the months, like the old sheet; the YTD row adds up the month’s activity (balances and percentages aren’t added). ↑/↓ compares the finished months with the same months last year; balances compare with the month before.</p>';
@@ -1066,7 +1078,7 @@
       let list='';
       if(LIVE && OFMAP && window.PH_ORTHOFI){ const A=OFMAP.auto||{}, withLoc=offs.filter(o=>PH_ORTHOFI.locsOf(OFMAP, o).length);
         list='<ul class="oflist">'+Object.keys(PH_ORTHOFI.AUTO).map(k=>{ const on=(A[k]||[]).filter(o=>withLoc.indexOf(o)>=0), off=withLoc.filter(o=>on.indexOf(o)<0);
-          return '<li><b>'+esc(PH_ORTHOFI.AUTO[k].label)+'</b><span>'+(!on.length ? 'Typed by the offices' : !off.length ? 'All '+withLoc.length+' offices' : on.length+' of '+withLoc.length+' offices — typed at '+esc(off.join(', ')))+'</span></li>'; }).join('')+'</ul>'; }
+          return '<li><b>'+esc(PH_ORTHOFI.AUTO[k].label)+'</b><span>'+(!on.length ? (PH_ORTHOFI.AUTO[k].fields ? 'Not filled in yet' : 'Typed by the offices') : !off.length ? 'All '+withLoc.length+' offices' : on.length+' of '+withLoc.length+' offices — typed at '+esc(off.join(', ')))+'</span></li>'; }).join('')+'</ul>'; }
       h+='<div class="card"><h2>What fills itself in from OrthoFi?</h2><div class="sub">OrthoFi’s numbers come in every day. A number an office or you typed always wins.</div>'+list+
         '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">'+(LIVE ? '<button class="btn" onclick="MONTHLY.fillNow()">Fill in from OrthoFi now</button>' : '')+
         '<a class="btn ghost" href="orthofi.html">OrthoFi settings →</a></div></div>';
@@ -1293,7 +1305,7 @@
 })();
 </script>
 <script>PH.nav('monthly');PH.dechrome();document.addEventListener('ph-signed-in',function(){PH.mount();PH.dechrome();if(PH.reloadPeople)PH.reloadPeople();if(PH.reloadAccess)PH.reloadAccess();});</script>
-<script src="tour.js?v=hc293"></script>
+<script src="tour.js?v=hc295"></script>
 <script>
 Tour.init([
   {sel:'.statusline, .openbanner', title:'Who has sent it', body:'Every office’s report for the month, in one line: final, waiting for you, or late. No chasing eight Excel files.'},

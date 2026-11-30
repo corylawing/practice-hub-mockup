@@ -165,6 +165,23 @@ that Heather sent"; "use her excels for the backfill as much as we can and ortho
  * hc291 LIVE (Cory: "Your day put into production please, do generic settings until heather sets them"): Your day on
    Home (tiles + "Sees N sections" gone) + Admin -> Your day; teams get the suggested line-up until Heather ticks.
    Sandbox = production (hc291). NEXT STAMP >= hc293.
+ * OPEN - CORY SAID YES 30/11 ("I need you to follow through on things and don't forget"), in this order, each = dry run ->
+   one guarded save -> read back, report each in plain words:
+   [x] 1. DONE 30/11 hc294: 690 boxes saved (847 -> 1,537, nothing else changed), auto.arage on for 8 offices. A/R AGES from OrthoFi (pa_/ia_ tot/cur/31/61/91), Nov on + past month-ends (history endpoints). Patient: current =
+        currentBalance+pastDue10Day+pastDue30Day, 31-60 = pastDue60Day, 61-90 = pastDue90Day, 91+ = pastDueOver90Day (upper-
+        bound names: Over90 = 120Day+Over120 etc.; buckets = outstanding to the cent, all 8 offices, Oct). Insurance: rep
+        claims, dollarsAged_* - confirm on OrthoFi's Insurance A/R report (portal) if possible.
+   [ ] 2. OLD-SOFTWARE split, Cruces FFO + Cruces LCO May-Oct: osp/osc/osar = Heather's sheet total - OrthoFi part; fixes
+        October's totals (we kept OrthoFi's there). Mansfield's sheet = OrthoFi to the dollar -> nothing.
+   [ ] 3. ACTIVE PATIENTS + DEBONDS: server COUNT_FIELDS + applianceDate/applianceRemovalDate, then check. OrthoFi "Patient
+        Started" = everyone ever started (Carlsbad 1,825) - needs braces-off; Mansfield/Cruces older patients not in OrthoFi.
+   [ ] 4. SANDBOX made-up numbers only where production really has numbers (it showed A/R ages, actives, debonds, old
+        system filled - Cory thought they were confirmed).
+   Comfort % and OECD stay typed (Ortho2 only).
+   [ ] 5. AFTER 1-4 (Cory 30/11: "only when we have finished but don't forget"): TC Tracker green/yellow/red targets from
+        Selene (via Heather): consult slot fill >=85 / 70-85 / <70; private-pay conversion >=75 / 60-75 / <60; same-day
+        contracts >=40 / 25-40 / <25; no-show <=8 / 8-12 / >12; follow-up completion >=95 / 85-95 / <85; RIP sold per
+        start >=50 / 35-50 / <35 - plus her formulas + examples (get the full email text from Cory; not pasted yet).
  * MONTHLY SETTINGS IN PLAIN WORDS (sandbox hc293, Cory 30/11: "I don't understand its kind of confusing your settings"):
    each card is a question with its answer showing - "Who sees the reports?" (two choices, the set one marked - the old
    switch read "Each office reads only its own" while OFF), "What does each office type?" (one table, Medicaid /
