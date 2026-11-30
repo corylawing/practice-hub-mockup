@@ -14,7 +14,7 @@ const fnOf=(src,name)=>{ const i=src.indexOf('function '+name+'('); if(i<0) retu
 const line=n=>{ const i=H.indexOf('  const '+n+'='); return H.slice(i, H.indexOf('\n', i)); };
 
 const W={TC, NOW:'2026-11-23', CONSULTS:[]}; vm.createContext(W);
-vm.runInContext('var today=()=>NOW; var scoped=()=>CONSULTS;\n'+line('OF_GONE')+'\n'+line('nf')+'\n'+line('tidyName')+'\n'+line('sum')+'\n'+
+vm.runInContext('var today=()=>NOW; var scoped=()=>CONSULTS; var EVERY=[], ALL=[]; var TCN=null, TCN_SIG="";\n'+line('ROLE_NAME')+'\n'+fnOf(H,'tcNames')+'\n'+line('tcOf')+'\n'+line('OF_GONE')+'\n'+line('nf')+'\n'+line('tidyName')+'\n'+line('sum')+'\n'+
   fnOf(H,'ofSpan')+'\n'+fnOf(H,'loggedBy')+'\n'+fnOf(H,'matchNames')+'\n'+fnOf(H,'lineUp')+'\n'+fnOf(H,'demoOf')+
   '\nthis.span=ofSpan; this.logged=loggedBy; this.match=matchNames; this.line=lineUp; this.demo=demoOf;', W);
 
@@ -29,6 +29,11 @@ const c=(date, outcome, tc, office)=>({id:Math.random().toString(36).slice(2), o
 W.CONSULTS=[c('2026-11-02','Started'), c('2026-11-03','Pending'), c('2026-11-04','Observation'), c('2026-11-05','No Show'), c('2026-11-06','Cancelled'),
   c('2026-11-07','Rescheduled / Cancelled'), c('2026-11-09',''), c('2026-11-10','Refused Treatment'), c('2026-11-24','Started'), c('2026-10-30','Started'),
   c('2026-11-11','Started','Dana  Ruiz '), c('2026-11-12','Pending','', 'Hobbs'), c('2026-11-12','Started','Dana Ruiz','Carlsbad')];
+/* a TC is a person (30/11/2026): a consult saved under the mailbox's role name counts for the person with that email */
+{ const keepC=W.CONSULTS; W.CONSULTS=[Object.assign(c('2026-11-02','Started','Dana Ruiz'), {tcMail:'dana@x.com'}), Object.assign(c('2026-11-03','Started','Hobbs Treatment Coordinator'), {tcMail:'dana@x.com'})];
+  vm.runInContext('EVERY=CONSULTS; TCN=null;', W); const LL=W.logged('Hobbs', sp);
+  t('a consult saved under a role name ("Hobbs Treatment Coordinator") counts for the person with that email', LL['Dana Ruiz'] && LL['Dana Ruiz'].ex===2 && !LL['Hobbs Treatment Coordinator']);
+  W.CONSULTS=keepC; vm.runInContext('EVERY=[]; TCN=null;', W); }
 const L=W.logged('Hobbs', sp), D=L['Dana Ruiz'];
 t('exams kept = consults in the span, no-shows / cancels / reschedules left out', D.ex===6);
 t('a consult with no outcome yet is logged (and counted as still needing one)', D.none===1);

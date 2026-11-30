@@ -155,7 +155,7 @@ function startedElsewhere(S){
   t('9: the search redraws once typing pauses (150 ms), not on every key, and keeps the cursor', /clearTimeout\(qT\); qT=setTimeout\(/.test(H) && /\}, 150\); return; \}/.test(H) && /n\.setSelectionRange\(pos,pos\)/.test(H));
   t('9: the call list is worked out once per render (tab count, Today, Call list share it)', (H.match(/TC\.callList\(/g)||[]).length===1 && /CALLS=null; renderOffices\(\); renderTabs\(\);/.test(H) &&
     (H.match(/callsNow\(\)/g)||[]).length===4);
-  t('9: All TCs: one patients() per set of offices', /pc\[pk\]\|\|\(pc\[pk\]=TC\.patients\(L\)\)/.test(H));
+  t('9: All TCs: one patients() per set of offices', /pc\[pk\]\|\|\(pc\[pk\]=TC\.patients\(Lt?\)\)/.test(H));
 
   console.log(ok.map(s=>'  PASS  '+s).join('\n'));
   if(bad.length) console.log(bad.map(s=>'  FAIL  '+s).join('\n'));
