@@ -115,11 +115,10 @@ sunflowerorthomansfield.com 2; 7 of them on the team list. Not provable without 
 practice's Teams lets guests chat (IT setting) - a guest who can't just gets an error, nothing else. Sandbox hc286 =
 production chat + the Monthly Report tile alignment (labels keep two lines so the numbers line up - Cory 30/11; NOT live
 yet, waits for "deploy"). NEXT STAMP >= hc287.
-hc287 (sandbox; production copy ready in scratchpad prodpatch7 = live hc285 + this only): CHAT WIDER + TOUR & FEEDBACK (Cory
-30/11: "a lot of empty space you could be using on desktop. Plus there is no feedback button like the rest of the pages").
-Chat --maxw 1680 (other pages 1180), list column clamp(300px,23vw,380px), messages max min(78%,820px). tour.js now on
-chat with a 5-step tour; the button sits bottom-LEFT of the chat list (bottom-right would cover Send) and hides on a phone
-while a conversation is open; tour.js opens its menu to the right when the button is on the left. NEXT STAMP >= hc288.
+hc288 (LIVE 30/11, Cory "you can leave off tour and feedback then deploy"): CHAT WIDER (Cory 30/11: "a lot of empty space
+you could be using on desktop"). Chat --maxw 1680 (other pages 1180), list column clamp(300px,23vw,380px), messages max
+min(78%,820px). The Tour & Feedback button tried in hc287 (bottom of the chat list) was taken back off - chat keeps NO
+Tour & Feedback. Production copy = live hc285 + only this (scratchpad prodpatch8). NEXT STAMP >= hc289.
 HEATHER'S REPLY 30/11: Monthly review "much easier to read"; Monthly Report "feels a lot better"; likes Your day but wants
 it "per tier" (doctors one line-up, leadership another) - building an Admin setting; TC Tracker "fully live in January"
 (Selene told the offices - explains November's gap; Mansfield waits on its email switch); personal-email sign-in: she asked
