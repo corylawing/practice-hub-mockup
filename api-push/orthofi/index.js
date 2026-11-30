@@ -76,7 +76,10 @@ const COUNT_FIELDS = new Set(['outstandingBalance', 'daysPastDue', 'pastDue10Day
   /* NEW STARTS (30/11/2026, Heather: comprehensive "should also include retreats and limited that are above $4500, all phase
      2"): a treatment's fee, so re-treatments and limited cases over $4,500 can be COUNTED per treatment type. A count by a fee
      threshold is a total, never a person. */
-  'treatmentFee']);
+  'treatmentFee',
+  /* ACTIVE PATIENTS + DEBONDS (30/11/2026, Cory "yes"): braces on / braces off dates, for "on:" date-span counts - how many
+     treatments had braces on by a month's end, or came off in a month. A count, never a person. */
+  'applianceDate', 'applianceRemovalDate']);
 const okField = f => typeof f === 'string' && COUNT_FIELDS.has(f);
 const KEEP_MS = 10 * 60e3;
 /* OrthoFi's "the answer is too big" (507, seen 20/11/2026 on insurance A/R and all treatments for 9 locations at once):

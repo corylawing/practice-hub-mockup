@@ -252,6 +252,12 @@ const call=async (body, origin)=>{ const ctx={}; await F(ctx, {method:'POST', he
     const S=T.summarize(rows, 'treatmentTypeName', c.count), G=S.by['1'].groups;
     t('...counted per type: over $4,500 only ($4,500 itself is not above it), and no patient comes back', G.Limited.n===2 && G.Limited.cnt.over4500===1 && G['Re-Treatment'].cnt.over4500===1 &&
       !JSON.stringify(S).includes('"a"') && !/patientId/.test(JSON.stringify(S.by)));
+    { const c=T.cleanAsk({ask:'sum', path:'/v1/practice-locations/treatments', locs:[1], params:{'appliance-date-start-date':'2015-01-01','appliance-date-end-date':'2026-10-31'}, group:'treatmentTypeName',
+        count:[{name:'off10', on:{field:'applianceRemovalDate', from:'2026-10-01', to:'2026-10-31'}}, {name:'on10', on:{field:'applianceDate', from:'2000-01-01', to:'2026-10-31'}}]});
+      const rows=[{practiceLocationId:1, treatmentTypeName:'Comprehensive', applianceDate:'2024-03-02', applianceRemovalDate:'2026-10-15T00:00:00'}, {practiceLocationId:1, treatmentTypeName:'Comprehensive', applianceDate:'2025-01-09', applianceRemovalDate:null},
+        {practiceLocationId:1, treatmentTypeName:'Phase 1', applianceDate:'2026-11-03', applianceRemovalDate:null}];
+      const S=T.summarize(rows, 'treatmentTypeName', c.count), G=S.by['1'].groups;
+      t('braces on / off dates may be counted by month (debonds, active patients) - totals only', c.count.length===2 && G.Comprehensive.cnt.off10===1 && G.Comprehensive.cnt.on10===2 && !(G['Phase 1'].cnt||{}).on10); }
     t('...a rule on a patient field is still dropped', (r=>!r.count.length || r.count[0].min.patientResponsibility===undefined)(T.cleanAsk({ask:'sum', path:'/v1/practice-locations/treatments', locs:[1], count:[{name:'x', min:{patientResponsibility:1}}]}))); }
   console.log(ok.map(s=>'  PASS  '+s).join('\n'));
   if(bad.length) console.log(bad.map(s=>'  FAIL  '+s).join('\n'));

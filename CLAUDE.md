@@ -171,11 +171,13 @@ that Heather sent"; "use her excels for the backfill as much as we can and ortho
         currentBalance+pastDue10Day+pastDue30Day, 31-60 = pastDue60Day, 61-90 = pastDue90Day, 91+ = pastDueOver90Day (upper-
         bound names: Over90 = 120Day+Over120 etc.; buckets = outstanding to the cent, all 8 offices, Oct). Insurance: rep
         claims, dollarsAged_* - confirm on OrthoFi's Insurance A/R report (portal) if possible.
-   [ ] 2. OLD-SOFTWARE split, Cruces FFO + Cruces LCO May-Oct: osp/osc/osar = Heather's sheet total - OrthoFi part; fixes
+   [x] 2. DONE 30/11: 31 boxes (FFO May-Oct all three, LCO May-Jul + Aug gp/gc + Sep gp, Mansfield Jul old A/R $53,114.51);
+        LCO Aug-Oct where her sheet < OrthoFi (Sep collections $3,845 vs $38,464) left out -> ask Heather. FFO Oct now = her sheet.
+        OLD-SOFTWARE split, Cruces FFO + Cruces LCO May-Oct: osp/osc/osar = Heather's sheet total - OrthoFi part; fixes
         October's totals (we kept OrthoFi's there). Mansfield's sheet = OrthoFi to the dollar -> nothing.
    [ ] 3. ACTIVE PATIENTS + DEBONDS: server COUNT_FIELDS + applianceDate/applianceRemovalDate, then check. OrthoFi "Patient
         Started" = everyone ever started (Carlsbad 1,825) - needs braces-off; Mansfield/Cruces older patients not in OrthoFi.
-   [ ] 4. SANDBOX made-up numbers only where production really has numbers (it showed A/R ages, actives, debonds, old
+   [x] 4. DONE 30/11 hc295 (DEMO_V 9: no 2025, FFO/LCO from May, Mansfield from July, Mansfield no old system). SANDBOX made-up numbers only where production really has numbers (it showed A/R ages, actives, debonds, old
         system filled - Cory thought they were confirmed).
    Comfort % and OECD stay typed (Ortho2 only).
    [ ] 5. AFTER 1-4 (Cory 30/11: "only when we have finished but don't forget"): TC Tracker green/yellow/red targets from
