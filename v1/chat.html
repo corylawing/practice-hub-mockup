@@ -13,7 +13,10 @@
 <meta name="robots" content="noindex">
 <!-- CHAT - A MOCK-UP for Heather and Dr. Jae (22/10/2026), sandbox only (user.js NAV: the header's chat button and
      the page are off on the live site). It opens from the chat button beside the bell, not a tab. The chat gets the
-     whole screen: no page title, alerts inside the chat list, no Tour & Feedback button (Cory, 22/10). Dr. Jae asked for "communications in Home-Brace" with videos; Cory: they want "the whole
+     whole screen: no page title, alerts inside the chat list (Cory, 22/10). WIDER + FEEDBACK (30/11, Cory: "a lot of empty space
+     you could be using on desktop. Plus there is no feedback button like the rest of the pages"): the chat runs up to
+     1680px wide (other pages 1180), and Tour & Feedback sits at the bottom of the chat list - not bottom-right, where
+     it would cover Send; on a phone it hides while a conversation is open (it would cover the message box). Dr. Jae asked for "communications in Home-Brace" with videos; Cory: they want "the whole
      thing in Home-Brace" - replying to messages, sending and viewing videos, alerts. The plan it shows: Microsoft
      Teams as the engine underneath (free with their Microsoft 365, messages and videos kept in their own Microsoft
      365), everything done inside Home-Brace, phone alerts sent by Home-Brace itself, live calls opening Teams.
@@ -29,7 +32,7 @@
     --navy:#0F2A4A; --navy2:#25456e; --teal:#149B96; --teal2:#2BC0B8; --teal-soft:#E5F4F3; --teal-600:#0F827E;
     --ink:#1F2D3D; --soft:#56627A; --line:#E4E8EE; --canvas:#F4F6F8; --white:#fff; --bad:#D7503A; --amber-soft:#FFF4E2;
     --shadow:0 1px 2px rgba(15,42,74,.06),0 6px 18px rgba(15,42,74,.06);
-    --shadow-lg:0 10px 30px rgba(15,42,74,.16); --maxw:1180px;
+    --shadow-lg:0 10px 30px rgba(15,42,74,.16); --maxw:1680px;   /* chat only: wide screens get the room (30/11) */
   }
   *{box-sizing:border-box}
   body{margin:0;font-family:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--canvas);line-height:1.5;-webkit-font-smoothing:antialiased}
@@ -69,7 +72,7 @@
   .bellb.on::after{content:"";position:absolute;top:5px;right:6px;width:7px;height:7px;border-radius:50%;background:#2E9E6B;border:1.5px solid #fff}
 
   /* the chat app: the list beside the conversation (a phone shows one at a time) */
-  .chatapp{display:grid;grid-template-columns:330px minmax(0,1fr);height:max(300px, calc(100vh - 182px));background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);overflow:hidden}
+  .chatapp{display:grid;grid-template-columns:clamp(300px,23vw,380px) minmax(0,1fr);height:max(300px, calc(100vh - 182px));background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);overflow:hidden}
   .list{border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0;background:#FBFCFD}
   .list-top{padding:14px 14px 10px;display:flex;flex-direction:column;gap:10px;border-bottom:1px solid var(--line);background:#fff}
   .list-top .row{display:flex;align-items:center;gap:8px}
@@ -80,7 +83,7 @@
   .chips::-webkit-scrollbar{display:none}
   .chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:4px 11px;font-size:12.5px;font-weight:600;color:var(--soft);cursor:pointer;white-space:nowrap}
   .chip.on{background:var(--navy);border-color:var(--navy);color:#fff}
-  .items{overflow-y:auto;flex:1;min-height:0;overscroll-behavior:contain}
+  .items{overflow-y:auto;flex:1;min-height:0;overscroll-behavior:contain;padding-bottom:72px}   /* room under the last chat for Tour & Feedback */
   .ci{display:flex;gap:11px;align-items:center;width:100%;text-align:left;background:none;border:none;border-bottom:1px solid #EEF1F5;padding:11px 14px;cursor:pointer;font:inherit;color:inherit}
   .ci:hover{background:#F2F6F9}
   .ci.on{background:var(--teal-soft)}
@@ -104,7 +107,7 @@
   .back{display:none;background:none;border:none;font-size:24px;line-height:1;color:var(--navy);cursor:pointer;padding:2px 6px}
   .msgs{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:16px 18px;display:flex;flex-direction:column;gap:6px;background:#F4F7FA}
   .day{align-self:center;font-size:11.5px;font-weight:700;color:var(--soft);background:#E7EDF3;border-radius:999px;padding:3px 10px;margin:10px 0 4px;text-transform:uppercase;letter-spacing:.04em}
-  .m{display:flex;gap:8px;align-items:flex-end;max-width:78%}
+  .m{display:flex;gap:8px;align-items:flex-end;max-width:min(78%,820px)}   /* long lines stay readable on a wide screen */
   .m.me{align-self:flex-end;flex-direction:row-reverse}
   .m .col{display:flex;flex-direction:column;gap:3px;min-width:0}
   .m.me .col{align-items:flex-end}
@@ -380,13 +383,13 @@
   .lb .lbnav.p{left:14px}.lb .lbnav.n{right:14px}
   .lb .lbnav[hidden]{display:none}
 </style>
-<script src="user.js?v=hc286"></script>
+<script src="user.js?v=hc287"></script>
   <script src="https://cdn.jsdelivr.net/npm/@azure/msal-browser@3.30.0/lib/msal-browser.min.js"></script>
-  <script src="store.js?v=hc286"></script>
-  <script src="gate.js?v=hc286"></script>
-  <script src="_staff.js?v=hc286"></script>
-  <script src="alerts.js?v=hc286"></script>
-  <script src="chatgraph.js?v=hc286"></script>
+  <script src="store.js?v=hc287"></script>
+  <script src="gate.js?v=hc287"></script>
+  <script src="_staff.js?v=hc287"></script>
+  <script src="alerts.js?v=hc287"></script>
+  <script src="chatgraph.js?v=hc287"></script>
 </head>
 <body>
 <div class="ribbon" id="ribbon">MOCK-UP for Heather and Dr. Jae — made-up people, messages and videos. Nothing is sent anywhere.</div>
@@ -735,7 +738,7 @@
   function emoLoad(){
     if(window.PH_EMOJI) return Promise.resolve(window.PH_EMOJI);
     if(emoP) return emoP;
-    emoP=new Promise((res, rej)=>{ const sc=document.createElement('script'); sc.src='emoji.js?v=hc286'; sc.async=true;
+    emoP=new Promise((res, rej)=>{ const sc=document.createElement('script'); sc.src='emoji.js?v=hc287'; sc.async=true;
       sc.onload=()=>window.PH_EMOJI ? res(window.PH_EMOJI) : rej(new Error('no emoji')); sc.onerror=()=>{ emoP=null; sc.remove(); rej(new Error('no emoji')); };
       document.head.appendChild(sc); });
     return emoP;
@@ -1996,5 +1999,32 @@
 })();
 </script>
 <script>PH.nav('chat');PH.dechrome();document.addEventListener('ph-signed-in',function(){PH.mount();PH.dechrome();if(PH.reloadPeople)PH.reloadPeople();if(PH.reloadAccess)PH.reloadAccess();});</script>
+<script src="tour.js?v=hc287"></script>
+<script>
+Tour.init([
+  {sel:'.list-top', title:'Your chats', body:'The same chats as Microsoft Teams, newest first. Search, or tap <b>Unread</b>, <b>Groups</b> or <b>People</b> to narrow the list.'},
+  {sel:'[data-act="new"]', title:'Start a chat', body:'Pick one person, or several to make a group.'},
+  {sel:'#bellb', title:'Alerts', body:'Turn alerts on to get a ping on this device when a message comes in.'},
+  {sel:'.composer', title:'Send a message', body:'Type and press <b>Enter</b> to send. <b>+</b> adds a photo or file, and you can record a video or a voice message.'},
+  {sel:'[data-act="call"]', title:'Calls', body:'<b>Call</b> opens Microsoft Teams.'}
+], {key:'chat', title:'Chat', next:{label:'Home', href:'home.html'}});
+/* Tour & Feedback sits at the bottom-left of the chat list, not bottom-right where Send is. A phone shows the list or a
+   conversation, one at a time: the button shows with the list and hides while a conversation is open. */
+(function(){
+  function place(){
+    const t=document.querySelector('.tour-launch'), a=document.getElementById('app'), l=a&&a.querySelector('.list'); if(!t||!l) return;
+    const r=l.getBoundingClientRect();
+    if(!r.width || !r.height){ t.style.display='none'; return; }
+    t.style.display=''; t.style.right='auto';
+    t.style.left=Math.round(r.left+14)+'px';
+    t.style.bottom=Math.max(14, Math.round(window.innerHeight-Math.min(r.bottom, window.innerHeight)+14))+'px';
+  }
+  window.addEventListener('resize', place); window.addEventListener('scroll', place, {passive:true}); window.addEventListener('load', place);
+  const a=document.getElementById('app');
+  if(a && window.MutationObserver) new MutationObserver(place).observe(a, {attributes:true, attributeFilter:['class','style']});
+  if(window.ResizeObserver) new ResizeObserver(place).observe(document.body);
+  place();
+})();
+</script>
 </body>
 </html>

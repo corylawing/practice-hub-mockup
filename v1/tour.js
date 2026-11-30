@@ -69,7 +69,10 @@
       (window.PH&&PH.myFeedback ? '<button type="button" class="tour-mi" role="menuitem" data-a="mine"><span class="tmi-ic" aria-hidden="true">\u{1F4E8}</span>'+
       '<span><b>My messages</b><small>What you sent, and our replies</small></span></button>' : '');
     const r=launch.getBoundingClientRect();
-    menu.style.right=Math.max(10,window.innerWidth-r.right)+'px'; menu.style.bottom=(window.innerHeight-r.top+10)+'px';
+    /* Chat puts the button at the bottom-LEFT (30/11), so the menu opens to the right of it there. */
+    if(r.left+r.width/2 < window.innerWidth/2){ menu.style.left=Math.max(10,r.left)+'px'; menu.style.right='auto'; menu.style.transformOrigin='0 100%'; }
+    else { menu.style.right=Math.max(10,window.innerWidth-r.right)+'px'; menu.style.left='auto'; menu.style.transformOrigin=''; }
+    menu.style.bottom=(window.innerHeight-r.top+10)+'px';
     requestAnimationFrame(()=>menu.classList.add('open')); launch.setAttribute('aria-expanded','true');
   }
   function closeMenu(){ if(menu) menu.classList.remove('open'); if(launch) launch.setAttribute('aria-expanded','false'); }
