@@ -13,7 +13,12 @@
    have their own cards on Home, so they are not repeated here.
    Counts only - no patient, name of a patient or pay amount ever reaches this card. Live: the Schedule (schedrec.js),
    the TC Tracker's files (tcstore.js + tc.js), the payroll status list, the production books (prodstore.js). Sandbox:
-   made-up numbers. Pure parts in _pure (test/yourday.test.js). */
+   made-up numbers. Pure parts in _pure (test/yourday.test.js).
+   PER TEAM (30/11/2026, Heather: "can you customize it per tier of Leadership? Like doctors see a certain line up of things
+   and Leadership sees something else"): Admin -> Your day ticks which boxes each team sees (Admin's own team list, so a new
+   team just appears). Kept in ph_yourday {v:1, teams:{<team>:[box keys]}}; a team not set yet gets SUGGESTED (by its name).
+   Someone in two teams sees both teams' boxes, always in the same order. A box still needs the app behind it (Teams &
+   Access) and real numbers. Boxes: where, consults, pay, prod, monthly (the Monthly Report - new), week. */
 (function(global){
   'use strict';
   const esc=v=>String(v==null?'':v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
@@ -26,6 +31,32 @@
   const hm=m=>{ if(m==null || isNaN(m)) return ''; const h=Math.floor(m/60), mi=m%60, h12=((h+11)%12)+1; return h12+':'+pad(mi); };
   const money=v=>{ const s=v<0?'-':''; v=Math.abs(v); return s+'$'+(v>=1e6 ? (v/1e6).toFixed(2)+'M' : v>=1e3 ? Math.round(v).toLocaleString() : Math.round(v)); };
   const norm=n=>String(n||'').replace(/^\s*dr\.?\s+/i,'').replace(/["“”][^"“”]*["“”]|\([^)]*\)/g,'').trim().toLowerCase().replace(/\s+/g,' ');
+
+  /* ---------- the boxes Admin picks from, and what each team gets until Admin picks ---------- */
+  const CATALOG=[
+    {k:'where',    icon:'📍', n:'Where & when',     d:'Doctors: where they work today and tomorrow. Office people: their office today. All offices: how many are open.'},
+    {k:'consults', icon:'🦷', n:'Consults',         d:'New-patient consults today and calls to make (TC Tracker).'},
+    {k:'pay',      icon:'💵', n:'Payroll',          d:'This pay period: their sheet, or how many offices have sent theirs (Payroll).'},
+    {k:'prod',     icon:'📈', n:'Month vs goal',    d:'Production this month against the goal (Production Dashboard).'},
+    {k:'monthly',  icon:'📋', n:'Monthly Report',   d:'Last month’s report: due or sent, or how many offices sent theirs.'},
+    {k:'week',     icon:'🗓️', n:'This week',        d:'The days open this week at their office, or where a doctor works each day.'}];
+  const KEYS=CATALOG.map(c=>c.k);
+  const ROLE_DEF={doctor:['where','consults','prod','week'], lead:['where','consults','pay','prod','monthly'], om:['where','consults','pay','prod','monthly'],
+    tc:['where','consults','pay'], staff:['where','week']};
+  /* a team Admin hasn't set: suggested by its name */
+  function teamRole(t){ t=String(t||'').toLowerCase();
+    if(/doctor/.test(t)) return 'doctor'; if(/admin|exec|leader/.test(t)) return 'lead'; if(/manager/.test(t)) return 'om';
+    if(/^tcs?$|treatment coord/.test(t)) return 'tc'; return 'staff'; }
+  const suggested=t=>ROLE_DEF[teamRole(t)].slice();
+  const cleanList=a=>Array.isArray(a) ? KEYS.filter(k=>a.indexOf(k)>=0) : null;
+  function cleanCfg(c){ const out={v:1, teams:{}}; if(c && c.teams && typeof c.teams==='object') Object.keys(c.teams).forEach(t=>{ const l=cleanList(c.teams[t]); if(l && String(t).trim()) out.teams[String(t).trim().slice(0,80)]=l; }); return out; }
+  /* what a person sees: every one of their teams' boxes (set by Admin, or suggested), in the catalog's order */
+  function lineup(teams, cfg, role){
+    const c=cleanCfg(cfg), ts=(teams||[]).filter(Boolean);
+    if(!ts.length) return (ROLE_DEF[role]||ROLE_DEF.staff).slice();
+    const want=new Set(); ts.forEach(t=>{ const set=Object.keys(c.teams).find(x=>x.toLowerCase()===String(t).toLowerCase()); (set ? c.teams[set] : suggested(t)).forEach(k=>want.add(k)); });
+    return KEYS.filter(k=>want.has(k));
+  }
 
   /* ---------- who is this, for the card ---------- */
   function roleOf(p){
@@ -62,9 +93,10 @@
   /* ---------- the boxes (pure: the data in, what to show out) ----------
      D = {today, role, office, offices, where, tomorrow, week, sched:{open,closed,total}, consults:{today, calls}, pay, prod} */
   function boxes(D){
-    const out=[], o=D.office, r=D.role;
+    const out=[], o=D.office, r=D.role, show=new Set(D.show || ROLE_DEF[r] || ROLE_DEF.staff);
     /* 1. where */
-    if(r==='doctor'){
+    if(!show.has('where')){}
+    else if(r==='doctor'){
       if(D.where && D.where.length){ const w=D.where[0];
         out.push({k:'where', dark:true, icon:'📍', label:'Today', big:D.where.map(x=>x.office).join(' + '),
           sub:[w.s!=null && w.e!=null ? hm(w.s)+' – '+hm(w.e) : '', D.tomorrow ? D.tomorrow.label+': '+(D.tomorrow.offices.length ? D.tomorrow.offices.join(' + ') : 'not on the schedule') : ''].filter(Boolean).join(' · '), href:'schedule.html'}); }
@@ -78,22 +110,34 @@
         sub:[d.docs.length ? d.docs.join(', ')+' in' : '', d.s!=null && d.e!=null && !d.closed ? hm(d.s)+' – '+hm(d.e) : '', d.event].filter(Boolean).join(' · '), href:'schedule.html'});
     }
     /* 2. consults */
-    if(D.consults){ const c=D.consults, at=r==='lead' ? 'across the practice' : (D.consultsAt ? 'at '+D.consultsAt : '');
+    if(show.has('consults') && D.consults){ const c=D.consults, at=r==='lead' ? 'across the practice' : (D.consultsAt ? 'at '+D.consultsAt : '');
       out.push({k:'consults', icon:'🦷', label:'New-patient consults', big:c.today+' today', sub:[at, c.calls!=null ? c.calls+' to call back' : ''].filter(Boolean).join(' · '),
         go:c.calls ? 'Open the call list' : 'See the day', href:'tc.html'}); }
     /* 3. payroll */
-    if(D.pay){ const p=D.pay;
+    if(show.has('pay') && D.pay){ const p=D.pay;
       if(p.kind==='mine') out.push({k:'pay', icon:'💵', label:'Payroll #'+p.n, big:p.sent ? 'Sent ✓' : 'Due '+p.dueDay.slice(0,3), sub:p.sent ? 'for '+p.office : 'by 2 pm · '+p.office,
         pill:p.sent ? {t:'Done', tone:'ok'} : p.late ? {t:'Late', tone:'bad'} : {t:'Not sent yet', tone:p.dueSoon ? 'bad' : 'warn'}, href:'payroll.html'});
       else out.push({k:'pay', icon:'💵', label:'Payroll #'+p.n, big:p.entered ? 'Entered ✓' : p.sent+' of '+p.total+' sent', sub:p.entered ? 'all done for this pay period' : (p.waiting.length ? 'waiting on '+p.waiting.slice(0,3).join(', ')+(p.waiting.length>3?' +'+(p.waiting.length-3):'') : 'all in - ready to enter'),
         pill:p.entered ? {t:'Done', tone:'ok'} : {t:'Due '+p.dueDay.slice(0,3)+' 2 pm', tone:p.late ? 'bad' : 'warn'}, href:'payroll.html'});
     }
     /* 4. the month against goal */
-    if(D.prod){ const p=D.prod;
+    if(show.has('prod') && D.prod){ const p=D.prod;
       out.push({k:'prod', icon:'📈', label:(p.office ? p.office+' in ' : '')+p.month, big:Math.round(p.pct*100)+'% of goal', bar:Math.min(1, p.pct),
         pill:p.vpace>=0 ? {t:'On pace', tone:'ok'} : {t:money(-p.vpace)+' behind pace', tone:'warn'}, href:'index.html'}); }
-    /* staff: the week at their office */
-    if(r==='staff' && D.week && D.week.length) out.push({k:'week', icon:'🗓️', label:'This week at '+o, big:(n=>n+(n===1?' day':' days')+' open')(D.week.filter(x=>x.open).length), sub:D.week.filter(x=>x.open).map(x=>x.day.slice(0,3)).join(' · ') || 'no open days', href:'schedule.html'});
+    /* 5. the Monthly Report: my office's report for last month, or how many offices sent theirs */
+    if(show.has('monthly') && D.monthly){ const m=D.monthly;
+      if(m.kind==='mine') out.push({k:'monthly', icon:'📋', label:m.month+' report', big:m.s==='final' ? 'Final ✓' : m.s==='sent' ? 'Sent ✓' : m.s==='late' ? 'Late' : 'Due '+m.dueDay,
+        sub:m.office+(m.s==='late' ? ' · was due '+m.dueDay : ''), pill:m.s==='final'||m.s==='sent' ? {t:'Done', tone:'ok'} : m.s==='late' ? {t:'Not sent', tone:'bad'} : {t:'Not sent yet', tone:'warn'},
+        go:m.s==='sent'||m.s==='final' ? '' : 'Fill it in', href:'monthly.html'});
+      else out.push({k:'monthly', icon:'📋', label:m.month+' reports', big:m.sent+' of '+m.total+' in', sub:m.waiting.length ? 'waiting on '+m.waiting.slice(0,3).join(', ')+(m.waiting.length>3?' +'+(m.waiting.length-3):'') : 'every office has sent',
+        pill:m.waiting.length ? {t:'Due '+m.dueDay, tone:m.late ? 'bad' : 'warn'} : {t:'All in', tone:'ok'}, href:'monthly.html'});
+    }
+    /* 6. this week: the days open at my office - or, for a doctor, where they are each day */
+    if(show.has('week') && D.week && D.week.length){
+      if(r==='doctor'){ const on=D.week.filter(x=>x.offices && x.offices.length);
+        out.push({k:'week', icon:'🗓️', label:'Your week', big:on.length+(on.length===1?' day':' days'), sub:on.map(x=>x.day.slice(0,3)+' '+x.offices.join(' + ')).join(' · ') || 'not on the schedule this week', href:'schedule.html'}); }
+      else if(o) out.push({k:'week', icon:'🗓️', label:'This week at '+o, big:(n=>n+(n===1?' day':' days')+' open')(D.week.filter(x=>x.open).length), sub:D.week.filter(x=>x.open).map(x=>x.day.slice(0,3)).join(' · ') || 'no open days', href:'schedule.html'});
+    }
     return out;
   }
 
@@ -125,6 +169,20 @@
     if(mine && mine.length){ const k=mine[0], off=(R.OFFICES||[]).find(o=>o.k===k);
       return {kind:'mine', n:per.n, office:(off && off.n) || offNames || '', sent:!!sent[k], dueDay:dayName(due), late:late && !sent[k], dueSoon}; }
     return null;
+  }
+
+  /* the Monthly Report box: last month's report for my office(s), or every office (lead). rec = ph_monthly_<year>. */
+  function monthlyBox(M, rec, settings, offices, all, today){
+    if(!M || !M.lastMonth) return null;
+    const lm=M.lastMonth(new Date(+today.slice(0,4), +today.slice(5,7)-1, +today.slice(8,10), 12)), due=M.dueDate(lm.y, lm.m, settings), o=(rec && rec.o) || {};
+    const first=of=>{ const ks=Object.keys(o[of]||{}).filter(k=>{ const r=o[of][k]; return r && (r.sent || r.final || Object.keys(r.v||{}).length); }).sort(); return ks.length ? {y:lm.y, m:+ks[0]} : null; };
+    const st=of=>M.status(((o[of]||{})[M.mm(lm.m)])||null, lm.y, lm.m, settings, new Date(+today.slice(0,4), +today.slice(5,7)-1, +today.slice(8,10), 12), first(of));
+    const dueDay=DOW[due.getDay()].slice(0,3)+', '+MON[due.getMonth()].slice(0,3)+' '+due.getDate(), month=MON[lm.m-1];
+    if(all){ const offs=(offices||[]).filter(of=>st(of)!=='before'); if(!offs.length) return null;
+      const done=offs.filter(of=>['sent','final'].indexOf(st(of))>=0);
+      return {kind:'all', month, sent:done.length, total:offs.length, waiting:offs.filter(of=>done.indexOf(of)<0), dueDay, late:offs.some(of=>st(of)==='late')}; }
+    const of=(offices||[])[0]; if(!of) return null; const s=st(of); if(s==='before') return null;
+    return {kind:'mine', month, office:of, s, dueDay};
   }
 
   /* ---------- reading (live) ---------- */
@@ -162,6 +220,13 @@
         const p=monthPace(hb.offices||{}, names, +today.slice(5,7)-1); return p ? Object.assign(p, {month:MON[+today.slice(5,7)-1]}) : null; }); }).catch(()=>null);
   }
 
+  function readMonthly(offices, all, today){
+    return need('PH_MONTHLY', ['monthly.js']).then(ok=>{ if(!ok) return null; const M=global.PH_MONTHLY, lm=M.lastMonth(new Date(+today.slice(0,4), +today.slice(5,7)-1, +today.slice(8,10), 12));
+      return Promise.all([global.PH_STORE.get(M.KEY(lm.y)), global.PH_STORE.get(M.SET_KEY).catch(()=>null)]).then(r=>r[0] ? monthlyBox(M, r[0], M.cleanSettings(r[1]), offices, all, today) : null); }).catch(()=>null);
+  }
+  const CFG_KEY='ph_yourday';
+  function readCfg(){ return global.PH_STORE && PH_STORE.get ? PH_STORE.get(CFG_KEY).then(cleanCfg, ()=>cleanCfg(null)) : Promise.resolve(cleanCfg(null)); }
+
   /* ---------- made-up (sandbox) ---------- */
   function sample(role, office, offices, today){
     let seed=7+role.length*13+String(office||'').length; const rnd=()=>{ seed=(seed*16807)%2147483647; return seed/2147483647; };
@@ -174,6 +239,10 @@
     if(['doctor','om','tc','lead'].indexOf(role)>=0){ D.consults={today:role==='lead' ? 31 : 4+Math.floor(rnd()*4), calls:role==='doctor' ? null : (role==='lead' ? 58 : 8+Math.floor(rnd()*8))}; D.consultsAt=role==='lead' ? '' : (office||offices[0]); }
     if(role==='om') D.pay={kind:'mine', n:25, office, sent:false, dueDay:'Tuesday', late:false, dueSoon:false};
     if(role==='lead') D.pay={kind:'all', n:25, entered:false, sent:6, total:8, waiting:offices.slice(2,4), dueDay:'Tuesday', late:false};
+    if(role==='doctor'){ const days=['Monday','Tuesday','Wednesday','Thursday','Friday']; D.week=days.map((d,i)=>({day:d, offices:i===4 ? [] : [offices[i%Math.max(1,offices.length)]]})); }
+    if(role==='om' || role==='tc' || role==='doctor') D.monthly={kind:'mine', month:MON[(+today.slice(5,7)+10)%12], office:office||offices[0], s:'due', dueDay:'Fri, '+MON[+today.slice(5,7)%12].slice(0,3)+' 5'};
+    if(role==='lead') D.monthly={kind:'all', month:MON[(+today.slice(5,7)+10)%12], sent:5, total:offices.length, waiting:offices.slice(-3), dueDay:'Fri, '+MON[+today.slice(5,7)%12].slice(0,3)+' 5', late:false};
+    if(role==='staff' || role==='om' || role==='tc') D.week=D.week || ['Monday','Tuesday','Wednesday','Thursday','Friday'].map((d,i)=>({day:d, open:i%2===0}));
     if(['doctor','om','lead'].indexOf(role)>=0){ const pct=role==='lead' ? 0.84 : 0.78+rnd()*0.2; D.prod={office:role==='lead' ? '' : (office||offices[0]), month:MON[+today.slice(5,7)-1], pct, vpace:role==='lead' ? -53680 : (pct>0.9 ? 1200 : -8400)}; }
     return D;
   }
@@ -209,10 +278,23 @@
   /* who = {role, name, office, offices:'all'|[...], can:{tc, pay, dash}} */
   function mount(host, who){
     if(!host) return; styles();
-    const run=++RUN, today=isoDay(new Date()), P=global.PH||{}, all=(P.officeNames ? P.officeNames() : []).slice();
+    const run=++RUN;
+    return readCfg().then(cfg=>{ if(run!==RUN) return; return draw(host, who, run, lineup(who.teams, cfg, who.role)); });
+  }
+  /* Admin's preview: one team's line-up with made-up numbers */
+  function preview(host, team, list){
+    if(!host) return; styles(); const P=global.PH||{}, all=(P.officeNames ? P.officeNames() : []).slice(), today=isoDay(new Date()), role=teamRole(team);
+    const offs=all.length ? all : ['Carlsbad','Clovis','Hobbs','Lubbock'], office=role==='lead' ? '' : offs[0];
+    const bx=boxes(Object.assign({today, role, office, show:cleanList(list)||[]}, sample(role, office||offs[0], offs, today)));
+    host.innerHTML='<section class="yd" aria-label="Your day preview"><div class="yd-hd"><h2>Your day</h2><span>'+esc(nice(today))+'</span><span class="yd-tag">Preview: made-up numbers</span></div>'+
+      (bx.length ? '<div class="yd-row">'+bx.map(boxHTML).join('')+'</div>' : '<div style="color:var(--soft,#56627A);font-size:14px">Nothing ticked: this team won’t see the Your day card.</div>')+'</section>';
+  }
+  function draw(host, who, run, show){
+    const today=isoDay(new Date()), P=global.PH||{}, all=(P.officeNames ? P.officeNames() : []).slice();
     const role=who.role, office=who.office || (Array.isArray(who.offices) ? who.offices[0] : '') || '';
     const head='<div class="yd-hd"><h2>Your day</h2><span>'+esc(nice(today))+(role!=='lead' && role!=='doctor' && office ? ' · '+esc(office) : role==='lead' ? ' · all offices' : '')+'</span>'+(live() ? '' : '<span class="yd-tag">Sandbox: made-up numbers</span>')+'</div>';
-    const paint=D=>{ if(run!==RUN) return; const list=boxes(Object.assign({today, role, office}, D));
+    const has=k=>show.indexOf(k)>=0;
+    const paint=D=>{ if(run!==RUN) return; const list=boxes(Object.assign({today, role, office, show}, D));
       host.hidden=!list.length; host.innerHTML=list.length ? '<section class="yd" aria-label="Your day">'+head+'<div class="yd-row">'+list.map(boxHTML).join('')+'</div></section>' : ''; };
     if(!live()){ paint(sample(role, office || all[0], all, today)); return; }
     const D={};
@@ -226,17 +308,20 @@
       else if(role==='lead'){ const days=all.map(o=>({o, d:officeDay(S.sched, S.docs, o, today)}));
         D.sched={open:days.filter(x=>x.d && x.d.open).length, total:all.length, closed:days.filter(x=>!x.d || !x.d.open).map(x=>x.o)}; }
       else if(office){ D.day=officeDay(S.sched, S.docs, office, today) || {open:false, closed:false, ydot:false, docs:[], event:''};
-        if(role==='staff'){ const mon=addDays(today, -((new Date().getDay()+6)%7)); D.week=[0,1,2,3,4].map(i=>{ const d=addDays(mon,i), x=officeDay(S.sched, S.docs, office, d); return {day:dayName(d), open:!!(x && x.open)}; }); } }
+        if(has('week')){ const mon=addDays(today, -((new Date().getDay()+6)%7)); D.week=[0,1,2,3,4].map(i=>{ const d=addDays(mon,i), x=officeDay(S.sched, S.docs, office, d); return {day:dayName(d), open:!!(x && x.open)}; }); } }
+      if(role==='doctor' && has('week')){ const mon=addDays(today, -((new Date().getDay()+6)%7)); D.week=[0,1,2,3,4].map(i=>{ const d=addDays(mon,i); return {day:dayName(d), offices:doctorAt(S.sched, S.docs, all, who.name, d).map(x=>x.office)}; }); }
       paint(D); }));
     const afterWhere=tasks[0];
-    if(who.can.tc && role!=='staff'){
+    if(who.can.tc && has('consults')){
       tasks.push(afterWhere.then(()=>{ const offs=role==='lead' ? null : (role==='doctor' ? (D.office ? [D.office] : null) : (office ? [office] : null));
         if(role!=='lead' && !offs) return;
         return kept('c_'+(offs ? offs.join('|') : 'all')+'_'+today, 5, ()=>readConsults(offs, today)).then(c=>{ if(c){ D.consults=role==='doctor' ? {today:c.today, calls:null} : c; D.consultsAt=offs ? offs[0] : ''; paint(D); } }); })); }
-    if(who.can.pay && (role==='om' || role==='lead' || role==='tc')) tasks.push(readPay(today, P).then(p=>{ if(p){ D.pay=p; paint(D); } }));
-    if(who.can.dash && role!=='staff' && role!=='tc'){
+    if(who.can.pay && has('pay')) tasks.push(readPay(today, P).then(p=>{ if(p){ D.pay=p; paint(D); } }));
+    if(who.can.dash && has('prod')){
       tasks.push(afterWhere.then(()=>{ const names=role==='lead' ? all : [(role==='doctor' ? D.office : office)].filter(Boolean); if(!names.length) return;
         return kept('p_'+names.join('|')+'_'+today, 30, ()=>readProd(names, today)).then(p=>{ if(p){ D.prod=Object.assign({office:role==='lead' ? '' : names[0]}, p); paint(D); } }); })); }
+    if(who.can.monthly && has('monthly')){ const offs=role==='lead' ? all : (Array.isArray(who.offices) ? who.offices : [office]).filter(Boolean);
+      if(offs.length) tasks.push(kept('m_'+offs.join('|')+'_'+today, 10, ()=>readMonthly(offs, role==='lead', today)).then(m=>{ if(m){ D.monthly=m; paint(D); } })); }
     return Promise.all(tasks);
   }
   /* The signed-in person (live) or Home's sandbox persona, in the shape mount() takes. */
@@ -245,13 +330,16 @@
     if(live() && P.me){ const m=P.me()||{}, offs=P.offices ? P.offices() : [];
       const admin=!!(P.isAdmin && P.isAdmin(P.realMe ? P.realMe() : m));
       const who={name:(P.name ? P.name(m) : ((m.first||'')+' '+(m.last||''))), role:'', offices:offs, office:Array.isArray(offs) ? offs[0] : '',
-        can:{tc:admin || !!(P.atLeast && P.atLeast('tc','view')), pay:!!(P.payOn && P.payOn() && P.payLevel && P.payLevel()), dash:admin || !!(P.atLeast && P.atLeast('dashboard','view'))}};
+        teams:(m.teams||[]).slice(),
+        can:{tc:admin || !!(P.atLeast && P.atLeast('tc','view')), pay:!!(P.payOn && P.payOn() && P.payLevel && P.payLevel()), dash:admin || !!(P.atLeast && P.atLeast('dashboard','view')),
+             monthly:!!(P.monthlyOn && P.monthlyOn()) && (admin || !!(P.atLeast && P.atLeast('monthly','view')))}};
       who.role=roleOf({name:who.name, teams:m.teams, role:m.role||m.title, admin, all:offs==='all'});
       return who; }
     const id=(persona && persona.id) || 'admin', scope=(persona && persona.scope)||'all';
     const role=id==='admin' ? 'lead' : id==='om' ? 'om' : id==='doctor' ? 'doctor' : id==='tc' ? 'tc' : 'staff';
-    return {name:role==='doctor' ? 'Dr. Coleman' : '', role, office:scope==='all' ? '' : scope, offices:scope==='all' ? 'all' : [scope], can:{tc:true, pay:true, dash:true}};
+    const pp=(P.PEOPLE||[]).find(x=>x.id===id), teams=pp && pp.teams ? pp.teams.slice() : ({admin:['Admin','Executive Team'], om:['Office Managers'], doctor:['Doctors'], tc:['TCs'], staff:['Staff']})[id]||['Staff'];
+    return {name:role==='doctor' ? 'Dr. Coleman' : '', role, teams, office:scope==='all' ? '' : scope, offices:scope==='all' ? 'all' : [scope], can:{tc:true, pay:true, dash:true, monthly:true}};
   }
 
-  global.PH_DAY={mount, whoFrom, _pure:{roleOf, officeDay, doctorAt, boxes, consultCounts, monthPace, payBox, sample, norm}};
+  global.PH_DAY={mount, whoFrom, preview, CATALOG, CFG_KEY, suggested, teamRole, cleanCfg, lineup, _pure:{roleOf, officeDay, doctorAt, boxes, consultCounts, monthPace, payBox, sample, norm, monthlyBox, lineup, cleanCfg, teamRole}};
 })(typeof window!=='undefined' ? window : globalThis);

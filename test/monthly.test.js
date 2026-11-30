@@ -209,6 +209,22 @@ console.log(ok.map(s=>'  PASS  '+s).join('\n'));
   t('whoever fills in their own office (not the whole report) opens on My report, every time', /else if\(at\('edit'\) && !at\('manage'\) && WHO\.offices!=='all'\) TAB='office';/.test(H));
   t('...unless a link asked for a tab (monthly.html#year)', /if\(\['overview','office','year','settings'\]\.indexOf\(hz\)>=0\) TAB=hz;\s*\/\*[\s\S]*?\*\/\s*else if/.test(H));
   t('three steps until the report is sent: type, check, send', /if\(typ && s!=='sent' && s!=='final'\) h\+='<ol class="steps"/.test(H) && /Type the yellow boxes/.test(H) && /Send the report/.test(H)); }
+/* BACKFILL + NOT REPORTING YET (30/11/2026, Cory: "use her excels for the backfill as much as we can"; "I want those past
+   monthly reports and data in there") */
+{ const H=fs.readFileSync(path.join(__dirname,'..','v1','monthly.html'),'utf8');
+  const cells={A1:{v:'Month'},B1:{v:'Gross\nProduction'},C1:{v:'Gross Collections'},N1:{v:'ComprehensiveCase Starts'},P1:{v:'Med Starts'},S1:{v:'Phase 1 Starts'},
+    A4:{v:'January'},B4:{v:100000},C4:{v:90000},N4:{v:25},P4:{v:9},S4:{v:2}, A5:{v:'February'},B5:{v:110000},C5:{v:95000},N5:{v:30}, A6:{v:'March'},B6:{v:105000},C6:{v:91000}};
+  const r=M.fromSheet(cells);
+  t('New starts from Heather\u2019s sheet = Comprehensive + Phase 1 (Med starts are her Medicaid bandings - not added twice)', r.months['01'].starts===27 && r.months['02'].starts===30);
+  t('...a month with neither column stays empty, and the two parts are never stored', r.months['03'].starts===undefined && !('_stc' in r.months['01']) && !('_stp' in r.months['01']));
+  t('...the form says what New starts counts', /Comprehensive \+ Phase 1 starts/.test(M.BY.starts.help||''));
+  t('only lines her sheets never had wait for November 2026 (new starts are back-filled)', !M.SINCE.starts && M.SINCE.act && M.SINCE.dbc && M.SINCE.oecd && M.SINCE.cmfpct &&
+    M.tracked('act',2026,11) && !M.tracked('act',2026,10) && M.tracked('starts',2026,1) && M.sinceTxt('dbc')==='November 2026');
+  t('a month before an office\u2019s first report is "before" (not reporting yet), never late; a missing month after it is still late',
+    M.status(null,2026,3,{due:5},'2026-11-30',{y:2026,m:7})==='before' && M.status(null,2026,8,{due:5},'2026-11-30',{y:2026,m:7})==='late' && M.status(null,2026,3,{due:5},'2026-11-30')==='late');
+  t('the overview counts only offices that were reporting that month', /const due_=rows\.filter\(x=>x\.s!=='before'\)/.test(H) && /before:'Not reporting yet'/.test(H));
+  t('a line not tracked yet says so instead of an empty box', /tracked from '\+esc\(M\.sinceTxt\(k\)\)/.test(H) && /The old monthly sheets didn’t have it\./.test(H));
+}
 if(bad.length) console.log(bad.map(s=>'  FAIL  '+s).join('\n'));
 console.log('\n'+ok.length+' passed, '+bad.length+' failed');
 process.exit(bad.length?1:0);

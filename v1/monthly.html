@@ -177,7 +177,7 @@
   .st{display:inline-block;font-size:11.5px;font-weight:700;border-radius:999px;padding:3px 9px;white-space:nowrap}
   .st.final{background:var(--navy);color:#fff} .st.sent{background:var(--teal-soft);color:var(--teal-600)}
   .st.late{background:var(--bad-soft);color:var(--bad)} .st.open{background:var(--blue-soft);color:var(--blue)}
-  .st.started{background:#eef1f5;color:var(--soft)} .st.none{background:#f3f4f6;color:#8a96aa}
+  .st.started{background:#eef1f5;color:var(--soft)} .st.none,.st.before{background:#f3f4f6;color:#8a96aa}
 
   .tn{display:inline-block;font-size:11.5px;font-weight:700;border-radius:999px;padding:2px 8px;white-space:nowrap}
   .tn.ok{background:#eef1f5;color:var(--soft)} .tn.good{background:var(--good-soft);color:var(--good)}
@@ -328,13 +328,13 @@
   }
   @media (prefers-reduced-motion: reduce){ *,*::before,*::after{animation-duration:.01ms !important;transition-duration:.01ms !important} }
 </style>
-<script src="user.js?v=hc288"></script>
+<script src="user.js?v=hc290"></script>
   <script src="https://cdn.jsdelivr.net/npm/@azure/msal-browser@3.30.0/lib/msal-browser.min.js"></script>
-  <script src="store.js?v=hc288"></script>
-  <script src="gate.js?v=hc288"></script>
-  <script src="prodbook.js?v=hc288"></script>
-  <script src="monthly.js?v=hc288"></script>
-  <script src="orthofi.js?v=hc288"></script>
+  <script src="store.js?v=hc290"></script>
+  <script src="gate.js?v=hc290"></script>
+  <script src="prodbook.js?v=hc290"></script>
+  <script src="monthly.js?v=hc290"></script>
+  <script src="orthofi.js?v=hc290"></script>
 </head>
 <body>
 <div class="ribbon">MOCK-UP for Heather — made-up numbers. Try it as an office manager first, then as Heather.</div>
@@ -455,6 +455,7 @@
         if(!open){ v.oecd=5+R()*12; v.appts=Math.round(600+R()*500); v.cmfa=Math.round(v.appts*(0.03+R()*0.06)); v.dbc=Math.round(14+R()*24); v.dbp=Math.round(2+R()*8);
           if(med.indexOf(o)>=0){ v.mds=Math.round(8+R()*26); v.mdd=Math.round(v.mds*(0.05+R()*0.22)); v.mda=Math.max(0,v.mds-v.mdd-Math.round(R()*3));
             v.mdb=Math.round(v.mda*(0.6+R()*0.35)); v.mdp=25000+R()*85000; v.mdc=v.mdp*(0.75+R()*0.25); } }
+        Object.keys(M.SINCE).forEach(k=>{ if(!M.tracked(k, y, m)) delete v[k]; });     // like production: Jessica's new lines start in November 2026
         const r={v:{}, src:{}, at:{}, by:{}, ofv:{}, notes:[]}, stamp=new Date(y, m, Math.min(3, 28), 6).toISOString();
         M.FIELDS.forEach(f=>{ if(v[f.k]===undefined) return; r.v[f.k]=v[f.k]; r.src[f.k]=f.from==='orthofi' ? 'orthofi' : 'typed'; r.at[f.k]=stamp; r.by[f.k]=f.from==='orthofi' ? 'OrthoFi' : 'Office manager';
           if(f.from==='orthofi') r.ofv[f.k]=v[f.k]; });
@@ -509,8 +510,13 @@
   const TONE_TXT={ok:'On target', bad:'Off target', good:'Better than target', watch:'Outside range'};
   const toneChip=(k,v)=>{ const t=M.tone(k,v,SET.goals); return t ? '<span class="tn '+t+'">'+TONE_TXT[t]+'</span>' : ''; };
   const ICON={bad:'!', watch:'△', good:'✓', info:'i'};
-  const STATUS={final:'✓ Final', sent:'Sent', late:'Late', open:'So far', started:'Started', '':'Not started'};
-  function stChip(r,y,m,plain){ const s=M.status(r,y,m,SET,NOW); let t=STATUS[s];
+  const STATUS={final:'✓ Final', sent:'Sent', late:'Late', open:'So far', started:'Started', before:'Not reporting yet', '':'Not started'};
+  /* an office's first month with a report, in the years read - months before it are "Not reporting yet", never "Late" */
+  function firstOf(o){ let b=null; Object.keys(DATA).forEach(yy=>{ const ms=((DATA[yy]||{}).o||{})[o]||{};
+    Object.keys(ms).forEach(k=>{ const r=ms[k]; if(!r || !(r.sent || r.final || Object.keys(r.v||{}).length)) return; const c={y:+yy, m:+k};
+      if(!b || c.y<b.y || (c.y===b.y && c.m<b.m)) b=c; }); }); return b; }
+  const stOf=(o,y,m)=>M.status(recOf(o,y,m),y,m,SET,NOW,firstOf(o));
+  function stChip(r,y,m,plain,o){ const s=M.status(r,y,m,SET,NOW,o ? firstOf(o) : null); let t=STATUS[s];
     if(s==='sent' && r.sent && !plain) t='Sent '+day(r.sent.at); if(s==='final' && r.final) t='✓ Final';
     return '<span class="st '+(s||'none')+'">'+t+'</span>'; }
   function delta(cur, prev, t){ if(cur==null || prev==null || !prev) return '';
@@ -585,8 +591,9 @@
   /* ---------- OVERVIEW: the whole practice's month, read in a minute ---------- */
   function overviewHTML(){
     const offs=myOffices(), y=Y, m=MO, open=isOpen(y,m), p=step(y,m,-1);
-    const rows=offs.map(o=>({o, r:recOf(o,y,m), v:valsOf(o,y,m), s:M.status(recOf(o,y,m),y,m,SET,NOW)}));
-    const fin=rows.filter(x=>x.s==='final').length, sent=rows.filter(x=>x.s==='sent').length, late=rows.filter(x=>x.s==='late'), n=rows.length;
+    const rows=offs.map(o=>({o, r:recOf(o,y,m), v:valsOf(o,y,m), s:stOf(o,y,m)}));
+    const due_=rows.filter(x=>x.s!=='before');                // an office not reporting yet that month isn't counted
+    const fin=due_.filter(x=>x.s==='final').length, sent=due_.filter(x=>x.s==='sent').length, late=due_.filter(x=>x.s==='late'), n=Math.max(1, due_.length);
     const due=M.dueDate(y,m,SET);
     let h='<div class="stack">';
     if(open) h+='<div class="openbanner"><b>'+M.MONTHS[m-1]+' so far.</b> OrthoFi’s numbers as of this morning, refreshed every night — so a slipping office shows up mid-month, not on the 5th of next month. Offices send the report from 1 '+MON[m%12]+'.</div>';
@@ -638,7 +645,7 @@
     rows.forEach(x=>{ const v=x.v||{}, cc=M.calc(v), r=x.r;
       const ser=[]; for(let i=5;i>=0;i--){ const q=step(y,m,-i); const vv=valsOf(x.o,q.y,q.m); ser.push(vv?M.calc(vv).colpct:null); }
       const rn=runAt(x.o,y,m);
-      h+='<tr class="click" data-o="'+esc(x.o)+'" onclick="MONTHLY.open(this.dataset.o)"><td>'+opill(x.o)+(rn>=2?'<span class="skmini" title="'+rn+' months in a row on every target">'+flame()+rn+'</span>':'')+'</td><td>'+stChip(r,y,m)+'</td><td>'+fmt('$',v.gp)+'</td><td>'+fmt('$',v.gc)+'</td>'+
+      h+='<tr class="click" data-o="'+esc(x.o)+'" onclick="MONTHLY.open(this.dataset.o)"><td>'+opill(x.o)+(rn>=2?'<span class="skmini" title="'+rn+' months in a row on every target">'+flame()+rn+'</span>':'')+'</td><td>'+stChip(r,y,m,false,x.o)+'</td><td>'+fmt('$',v.gp)+'</td><td>'+fmt('$',v.gc)+'</td>'+
         cell('col',cc.colpct,'%')+cell('adj',cc.adjpct,'%')+cell('ratio',cc.ratio,'x')+cell('del',cc.delpct,'%')+'<td>'+fmt('#',v.npe)+'</td><td style="width:130px">'+spark(ser, SET.goals.col, {w:120,h:26,label:'Collection % for 6 months'})+'</td></tr>'; });
     h+='<tr class="tot"><td>Whole practice</td><td></td><td>'+fmt('$',T.gp)+'</td><td>'+fmt('$',T.gc)+'</td>'+cell('col',c.colpct,'%')+cell('adj',c.adjpct,'%')+cell('ratio',c.ratio,'x')+cell('del',c.delpct,'%')+'<td>'+fmt('#',T.npe)+'</td><td></td></tr>';
     return h+'</tbody></table></div></div>';
@@ -655,7 +662,7 @@
     const talk=[]; offs.forEach(o=>{ const v=valsOf(o,y,m); if(!v) return; M.insights(v,{goals:SET.goals, prev:valsOf(o,p.y,p.m), hist:histOf(o,y,m,3)}).filter(i=>i.tone==='bad'||i.tone==='watch').forEach(i=>talk.push(Object.assign({o}, i))); });
     talk.sort(M.byWeight);
     if(talk.length){ L.push('','Worth a conversation:'); talk.slice(0,10).forEach(t=>L.push('• '+t.o+' — '+t.text)); }
-    const late=offs.filter(o=>M.status(recOf(o,y,m),y,m,SET,NOW)==='late'); if(late.length) L.push('','Still to send: '+late.join(', ')+'.');
+    const late=offs.filter(o=>stOf(o,y,m)==='late'); if(late.length) L.push('','Still to send: '+late.join(', ')+'.');
     L.push('','Details: Home-Brace → Monthly Report.');
     return L.join('\n');
   }
@@ -669,11 +676,11 @@
   function canType(o,r){ if(!at('edit') || !mine(o) || isOpen(Y,MO) || isFuture(Y,MO)) return false; if(r && r.final && !at('manage')) return false; return true; }
   function officeHTML(){
     const offs=myOffices(); if(!OFF || offs.indexOf(OFF)<0) OFF=offs.find(x=>WHO.offices!=='all' && WHO.offices.indexOf(x)>=0) || offs[0];
-    const o=OFF, y=Y, m=MO, r=recOf(o,y,m)||M.cleanMonth(null), typ=canType(o,r), fields=M.fieldsFor(o,SET), s=M.status(r,y,m,SET,NOW), due=M.dueDate(y,m,SET);
+    const o=OFF, y=Y, m=MO, r=recOf(o,y,m)||M.cleanMonth(null), typ=canType(o,r), fields=M.fieldsFor(o,SET), s=M.status(recOf(o,y,m),y,m,SET,NOW,firstOf(o)), due=M.dueDate(y,m,SET);
     let h='';
     if(offs.length>1) h+='<div class="ochips" style="margin-bottom:14px">'+offs.map(x=>'<button class="ochip '+(x===o?'on':'')+'" data-o="'+esc(x)+'" onclick="MONTHLY.office(this.dataset.o)"><i style="background:'+esc((PH.colorForOffice(x)||{}).dot||'#94a3b8')+'"></i>'+esc(x)+'</button>').join('')+'</div>';
     const auto=fields.filter(f=>f.from==='orthofi' && r.src[f.k]==='orthofi').length, toType=fields.filter(f=>!(f.from==='orthofi' && r.src[f.k]==='orthofi')).length;
-    h+='<div class="grid2"><div class="card"><div class="ohead"><div><h2>'+esc(o)+' · '+M.MONTHS[m-1]+' '+y+'</h2><div class="note" style="margin-top:4px">'+stChip(r,y,m)+' '+statusWords(r,s,due)+'</div></div>'+
+    h+='<div class="grid2"><div class="card"><div class="ohead"><div><h2>'+esc(o)+' · '+M.MONTHS[m-1]+' '+y+'</h2><div class="note" style="margin-top:4px">'+stChip(recOf(o,y,m),y,m,false,o)+' '+statusWords(r,s,due)+'</div></div>'+
        (auto ? '<div class="saver">⚡ OrthoFi filled '+auto+' of '+fields.length+' — '+(toType?toType+' to type':'nothing to type')+'</div>' : '')+'</div>';
     const rn=runAt(o,y,m), ms=rn>=3 && freshMilestone(o,y,m,rn);
     if(rn>=1) h+='<div class="skban">'+(ms?burstHTML():'')+flame(rn>=3)+'<div><b><span data-count="'+rn+'">'+rn+'</span> '+(rn===1?'month':'months')+' in a row on every target'+(M.MILESTONES.indexOf(rn)>=0?' 🎉':'')+'</b>'+
@@ -708,6 +715,7 @@
     if(s==='sent') return 'Sent by '+esc(r.sent.by)+' on '+day(r.sent.at)+'.';
     if(s==='open') return 'The month is still going — these are the numbers so far.';
     if(s==='late') return 'Was due '+due.getDate()+' '+MON[due.getMonth()]+'.';
+    if(s==='before') return 'No report this month — the office wasn’t reporting yet.';
     return 'Due '+due.getDate()+' '+MON[due.getMonth()]+'.';
   }
   /* COMMAS (21/11/2026, Cory: "These are americas can we have the commas?") - a box shows 300,800.85, not 300800.85, and
@@ -935,8 +943,17 @@
     const la=latest('act'), db=k=>tot(k);
     /* each number: big, what it is, and a REAL chart - a labelled scale, every month named, the latest written on it, a
        tap on a month for its number (Cory 24/11: a line with no scale "you can't read") */
-    const card=(n, v, sub, k, t, level)=>'<div class="hcard"><div class="hhead"><div class="k">'+n+'</div><div class="v">'+v+'</div><div class="d">'+(sub||'&nbsp;')+'</div></div>'+
-      (level ? monthLine(y, rows, k, t, {name:n}) : monthBars(y, rows, [{k, n, c:'var(--teal)'}], {t, w:520, h:170, label:n+' by month'}))+'</div>';
+    /* A line that starts later (M.SINCE - Jessica's new lines, from November 2026): no empty box that looks broken - it
+       says when it starts; in the year it starts, its total is "since November" (Cory 30/11). */
+    const card=(n, v, sub, k, t, level)=>{
+      const st=M.SINCE[k];
+      if(st && !M.tracked(k, y, 1)){
+        if(!has(k)) return '<div class="hcard"><div class="hhead"><div class="k">'+n+'</div><div class="v">—</div><div class="d">tracked from '+esc(M.sinceTxt(k))+'</div></div>'+
+          '<div class="ychart empty">'+(M.tracked(k, y, 12) ? 'Starts with the '+esc(M.sinceTxt(k))+' report.' : 'Not tracked before '+esc(M.sinceTxt(k))+'.')+' The old monthly sheets didn’t have it.</div></div>';
+        if(sub===yr) sub='since '+MON[st[1]-1]+' '+st[0]; else if(sub==='average of the months') sub='average since '+MON[st[1]-1];
+      }
+      return '<div class="hcard"><div class="hhead"><div class="k">'+n+'</div><div class="v">'+v+'</div><div class="d">'+(sub||'&nbsp;')+'</div></div>'+
+        (level ? monthLine(y, rows, k, t, {name:n}) : monthBars(y, rows, [{k, n, c:'var(--teal)'}], {t, w:520, h:170, label:n+' by month'}))+'</div>'; };
     h+='<section class="ychunk"><div class="yhead"><h2>Practice health</h2><span class="soft">reporting for now — targets later</span></div><div class="hgrid">'+
       card('Active patients', fmt('#',la&&la.v), la ? asOf(la)+(before('act',la.m) ? ' · '+(la.v-before('act',la.m).v>=0?'↑ ':'↓ ')+Math.abs(Math.round(la.v-before('act',la.m).v))+' since '+MON[before('act',la.m).m-1] : '') : '', 'act', '#', true)+
       card('New starts', fmt('#',tot('starts')), yr, 'starts', '#')+
@@ -946,6 +963,7 @@
       card('OECD', fmt('%',avg('oecd')), 'average of the months', 'oecd', '%', true)+
       card('Comfort %', fmt('%',pc(tot('cmfa'),tot('appts'))), 'comfort appts ÷ kept clinical appts', 'cmfpct', '%', true)+
       card('New patient exams', fmt('#',tot('npe')), yr+' · also tracked', 'npe', '#')+'</div>'+
+      (!M.tracked('act', y, 1) ? '<p class="ynote">Active patients, debonds, OECD and comfort % start with the '+esc(M.sinceTxt('act'))+' report. The old monthly sheets didn’t have them, so earlier months stay empty.</p>' : '')+
       months('ph', [col('act','#','Active patients',{grp:'Practice health'}), col('starts','#','New starts'), col('rip','#','RIP sold'), col('dbc','#','Comprehensive debonds'), col('dbp','#','Phase I debonds'),
              col('oecd','%','OECD'), col('cmfpct','%','Comfort %'), col('npe','#','New patient exams',{grp:'Also tracked'})], false)+'</section>';
 
@@ -1239,7 +1257,7 @@
 })();
 </script>
 <script>PH.nav('monthly');PH.dechrome();document.addEventListener('ph-signed-in',function(){PH.mount();PH.dechrome();if(PH.reloadPeople)PH.reloadPeople();if(PH.reloadAccess)PH.reloadAccess();});</script>
-<script src="tour.js?v=hc288"></script>
+<script src="tour.js?v=hc290"></script>
 <script>
 Tour.init([
   {sel:'.statusline, .openbanner', title:'Who has sent it', body:'Every office’s report for the month, in one line: final, waiting for you, or late. No chasing eight Excel files.'},

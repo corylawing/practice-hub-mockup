@@ -63,6 +63,24 @@
   .btn:hover{background:var(--teal-600)}
   .btn.ghost{background:#fff;color:var(--navy);border:1px solid var(--line)}
   .btn.ghost:hover{border-color:var(--teal);color:var(--teal-600)}
+  /* Your day per team */
+  table.ydt{border-collapse:collapse;background:#fff;width:100%;min-width:760px}
+  table.ydt th,table.ydt td{border-bottom:1px solid var(--line);padding:10px 8px;text-align:center;font-size:13px}
+  table.ydt thead th{font-size:12px;font-weight:700;color:var(--navy);background:#fafbfc;line-height:1.25}
+  table.ydt .ydi{display:block;font-size:18px;margin-bottom:3px}
+  table.ydt th.ydteam{text-align:left;position:sticky;left:0;background:#fff;z-index:1;min-width:190px}
+  table.ydt thead th.ydteam{background:#fafbfc}
+  table.ydt tr.on th.ydteam,table.ydt tr.on td{background:var(--teal-soft)}
+  table.ydt input[type=checkbox]{width:20px;height:20px;accent-color:var(--teal);cursor:pointer}
+  .ydname{background:none;border:none;padding:0;font:inherit;font-weight:700;color:var(--navy);cursor:pointer;text-align:left}
+  .ydname:hover{color:var(--teal-600,#0F827E);text-decoration:underline}
+  table.ydt th small{display:block;font-weight:500;font-size:11.5px;color:var(--soft)}
+  .ydback{background:none;border:none;color:var(--teal-600,#0F827E);font:inherit;font-size:12.5px;font-weight:600;cursor:pointer;white-space:nowrap}
+  .ydprev{margin-top:20px}
+  .ydprev-h{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap;margin:0 0 10px;font-size:15px;color:var(--navy)}
+  .ydprev-h .soft{font-size:13px;color:var(--soft)} .ydmsg{margin-left:auto;font-size:13px;font-weight:700;color:var(--teal-600,#0F827E)}
+  .ydkey{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px 18px;font-size:13px;color:var(--soft);margin-top:6px}
+  .ydkey b{color:var(--navy);margin-right:4px}
   .intro{background:var(--teal-soft);border:1px solid var(--teal-line,#c4e6e3);border-radius:12px;padding:13px 16px;font-size:14px;color:var(--teal-ink,#0c5b57);margin-bottom:18px}
   .intro b{color:var(--teal-ink,#0a4d49)}
   .tbl-scroll{overflow-x:auto;border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
@@ -272,22 +290,23 @@
   }
 
 </style>
-<script src="user.js?v=hc288"></script>
+<script src="user.js?v=hc290"></script>
   <script src="https://cdn.jsdelivr.net/npm/@azure/msal-browser@3.30.0/lib/msal-browser.min.js"></script>
-  <script src="_staff.js?v=hc288"></script>
-  <script src="store.js?v=hc288"></script>
-  <script src="gate.js?v=hc288"></script>
-  <script src="docs.js?v=hc288"></script>
-  <script src="payrules.js?v=hc288"></script>
-  <script src="workbook.js?v=hc288"></script>
-  <script src="prodbook.js?v=hc288"></script>
-  <script src="party.js?v=hc288"></script>
-  <script src="prodfx.js?v=hc288"></script>
-  <script src="prodstore.js?v=hc288"></script>
-<script src="schedrec.js?v=hc288"></script>
-<script src="proddays.js?v=hc288"></script>
-  <script src="prodadmin.js?v=hc288"></script>
-  <script src="review.js?v=hc288"></script>
+  <script src="_staff.js?v=hc290"></script>
+  <script src="store.js?v=hc290"></script>
+  <script src="gate.js?v=hc290"></script>
+  <script src="docs.js?v=hc290"></script>
+  <script src="payrules.js?v=hc290"></script>
+  <script src="workbook.js?v=hc290"></script>
+  <script src="prodbook.js?v=hc290"></script>
+  <script src="party.js?v=hc290"></script>
+  <script src="prodfx.js?v=hc290"></script>
+  <script src="prodstore.js?v=hc290"></script>
+<script src="schedrec.js?v=hc290"></script>
+<script src="proddays.js?v=hc290"></script>
+  <script src="prodadmin.js?v=hc290"></script>
+  <script src="yourday.js?v=hc290"></script>
+  <script src="review.js?v=hc290"></script>
 </head>
 <body>
 <div class="ribbon">PROTOTYPE — admin console concept for validation. Real build: people sync from Microsoft 365; access is managed here.</div>
@@ -311,6 +330,7 @@
   <div class="tabs" id="tabs">
     <button class="tab active" data-t="users" onclick="AD.tab('users')">People</button>
     <button class="tab" data-t="access" onclick="AD.tab('access')">Teams &amp; Access</button>
+    <button class="tab" data-t="day" onclick="AD.tab('day')">Your day</button>
     <button class="tab" data-t="files" onclick="AD.tab('files')">Document Sections</button>
     <button class="tab" data-t="locs" onclick="AD.tab('locs')">Locations</button>
     <button class="tab" data-t="prod" onclick="AD.tab('prod')">Production data</button>
@@ -748,7 +768,7 @@
   }
 
   function render(){ if(tab==='users')renderUsers(); else if(tab==='access')renderAccess();
-    else if(tab==='locs')renderLocs(); else if(tab==='prod')renderProd(); else if(tab==='fb')renderFb(); else if(tab==='use')renderUse(); else if(tab==='rev')renderRev(); else if(tab==='chat')renderChat(); else renderFiles(); }
+    else if(tab==='locs')renderLocs(); else if(tab==='prod')renderProd(); else if(tab==='fb')renderFb(); else if(tab==='use')renderUse(); else if(tab==='rev')renderRev(); else if(tab==='day')renderDay(); else if(tab==='chat')renderChat(); else renderFiles(); }
   /* CHAT PILOT (17/11/2026). Cory: "start with chat but its important only people in this tenant can use it, and only me
      heather, jessica can use it first until we verify its good". While chat is a pilot, the real Teams chat on the live
      site is only for the people on this list - the shared list 'ph_chat_pilot' {list:[{email,name}], upd, updBy}
@@ -803,6 +823,43 @@
     chatSave(l=>l.filter(t=>t.email!==em), x.name+' is out of the chat pilot.');
   }
   function chatRetry(){ CHATP=null; CHATP_ERR=''; renderChat(); }
+  /* YOUR DAY PER TEAM (30/11/2026, Heather: "can you customize it per tier of Leadership? Like doctors see a certain line up
+     of things and Leadership sees something else"). yourday.js draws the card on Home; here an admin ticks which boxes each
+     team sees - Admin's own team list (TEAMS), so a new team just appears with a suggested line-up. Each tick saves at once
+     (PH_STORE.update: read the shared copy, change one team, write - never another team's). Saved in ph_yourday. */
+  let YD_CFG=null, YD_PREV=null, YD_MSG='';
+  const ydList=t=>{ const k=Object.keys((YD_CFG||{}).teams||{}).find(x=>x.toLowerCase()===String(t).toLowerCase()); return k ? YD_CFG.teams[k] : null; };
+  function renderDay(){ const v=document.getElementById('view');
+    if(!window.PH_DAY){ v.innerHTML='<div class="intro">Your day could not load.</div>'; return; }
+    if(YD_CFG===null){ v.innerHTML='<div class="intro">Loading…</div>';
+      const got=c=>{ YD_CFG=PH_DAY.cleanCfg(c); if(tab==='day') renderDay(); };
+      (window.PH_STORE ? PH_STORE.get(PH_DAY.CFG_KEY) : Promise.resolve(null)).then(got, ()=>got(null)); return; }
+    const C=PH_DAY.CATALOG, teams=TEAMS.slice();
+    if(!YD_PREV || teams.indexOf(YD_PREV)<0) YD_PREV=teams.find(t=>/doctor/i.test(t)) || teams[0];
+    let h='<div class="intro">Pick what each team sees in <b>Your day</b>, the card at the top of Home. Someone in two teams sees both teams’ boxes. '+
+      'A box only shows to people who can open the app it comes from (Teams &amp; Access) — so ticking Payroll for a team without Payroll shows them nothing.</div>';
+    h+='<div class="tbl-scroll"><table class="ydt"><thead><tr><th class="ydteam">Team</th>'+C.map(c=>'<th title="'+esc(c.d)+'"><span class="ydi" aria-hidden="true">'+c.icon+'</span>'+esc(c.n)+'</th>').join('')+'<th></th></tr></thead><tbody>';
+    teams.forEach(t=>{ const set=ydList(t), list=set || PH_DAY.suggested(t);
+      h+='<tr'+(t===YD_PREV?' class="on"':'')+'><th scope="row" class="ydteam"><button type="button" class="ydname" data-t="'+esc(t)+'" onclick="AD.ydPrev(this.dataset.t)" title="See what '+esc(t)+' see">'+esc(t)+'</button>'+(set?'':'<small>suggested</small>')+'</th>'+
+        C.map(c=>'<td><input type="checkbox" aria-label="'+esc(t+': '+c.n)+'" data-t="'+esc(t)+'" data-k="'+c.k+'"'+(list.indexOf(c.k)>=0?' checked':'')+' onchange="AD.ydSet(this)"></td>').join('')+
+        '<td class="ydr">'+(set?'<button type="button" class="ydback" data-t="'+esc(t)+'" onclick="AD.ydReset(this.dataset.t)">Back to suggested</button>':'')+'</td></tr>'; });
+    h+='</tbody></table></div>';
+    h+='<div class="ydprev"><div class="ydprev-h"><span>What <b>'+esc(YD_PREV)+'</b> see</span><span class="soft">Click a team’s name to see theirs</span>'+(YD_MSG?'<span class="ydmsg">'+esc(YD_MSG)+'</span>':'')+'</div><div id="ydprev"></div></div>';
+    h+='<div class="ydkey">'+C.map(c=>'<div><b>'+c.icon+' '+esc(c.n)+'</b> '+esc(c.d)+'</div>').join('')+'</div>';
+    v.innerHTML=h;
+    PH_DAY.preview(document.getElementById('ydprev'), YD_PREV, ydList(YD_PREV) || PH_DAY.suggested(YD_PREV)); }
+  function ydSave(t, list){
+    const k=Object.keys(YD_CFG.teams).find(x=>x.toLowerCase()===t.toLowerCase()); if(k) delete YD_CFG.teams[k]; if(list) YD_CFG.teams[t]=list;
+    YD_PREV=t; YD_MSG='Saving…'; renderDay();
+    const go=window.PH_STORE ? PH_STORE.update(PH_DAY.CFG_KEY, remote=>{ const m=PH_DAY.cleanCfg(remote);
+      Object.keys(m.teams).forEach(x=>{ if(x.toLowerCase()===t.toLowerCase()) delete m.teams[x]; }); if(list) m.teams[t]=list; return m; }) : Promise.resolve({});
+    go.then(r=>{ YD_MSG=r && (r.error || r.blocked) ? 'Not saved — '+(r.why || r.error || 'try again') : 'Saved ✓'; if(tab==='day') renderDay(); },
+      ()=>{ YD_MSG='Not saved — try again'; if(tab==='day') renderDay(); }); }
+  function ydSet(box){ const t=box.dataset.t, cur=(ydList(t) || PH_DAY.suggested(t)).slice(), k=box.dataset.k;
+    const next=box.checked ? cur.concat(cur.indexOf(k)<0 ? [k] : []) : cur.filter(x=>x!==k);
+    ydSave(t, PH_DAY.CATALOG.map(c=>c.k).filter(x=>next.indexOf(x)>=0)); }
+  function ydReset(t){ ydSave(t, null); }
+  function ydPrev(t){ YD_PREV=t; YD_MSG=''; renderDay(); }
   /* MONTHLY REVIEW (26/11/2026): Jessica's monthly ask / why / built / usage / value, one screen - review.js. */
   function renderRev(){ const v=document.getElementById('view');
     if(!window.PH_REVIEW){ v.innerHTML='<div class="intro">The monthly review could not load.</div>'; return; }
@@ -2420,7 +2477,7 @@
   /* The bell's "new feedback" while Admin is already open (20/11/2026): the page doesn't reload, so follow the address. */
   window.addEventListener('hashchange', ()=>{ if(location.hash==='#feedback') tabSet('fb'); else if(location.hash==='#usage') tabSet('use'); else if(location.hash==='#review') tabSet('rev'); });
   if(location.hash==='#usage') setTimeout(()=>tabSet('use'), 0);      // the bell's "new feedback" opens here
-  window.AD={chatAdd,chatDel,chatRetry,tabNow:()=>tab,setupSecs,editSyncNow,tcSyncNow,paySyncNow,sensAdd,sensChange,sensRemove,sensClose,sensQ,sensToggle,sensClear,sensLevel,sensTyped,sensBack,sensNext,sensGo,sensSyncNow,tab:tabSet,viewAs:doViewAs,newTeam,editTeam,saveTeam:thenSync(saveTeam),delTeam:thenSync(delTeam),resetTeams,profile,whyNoAdd,
+  window.AD={ydSet,ydReset,ydPrev,chatAdd,chatDel,chatRetry,tabNow:()=>tab,setupSecs,editSyncNow,tcSyncNow,paySyncNow,sensAdd,sensChange,sensRemove,sensClose,sensQ,sensToggle,sensClear,sensLevel,sensTyped,sensBack,sensNext,sensGo,sensSyncNow,tab:tabSet,viewAs:doViewAs,newTeam,editTeam,saveTeam:thenSync(saveTeam),delTeam:thenSync(delTeam),resetTeams,profile,whyNoAdd,
     addPerson,npSet,npLoc,npTeam,saveNewPerson:thenSync(saveNewPerson),accTeam:setAccTeam,removePerson:thenSync(removePerson),restorePerson:thenSync(restorePerson),showRemoved,togTeam,togLoc,setStatus,saveUser:thenSync(saveUser),pickLevel,pickAud,setField,pickPhoto,photoChosen,clearPhoto,pickUserLevel,clearUserLevel,tog,addFile,noop,newSec,editSec,saveSec:thenSync(saveSec),delSec,delSecGo,resetSecs,setSecName,setSecIcon,setSecStruct,setSecLocMode,setSecTeamMode,togSecLoc,togSecTeam,saveFile,cd,useFile,clearFile,uploadFile,setFileTeamMode,setFileLocMode,togFileLoc,togFileTeam,renderLocs,newLoc,editLoc,saveLoc,delLoc,delLocGo,resetLocs,setLocBrand,setLocState,setLocTZ,testAlert,setCeleb,hireOpen,hireRead,hireSet,hireSave,close:closeModal};
   el('modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal();});
   document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal();});
@@ -2505,7 +2562,7 @@ function sizeWatch(){
   }).catch(()=>{});
 }
 </script>
-<script src="tour.js?v=hc288"></script>
+<script src="tour.js?v=hc290"></script>
 <script>
 Tour.init([
   {sel:'#tabs', title:'This is your control room', body:'Four tabs and you can run the whole hub: <b>People</b>, <b>Teams &amp; Access</b>, <b>Document Sections</b> and <b>Locations</b>. No developer, no consultant.', pre:()=>AD.tab('users')},

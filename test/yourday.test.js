@@ -79,4 +79,34 @@ t('only counts are kept on the device (consults, the month)', /kept\('c_'/.test(
 const home=fs.readFileSync(path.join(__dirname,'..','v1','home.html'),'utf8');
 t('Home: the card is there and the app tiles are gone (Cory: they repeat the menu)', /id="yourday"/.test(home) && !/id="tiles"/.test(home));
 
+/* PER TEAM (30/11/2026, Heather: "doctors see a certain line up of things and Leadership sees something else") */
+{ const D=ctx.PH_DAY, keys=D.CATALOG.map(c=>c.k).join();
+  t('the boxes Admin picks from, in one fixed order', keys==='where,consults,pay,prod,monthly,week');
+  t('a team not set yet gets a line-up by its name', D.suggested('Doctors').join()==='where,consults,prod,week' && D.suggested('Leadership Team').join()==='where,consults,pay,prod,monthly' &&
+    D.suggested('Office Managers').join()==='where,consults,pay,prod,monthly' && D.suggested('TCs').join()==='where,consults,pay' && D.suggested('Marketing Team').join()==='where,week');
+  const cfg={v:1, teams:{'Doctors':['prod','where'], 'Leadership Team':['monthly']}};
+  t('a team Admin set sees exactly its ticks, in the fixed order (names match without case)', Y.lineup(['doctors'], cfg, 'doctor').join()==='where,prod');
+  t('someone in two teams sees both teams\u2019 boxes', Y.lineup(['Leadership Team','Office Managers'], cfg, 'lead').join()==='where,consults,pay,prod,monthly');
+  t('a team ticked to nothing sees no card', Y.lineup(['Staff'], {teams:{Staff:[]}}, 'staff').length===0);
+  t('no teams at all: the role\u2019s line-up', Y.lineup([], cfg, 'tc').join()==='where,consults,pay');
+  t('a saved setting is cleaned: unknown boxes and junk dropped', JSON.stringify(Y.cleanCfg({teams:{'TCs':['consults','hack','where'], '':['where'], X:'no'}}))==='{"v":1,"teams":{"TCs":["where","consults"]}}');
+  const full={today:TODAY, role:'om', office:'Carlsbad', day:{open:true, closed:false, ydot:false, docs:[], s:480, e:1020, event:''}, consults:{today:4, calls:3}, consultsAt:'Carlsbad',
+    prod:{office:'Carlsbad', month:'November', pct:0.8, vpace:-100}, week:[{day:'Monday', open:true}], monthly:{kind:'mine', month:'October', office:'Carlsbad', s:'sent', dueDay:'Wed, Nov 5'}};
+  t('the card shows only the line-up\u2019s boxes', Y.boxes(Object.assign({show:['prod','monthly']}, full)).map(b=>b.k).join()==='prod,monthly');
+  t('...and a box without its numbers stays away (never a made-up zero)', Y.boxes(Object.assign({show:['pay','prod']}, full)).map(b=>b.k).join()==='prod');
+  t('a doctor\u2019s week = where they work each day', (b=>b && b.big==='2 days' && /Mon Carlsbad/.test(b.sub))(Y.boxes({today:TODAY, role:'doctor', show:['week'], week:[{day:'Monday', offices:['Carlsbad']}, {day:'Tuesday', offices:[]}, {day:'Wednesday', offices:['Hobbs']}]})[0]));
+  /* the Monthly Report box (monthly.js rules) */
+  const fsx=require('fs'); const c2={console}; c2.globalThis=c2; vm.createContext(c2); vm.runInContext(fsx.readFileSync(path.join(__dirname,'..','v1','monthly.js'),'utf8'), c2); const M=c2.PH_MONTHLY;
+  const rec={o:{Carlsbad:{'10':{v:{gp:1}, sent:{at:'2026-11-03', by:'x'}}}, Hobbs:{'10':{v:{gp:1}}}, Mansfield:{'07':{v:{gp:1}, sent:{at:'x', by:'x'}}, '10':{v:{gp:1}, final:{at:'x', by:'x'}}}, Lubbock:{}}};
+  const all=Y.monthlyBox(M, rec, M.cleanSettings(null), ['Carlsbad','Hobbs','Mansfield','Lubbock'], true, '2026-11-30');
+  t('leadership: last month\u2019s reports in, and who is still to send', all.kind==='all' && all.month==='October' && all.sent===2 && all.total===4 && all.waiting.join()==='Hobbs,Lubbock' && all.late===true);
+  const mine=Y.monthlyBox(M, rec, M.cleanSettings(null), ['Hobbs'], false, '2026-11-30');
+  t('an office manager: their own report (late once the due day is gone)', mine.kind==='mine' && mine.office==='Hobbs' && mine.s==='late');
+  t('...due before the due day', Y.monthlyBox(M, {o:{Hobbs:{'09':{v:{gp:1}}}}}, M.cleanSettings(null), ['Hobbs'], false, '2026-11-03').s==='');
+  t('the card reads the report only when the line-up has it, and the setting first', /if\(who\.can\.monthly && has\('monthly'\)\)/.test(src) && /readCfg\(\)\.then\(cfg=>/.test(src));
+  const A=fs.readFileSync(path.join(__dirname,'..','v1','admin.html'),'utf8');
+  t('Admin: a Your day tab, every team from Admin\u2019s own list, a tick saves one team only', /data-t="day"/.test(A) && /const C=PH_DAY\.CATALOG, teams=TEAMS\.slice\(\)/.test(A) &&
+    /PH_STORE\.update\(PH_DAY\.CFG_KEY, remote=>/.test(A) && /if\(list\) m\.teams\[t\]=list; return m;/.test(A));
+  t('Admin: a preview of what a team sees', /PH_DAY\.preview\(document\.getElementById\('ydprev'\)/.test(A) && /Preview: made-up numbers/.test(src));
+}
 console.log(pass+' passed, '+fail+' failed'); if(fail) process.exit(1);

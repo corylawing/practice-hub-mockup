@@ -118,7 +118,26 @@ yet, waits for "deploy"). NEXT STAMP >= hc287.
 hc288 (LIVE 30/11, Cory "you can leave off tour and feedback then deploy"): CHAT WIDER (Cory 30/11: "a lot of empty space
 you could be using on desktop"). Chat --maxw 1680 (other pages 1180), list column clamp(300px,23vw,380px), messages max
 min(78%,820px). The Tour & Feedback button tried in hc287 (bottom of the chat list) was taken back off - chat keeps NO
-Tour & Feedback. Production copy = live hc285 + only this (scratchpad prodpatch8). NEXT STAMP >= hc289.
+Tour & Feedback. Production copy = live hc285 + only this (scratchpad prodpatch8).
+30/11 (later) - Cory: "you never finished the missing data on Monthly report!!! you always need to finish"; "We have the excels
+that Heather sent"; "use her excels for the backfill as much as we can and orthofi and submissions for the future".
+ * NEW STARTS BACKFILLED ON PRODUCTION (one guarded PH_STORE.update via Cory's Safari, read back): 66 empty boxes, Jan-Oct,
+   8 offices (Mansfield Jul-Oct, both Cruces May-Oct), = Comprehensive + Phase 1 starts from her 8 sheets. "Med Starts"
+   = her Medicaid bandings month for month (Carlsbad/Clovis/Hobbs) -> NOT added (bandings are their own line). by =
+   "Heather's Excel (backfill)". 781 boxes before, 847 after - nothing else touched. Packed size checked first.
+   Active patients, debonds, OECD, comfort %: in NONE of her sheets; OrthoFi only knows today's actives -> monthly.js
+   SINCE (from Nov 2026), cards say "tracked from November 2026". Import (fromSheet) now reads the starts columns too.
+ * Past months: ALL already "sent" on production (Jan-Oct). Months before an office's first report (Mansfield Jan-Jun,
+   both Cruces Jan-Apr) said "Late" -> status 'before' = "Not reporting yet", not counted (M.status(..., first)).
+ * hc289 LIVE (Cory: "push that into production please" + "the redesign is approved lets go"): Monthly review (Admin
+   #review, review.js), Usage fix, did-work tracking (PH.did hooks, user.js did/access), the Monthly Report redesign
+   (hc266-268 charts) + the fixes above. NOT live: Your day (sandbox; Heather tries it first) - Home tiles go when it does
+   (Cory 30/11: the tiles are "totally useless as we have access to the apps in the side bar").
+ * YOUR DAY PER TEAM (sandbox hc290; Heather: "customize it per tier of Leadership"): Admin -> Your day tab, a grid of
+   Admin's own teams x 6 boxes (where, consults, pay, prod, monthly NEW, week), "suggested" until changed (by team name),
+   each tick saves one team via PH_STORE.update (ph_yourday {v:1,teams:{team:[keys]}}), preview below. Two teams = both
+   line-ups. Doctors' week = where they work each day. Monthly box: own office's last-month report or "N of M in".
+ NEXT STAMP >= hc291.
 HEATHER'S REPLY 30/11: Monthly review "much easier to read"; Monthly Report "feels a lot better"; likes Your day but wants
 it "per tier" (doctors one line-up, leadership another) - building an Admin setting; TC Tracker "fully live in January"
 (Selene told the offices - explains November's gap; Mansfield waits on its email switch); personal-email sign-in: she asked

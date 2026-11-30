@@ -59,7 +59,10 @@
     {k:'osar', n:'Old system A/R',                     t:'$', from:'pms', oldsys:true, help:'From your old practice software — added to OrthoFi’s A/R'},
     /* JESSICA'S YEAR SHEET (24/11/2026: Production/Collections, Accounts Receivable, Practice Health). New starts (typed
        until OrthoFi's way is proven, like active patients) and the two kinds of debond, typed from the practice software. */
-    {k:'starts', n:'New starts',                       t:'#', from:'orthofi', flow:true},
+    /* NEW STARTS = Comprehensive + Phase 1 starts, as Heather's sheets count case starts (their Avg. Case Fee divides by those two).
+       Her "Med Starts" column equals her Medicaid bandings month for month (checked 30/11 on all three Medicaid offices), and
+       bandings are their own line - so Medicaid starts are NOT added here (no double count). */
+    {k:'starts', n:'New starts',                       t:'#', from:'orthofi', flow:true, help:'Comprehensive + Phase 1 starts (Medicaid starts go in Medicaid bandings)'},
     {k:'dbc',  n:'Comprehensive debonds',              t:'#', from:'pms', flow:true},
     {k:'dbp',  n:'Phase I debonds',                    t:'#', from:'pms', flow:true},
     /* A/R BY AGE, patient and insurance ("can you toggle between patient and insurance"): OrthoFi only - auto: never typed,
@@ -262,7 +265,9 @@
      subtracts it. Each sheet's own way is read from its months (net vs gross +/- adjustments) and turned into Home-Brace's
      (minus = written off). A month where net production is neither is kept as typed and listed as a check. */
   const XL_MAIN={'gross production':'gp','gross collections':'gc','net production adjustments':'adj','net production':'np',
-    'accounts receivable':'ar','# of accounts receivable':'arn','# of delinquent accounts (pts. 30+)':'deln','np exam':'npe'};
+    'accounts receivable':'ar','# of accounts receivable':'arn','# of delinquent accounts (pts. 30+)':'deln','np exam':'npe',
+    /* New starts (30/11, Cory: "use her excels for the backfill as much as we can"): Comprehensive + Phase 1, added up below */
+    'comprehensivecase starts':'_stc','comprehensive case starts':'_stc','phase 1 starts':'_stp','phase i starts':'_stp'};
   const XL_MED={'# of medicaid submission':'mds','# of medicaid submissions':'mds','# of medicaid denials':'mdd','# medicaid approvals':'mda',
     'medicaid bandings':'mdb','medicaid production':'mdp','medicaid collections':'mdc','# of rip sold':'rip'};
   const norm=t=>String(t==null?'':t).replace(/\s+/g,' ').trim().toLowerCase();
@@ -279,6 +284,7 @@
     let plus=0, minus=0;
     Object.keys(rows).forEach(m=>{ const r=rows[m], v={};
       Object.keys(main).forEach(k=>{ const x=at(main[k], r); if(isNum(x)) v[k]=x; });
+      if(v._stc!==undefined || v._stp!==undefined) v.starts=(v._stc||0)+(v._stp||0); delete v._stc; delete v._stp;
       if(!Object.keys(v).length || !v.gp) return;
       if(v.adj!==undefined && v.np!==undefined && v.adj!==0){ if(Math.abs(v.np-(v.gp+v.adj))<1) plus++; else if(Math.abs(v.np-(v.gp-v.adj))<1) minus++; }
       out.months[mm(m)]=v; });
@@ -337,18 +343,29 @@
   const MILESTONES=[3,6,12,24];
   /* the month just finished (what an office reports at the start of a month) */
   function lastMonth(now){ const d=now ? new Date(now) : new Date(); const y=d.getMonth()===0 ? d.getFullYear()-1 : d.getFullYear(), m=d.getMonth()===0 ? 12 : d.getMonth(); return {y, m}; }
+  /* TRACKED FROM (30/11/2026). Jessica's new lines (24/11) were never on Heather's old monthly sheets, and the offices that
+     weren't on OrthoFi yet can't give them for past months either - so NO BACKFILL (Cory 30/11: "some of them were not on
+     orthofi right? We can't get those numbers from the excel sheets heather gave us"). They start with the November 2026
+     report; before that the page says "tracked from November 2026" instead of an empty box that looks broken. */
+  /* New starts are NOT here: Heather's sheets have them (Comprehensive + Phase 1 starts) - brought in from her Excel (30/11). */
+  const SINCE={act:[2026,11], dbc:[2026,11], dbp:[2026,11], oecd:[2026,11], appts:[2026,11], cmfa:[2026,11], cmfpct:[2026,11]};
+  function tracked(k, y, m){ const s=SINCE[k]; return !s || y>s[0] || (y===s[0] && m>=s[1]); }
+  function sinceTxt(k){ const s=SINCE[k]; return s ? MONTHS[s[1]-1]+' '+s[0] : ''; }
   /* the day a month's report is due: settings.due of the next month, end of that day */
   function dueDate(y, m, settings){ const d=(settings && settings.due) || 5; return new Date(m===12 ? y+1 : y, m===12 ? 0 : m, d, 23, 59, 59); }
   /* where a month stands for an office: 'final', 'sent', 'late' (due day gone, not sent), 'open' (still this month - the
      month so far), 'started' (some numbers), '' (nothing yet) */
-  function status(r, y, m, settings, now){
+  /* first = the office's first month with a report ({y, m}): a month before it is 'before' - the office wasn't reporting yet
+     (Mansfield from July 2026, both Cruces from May), never "Late" (30/11/2026). */
+  function status(r, y, m, settings, now, first){
     now=now ? new Date(now) : new Date();
     if(r && r.final) return 'final'; if(r && r.sent) return 'sent';
+    if(!r && first && (y<first.y || (y===first.y && m<first.m))) return 'before';
     if(y!==undefined && m!==undefined){
       if(now.getFullYear()===y && now.getMonth()+1===m) return 'open';
       if(now>dueDate(y, m, settings)) return 'late';
     }
     return r && Object.keys(r.v||{}).length ? 'started' : '';
   }
-  global.PH_MONTHLY={KEY, SET_KEY, FIELDS, BY, PARTS, CALC, DEF_GOALS, GOAL_NAMES, DEF_MEDICAID, DEF_OLDSYS, MONTHS, mm, num, money, cleanVal, cleanMonth, cleanYear, cleanSettings, fieldsFor, calc, onGoal, tone, yearRows, practiceTotals, insights, byWeight, mergeOrthofi, fromSheet, mergeImport, onTarget, streak, runStart, MILESTONES, mismatches, lastMonth, dueDate, status, putMonth};
+  global.PH_MONTHLY={KEY, SET_KEY, FIELDS, BY, PARTS, CALC, DEF_GOALS, GOAL_NAMES, DEF_MEDICAID, DEF_OLDSYS, MONTHS, mm, num, money, cleanVal, cleanMonth, cleanYear, cleanSettings, fieldsFor, calc, onGoal, tone, yearRows, practiceTotals, insights, byWeight, mergeOrthofi, fromSheet, mergeImport, onTarget, streak, runStart, MILESTONES, mismatches, lastMonth, dueDate, status, putMonth, SINCE, tracked, sinceTxt};
 })(typeof window!=='undefined' ? window : globalThis);
