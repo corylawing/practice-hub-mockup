@@ -72,7 +72,11 @@ const COUNT_FIELDS = new Set(['outstandingBalance', 'daysPastDue', 'pastDue10Day
   'pastDueOver90Day', 'pastDue120Day', 'pastDueOver120Day', 'pastDue180Day', 'pastDueOver180Day', 'pastDue365Day', 'pastDueOver365Day',
   'submissionStatus', 'submissionStatusName', 'isCollectionSuccessful', 'keptExamFlag', 'examTypeName', 'patientExamResultName',
   'patientExamTreatmentStatusName', 'miscellaneousChargeType', 'contractFeeTypeName', 'discountName',
-  'startDate', 'contractSignedOn', 'createdOn']);
+  'startDate', 'contractSignedOn', 'createdOn',
+  /* NEW STARTS (30/11/2026, Heather: comprehensive "should also include retreats and limited that are above $4500, all phase
+     2"): a treatment's fee, so re-treatments and limited cases over $4,500 can be COUNTED per treatment type. A count by a fee
+     threshold is a total, never a person. */
+  'treatmentFee']);
 const okField = f => typeof f === 'string' && COUNT_FIELDS.has(f);
 const KEEP_MS = 10 * 60e3;
 /* OrthoFi's "the answer is too big" (507, seen 20/11/2026 on insurance A/R and all treatments for 9 locations at once):

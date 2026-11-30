@@ -74,6 +74,9 @@
       {id:'disc', path:'/v1/practice-locations/discounts', params:{'created-on-start-date':b.first, 'created-on-end-date':b.last},
         count:[{name:'misc', eq:{discountName:['Courtesy added for Miscellaneous Charge.']}}]},
       {id:'trm', path:'/v1/practice-locations/treatments', params:{'contract-signed-on-start-date':b.first, 'contract-signed-on-end-date':b.last}, group:'productLine'},
+      /* NEW STARTS (30/11/2026, Heather's rule): contracts signed this month by treatment type, and how many are over $4,500 */
+      {id:'stt', path:'/v1/practice-locations/treatments', params:{'contract-signed-on-start-date':b.first, 'contract-signed-on-end-date':b.last}, group:'treatmentTypeName',
+        count:[{name:'over4500', min:{treatmentFee:4500.01}}]},
       {id:'trs', path:'/v1/practice-locations/treatments', params:{}, group:'treatmentStatusName'}
     ];
   }
@@ -102,6 +105,12 @@
   const RIP=g=>/retainer\s*insurance|\brip\b/i.test(g);
   const KEPT=g=>/^(y|yes|true|1|kept|kept exam)$/i.test(String(g).trim());                  // OrthoFi's keptExamFlag (a short flag)
   const ACTIVE=g=>/\b(in\s*treatment|active|started|in\s*progress)\b/i.test(g);              // \b: "Inactive" is not active
+  /* NEW STARTS (30/11/2026). Heather: comprehensive "should also include retreats and limited that are above $4500, all phase 2";
+     with Phase 1 that is the Monthly Report's New starts (her sheet's Comprehensive + Phase 1). OrthoFi's treatment types. */
+  const TT={comp:g=>/^\s*comprehensive\b/i.test(g), p1:g=>/\bphase\s*(1|i)\b/i.test(g), p2:g=>/\bphase\s*(2|ii)\b/i.test(g), retx:g=>/\bre-?\s*treat/i.test(g), lim:g=>/\blimited\b/i.test(g)};
+  /* one office's contracts of a type this month (cnt: only those meeting that count rule) - an office with none signed is 0 */
+  function typeCount(ans, ids, test, cnt){ if(!ans || !ans.by) return null; let v=0;
+    ids.forEach(id=>{ const L=ans.by[String(id)]; if(!L) return; Object.keys(L.groups||{}).forEach(g=>{ if(test(g)) v+=cnt ? (((L.groups[g].cnt)||{})[cnt]||0) : L.groups[g].n; }); }); return v; }
   /* answers = {planId: answer}; ids = this office's OrthoFi location ids -> {field:[{way, label, v}]} */
   /* typed = the office's own numbers for the month that OrthoFi never sees: Medicaid production (mdp) and Medicaid
      collections (mdc). Heather's gross production = OrthoFi business health production + Medicaid production, and gross
@@ -165,7 +174,11 @@
             {way:'bh.kept', label:'Business health — kept new patient exams', v:s('bh','sum','keptNewPatientExam')}],
       act: [{way:'trs.active', label:'Treatments in treatment / active', v:groupCount(A.trs, ids, ACTIVE)}, {way:'par.rows', label:'Patient accounts (all)', v:s('par','n')}],
       disc:[{way:'disc.amount', label:'Discounts given this month', v:s('disc','sum','discountAmount')}, {way:'trm.discounts', label:'Discounts on contracts signed this month', v:s('trm','sum','discounts')}],
-      rip: [{way:'trm.rip', label:'Retainer Insurance Program on contracts signed this month', v:groupCount(A.trm, ids, RIP)}]
+      rip: [{way:'trm.rip', label:'Retainer Insurance Program on contracts signed this month', v:groupCount(A.trm, ids, RIP)}],
+      starts:(()=>{ const c=t=>typeCount(A.stt, ids, TT[t]), o=t=>typeCount(A.stt, ids, TT[t], 'over4500');
+        const comp=c('comp'), p1=c('p1'), p2=c('p2'), rx=o('retx'), lm=o('lim'); if([comp, p1, p2, rx, lm].some(x=>x===null)) return [];
+        return [{way:'stt.heather', label:'Comprehensive + Phase 2 + re-treatments and limited over $4,500, + Phase 1 (Heather’s rule)', v:comp+p2+rx+lm+p1},
+                {way:'stt.simple', label:'Comprehensive + Phase 2 + Phase 1', v:comp+p2+p1}]; })()
     };
     Object.keys(W).forEach(k=>{ W[k]=W[k].filter(x=>x.v!==null && x.v!==undefined); });
     return W;
@@ -193,13 +206,17 @@
      Adjusted Production. Rebuilt from OrthoFi's lists TO THE CENT against the balance sheet itself for Lubbock, Clovis,
      Hobbs, Carlsbad, San Angelo and Mansfield, September and October (run in OrthoFi's portal), and against Heather's
      sheet for the same 12: adjustments exact; net production = adjusted production + Medicaid production (+ old system). */
-  const PROVEN={gp:'bh.production', gc:'cd.collection', adj:'bs.adj', np:'bs.np', ar:'par+iar.rep', deln:'del.d30'};
+  /* starts (30/11/2026): HEATHER'S OWN RULE (her email, via Cory) rather than proven to her sheets - the offices typed their own
+     ways (Carlsbad put every start in Comprehensive). Checked Sep + Oct: Phase 1 = her sheets in all 16 office-months; the
+     whole count = her sheets in 9 of 16 - the other 7 are offices that didn't count by her rule. From November 2026 only. */
+  const PROVEN={gp:'bh.production', gc:'cd.collection', adj:'bs.adj', np:'bs.np', ar:'par+iar.rep', deln:'del.d30', starts:'stt.heather'};
   const AUTO={gp:{way:'bh.production', check:'bh.production+mdp', lists:['bh'], label:'Gross production', plus:'+ Medicaid + old system, as typed'},
               gc:{way:'cd.collection', check:'cd.collection+mdc', lists:['cd'], label:'Gross collections', plus:'+ Medicaid + old system, as typed'},
               adj:{way:'bs.adj', check:'bs.adj', lists:['adjr','misc','disc','fee','int'], label:'Net production adjustments', plus:'— the Monthly Balance Sheet’s Adjustments Total'},
               np:{way:'bs.np', check:'bs.np+mdp', lists:['bh','adjr','misc','disc','fee','int'], label:'Net production', plus:'(the balance sheet’s Adjusted Production) + Medicaid + old system, as typed'},
               ar:{way:'par+iar.rep', check:'par+iar.rep', lists:['par','iar'], label:'Accounts receivable', plus:'+ old system, as typed'},
-              deln:{way:'del.d30', check:'del.d30', lists:['del'], label:'Delinquent accounts past 30 days', plus:'Delinquent report, everyone 30+ days past due — counted on the day it fills in', snapshot:true}};
+              deln:{way:'del.d30', check:'del.d30', lists:['del'], label:'Delinquent accounts past 30 days', plus:'Delinquent report, everyone 30+ days past due — counted on the day it fills in', snapshot:true},
+              starts:{way:'stt.heather', check:'stt.heather', lists:['stt'], label:'New starts', plus:'— comprehensive, Phase 2, re-treatments and limited over $4,500, and Phase 1 (Heather’s rule), from November 2026', since:[2026,11]}};
   /* one office's OrthoFi parts for the boxes it is ticked for -> {gp:n, ar:n} (a box OrthoFi has nothing for is left out) */
   function autoParts(answers, ids, boxes){
     const W=ways(answers, ids, {}), out={};
@@ -248,7 +265,9 @@
   }
   async function autoMonth(y, m, map, opts){
     const snap=snapshotOk(y, m, opts), all=autoOffices(map), offs={};
-    Object.keys(all).forEach(o=>{ const b=all[o].filter(k=>!AUTO[k].snapshot || snap); if(b.length) offs[o]=b; });
+    /* since: a box that starts later (New starts: November 2026) never writes an earlier month - the past keeps Heather's sheets */
+    const after=k=>!AUTO[k].since || y>AUTO[k].since[0] || (y===AUTO[k].since[0] && m>=AUTO[k].since[1]);
+    Object.keys(all).forEach(o=>{ const b=all[o].filter(k=>(!AUTO[k].snapshot || snap) && after(k)); if(b.length) offs[o]=b; });
     const names=Object.keys(offs); if(!names.length) return {byOffice:{}, errors:[]};
     const need=new Set(); names.forEach(o=>offs[o].forEach(k=>AUTO[k].lists.forEach(l=>need.add(l))));
     const locs=[...new Set(names.reduce((a,o)=>a.concat(locsOf(cleanMap(map), o)), []))];

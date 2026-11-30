@@ -153,9 +153,18 @@ that Heather sent"; "use her excels for the backfill as much as we can and ortho
    Phase 1 (OrthoFi start-counts full + phaseii + phasei). (2) Carlsbad's backfilled starts STAY as her sheet's N+S
    ("her excel sheet is what they look at today") even though Carlsbad's N already holds every start - change only if
    Heather's answer changes the rule.
+   HEATHER ANSWERED 30/11: comprehensive "should also include retreats and limited that are above $4500, all phase 2" (if
+   too complicated: comprehensive + Phase 2). DONE, hc292 LIVE: server COUNT_FIELDS + treatmentFee; orthofi.js plan 'stt'
+   (treatments by contract-signed date, by treatmentTypeName, count over4500 = treatmentFee >= 4500.01); ways.starts
+   'stt.heather' = comp + Phase 2 + retx>4500 + limited>4500 + Phase 1; PROVEN/AUTO.starts with since [2026,11] (autoMonth
+   never writes an earlier month - Jan-Oct keep her sheets, no mismatch flags). Check Sep/Oct: = her sheets 9 of 16 (the
+   rest: offices that typed their own way), Phase 1 16/16, no fee exactly $4,500. ph_orthofi auto.starts ticked for all 8
+   offices (one guarded update via Cory's Safari, read back; map + other boxes unchanged). November fills when someone who
+   can type opens the Monthly Report (or "Fill in from OrthoFi now"). An OrthoFi page opened BEFORE hc292 would drop
+   auto.starts on its Save (old cleanMap) - reload it first.
  * hc291 LIVE (Cory: "Your day put into production please, do generic settings until heather sets them"): Your day on
    Home (tiles + "Sees N sections" gone) + Admin -> Your day; teams get the suggested line-up until Heather ticks.
-   Sandbox = production (hc291). NEXT STAMP >= hc292.
+   Sandbox = production (hc291). NEXT STAMP >= hc293.
 HEATHER'S REPLY 30/11: Monthly review "much easier to read"; Monthly Report "feels a lot better"; likes Your day but wants
 it "per tier" (doctors one line-up, leadership another) - building an Admin setting; TC Tracker "fully live in January"
 (Selene told the offices - explains November's gap; Mansfield waits on its email switch); personal-email sign-in: she asked

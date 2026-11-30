@@ -194,7 +194,16 @@ const call=async (body, origin)=>{ const ctx={}; await F(ctx, {method:'POST', he
     const s=T.summarize(rows, 'treatmentCoordinatorName', [{name:'kept', any:[], min:{}, is:{}, eq:{keptExamFlag:['kept exam']}, on:null}]);
     t('per TC: the counts are kept inside each TC’s group too (a TC is staff, never a patient; no patient name comes back)', s.by['11'].groups['Tess Front'].n===2 && s.by['11'].groups['Tess Front'].cnt.kept===1 && s.by['11'].groups['Rae Desk'].cnt.kept===1 && !/Zelda/.test(JSON.stringify(s))); }
   /* 20/11/2026: proven to the dollar (Sept + Oct) - and still nothing fills itself in for an office until it is ticked */
-  t('proven: gross production = business health production, collections = collection details (successful payments), A/R = patient + insurance (report claim statuses) - nothing else', JSON.stringify(O.PROVEN)==='{"gp":"bh.production","gc":"cd.collection","adj":"bs.adj","np":"bs.np","ar":"par+iar.rep","deln":"del.d30"}');
+  t('proven: gross production = business health production, collections = collection details (successful payments), A/R = patient + insurance (report claim statuses) - nothing else', JSON.stringify(O.PROVEN)==='{"gp":"bh.production","gc":"cd.collection","adj":"bs.adj","np":"bs.np","ar":"par+iar.rep","deln":"del.d30","starts":"stt.heather"}');
+  /* NEW STARTS (30/11/2026, Heather): comprehensive + all Phase 2 + re-treatments and limited over $4,500, + Phase 1 */
+  { const G=(n,c)=>({n, sum:{}, nz:{}, cnt:c?{over4500:c}:{}});
+    const W=O.ways({stt:{rows:12, by:{'11':{n:12, sum:{}, nz:{}, cnt:{}, groups:{'Comprehensive':G(5,5), 'Phase 2':G(2,1), 'Re-Treatment':G(3,1), 'Limited':G(2,0), 'Phase 1':G(4,0)}}}}}, [11], {});
+    const h=(W.starts||[]).find(x=>x.way==='stt.heather');
+    t('New starts by Heather\u2019s rule: 5 comprehensive + 2 Phase 2 + 1 re-treatment and 0 limited over $4,500 + 4 Phase 1 = 12', h && h.v===12);
+    t('...an office with no contracts signed that month is 0, not unknown', (O.ways({stt:{rows:3, by:{'99':{n:3,sum:{},nz:{},cnt:{},groups:{'Comprehensive':G(3,3)}}}}}, [11], {}).starts||[]).find(x=>x.way==='stt.heather').v===0);
+    t('...fills itself in from November 2026 only - the past keeps Heather\u2019s sheets (and the ticks on the OrthoFi page decide which offices)',
+      O.AUTO.starts && O.AUTO.starts.since.join()==='2026,11' && O.AUTO.starts.lists.join()==='stt' && /const after=k=>!AUTO\[k\]\.since/.test(require('fs').readFileSync(require('path').join(__dirname,'..','v1','orthofi.js'),'utf8')));
+    t('...the treatments list asks for the $4,500 count by type', (O.plan(2026,11).find(q=>q.id==='stt')||{}).count[0].min.treatmentFee===4500.01); }
   { const W5=O.ways({adjr:{rows:2, by:{'11':{n:2,sum:{netAdjustment:-500.25},nz:{},cnt:{},groups:{}}}}, misc:{rows:2, by:{'11':{n:2,sum:{},nz:{},cnt:{},csum:{adhoc:{sum:{miscellaneousChargeAmount:200},nz:{}}},groups:{}}}},
       disc:{rows:1, by:{'11':{n:1,sum:{},nz:{},cnt:{},csum:{misc:{sum:{discountAmount:50},nz:{}}},groups:{}}}}, fee:{rows:3, by:{'11':{n:3,sum:{},nz:{},cnt:{},csum:{late:{sum:{feeAmount:75}},nsf:{sum:{feeAmount:25}}},groups:{}}}},
       int:{rows:9, by:{'11':{n:9,sum:{interestAccrued:10.5},nz:{},cnt:{},groups:{}}}}, bh:{rows:1, by:{'11':{n:1,sum:{production:10000},nz:{},cnt:{},groups:{}}}}}, [11], {mdp:1000});
@@ -224,6 +233,16 @@ const call=async (body, origin)=>{ const ctx={}; await F(ctx, {method:'POST', he
     t('...a past month never gets today’s delinquent count; this month does', JSON.stringify(past.byOffice)==='{}' && JSON.stringify(cur.byOffice)==='{"North":{"deln":2}}' && asked2.join()==='del');
     delete global.PH_ORTHOFI.ask; }
 
+  /* NEW STARTS (30/11/2026, Heather): re-treatments and limited cases over $4,500 count, per treatment type - by the fee */
+  { const c=T.cleanAsk({ask:'sum', path:'/v1/practice-locations/treatments', locs:[1], params:{'contract-signed-on-start-date':'2026-10-01','contract-signed-on-end-date':'2026-10-31'},
+      group:'treatmentTypeName', count:[{name:'over4500', min:{treatmentFee:4500.01}}]});
+    t('a count may use the treatment fee (Heather\u2019s $4,500 line)', c.count.length===1 && c.count[0].min.treatmentFee===4500.01);
+    const rows=[{practiceLocationId:1, patientId:'a', treatmentTypeName:'Limited', treatmentFee:4800}, {practiceLocationId:1, patientId:'b', treatmentTypeName:'Limited', treatmentFee:4500},
+      {practiceLocationId:1, patientId:'c', treatmentTypeName:'Re-Treatment', treatmentFee:5200}, {practiceLocationId:1, patientId:'d', treatmentTypeName:'Comprehensive', treatmentFee:6100}];
+    const S=T.summarize(rows, 'treatmentTypeName', c.count), G=S.by['1'].groups;
+    t('...counted per type: over $4,500 only ($4,500 itself is not above it), and no patient comes back', G.Limited.n===2 && G.Limited.cnt.over4500===1 && G['Re-Treatment'].cnt.over4500===1 &&
+      !JSON.stringify(S).includes('"a"') && !/patientId/.test(JSON.stringify(S.by)));
+    t('...a rule on a patient field is still dropped', (r=>!r.count.length || r.count[0].min.patientResponsibility===undefined)(T.cleanAsk({ask:'sum', path:'/v1/practice-locations/treatments', locs:[1], count:[{name:'x', min:{patientResponsibility:1}}]}))); }
   console.log(ok.map(s=>'  PASS  '+s).join('\n'));
   if(bad.length) console.log(bad.map(s=>'  FAIL  '+s).join('\n'));
   console.log('\n'+ok.length+' passed, '+bad.length+' failed');

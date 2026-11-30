@@ -61,8 +61,10 @@
        until OrthoFi's way is proven, like active patients) and the two kinds of debond, typed from the practice software. */
     /* NEW STARTS = Comprehensive + Phase 1 starts, as Heather's sheets count case starts (their Avg. Case Fee divides by those two).
        Her "Med Starts" column equals her Medicaid bandings month for month (checked 30/11 on all three Medicaid offices), and
-       bandings are their own line - so Medicaid starts are NOT added here (no double count). */
-    {k:'starts', n:'New starts',                       t:'#', from:'orthofi', flow:true, help:'Comprehensive + Phase 1 starts (Medicaid starts go in Medicaid bandings)'},
+       bandings are their own line - so Medicaid starts are NOT added here (no double count).
+       HEATHER'S RULE (30/11/2026): comprehensive "should also include retreats and limited that are above $4500, all phase 2" -
+       from November 2026 OrthoFi counts it that way for every office (orthofi.js AUTO.starts); the past keeps her sheets. */
+    {k:'starts', n:'New starts',                       t:'#', from:'orthofi', flow:true, help:'Comprehensive (with Phase 2, and re-treatments or limited over $4,500) + Phase 1 — filled in by OrthoFi from November 2026'},
     {k:'dbc',  n:'Comprehensive debonds',              t:'#', from:'pms', flow:true},
     {k:'dbp',  n:'Phase I debonds',                    t:'#', from:'pms', flow:true},
     /* A/R BY AGE, patient and insurance ("can you toggle between patient and insurance"): OrthoFi only - auto: never typed,
