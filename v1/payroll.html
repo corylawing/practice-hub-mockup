@@ -260,21 +260,53 @@
   .savebadge .link{color:#fff;text-decoration:underline;background:none;border:none;font:inherit;cursor:pointer;padding:0;margin-left:4px}
   .sendchip{display:inline-flex;align-items:center;gap:6px;background:var(--teal-soft,#E5F4F3);color:var(--navy);border-radius:999px;padding:3px 6px 3px 10px;font-size:13px;font-weight:600;margin:2px 4px 2px 0}
   .sendchip button{border:none;background:none;cursor:pointer;color:var(--soft);font-size:15px;line-height:1;padding:0 2px}
+  /* Who gets a Goal box and a TC/OM box (Settings, 01/12/2026): a Yes / No switch and two labelled choices, the chosen one marked */
+  .yn{display:inline-flex;align-items:center;gap:8px;background:none;border:none;font:inherit;font-size:13.5px;font-weight:700;color:var(--soft);cursor:pointer;padding:4px 2px;min-height:32px}
+  .yn .sw{width:34px;height:20px;border-radius:99px;background:#d5dce4;position:relative;transition:background .15s;flex:none}
+  .yn .sw::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:left .15s;box-shadow:0 1px 2px rgba(0,0,0,.2)}
+  .yn.on{color:var(--teal-600)} .yn.on .sw{background:var(--teal)} .yn.on .sw::after{left:16px}
+  .yn:disabled,.bxopt:disabled{cursor:default;opacity:.7}
+  .yn:focus-visible,.bxopt:focus-visible{outline:2px solid var(--teal);outline-offset:2px;border-radius:8px}
+  .bxopts{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px}
+  .bxopt{display:flex;align-items:flex-start;gap:10px;text-align:left;background:#fff;border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;font:inherit;color:var(--ink);cursor:pointer}
+  .bxopt b{display:block;font-size:14px} .bxopt .small{display:block;margin-top:2px}
+  .bxopt .dot{width:16px;height:16px;border-radius:50%;border:2px solid #b8c2cf;flex:none;margin-top:2px;position:relative}
+  .bxopt.on{border-color:var(--teal);background:var(--teal-soft)} .bxopt.on .dot{border-color:var(--teal)}
+  .bxopt.on .dot::after{content:"";position:absolute;inset:2px;border-radius:50%;background:var(--teal)}
+  .bxopt:not(.on):not(:disabled):hover{border-color:#b8c2cf}
+  .nobox{cursor:help}
+  .bxsum{margin:2px 0 14px;padding-left:18px;display:grid;gap:2px;font-size:14px}
+  table.bxt th:nth-child(1),table.bxt td:nth-child(1){width:170px} table.bxt th:nth-child(2),table.bxt td:nth-child(2){width:120px}
+  table.bxt td{vertical-align:middle} table.bxt td:nth-child(3){line-height:2.1;white-space:normal}
+  .bxlab{display:none}
+  /* a phone: one office at a time - its name and Goal switch on a line, its TC/OM people under it */
+  @media (max-width:640px){
+    table.bxt thead{display:none}
+    table.bxt, table.bxt tbody{display:block}
+    table.bxt tr{display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 12px;padding:10px 12px;border-bottom:1px solid var(--line)}
+    table.bxt tr:last-child{border-bottom:none}
+    table.bxt td{display:block;width:auto!important;padding:0;border:none!important}
+    table.bxt td:nth-child(3){grid-column:1/-1;line-height:1.9}
+    table.bxt td:nth-child(2){display:flex;align-items:center;justify-content:flex-end}
+    .bxlab{display:inline;font-size:12px;font-weight:700;color:var(--soft);margin-right:6px}
+    table.bxt td:nth-child(3) .bxlab{display:block;margin-top:4px}
+    table.bxt select{max-width:100%!important}
+  }
   @media(max-width:640px){
     .wrap{padding:16px 14px 90px}
     .dm{padding:0} .dmc{border-radius:0;min-height:100%}
     .perhead .when{font-size:17px}
   }
 </style>
-<script src="user.js?v=hc298"></script>
+<script src="user.js?v=hc299"></script>
   <script src="https://cdn.jsdelivr.net/npm/@azure/msal-browser@3.30.0/lib/msal-browser.min.js"></script>
-  <script src="store.js?v=hc298"></script>
-  <script src="gate.js?v=hc298"></script>
-  <script src="alerts.js?v=hc298"></script>
-  <script src="_staff.js?v=hc298"></script>
-  <script src="payrules.js?v=hc298"></script>
-  <script src="paystore.js?v=hc298"></script>
-  <script src="docs.js?v=hc298"></script>
+  <script src="store.js?v=hc299"></script>
+  <script src="gate.js?v=hc299"></script>
+  <script src="alerts.js?v=hc299"></script>
+  <script src="_staff.js?v=hc299"></script>
+  <script src="payrules.js?v=hc299"></script>
+  <script src="paystore.js?v=hc299"></script>
+  <script src="docs.js?v=hc299"></script>
 </head>
 <body>
 <div class="ribbon">MOCK-UP for Heather — made-up people and amounts. Try it as the Carlsbad TC first, then as Heather.</div>
@@ -461,6 +493,9 @@
     return {id:'p'+(i+1), offices:x[0], n:x[1], first:x[1].slice(0,sp), last:x[1].slice(sp+1), bonus:x[2], start:x[3]}; });
   /* One Clovis person keeps sick hours from before (grandfathered), and gets holiday HOURS instead of holiday pay. */
   PEOPLE.filter(p=>p.n==='Valeria Castillo').forEach(p=>{ p.sick=true; p.holHrs=true; });
+  /* Made-up TCs and office managers: where "Only the people I choose" (TC/OM box) starts in the mock-up. */
+  PEOPLE.forEach(p=>{ const r={'Sofia Navarro':'tc','Daniela Ortiz':'om','Gabriela Cruz':'om','Riley Chen':'tc','Casey Webb':'om','Valeria Castillo':'om','Kendall Price':'tc',
+    'Skyler Bennett':'om','Camila Rojas':'tc','Tatum Reed':'om','Lena Morales':'tc','Shea Cole':'tc','Hayden Moss':'om'}[p.n]; if(r) p.role=r; });
   /* Doctors paid by the day, not on salary: their days worked each week. Made-up names. */
   let DOCS=LIVEPAY ? [] : [{id:'d1', office:'sanangelo', n:'Dr. Thornbury'}, {id:'d2', office:'cruceslco', n:'Dr. Ashcombe'}];
 
@@ -1051,6 +1086,8 @@
   const hin=(o,p,f,v,on)=>on
     ? '<input class="in hin" type="number" min="0" step="1" inputmode="decimal" aria-label="'+esc(f)+' for '+esc(disp(p))+'" data-hf="'+f+'" data-o="'+o+'" data-p="'+p.id+'" value="'+(num(v)?esc(v):'')+'">'
     : money(num(v));
+  /* No box for them (Settings -> Who gets a Goal box and a TC/OM box): a dash that says why on hover. */
+  const noBox=f=>'<span class="nobox" title="'+esc('No '+(f==='goal' ? 'Goal' : 'TC/OM')+' box for them. Settings → Who gets a Goal box and a TC/OM box')+'">—</span>';
   /* The column headings again at the top of every office, the way her main sheet has them - and the office's own
      columns named there (Phone, DIBS, POG, Sick). Cory, 22/10: "for heathers columns there should be a i they can
      hover over to know what it means" - an "i" beside each pay column, worded from her rules and calc() above. */
@@ -1062,8 +1099,8 @@
                             : OFF[o].n+'’s '+c.n+' bonus. It comes from '+OFF[o].n+'’s sheet.';
   const combHead=(o,sp,RATE,own,ks)=>'<tr class="hd"><th class="nm">Employee</th><th class="n">Regular hrs</th><th class="n">OT Wk 1</th><th class="n">OT Wk 2</th><th class="n">PTO</th>'+
     '<th class="n">'+info('PP bonus','The pay-period bonus: a set amount per person (you set it in Settings). The office marks it Full, Partial (takes off a % or a $ amount) or None.')+'</th>'+
-    '<th class="n">'+info('Goal','The team reached its goal. You type it in - the offices don’t see it.')+'</th>'+
-    '<th class="n">'+info('TC/OM','A bonus for the TC or the office manager - not a set amount. You type it in - the offices don’t see it.')+'</th>'+
+    '<th class="n">'+info('Goal','The team reached its goal. You type it in - the offices don’t see it.'+(boxes().goalOff.length ? ' No Goal box at '+boxes().goalOff.filter(k=>OFF[k]).map(k=>OFF[k].n).join(', ')+' (Settings).' : ''))+'</th>'+
+    '<th class="n">'+info('TC/OM','A bonus for the TC or the office manager - not a set amount. You type it in - the offices don’t see it.'+(boxes().tcom ? ' Only the people you chose in Settings get a box.' : ''))+'</th>'+
     '<th class="n">'+info('Holiday','Holiday pay: '+money(RATE.holiday)+' when the pay period has a holiday, for anyone past their 90-day review ('+RATE.holidayHrs+' hours instead for anyone who gets holiday hours). Home-Brace works it out.')+'</th>'+
     '<th class="n">'+info('On call',money(RATE.onCall)+' for each weekend on call. The office counts the weekends.')+'</th>'+
     '<th class="n">'+info('ER hrs','# of ERs taken: each patient seen = 1 hour of pay. Hours, not dollars - kept out of Total.')+'</th>'+
@@ -1190,10 +1227,11 @@
       const own=ownColsG(sentKs), sp=specColsG(n,sentKs);
       h+=combHead(sentKs[0], anySp, RATE, own, sentKs);
       let sub={reg:0,ot1:0,ot2:0,total:0,reimb:0}, ri=0; const tint=offTint(o.k);
+      const bx=boxes();     // who gets an empty Goal / TC/OM box (Settings)
       combEntries(n, sentKs).forEach(en=>{ const p=en.p, r=entryCalc(n,pr,en), x=r.x, c=r.c, hk=en.parts[0].k, hx=en.parts[0].raw;
         const on=!entOff(n,hk) && !R().ro;    // Heather types Goal / TC/OM / Extra into the first office's row
         sub.reg+=c.reg; sub.ot1+=c.ot1; sub.ot2+=c.ot2; sub.total+=c.total; sub.reimb+=c.reimb;
-        const typed=f=>hin(hk,p,f,hx[f],on)+en.parts.map(q=>addLines(n,q.k,p,f)).join('')+
+        const typed=f=>(on && !(num(hx[f])>0) && !boxFor(f,p,hk,bx) ? noBox(f) : hin(hk,p,f,hx[f],on))+en.parts.map(q=>addLines(n,q.k,p,f)).join('')+
           en.parts.slice(1).filter(q=>num(q.raw[f])).map(q=>'<div class="small muted">+ '+money(num(q.raw[f]))+' '+esc(OFF[q.k].n)+'</div>').join('');
         const pill=en.parts.length>1
           ? ' <span class="pill p-go" title="'+esc('Hours added: '+en.parts.map(q=>OFF[q.k].n+' '+hrs(num(q.raw.w1)+num(q.raw.w2))+' h').join(' + '))+'">'+en.parts.length+' offices · hours added</span>'
@@ -1540,6 +1578,71 @@
         '<button class="btn sm" data-act="togadd">Enter together</button></div>' : '')+
       '<div class="small muted" style="margin-top:8px">Whatever office they’re in, someone on two offices’ sheets gets one pay-period bonus: the strictest of the offices’ marks, on their first office’s row.</div></div>';
   }
+  /* WHO GETS A GOAL BOX AND A TC/OM BOX (01/12/2026). Heather 30/11: "can I make it to where I turn the boxes off for
+     certain people. Like on this page I have a box that show up for everyone for TC/OM Bonus and really I only need it
+     for TC and OMs. Also, goal bonus shows up for the Zihua Partners employees and we will not ever be a part of that one."
+     Settings -> "Who gets a Goal box and a TC/OM box?": Goal by office (Yes / No), TC/OM by person (everyone, or only the
+     people she chooses - choosing starts from the team list: TCs and office managers). Kept in her settings.json `boxes`
+     {goalOff:[officeKey], tcom:null|[personId]}; nothing saved = every box, exactly as before. Only an EMPTY box goes: an
+     amount already typed, or added with Add to payroll, always shows (and can still be changed), so nothing in Total is
+     ever hidden. Add to payroll and the download are unchanged. */
+  let BOXES=null;                                   // live: settings.json `boxes` (null = never set: every box)
+  function cleanBoxes(x){
+    const out={goalOff:[], tcom:null}, str=v=>typeof v==='string' && v.length>0 && v.length<80;
+    if(!x || typeof x!=='object') return out;
+    if(Array.isArray(x.goalOff)) out.goalOff=[...new Set(x.goalOff.filter(str))];
+    if(Array.isArray(x.tcom)) out.tcom=[...new Set(x.tcom.filter(str))];
+    if(Array.isArray(x.tcomWas) && !out.tcom) out.tcomWas=[...new Set(x.tcomWas.filter(str))];   // her list, kept while it's "Everyone"
+    return out;
+  }
+  const boxes=()=>cleanBoxes(LIVEPAY ? BOXES : S.boxes);
+  /* An empty box for this column on this person's row (k = the row's office)? */
+  function boxFor(f, p, k, b){
+    b=b||boxes();
+    if(f==='goal') return b.goalOff.indexOf(k)<0;
+    if(f==='tcom') return !b.tcom || b.tcom.indexOf(p.id)>=0;
+    return true;
+  }
+  /* "Only the people I choose" starts from the team list: whoever sends an office's sheet, and anyone whose team or job
+     is office manager or TC. Matched by email, else by name. The mock-up's made-up people carry a made-up role. */
+  const isTCOM=t=>/office manager|treatment coord|^tcs?$/i.test(String(t||'').trim());
+  function tcomSuggest(){
+    const ppl=everyone().filter(p=>!S.removed[p.id]);
+    if(!LIVEPAY) return ppl.filter(p=>p.role==='om' || p.role==='tc').map(p=>p.id);
+    const ro=(PH.rosterView && PH.rosterView())||[], low=s=>String(s||'').trim().toLowerCase(), nm=s=>low(s).replace(/[^a-z ]/g,'').replace(/\s+/g,' ');
+    const sends=new Set([].concat(...Object.values((PH.paySenders && PH.paySenders().offices)||{})).map(low));
+    const hit=ro.filter(r=>sends.has(low(r.email)) || isTCOM(r.role) || (r.teams||[]).some(isTCOM));
+    const ems=new Set(hit.map(r=>low(r.email)).filter(Boolean)), nms=new Set(hit.map(r=>nm(r.name)).filter(Boolean));
+    return ppl.filter(p=>(p.email && ems.has(low(p.email))) || nms.has(nm((p.first||'')+' '+(p.last||'')))).map(p=>p.id);
+  }
+  function boxSave(b, done){
+    b=cleanBoxes(b);
+    if(!LIVEPAY){ S.boxes=b; save(); render(); toast(done); return; }
+    BOXES=b;
+    liveQueue('_h','settings', cur=>{ const x=cur||{v:1, bonus:{}}; x.boxes=b; return x; });
+    liveFlushAll().then(ok=>{ render(); toast(ok ? done : 'Not saved yet - Home-Brace keeps trying'); });
+  }
+  function boxCard(){
+    const b=boxes(), can=holCan(), ppl=everyone().filter(p=>!S.removed[p.id]);
+    const yn=(on,o)=>'<button type="button" class="yn'+(on?' on':'')+'" role="switch" aria-checked="'+on+'" aria-label="'+esc(o.n+': a Goal box')+'" data-act="goalbox" data-v="'+o.k+'"'+(can?'':' disabled')+'><span class="sw"></span>'+(on?'Yes':'No')+'</button>';
+    const opt=(on,act,t,s)=>'<button type="button" class="bxopt'+(on?' on':'')+'" aria-pressed="'+on+'" data-act="'+act+'"'+(can?'':' disabled')+'><span class="dot"></span><span><b>'+t+'</b><span class="small muted">'+s+'</span></span></button>';
+    const at=o=>ppl.filter(p=>p.offices[0]===o.k).sort(byLast);       // listed once, under their first office
+    const tc=o=>{ if(!b.tcom) return '<span class="muted">Everyone</span>';
+      const on=at(o).filter(p=>b.tcom.indexOf(p.id)>=0), off=at(o).filter(p=>b.tcom.indexOf(p.id)<0);
+      return (on.length ? on.map(p=>'<span class="sendchip">'+esc(disp(p))+(can?'<button data-act="tcomrm" data-v="'+p.id+'" title="Take off" aria-label="'+esc('No TC/OM box for '+disp(p))+'">×</button>':'')+'</span>').join('') : '<span class="muted">Nobody</span> ')+
+        (can && off.length ? '<select class="in" data-tcomadd="1" style="max-width:220px" aria-label="'+esc('Give someone at '+o.n+' a TC/OM box')+'"><option value="">＋ Add someone…</option>'+off.map(p=>'<option value="'+p.id+'">'+esc(disp(p))+'</option>').join('')+'</select>' : ''); };
+    const goalNo=OFFICES.filter(o=>b.goalOff.indexOf(o.k)>=0), tcN=b.tcom ? ppl.filter(p=>b.tcom.indexOf(p.id)>=0).length : 0;
+    return '<div class="card"><h2>Who gets a Goal box and a TC/OM box?</h2><p class="sub">The boxes you type in on your combined sheet. '+
+      'Anyone without one shows a dash (—). An amount already typed, or added with Add to payroll, always shows.</p>'+
+      '<ul class="bxsum"><li><b>Goal box:</b> '+(goalNo.length ? (OFFICES.length-goalNo.length)+' of '+OFFICES.length+' offices — not '+goalNo.map(o=>esc(o.n)).join(', ') : 'every office')+'</li>'+
+        '<li><b>TC/OM box:</b> '+(b.tcom ? tcN+(tcN===1?' person':' people')+' you chose' : 'everyone')+'</li></ul>'+
+      '<div class="small" style="font-weight:700;margin:4px 0 6px">TC/OM box</div><div class="bxopts">'+
+        opt(!b.tcom,'tcomall','Everyone','Every person, every office')+
+        opt(!!b.tcom,'tcomsome','Only the people I choose','Starts with the TCs and office managers on the team list')+'</div>'+
+      '<div class="tblwrap" style="margin-top:12px"><table class="t bxt"><thead><tr><th>Office</th><th>Goal box</th><th>TC/OM box</th></tr></thead><tbody>'+
+      OFFICES.map(o=>'<tr><td><b>'+esc(o.n)+'</b></td><td><span class="bxlab">Goal box</span>'+yn(b.goalOff.indexOf(o.k)<0, o)+'</td><td><span class="bxlab">TC/OM box</span>'+tc(o)+'</td></tr>').join('')+
+      '</tbody></table></div></div>';
+  }
   function togSave(gs, done){
     TOGETHER=gs;
     if(!LIVEPAY){ S.together=gs; save(); render(); toast(done); return; }
@@ -1563,6 +1666,7 @@
               .filter(r=>sendersOf(o).indexOf(String(r.email).toLowerCase())<0).map(r=>'<option value="'+esc(r.email)+'">'+esc(r.name)+((r.offices||[]).length?' · '+esc((r.offices||[]).join(', ')):'')+'</option>').join('')+'</select>'
           + '<div class="small muted">Usually the '+esc(o.by)+'.</div>'
         : 'The '+esc(o.by))+'</td><td>'+((o.own||[]).map(c=>esc(c.n)).join(', ')||'<span class="muted">—</span>')+'</td></tr>').join('')+'</tbody></table></div></div>';
+    h+=boxCard();
     h+=togCard();
     h+=newOfficeCard();
     h+=colsCard();
@@ -1747,6 +1851,7 @@
     if(t.id==='perpick'){ per=+t.value; render(); return; }
     if(t.id==='offpick'){ liveOffice=t.value; per=HOME(); render(); return; }
     if(t.dataset && t.dataset.sendadd){ liveSenders(t.dataset.sendadd, t.value, true); return; }
+    if(t.dataset && t.dataset.tcomadd){ const b=boxes(), p=who(t.value); if(!b.tcom || !p || !holCan()) return; b.tcom=b.tcom.concat([p.id]); boxSave(b, disp(p)+': a TC/OM box ✓'); return; }
     if(t.dataset && t.dataset.f && !t.dataset.d && (t.tagName==='SELECT' || t.type==='checkbox')) onField(t, true); });
   document.addEventListener('click', e=>{
     const b=e.target.closest('[data-act]'); if(!b) return;
@@ -1808,6 +1913,16 @@
       if(!co){ toast('Type its company name first - it heads its part of your combined sheet'); return; }
       b.disabled=true; addOffice(n, co, by); return;
     }
+    /* WHO GETS A GOAL BOX AND A TC/OM BOX (see boxCard) */
+    if(act==='goalbox' && holCan() && OFF[v]){
+      const b=boxes(), off=b.goalOff.indexOf(v)<0;
+      b.goalOff=off ? b.goalOff.concat([v]) : b.goalOff.filter(k=>k!==v);
+      boxSave(b, OFF[v].n+(off ? ': no Goal box ✓' : ': a Goal box again ✓')); return; }
+    if(act==='tcomall' && holCan()){ const b=boxes(); if(!b.tcom) return; b.tcomWas=b.tcom; b.tcom=null; boxSave(b, 'Everyone gets a TC/OM box again ✓'); return; }
+    if(act==='tcomsome' && holCan()){ const b=boxes(); if(b.tcom) return; const back=!!(b.tcomWas && b.tcomWas.length);
+      b.tcom=back ? b.tcomWas : tcomSuggest(); delete b.tcomWas;
+      boxSave(b, back ? 'TC/OM box: your '+b.tcom.length+' people again ✓' : b.tcom.length ? 'TC/OM box: '+b.tcom.length+' TCs and office managers from the team list. Add or take off anyone below ✓' : 'TC/OM box: nobody yet - add people below ✓'); return; }
+    if(act==='tcomrm' && holCan()){ const b=boxes(), p=who(v); if(!b.tcom) return; b.tcom=b.tcom.filter(id=>id!==v); boxSave(b, (p ? disp(p) : 'They')+': no TC/OM box ✓'); return; }
     if((act==='togadd' || act==='togoff') && TOGON() && holCan()){
       let gs=togGroups().map(g=>g.slice());
       if(act==='togoff'){ const ks=String(v||'').split(','); gs=gs.filter(g=>g.join(',')!==ks.join(',')); togSave(cleanTogether(gs)||[], ks.map(k=>OFF[k] ? OFF[k].n : k).join(' + ')+' are separate lists again ✓'); return; }
@@ -2401,6 +2516,7 @@
         S.notPaid=cleanNotPaid(st.notPaid);
         S.docRate=cleanDocRate(st.docRate);     // each doctor's day rate (DOCPAY) - her folder only
         TOGETHER=cleanTogether(st.together);     // offices entered together (null = never set: Heather's ask)
+        BOXES=cleanBoxes(st.boxes);              // who gets a Goal box and a TC/OM box (nothing saved = every box)
         if(st.rates) RATE=Object.assign({}, RATE, st.rates);
         takeCols(cols, LIVE.unread);
       } })
@@ -2450,7 +2566,7 @@
 })();
 </script>
 <script>PH.nav('payroll');PH.dechrome();document.addEventListener('ph-signed-in',function(){PH.mount();PH.dechrome();if(PH.reloadPeople)PH.reloadPeople();if(PH.reloadAccess)PH.reloadAccess();});</script>
-<script src="tour.js?v=hc298"></script>
+<script src="tour.js?v=hc299"></script>
 <script>
 Tour.init([
   ...((window.PH && PH.isLive && PH.isLive()) || (()=>{ try{ return localStorage.getItem('ph_pay_real')==='1'; }catch(_){ return false; } })() ? [] : [{sel:'#persona', title:'A mock-up', body:'Made-up people and amounts. Start as the <b>Carlsbad TC</b>, who sends Carlsbad’s sheet, then switch to <b>Heather</b>.'}]),

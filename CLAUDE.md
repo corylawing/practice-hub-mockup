@@ -193,6 +193,12 @@ that Heather sent"; "use her excels for the backfill as much as we can and ortho
    target bars with the green line, photo or initials per TC), the year (completed vs started by month + conversion under),
    tables under "Show ..."; How each number is counted at the bottom. A TC IS A PERSON: tcOf(r) = the name the TC email has on
    its other consults (role names never count) else the staff list -> "Carlsbad Treatment Coordinator" (jennifer@) = Jennifer
+   PAYROLL: WHO GETS A GOAL BOX AND A TC/OM BOX (sandbox hc299, waits for "deploy"; Heather 30/11 feedback: TC/OM box only
+   for TCs and OMs; no Goal box for Zihua Partners - "we will not ever be a part of that one"). Settings card (after Who sends):
+   answer at a glance, TC/OM = Everyone | Only the people I choose (starts from the team list: sheet senders + office manager/TC
+   by team or job; her own list is kept if she goes back to Everyone), offices down the side with Goal Yes/No + TC/OM chips;
+   stacks on a phone. Her settings.json `boxes` {goalOff, tcom, tcomWas}; nothing saved = every box (no change on deploy).
+   Only EMPTY boxes go (a dash that says why on hover); typed amounts and Add to payroll lines always show. test/payboxes.
    Peters, "Melinda Angelo Treatment Coordinator" (melinda@) = Melinda Tavarez (checked live). Shared dropdown: <option
    data-photo|data-ini> draws a photo / initials.
    WAITING ON HEATHER (30/11, Cory sent/sending): does she have Jan-Oct Active patients, comprehensive + Phase I debonds, OECD,

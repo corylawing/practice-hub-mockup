@@ -18,6 +18,7 @@ const SRC=[line(/const num=[^\n]*/), line(/const r2=[^\n]*/), line(/const cutVal
   line(/const daySet=[^\n]*/), line(/const MERGE_KEEP=[^\n]*/), line(/const csvCell=[^\n]*\n[^\n]*/),
   line(/const ADD_COLS=[^\n]*/), line(/const addColName=[^\n]*/), line(/const addInto=[^\n]*/), line(/const addsFor=[^\n]*/), line(/const homeRow=[^\n]*/),
   line(/const enteredBefore=[^\n]*/), line(/const addOffs=[^\n]*/), fn('addsOn'), fn('withAdds'), line(/const addLines=[^\n]*/), line(/const addsNote=[^\n]*/),
+  line(/let BOXES=[^\n]*/), fn('cleanBoxes'), line(/const boxes=[^\n]*/), fn('boxFor'), line(/const noBox=[^\n]*/),
   fn('calc'), fn('sections'), fn('combEntries'), fn('mergeX'), fn('oneBonus'), fn('entryCalc'), fn('specColsG'), fn('combined'), fn('histList'), fn('csv')].join('\n');
 
 const OFFICES=[{k:'carlsbad', n:'Carlsbad', co:'Example Co A'}, {k:'hobbs', n:'Hobbs', co:'Example Co B'}, {k:'zihua', n:'Zihua', co:'Example Co Z', self:true, by:'Heather'}];
@@ -38,7 +39,7 @@ function page(list, ENT, oldPage){
     const get=(n,k)=>SH[k]||{status:'none', rows:{}, docs:{}}, rowPeople=(n,k)=>Object.keys((SH[k]||{rows:{}}).rows).map(id=>PEOPLE[id]);
     const adds=()=>list, nOfP=k=>k, entOff=(n,k)=>ENT[k]||null, enteredOf=()=>null;
     const bonusOf=p=>p.bonus, rt=()=>PR.RATES, eligible=(p,d)=>PR.eligible(p.start,d), specUsd=()=>0, TOGON=()=>true, togGroups=()=>[];
-    const LIVEPAY=false, LIVE={}, RECENT=0, CUR=25, NEXT=26, FIRST_N=25, NOW='2026-12-01';
+    const S={}, LIVEPAY=false, LIVE={}, RECENT=0, CUR=25, NEXT=26, FIRST_N=25, NOW='2026-12-01';
     const lab=n=>'#'+n, esc=s=>String(s), span=()=>'span', fmt=()=>'date', hrs=n=>String(n), money=n=>'<<'+n+'>>', disp=p=>p.n, poss=n=>n+'’s', byLast=(a,b)=>a.n<b.n?-1:1;
     const R=()=>({ro:false}), offTint=()=>'', entTick=()=>'', whoSends=()=>'Someone', combHead=()=>'<tr class="hd"></tr>', hin=(k,p,f,v)=>'<i>'+(v||'')+'</i>';
     const otCell=()=>'', ownColsG=()=>[], ownUsd=()=>0, ownEach=()=>false, specCols=()=>[], specShow=()=>'', SPBON=()=>false, spbHas=()=>false;

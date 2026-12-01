@@ -56,7 +56,7 @@ t('the combined sheet: one section per group, A-Z, a person at both = one row ("
   /' offices · hours added<\/span>'/.test(fn('combined')) && /'<div class="small muted">on '\+esc\(poss\(OFF\[r\.ob\.home\]\.n\)\)\+' row<\/div>'/.test(fn('combined')));
 t('…each office keeps its own "Entered in payroll" tick and its own "Not sent yet"', /os\.map\(q=>\{ const t=entTick\(n,q\.k\);/.test(fn('combined')) && /lead=many \? '<b>'\+esc\(q\.n\)\+':<\/b> ' : ''/.test(fn('combined')));
 t('…Heather’s Goal / TC/OM / Extra go into the first office’s row; anything typed on the other shows under it and counts',
-  /const typed=f=>hin\(hk,p,f,hx\[f\],on\)/.test(fn('combined')) && /en\.parts\.slice\(1\)\.filter\(q=>num\(q\.raw\[f\]\)\)/.test(fn('combined')));
+  /const typed=f=>\(on && !\(num\(hx\[f\]\)>0\) && !boxFor\(f,p,hk,bx\) \? noBox\(f\) : hin\(hk,p,f,hx\[f\],on\)\)/.test(fn('combined')) && /en\.parts\.slice\(1\)\.filter\(q=>num\(q\.raw\[f\]\)\)/.test(fn('combined')));
 t('the download: one block per group, "entered together", "[Hours added: ...]" and "[PP bonus on ...’s row]" in Notes',
   /' - entered together\)'/.test(fn('csv')) && /'\[Hours added: '/.test(fn('csv')) && /'\[PP bonus on '\+poss\(OFF\[r\.ob\.home\]\.n\)\+' row\]'/.test(fn('csv')));
 t('Settings → Entered together: only whoever manages payroll; two different offices; Separate undoes it',
