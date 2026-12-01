@@ -170,13 +170,13 @@
   }
 
 </style>
-<script src="user.js?v=hc301"></script>
+<script src="user.js?v=hc302"></script>
   <script src="https://cdn.jsdelivr.net/npm/@azure/msal-browser@3.30.0/lib/msal-browser.min.js"></script>
-  <script src="store.js?v=hc301"></script>
-  <script src="gate.js?v=hc301"></script>
-  <script src="party.js?v=hc301"></script>
-  <script src="tasks.js?v=hc301"></script>
-  <script src="yourday.js?v=hc301"></script>
+  <script src="store.js?v=hc302"></script>
+  <script src="gate.js?v=hc302"></script>
+  <script src="party.js?v=hc302"></script>
+  <script src="tasks.js?v=hc302"></script>
+  <script src="yourday.js?v=hc302"></script>
 </head>
 <body>
 <div class="ribbon">PROTOTYPE — this is the logged-in home. Use “Viewing as” to see how the app changes for each role.</div>
@@ -205,7 +205,6 @@
 
   <div class="updates" id="updates"></div>
 
-  <div class="note"><b>How this works:</b> each person logs in and sees only the <b>sections</b> their role &amp; team allow — and within a section, only the <b>folders</b> meant for them (their office, their brand). What they can <i>do</i> is set per section: view, add files, edit, or manage. Admins set all of this in the Admin console.<br><br><b>Two-way with your Microsoft drive:</b> documents live on <b>SharePoint/OneDrive</b> and the hub links to them. Change a file on the drive → it shows here (and editors get notified). Update data or a doc from inside the hub → it writes back to the same file on the drive. One source of truth, never a second copy to keep in sync.</div>
 </div>
 
 <script>
@@ -499,7 +498,7 @@
 })();
 </script>
 <script>PH.nav('home');PH.dechrome();document.addEventListener('ph-signed-in',function(){PH.mount();PH.dechrome();if(PH.reloadPeople)PH.reloadPeople();if(PH.reloadAccess)PH.reloadAccess();if(PH.loadActivity)PH.loadActivity().then(function(){return PH.loadSeen?PH.loadSeen():null;}).then(function(){if(window.HOME&&HOME.refreshUpdates)HOME.refreshUpdates();if(PH.refreshBell)PH.refreshBell();});});</script>
-<script src="tour.js?v=hc301"></script>
+<script src="tour.js?v=hc302"></script>
 <script>
 Tour.init([
   {sel:'.ph-av', title:'This is you', body:'Your name and photo, top right. Tap it any time for <b>My profile</b> \u2014 your photo, preferred name, phone and \u201cAbout me\u201d. Those follow you between devices.'},

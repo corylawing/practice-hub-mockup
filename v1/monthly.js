@@ -353,8 +353,11 @@
   const SINCE={act:[2026,11], dbc:[2026,11], dbp:[2026,11], oecd:[2026,11], appts:[2026,11], cmfa:[2026,11], cmfpct:[2026,11]};
   function tracked(k, y, m){ const s=SINCE[k]; return !s || y>s[0] || (y===s[0] && m>=s[1]); }
   function sinceTxt(k){ const s=SINCE[k]; return s ? MONTHS[s[1]-1]+' '+s[0] : ''; }
-  /* the day a month's report is due: settings.due of the next month, end of that day */
-  function dueDate(y, m, settings){ const d=(settings && settings.due) || 5; return new Date(m===12 ? y+1 : y, m===12 ? 0 : m, d, 23, 59, 59); }
+  /* the day a month's report is due: settings.due of the next month, end of that day - a business day, Mon-Fri (Cory
+     01/12/2026: "monthly reports can't be due on a Saturday. Its business days which are Mon-Fri"): a Saturday or Sunday
+     moves to the Monday after (December 2026: the 5th is a Saturday -> due Monday the 7th). */
+  function dueDate(y, m, settings){ const d=(settings && settings.due) || 5, t=new Date(m===12 ? y+1 : y, m===12 ? 0 : m, d, 23, 59, 59);
+    const wd=t.getDay(); if(wd===6) t.setDate(t.getDate()+2); else if(wd===0) t.setDate(t.getDate()+1); return t; }
   /* where a month stands for an office: 'final', 'sent', 'late' (due day gone, not sent), 'open' (still this month - the
      month so far), 'started' (some numbers), '' (nothing yet) */
   /* first = the office's first month with a report ({y, m}): a month before it is 'before' - the office wasn't reporting yet

@@ -211,6 +211,10 @@ that Heather sent"; "use her excels for the backfill as much as we can and ortho
    it to Reimburse (never Total); Heather's combined sheet shows "incl. $38.50 · what" under Reimburse; review group
    "Reimbursements"; download Reimburse + "[Reimbursed $..: what]" in Notes; two offices merge (amounts added, what-for
    with office names); rules box line. test/payrmb.
+   ALSO IN hc302 (sandbox, waits for "deploy"): Home's old "How this works / Two-way with your Microsoft drive" box removed
+   (Cory 01/12: "I think this can go away right?"). MONTHLY DUE ON A BUSINESS DAY (Cory 01/12: "can't be due on a Saturday.
+   Its business days which are Mon-Fri"): monthly.js dueDate() moves a Saturday/Sunday to the Monday after (Nov 2026 report:
+   Sat 5 Dec -> Mon 7 Dec); Settings says so; Your day's sample follows the same rule.
    WAITING ON HEATHER (30/11, Cory sent/sending): does she have Jan-Oct Active patients, comprehensive + Phase I debonds, OECD,
    kept clinical + comfort appointments for any office? If a spreadsheet comes: import like her monitor reports (empty boxes
    only, dry run -> one save -> read back). If not: office managers look them up in Ortho2 (past months are still editable).

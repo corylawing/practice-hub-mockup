@@ -202,6 +202,13 @@ t('Medicaid box asks for numbers only, never a patient', /Numbers only — never
 t('the summary for leadership is copied for Teams or email', /async function copy\(\)/.test(P) && /navigator\.clipboard\.writeText/.test(P));
 t('no real figures in the files (the sandbox makes its own)', !/\b(483|1206|1181)\b/.test(P) && !/\b(483|1206|1181)\b/.test(read('monthly.js')));
 
+/* due on a business day (Cory 01/12/2026: "monthly reports can't be due on a Saturday. Its business days which are Mon-Fri") */
+{ const dd=(y,m,due)=>{ const t=M.dueDate(y,m,{due}); return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0')+' '+t.getDay(); };
+  t('November 2026: the 5th of December is a Saturday -> due Monday 7 December', dd(2026,11,5)==='2026-12-07 1');
+  t('a Sunday moves to the Monday too (the 6th of December 2026)', dd(2026,11,6)==='2026-12-07 1');
+  t('a weekday stays where it is (January 2027: Friday 5 February; December 2026: Tuesday 5 January)', dd(2027,1,5)==='2027-02-05 5' && dd(2026,12,5)==='2027-01-05 2');
+  t('…and "late" only after that Monday is over', M.status(null,2026,11,{due:5},new Date(2026,11,6,12),null)!=='late' && M.status(null,2026,11,{due:5},new Date(2026,11,7,20),null)!=='late' &&
+    M.status(null,2026,11,{due:5},new Date(2026,11,8,9),null)==='late'); }
 console.log(ok.map(s=>'  PASS  '+s).join('\n'));
 
 /* OFFICE MANAGERS (30/11/2026, Cory: "extremely good ux ... easy to use for the OMs") */

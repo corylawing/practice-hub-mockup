@@ -253,8 +253,11 @@
     if(role==='om') D.pay={kind:'mine', n:25, office, sent:false, dueDay:'Tuesday', late:false, dueSoon:false};
     if(role==='lead') D.pay={kind:'all', n:25, entered:false, sent:6, total:8, waiting:offices.slice(2,4), dueDay:'Tuesday', late:false};
     if(role==='doctor'){ const days=['Monday','Tuesday','Wednesday','Thursday','Friday']; D.week=days.map((d,i)=>({day:d, offices:i===4 ? [] : [offices[i%Math.max(1,offices.length)]]})); }
-    if(role==='om' || role==='tc' || role==='doctor') D.monthly={kind:'mine', month:MON[(+today.slice(5,7)+10)%12], office:office||offices[0], s:'due', dueDay:'Fri, '+MON[+today.slice(5,7)%12].slice(0,3)+' 5'};
-    if(role==='lead') D.monthly={kind:'all', month:MON[(+today.slice(5,7)+10)%12], sent:5, total:offices.length, waiting:offices.slice(-3), dueDay:'Fri, '+MON[+today.slice(5,7)%12].slice(0,3)+' 5', late:false};
+    /* last month's report, due this month on the 5th - the Monday after when that's a weekend (the Monthly Report's own rule) */
+    const sd=(()=>{ const t=new Date(+today.slice(0,4), +today.slice(5,7)-1, 5, 12), wd=t.getDay(); if(wd===6) t.setDate(7); else if(wd===0) t.setDate(6);
+      return DOW[t.getDay()].slice(0,3)+', '+MON[t.getMonth()].slice(0,3)+' '+t.getDate(); })();
+    if(role==='om' || role==='tc' || role==='doctor') D.monthly={kind:'mine', month:MON[(+today.slice(5,7)+10)%12], office:office||offices[0], s:'due', dueDay:sd};
+    if(role==='lead') D.monthly={kind:'all', month:MON[(+today.slice(5,7)+10)%12], sent:5, total:offices.length, waiting:offices.slice(-3), dueDay:sd, late:false};
     if(role==='staff' || role==='om' || role==='tc') D.week=D.week || ['Monday','Tuesday','Wednesday','Thursday','Friday'].map((d,i)=>({day:d, open:i%2===0}));
     if(['doctor','om','lead'].indexOf(role)>=0){ const pct=role==='lead' ? 0.84 : 0.78+rnd()*0.2; D.prod={office:role==='lead' ? '' : (office||offices[0]), month:MON[+today.slice(5,7)-1], pct, vpace:role==='lead' ? -53680 : (pct>0.9 ? 1200 : -8400)}; }
     return D;
