@@ -71,7 +71,7 @@
       /* RIP SOLD (01/12/2026): the "Retainer Insurance Program" additional cost added that month - by its name among the
          practice's price-list items, or by exact name (a count only) */
       {id:'ripc', path:'/v1/practice-locations/miscellaneous-charges', params:{'created-on-start-date':b.first, 'created-on-end-date':b.last}, group:'miscellaneousChargeDescription',
-        count:[{name:'rip', eq:{miscellaneousChargeDescription:['Retainer Insurance Program', 'Retainer Insurance', 'RIP', 'Retainer Insurance Program (RIP)']}}]},
+        count:[{name:'rip', eq:{miscellaneousChargeDescription:['Retainer Insurance Program', 'Retainer Insurance', 'Retainer Insurance Program (RIP)']}}]},
       {id:'fee', path:'/v1/practice-locations/fees', params:{'created-on-start-date':b.first, 'created-on-end-date':b.last},
         count:[{name:'late', eq:{contractFeeTypeName:['Late Fee']}}, {name:'nsf', eq:{contractFeeTypeName:['NSF Fee']}}]},
       {id:'int', path:'/v1/practice-locations/interest', params:{'accrual-start-date':b.first, 'accrual-end-date':b.last}},
@@ -107,6 +107,7 @@
     return seen ? v : null;
   }
   const RIP=g=>/retainer\s*insurance|\brip\b/i.test(g);
+  const RIP_SOLD=g=>/retainer\s*insurance/i.test(g) && !/co-?pay/i.test(g);
   const KEPT=g=>/^(y|yes|true|1|kept|kept exam)$/i.test(String(g).trim());                  // OrthoFi's keptExamFlag (a short flag)
   const ACTIVE=g=>/\b(in\s*treatment|active|started|in\s*progress)\b/i.test(g);              // \b: "Inactive" is not active
   /* NEW STARTS (30/11/2026). Heather: comprehensive "should also include retreats and limited that are above $4500, all phase 2";
@@ -179,7 +180,9 @@
             {way:'bh.kept', label:'Business health — kept new patient exams', v:s('bh','sum','keptNewPatientExam')}],
       act: [{way:'trs.active', label:'Treatments in treatment / active', v:groupCount(A.trs, ids, ACTIVE)}, {way:'par.rows', label:'Patient accounts (all)', v:s('par','n')}],
       disc:[{way:'disc.amount', label:'Discounts given this month', v:s('disc','sum','discountAmount')}, {way:'trm.discounts', label:'Discounts on contracts signed this month', v:s('trm','sum','discounts')}],
-      rip: [{way:'misc.rip', label:'“Retainer Insurance Program” additional costs added this month', v:(()=>{ const g=groupCount(A.ripc, ids, RIP), c=z('ripc','cnt','rip'); return g===null && c===null ? null : Math.max(g||0, c||0); })()},
+      /* sold = the "Retainer Insurance Program" item itself - never "RIP copay" (charged when a patient USES it; live check
+         01/12/2026: Clovis 10 sold + 2 copays, Hobbs 12 + 5) */
+      rip: [{way:'misc.rip', label:'“Retainer Insurance Program” additional costs added this month (not RIP copays)', v:(()=>{ const g=groupCount(A.ripc, ids, RIP_SOLD), c=z('ripc','cnt','rip'); return g===null && c===null ? null : Math.max(g||0, c||0); })()},
             {way:'trm.rip', label:'Retainer Insurance Program on contracts signed this month', v:groupCount(A.trm, ids, RIP)}],
       /* A/R BY AGE (30/11/2026, Cory "yes"): OrthoFi's own age fields. Patient - named by each bucket's top: pastDue10Day = 1-10
          days, pastDue30Day = 11-30, pastDue60Day = 31-60, pastDue90Day = 61-90, pastDueOver90Day = 91+ (= pastDue120Day +

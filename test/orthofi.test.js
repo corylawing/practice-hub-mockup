@@ -276,6 +276,8 @@ t('Total discounts (Cory 01/12: "is on the starts report") = discounts on the co
   const W=O.ways({ripc:{rows:3, by:{'1':{n:3, sum:{}, nz:{}, cnt:{rip:2}, groups:{'Retainer Insurance Program':{n:2}, '(not a price-list item)':{n:1}}}}}}, [1], {});
   t('RIP sold = those charges added that month (2), from November 2026; a switch on the OrthoFi page like the others',
     W.rip[0].way==='misc.rip' && W.rip[0].v===2 && O.AUTO.rip.way==='misc.rip' && JSON.stringify(O.AUTO.rip.since)==='[2026,11]' && O.plan(2026,11).some(q=>q.id==='ripc' && q.group==='miscellaneousChargeDescription')); }
+{ const W=O.ways({ripc:{rows:5, by:{'1':{n:5, sum:{}, nz:{}, cnt:{rip:3}, groups:{'Retainer Insurance Program':{n:3}, 'RIP copay':{n:1}, 'RIP Copay':{n:1}}}}}}, [1], {});
+  t('RIP sold never counts a "RIP copay" (charged when a patient uses it)', W.rip[0].v===3); }
 console.log(ok.map(s=>'  PASS  '+s).join('\n'));
   if(bad.length) console.log(bad.map(s=>'  FAIL  '+s).join('\n'));
   console.log('\n'+ok.length+' passed, '+bad.length+' failed');
