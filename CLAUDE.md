@@ -335,7 +335,7 @@ that Heather sent"; "use her excels for the backfill as much as we can and ortho
    between ‹ › is a button (.lab) on every Monthly tab -> modal: year row ‹ 2026 › + 4x3 month grid (.pmgrid/.pm, .on =
    shown, .now = this month, future disabled) + Last month / Cancel; Results-Quarter = Q1-Q4 (Jan – Mar ...), Results-Year
    = the last 4 years. Esc / × / outside close; unsaved typed numbers ask first (confirmLeave) like ‹ ›.
-   hc320 (sandbox, waits for "deploy"): DEVELOPMENT OBJECTIVES (Cory 01/12: "Heather should be able to assign Development
+   hc320+hc321 (LIVE 01/12/2026, prodpatch34): DEVELOPMENT OBJECTIVES (Cory 01/12: "Heather should be able to assign Development
    Objectives, which when assigned the user has it on their home and can say what have they done ... Heather can add
    items (mini objectives within the objectives). Then people can see these things (like doctors ...)"; his picks: who
    sees = person + giver + anyone allowed; person ticks, giver can undo and marks Achieved). v1/objectives.js (rules,
@@ -349,7 +349,7 @@ that Heather sent"; "use her excels for the backfill as much as we can and ortho
    hears ticks + what they did; person hears new one (+alert), new mini objectives, notes, achieved. #objectives /
    #obj-<id>. home.html "🎯 Your development objectives": progress, next 2 to tick, "What did you do?" box. Sandbox
    personas + Dr. Ellis (See all); O.demo 3 made-up objectives (ph_obj_demo).
-   hc321 (sandbox): THE PERSON ADDS THEIR OWN STEPS (Cory: "Can the person who gets the objectives add what they have done
+   hc321 (LIVE, prodpatch34): THE PERSON ADDS THEIR OWN STEPS (Cory: "Can the person who gets the objectives add what they have done
    ... Mini objectives are good, but also for other person to add right"). O.canAddItem = person or giver/Everything;
    O.canDropItem = giver any unticked, person only their own unticked. The person's box says "Add your own step"; their
    steps show "· added by you / by Maya"; the giver hears "Maya added a step to ...". (What they did = the existing box.) Microsoft itself not changed (Cory asked if it
