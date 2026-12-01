@@ -217,7 +217,7 @@
         }).then(function(){
           unread.sort();
           if(unread.length && (!partial || unread.length === mine.length))
-            throw fail(422, 'Part of Payroll (' + sub + ': ' + unread.join(', ') + ') could not be read, so nothing is shown rather than half of it.');
+            throw fail(422, 'Part of Payroll (' + (sub === PRIVATE ? 'the payroll manager’s folder' : sub) + ': ' + unread.join(', ') + ') could not be read, so nothing is shown rather than half of it.');
           return mark(out, unread);
         });
       });

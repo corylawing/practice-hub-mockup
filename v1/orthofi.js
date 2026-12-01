@@ -197,7 +197,7 @@
           ia_tot:one(it), ia_cur:one(it===null||i31===null||i61===null||i91===null ? null : r2(it-i31-i61-i91)), ia_31:one(i31), ia_61:one(i61), ia_91:one(i91)}; })(),
       starts:(()=>{ const c=t=>typeCount(A.stt, ids, TT[t]), o=t=>typeCount(A.stt, ids, TT[t], 'over4500');
         const comp=c('comp'), p1=c('p1'), p2=c('p2'), rx=o('retx'), lm=o('lim'); if([comp, p1, p2, rx, lm].some(x=>x===null)) return [];
-        return [{way:'stt.heather', label:'Comprehensive + Phase 2 + re-treatments and limited over $4,500, + Phase 1 (Heather’s rule)', v:comp+p2+rx+lm+p1},
+        return [{way:'stt.heather', label:'Comprehensive + Phase 2 + re-treatments and limited over $4,500, + Phase 1 (the monitor reports’ rule)', v:comp+p2+rx+lm+p1},
                 {way:'stt.simple', label:'Comprehensive + Phase 2 + Phase 1', v:comp+p2+p1}]; })()
     };
     Object.keys(W).forEach(k=>{ W[k]=W[k].filter(x=>x.v!==null && x.v!==undefined); });
@@ -249,7 +249,7 @@
               rip:{way:'misc.rip', check:'misc.rip', lists:['ripc'], label:'RIP sold', plus:'— OrthoFi’s “Retainer Insurance Program” additional costs added that month', since:[2026,11]},
               deln:{way:'del.d30', check:'del.d30', lists:['del'], label:'Delinquent accounts past 30 days', plus:'Delinquent report, everyone 30+ days past due — counted on the day it fills in', snapshot:true},
               arage:{way:'age', check:'age', lists:['par','iar'], label:'A/R by age (patient and insurance)', plus:'— OrthoFi’s own age buckets; they add up to the A/R total', fields:['pa_tot','pa_cur','pa_31','pa_61','pa_91','ia_tot','ia_cur','ia_31','ia_61','ia_91']},
-              starts:{way:'stt.heather', check:'stt.heather', lists:['stt'], label:'New starts', plus:'— comprehensive, Phase 2, re-treatments and limited over $4,500, and Phase 1 (Heather’s rule), from November 2026', since:[2026,11]}};
+              starts:{way:'stt.heather', check:'stt.heather', lists:['stt'], label:'New starts', plus:'— comprehensive, Phase 2, re-treatments and limited over $4,500, and Phase 1 (the monitor reports’ rule), from November 2026', since:[2026,11]}};
   /* one office's OrthoFi parts for the boxes it is ticked for -> {gp:n, ar:n} (a box OrthoFi has nothing for is left out) */
   function autoParts(answers, ids, boxes){
     const W=ways(answers, ids, {}), out={};

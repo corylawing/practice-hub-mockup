@@ -385,9 +385,21 @@ that Heather sent"; "use her excels for the backfill as much as we can and ortho
    localStorage ph_pay_mynotes_<persona>. test/paynotes (5).
    NO PERSON'S NAME ON BUTTONS/MESSAGES (Cory 01/12: "It shouldn't always be send to heather what if the COO ever changes
    then we need to change each button etc. thats not scalable"): Monthly now says "Send for checking", "waiting to be
-   checked", "whoever runs the report", "the admins are told". Other pages still name her on screen (payroll ~39 strings,
-   prodadmin 18, review 9, user.js 8, production 7, orthofi 11) - a sweep is offered, not done. Microsoft itself not changed (Cory asked if it
+   checked", "whoever runs the report", "the admins are told". Microsoft itself not changed (Cory asked if it
    could be: needs User.ReadWrite.All granted AND the person saving to hold an Entra admin role - asked, not built).
+   THE SWEEP, sandbox hc324 (02/12/2026, waits for "deploy"): every other page says a ROLE now. Payroll: "Send the sheet" /
+   "Send the changes" / "Sent ✓", "Payroll rules, in short", "the payroll manager" / "whoever manages payroll" (OK for
+   overtime, sets bonuses, sees it once sent); the reminder alert is "Reminder from <signed-in person>"; live "entered by"
+   falls back to '' (was 'Heather') and the lock message to "The payroll manager"; payrules Zihua by:'whoever manages
+   payroll'. Production (prodadmin.js, production.html, guide-production): "the production Excel" (was "Heather's Excel" /
+   "her Excel" / "her save of" -> "saved <date> by <who>"). Monthly review: payroll/monthly "Used for", value calculator
+   "Admins set the numbers", tasks "admins decide who can give tasks". OrthoFi page: "the monitor reports" / column
+   "Monitor report"; orthofi.js "(the monitor reports' rule)". TC tour "Admins, executives and leadership", insights
+   "(to be set with leadership)", connect.html "the production workbook". KEPT ON PURPOSE: sandbox mock-up personas and
+   ribbons, made-up sample records (by:'Heather', user.js DRIVE, marketing owner), code comments, review.js WORK past facts
+   (who asked, what she did before), "the bug Heather found/reported" (connect/workbook.js), AND the payroll OneDrive folder
+   literally named "Heather" (paystore.js PRIVATE / docs.js PAY_PRIVATE - renaming it moves live files; only an unreadable-
+   folder error now says "the payroll manager's folder"). test/noname.test.js (8) guards it. NEW TEXT = A ROLE, NEVER A NAME.
    WAITING ON HEATHER (30/11, Cory sent/sending): does she have Jan-Oct Active patients, comprehensive + Phase I debonds, OECD,
    kept clinical + comfort appointments for any office? If a spreadsheet comes: import like her monitor reports (empty boxes
    only, dry run -> one save -> read back). If not: office managers look them up in Ortho2 (past months are still editable).

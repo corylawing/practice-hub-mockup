@@ -138,12 +138,12 @@
   @media(max-width:640px){ .lrow,.src{grid-template-columns:1fr;gap:6px} .l90,.sv{text-align:left;align-items:flex-start} .stack{width:100% !important} }
   @media(max-width:640px){ .wrap{padding:16px 12px 140px} h1{font-size:21px} }
 </style>
-<script src="user.js?v=hc323"></script>
+<script src="user.js?v=hc324"></script>
   <script src="https://cdn.jsdelivr.net/npm/@azure/msal-browser@3.30.0/lib/msal-browser.min.js"></script>
-  <script src="store.js?v=hc323"></script>
-  <script src="gate.js?v=hc323"></script>
-  <script src="orthofi.js?v=hc323"></script>
-  <script src="periodpick.js?v=hc323"></script>
+  <script src="store.js?v=hc324"></script>
+  <script src="gate.js?v=hc324"></script>
+  <script src="orthofi.js?v=hc324"></script>
+  <script src="periodpick.js?v=hc324"></script>
 </head>
 <body>
 <div class="ribbon" id="ribbon">SANDBOX — made-up numbers, to see how it would look.</div>
@@ -315,7 +315,7 @@
         '<div class="chips">'+(x.pending ? '<span class="chip">⏳ '+x.pending+' deciding</span>' : '')+(x.declined ? '<span class="chip">✋ '+x.declined+' declined</span>' : '')+
           (((x.noshow||0)+(x.cancel||0)) ? '<span class="chip">🚫 '+((x.noshow||0)+(x.cancel||0))+' no-show / cancel</span>' : '')+'</div></div>'; });
     if(!cards.length) h+='<div class="state">No exams in OrthoFi for this month.</div>';
-    return h+'</div><div class="note">Green 55%+ · amber 40–55% · red under 40% (to be set with Heather). Nothing for the TCs to log — it comes from OrthoFi.</div>';
+    return h+'</div><div class="note">Green 55%+ · amber 40–55% · red under 40% (to be set with leadership). Nothing for the TCs to log — it comes from OrthoFi.</div>';
   }
 
   const BUCKETS=['1–30 days','31–60','61–90','91–180','180+ days'], HEAT=['#FBD9CF','#F5AE98','#EC7F63','#D7503A','#9E2E1C'];

@@ -38,12 +38,12 @@
   /* ---------- THE APPS: what each is for, who HAS it, and how its value is counted ----------
      metric = the result Home-Brace counts for it (alt when that can't be read); jobs/weekly = its value calculator rows. */
   const APPS=[
-    {k:'payroll',    n:'Payroll',              icon:'💵', use:'Every office sends its payroll to Heather each pay period.', work:'filled in or sent a sheet', on:c=>c.on.payroll, has:(p,c)=>c.lv(p,'payroll')>=RANK.view || c.senders.has(p.email), metric:'paySheets'},
+    {k:'payroll',    n:'Payroll',              icon:'💵', use:'Every office sends its payroll sheet to whoever manages payroll, each pay period.', work:'filled in or sent a sheet', on:c=>c.on.payroll, has:(p,c)=>c.lv(p,'payroll')>=RANK.view || c.senders.has(p.email), metric:'paySheets'},
     {k:'tc',         n:'TC Tracker',           icon:'🗂️', use:'TCs log every new-patient consult and work the call list.', work:'logged or updated a consult', on:c=>c.on.tc, has:(p,c)=>c.lv(p,'tc')>=RANK.view, metric:'missed', alt:'consults'},
     {k:'tasks',      n:'Tasks',                icon:'✅', use:'Leaders give staff jobs and see who’s done them.', work:'gave or ticked off a task', on:c=>c.on.tasks, has:()=>true, metric:'tasksDone'},
     {k:'dashboard',  n:'Production Dashboard', icon:'📊', use:'Production against goal and pace, every office.', view:'checked the numbers', on:()=>true, has:(p,c)=>c.lv(p,'dashboard')>=RANK.view, metric:'prodDays'},
     {k:'production', n:'Enter Production',     icon:'📝', use:'Typing the month’s production numbers.', work:'saved production numbers', on:()=>true, has:(p,c)=>c.lv(p,'production')>=RANK.edit},
-    {k:'monthly',    n:'Monthly Report',       icon:'📈', use:'Each office’s month-end numbers, for Heather and the doctors.', work:'saved or sent a month', on:()=>true, has:(p,c)=>c.on.monthly && c.lv(p,'monthly')>=RANK.view, metric:'offices'},
+    {k:'monthly',    n:'Monthly Report',       icon:'📈', use:'Each office’s month-end numbers, for leadership and the doctors.', work:'saved or sent a month', on:()=>true, has:(p,c)=>c.on.monthly && c.lv(p,'monthly')>=RANK.view, metric:'offices'},
     {k:'schedule',   n:'Schedule',             icon:'📅', use:'Who works where, each day.', view:'checked who works where', work:'changed the schedule', on:()=>true, has:(p,c)=>c.lv(p,'schedule')>=RANK.view},
     {k:'chat',       n:'Team Chat',            icon:'💬', use:'Messages, photos and videos between staff, with phone alerts.', work:'sent a message', on:()=>true, has:(p,c)=>c.on.chat || c.pilot.has(p.email)},
     {k:'documents',  n:'Documents',            icon:'📁', use:'Forms, policies and files for each office.', view:'looked for a form or file', work:'added files', on:()=>true, has:(p,c)=>c.lv(p,'documents')>=RANK.view},
@@ -58,7 +58,7 @@
     {month:'2026-11', app:'payroll', kind:'new', title:'Payroll in Home-Brace', status:'live', who:'Heather',
      before:'Heather copied every office’s Excel sheet by hand', now:'Offices send it here; totals add up themselves',
      ask:'“We can go live with the payroll sheet.”', why:'Heather copied every office’s Excel payroll sheet into her main sheet.',
-     built:'Each office sends its sheet in Home-Brace; totals and overtime work themselves out, and Heather gets one combined sheet.',
+     built:'Each office sends its sheet in Home-Brace; totals and overtime work themselves out, and whoever manages payroll gets one combined sheet.',
      extra:'Reminders before the due day, checks that catch missing notes, and it moves on to the next pay period by itself.'},
     {month:'2026-11', app:'tc', kind:'upgrade', title:'Day view + OrthoFi check', status:'live', who:'Selene',
      before:'No day view; nothing checked the log against OrthoFi', now:'A day view, and a check against OrthoFi',
@@ -69,7 +69,7 @@
      before:'No one place to give a job and see who did it', now:'Give, track and nudge in one place',
      ask:'“Assign a task … then track which of their tasks are still open and which ones have been completed.”', why:'There was no one place to give staff a job and see who had done it.',
      built:'Give a task to a person, an office or a team; everyone ticks it off, and the giver sees who’s done and can nudge.',
-     extra:'Shows on Home and in the bell; Heather decides who can give tasks.'},
+     extra:'Shows on Home and in the bell; admins decide who can give tasks (Teams & Access).'},
     {month:'2026-11', app:'dashboard', kind:'upgrade', title:'Production days from the Schedule', status:'live', who:'Heather',
      before:'Typed by hand; wrong when schedules changed', now:'Filled from the Schedule automatically',
      ask:'“Can the # of production days per office pull from the schedule in Home-Brace?”', why:'Production days were typed by hand and went wrong whenever a doctor’s schedule changed.',
@@ -473,7 +473,7 @@
       '<td class="n">'+(r.kind==='job' ? (r.cnt==null?'—':'<b>'+r.cnt.toLocaleString()+'</b> '+esc(r.unit[r.cnt===1?0:1])) : '<b>'+weeks+'</b> weeks')+'</td>'+
       '<td class="n"><span class="rv-per">'+inp('data-'+r.kind+'="'+r.k+'"', r.per, 1)+'<span>'+(r.kind==='job' ? 'min each' : 'min a week')+'</span></span></td>'+
       '<td class="n"><span data-h="'+r.kind+r.k+'">'+hrs(r)+'</span><small data-s="'+r.kind+r.k+'">'+esc(sum(r))+'</small></td><td class="n" data-d="'+r.kind+r.k+'">'+usd(r)+'</td></tr>';
-    let h='<div class="rv-calc"><h3>🧮 Value calculator</h3><p class="sub">Heather and Jessica set the numbers; Home-Brace multiplies them by what happened in '+esc(monthName(L.ym))+' ('+L.daysCounted+' days so far).</p>'+
+    let h='<div class="rv-calc"><h3>🧮 Value calculator</h3><p class="sub">Admins set the numbers; Home-Brace multiplies them by what happened in '+esc(monthName(L.ym))+' ('+L.daysCounted+' days so far).</p>'+
       '<div class="rv-rate">Average hourly cost of staff time $'+inp('data-rate', s.rate, 0.5)+'<span style="font-weight:400;font-size:12.5px;color:var(--soft,#56627A)">per hour, pay plus taxes and benefits</span></div>'+
       '<div class="rv-rate">Average case fee $'+inp('data-fee', s.fee, 50)+'<span style="font-weight:400;font-size:12.5px;color:var(--soft,#56627A)">per started patient - for “patients won back”</span></div>'+
       '<div class="rv-cw"><table class="rv-ctbl"><thead><tr><th>What Home-Brace does</th><th class="n">In '+esc(MONTHS[+L.ym.slice(5,7)-1])+'</th><th class="n">Time it saves</th><th class="n">Hours saved</th><th class="n">Value</th></tr></thead><tbody>'+

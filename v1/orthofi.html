@@ -71,14 +71,14 @@
   .achip.on{background:var(--teal);border-color:var(--teal);color:#fff}
   .achip small{font-weight:600;font-size:11.5px;opacity:.85}
 </style>
-<script src="user.js?v=hc323"></script>
+<script src="user.js?v=hc324"></script>
   <script src="https://cdn.jsdelivr.net/npm/@azure/msal-browser@3.30.0/lib/msal-browser.min.js"></script>
-  <script src="store.js?v=hc323"></script>
-  <script src="gate.js?v=hc323"></script>
-  <script src="prodbook.js?v=hc323"></script>
-  <script src="monthly.js?v=hc323"></script>
-  <script src="orthofi.js?v=hc323"></script>
-  <script src="periodpick.js?v=hc323"></script>
+  <script src="store.js?v=hc324"></script>
+  <script src="gate.js?v=hc324"></script>
+  <script src="prodbook.js?v=hc324"></script>
+  <script src="monthly.js?v=hc324"></script>
+  <script src="orthofi.js?v=hc324"></script>
+  <script src="periodpick.js?v=hc324"></script>
 </head>
 <body>
 <div class="ribbon" id="ribbon">Setting up OrthoFi — real OrthoFi totals, shown only on this screen. Nothing is saved but the office matches.</div>
@@ -97,17 +97,17 @@
   </div>
 
   <div class="card">
-    <h2><span class="n">2</span>Check a month against Heather’s numbers</h2>
-    <div class="sub">OrthoFi can be read more than one way for some boxes. This shows every way next to Heather’s Excel — the way that matches every office is the one Home-Brace will use.</div>
+    <h2><span class="n">2</span>Check a month against the monitor reports</h2>
+    <div class="sub">OrthoFi can be read more than one way for some boxes. This shows every way next to the monitor-report Excel — the way that matches every office is the one Home-Brace will use.</div>
     <div class="row"><button id="per" aria-label="Month"></button><input type="hidden" id="mon"><button class="btn" id="get">Get OrthoFi’s numbers</button><span class="soft" id="prog"></span></div>
-    <label class="drop" id="drop"><span style="font-size:22px">📄</span><b>Drop Heather’s monitor-report Excel files here</b><span class="soft">or <u>choose them</u> — read on this screen only, never saved</span><input type="file" accept=".xlsx" multiple hidden id="files"></label>
+    <label class="drop" id="drop"><span style="font-size:22px">📄</span><b>Drop the monitor-report Excel files here</b><span class="soft">or <u>choose them</u> — read on this screen only, never saved</span><input type="file" accept=".xlsx" multiple hidden id="files"></label>
     <div id="loose"></div>
     <div id="out"></div>
   </div>
 
   <div class="card">
     <h2><span class="n">3</span>Fill these in by themselves</h2>
-    <div class="sub">Turn an office on once its numbers match Heather’s (step 2 shows ✓ or ✗ on each). Its box then fills itself in on the Monthly Report — OrthoFi’s part plus what the office types. A number someone typed, or a month marked final, is never changed.</div>
+    <div class="sub">Turn an office on once its numbers match the monitor report’s (step 2 shows ✓ or ✗ on each). Its box then fills itself in on the Monthly Report — OrthoFi’s part plus what the office types. A number someone typed, or a month marked final, is never changed.</div>
     <div id="auto"></div>
   </div>
 </div>
@@ -218,13 +218,13 @@
         if(has){ boxes++; if(any) matched++; }
         return '<tr><td><b>'+esc(f.n)+'</b></td><td>'+(has ? fmt(f, +h) : '<span class="soft">—</span>')+'</td><td>'+lines+'</td></tr>';
       }).join('');
-      return '<div class="office"><h3>'+esc(o)+(H ? ' <span class="pill">Excel: '+esc(H.file)+'</span>' : '')+'</h3><div class="tw"><table><thead><tr><th style="width:26%">Box</th><th style="width:18%">Heather</th><th>OrthoFi, each way it can be read</th></tr></thead><tbody>'+rows+'</tbody></table></div></div>';
+      return '<div class="office"><h3>'+esc(o)+(H ? ' <span class="pill">Excel: '+esc(H.file)+'</span>' : '')+'</h3><div class="tw"><table><thead><tr><th style="width:26%">Box</th><th style="width:18%">Monitor report</th><th>OrthoFi, each way it can be read</th></tr></thead><tbody>'+rows+'</tbody></table></div></div>';
     });
     /* the summary Cory can screenshot - which way matched how many offices; no numbers in it */
     const sum=FIELDS.map(f=>{ const T=tally[f.k]||{}, ks=Object.keys(T).filter(k=>T[k].of).sort((a,b)=>T[b].yes-T[a].yes);
       return '<tr><td><b>'+esc(f.n)+'</b></td><td>'+(ks.length ? ks.map(k=>'<span class="pill'+(T[k].yes===T[k].of?' ok':'')+'">'+esc(T[k].label)+': '+T[k].yes+' of '+T[k].of+'</span>').join(' ') : '<span class="soft">No Excel number to check against</span>')+'</td></tr>'; }).join('');
     out.innerHTML=(errs.length ? '<div class="state bad">Some lists didn’t read: '+esc(errs.map(k=>k+' ('+ANS[k].error+')').join(' · '))+'</div>' : '')+
-      (Object.keys(HEATHER).length ? '<div class="office"><h3>Which way matches Heather <span class="pill'+(boxes && matched===boxes?' ok':'')+'">'+matched+' of '+boxes+' boxes match a way</span></h3><div class="tw"><table class="sum"><tbody>'+sum+'</tbody></table></div><div class="note">This summary has no numbers in it — it’s the part to screenshot for Claude.</div></div>' : '<div class="note">Drop Heather’s Excel files above to see which way matches.</div>')+
+      (Object.keys(HEATHER).length ? '<div class="office"><h3>Which way matches the monitor reports <span class="pill'+(boxes && matched===boxes?' ok':'')+'">'+matched+' of '+boxes+' boxes match a way</span></h3><div class="tw"><table class="sum"><tbody>'+sum+'</tbody></table></div><div class="note">This summary has no numbers in it — it’s the part to screenshot for Claude.</div></div>' : '<div class="note">Drop the monitor-report Excel files above to see which way matches.</div>')+
       parts.join('');
     drawAuto();
   }

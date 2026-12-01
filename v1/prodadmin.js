@@ -4,7 +4,7 @@
    Heather's Excel automatically, download the Excel and upload a changed layout for one year,
    start the next year - and NOT switch the dashboard yet: "we need to wait and run them
    parallel for a bit"):
-     - when Home-Brace last copied her Excel, and whether every formula gave the same result;
+     - when Home-Brace last copied the production Excel, and whether every formula gave the same result;
      - each year kept: Download Excel (formatted exactly as hers), its history of changes, and
        "Upload a changed layout" for that year only;
      - on the sandbox, where her workbook is never opened: try it with a workbook file. */
@@ -89,20 +89,20 @@
     var onHB = !!(MODE && MODE.source === 'homebrace');
     var h = '<div class="pd"><div class="card"><h2>Production data, kept by Home-Brace</h2>'+
       '<p class="sub">Home-Brace keeps its own copy of the production workbook, one book per year: the layout and formulas, and every number typed. '+
-      (onHB ? 'The dashboard and Enter Production use these books now (see below). Nothing here ever changes her Excel.</p>'
-            : 'The dashboard still reads Heather’s Excel — this runs alongside it until you decide to switch. Nothing here ever changes her Excel.</p>');
+      (onHB ? 'The dashboard and Enter Production use these books now (see below). Nothing here ever changes the production Excel.</p>'
+            : 'The dashboard still reads the production Excel — this runs alongside it until you decide to switch. Nothing here ever changes the Excel.</p>');
     if(live()){
       h += '<div class="stat info"><span>🔁</span><span class="grow">'+(onHB
-          ? (src ? 'Compared with Heather’s Excel — her save of <b>'+when(src.modified)+'</b>'+(src.by ? ' by '+esc(src.by) : '')+'. ' : '')+
-            'Home-Brace compares again by itself whenever an admin opens the dashboard after she saves. Her numbers are never copied over Home-Brace’s now.'
+          ? (src ? 'Compared with the production Excel — saved <b>'+when(src.modified)+'</b>'+(src.by ? ' by '+esc(src.by) : '')+'. ' : '')+
+            'Home-Brace compares again by itself whenever an admin opens the dashboard after it’s saved. Its numbers are never copied over Home-Brace’s now.'
           : src && src.compared
-          ? 'Her save of <b>'+when(src.modified)+'</b>'+(src.by ? ' by '+esc(src.by) : '')+' was only compared while Home-Brace kept the numbers. Home-Brace copies it the next time an admin opens the dashboard, or now:'
+          ? 'Saved <b>'+when(src.modified)+'</b>'+(src.by ? ' by '+esc(src.by) : '')+' was only compared while Home-Brace kept the numbers. Home-Brace copies it the next time an admin opens the dashboard, or now:'
           : src
-          ? 'Copied from Heather’s Excel — her save of <b>'+when(src.modified)+'</b>'+(src.by ? ' by '+esc(src.by) : '')+'. Home-Brace copies it again by itself whenever an admin opens the dashboard after she saves.'
-          : 'Not copied yet. Home-Brace copies Heather’s Excel by itself when an admin opens the dashboard, or now:')+'</span>'+
+          ? 'Copied from the production Excel — saved <b>'+when(src.modified)+'</b>'+(src.by ? ' by '+esc(src.by) : '')+'. Home-Brace copies it again by itself whenever an admin opens the dashboard after it’s saved.'
+          : 'Not copied yet. Home-Brace copies the production Excel by itself when an admin opens the dashboard, or now:')+'</span>'+
         '<button class="btn tiny" data-pd="sync"'+(busy?' disabled':'')+'>'+(busy==='sync'?(onHB?'Comparing…':'Copying…'):(onHB?'Compare now':'Copy now'))+'</button></div>';
     } else {
-      h += '<div class="stat info"><span>🧪</span><span class="grow"><b>Sandbox.</b> On the live site this '+(onHB ? 'compares with' : 'copies')+' Heather’s Excel by itself. Here her workbook is never opened — '+
+      h += '<div class="stat info"><span>🧪</span><span class="grow"><b>Sandbox.</b> On the live site this '+(onHB ? 'compares with' : 'copies')+' the production Excel by itself. Here the real workbook is never opened — '+
         'try it with a production workbook file instead. It stays in this browser.</span>'+
         '<label class="btn tiny" style="cursor:pointer">'+(busy==='file'?'Reading…':'Choose a workbook…')+'<input type="file" accept=".xlsx" data-pd="file" hidden></label></div>';
     }
@@ -110,9 +110,9 @@
     var cy = years[0] && IDX.years[years[0]];
     if(cy && cy.check){
       h += cy.check.differ
-        ? '<div class="stat warn" style="margin-top:10px"><span>⚠️</span><span class="grow"><b>'+cy.check.differ+' of '+cy.check.formulas.toLocaleString('en-US')+' formulas came out differently</b> in Home-Brace than in her Excel ('+esc(years[0])+'). '+
+        ? '<div class="stat warn" style="margin-top:10px"><span>⚠️</span><span class="grow"><b>'+cy.check.differ+' of '+cy.check.formulas.toLocaleString('en-US')+' formulas came out differently</b> in Home-Brace than in the production Excel ('+esc(years[0])+'). '+
           'Don’t switch anything until this is explained:<ul style="margin:6px 0 0">'+cy.check.sample.map(function(d){ return '<li>'+place(d)+': Excel '+esc(d.excel)+', Home-Brace '+esc(d.homeBrace)+'</li>'; }).join('')+'</ul></span></div>'
-        : '<div class="stat ok" style="margin-top:10px"><span>✓</span><span class="grow"><b>All '+cy.check.formulas.toLocaleString('en-US')+' formulas give the same results as her Excel</b> ('+esc(years[0])+', checked '+when(cy.check.at)+').</span></div>';
+        : '<div class="stat ok" style="margin-top:10px"><span>✓</span><span class="grow"><b>All '+cy.check.formulas.toLocaleString('en-US')+' formulas give the same results as the production Excel</b> ('+esc(years[0])+', checked '+when(cy.check.at)+').</span></div>';
     }
     h += '</div>';
 
@@ -145,22 +145,22 @@
     var m = MODE || {source:'excel', mirror:true}, onHB = m.source === 'homebrace', cmp = IDX && IDX.compare;
     var h = '<div class="card"><h2>Where the production numbers live</h2>';
     if(!onHB){
-      h += '<div class="stat info"><span>📗</span><span class="grow"><b>Heather’s Excel</b>, as today. The dashboard and Enter Production use her Excel, and Home-Brace keeps its copy alongside.</span>'+
+      h += '<div class="stat info"><span>📗</span><span class="grow"><b>The production Excel</b>, as today. The dashboard and Enter Production use the Excel, and Home-Brace keeps its copy alongside.</span>'+
         (sw ? '' : '<button class="btn tiny" data-pd="swopen">Switch to Home-Brace…</button>')+'</div>';
       if(sw === 'to') h += switchDlgHTML();
     } else {
       h += '<div class="stat ok"><span>🏠</span><span class="grow"><b>Home-Brace</b>, since '+when(m.changedAt)+(m.changedBy ? ' ('+esc(m.changedBy)+')' : '')+
-        '. The dashboard and Enter Production use Home-Brace’s own numbers. '+(m.mirror ? 'Heather’s Excel is kept up to date too.' : 'Heather’s Excel is no longer updated.')+'</span></div>';
+        '. The dashboard and Enter Production use Home-Brace’s own numbers. '+(m.mirror ? 'The production Excel is kept up to date too.' : 'The production Excel is no longer updated.')+'</span></div>';
       if(cmp) h += cmp.differ
-        ? '<div class="stat warn" style="margin-top:10px"><span>⚠️</span><span class="grow"><b>Her Excel differs from Home-Brace in '+cmp.differ+' number'+(cmp.differ > 1 ? 's' : '')+'</b> ('+(cmp.modified ? 'her save of '+when(cmp.modified)+(cmp.by ? ' by '+esc(cmp.by) : '') : '“'+esc(cmp.name || 'the workbook')+'”, '+when(cmp.at))+'). Someone may have typed in her Excel - Home-Brace’s numbers are the ones used:<ul style="margin:6px 0 0">'+
-            cmp.sample.slice(0, 8).map(function(c){ return '<li>'+place(c)+': Home-Brace '+fmtVal(c.from)+', her Excel '+fmtVal(c.to)+'</li>'; }).join('')+'</ul></span></div>'
-        : '<div class="stat ok" style="margin-top:10px"><span>✓</span><span class="grow">Her Excel matches Home-Brace ('+(cmp.modified ? 'her save of '+when(cmp.modified) : '“'+esc(cmp.name || 'the workbook')+'”, '+when(cmp.at))+').</span></div>';
-      h += '<div class="acts" style="margin-top:10px"><button class="btn ghost tiny" data-pd="mirror"'+(busy?' disabled':'')+'>'+(m.mirror ? 'Stop updating her Excel' : 'Keep her Excel up to date again')+'</button>'+
-        (sw ? '' : '<button class="btn ghost tiny" data-pd="swback">Switch back to her Excel…</button>')+'</div>';
-      if(sw === 'back') h += '<div class="dlg" style="margin-top:12px"><b>Switch back to Heather’s Excel?</b><div>The dashboard and Enter Production go back to her Excel. '+
+        ? '<div class="stat warn" style="margin-top:10px"><span>⚠️</span><span class="grow"><b>The production Excel differs from Home-Brace in '+cmp.differ+' number'+(cmp.differ > 1 ? 's' : '')+'</b> ('+(cmp.modified ? 'saved '+when(cmp.modified)+(cmp.by ? ' by '+esc(cmp.by) : '') : '“'+esc(cmp.name || 'the workbook')+'”, '+when(cmp.at))+'). Someone may have typed in the production Excel - Home-Brace’s numbers are the ones used:<ul style="margin:6px 0 0">'+
+            cmp.sample.slice(0, 8).map(function(c){ return '<li>'+place(c)+': Home-Brace '+fmtVal(c.from)+', the production Excel '+fmtVal(c.to)+'</li>'; }).join('')+'</ul></span></div>'
+        : '<div class="stat ok" style="margin-top:10px"><span>✓</span><span class="grow">The production Excel matches Home-Brace ('+(cmp.modified ? 'saved '+when(cmp.modified) : '“'+esc(cmp.name || 'the workbook')+'”, '+when(cmp.at))+').</span></div>';
+      h += '<div class="acts" style="margin-top:10px"><button class="btn ghost tiny" data-pd="mirror"'+(busy?' disabled':'')+'>'+(m.mirror ? 'Stop updating the production Excel' : 'Keep the production Excel up to date again')+'</button>'+
+        (sw ? '' : '<button class="btn ghost tiny" data-pd="swback">Switch back to the production Excel…</button>')+'</div>';
+      if(sw === 'back') h += '<div class="dlg" style="margin-top:12px"><b>Switch back to the production Excel?</b><div>The dashboard and Enter Production go back to the Excel. '+
         // Switching back makes her Excel the one copied again, so anything only Home-Brace has would then live on in History alone.
-        (cmp && cmp.differ ? '<b>Her Excel differs from Home-Brace in '+cmp.differ+' number'+(cmp.differ > 1 ? 's' : '')+'</b> (listed above). Put those in her Excel first: once switched back, her Excel is copied into Home-Brace again, and Home-Brace’s versions stay only in History.'
-          : m.mirror ? 'Her Excel has been kept up to date, so nothing is lost.' : '<b>Her Excel was not kept up to date</b>, so numbers entered in Home-Brace since then are not in it. Put them in her Excel first (Download Excel below shows them): once switched back, her Excel is copied into Home-Brace again, and Home-Brace’s versions stay only in History.')+'</div>'+
+        (cmp && cmp.differ ? '<b>The production Excel differs from Home-Brace in '+cmp.differ+' number'+(cmp.differ > 1 ? 's' : '')+'</b> (listed above). Put those in the production Excel first: once switched back, the production Excel is copied into Home-Brace again, and Home-Brace’s versions stay only in History.'
+          : m.mirror ? 'The production Excel has been kept up to date, so nothing is lost.' : '<b>The production Excel was not kept up to date</b>, so numbers entered in Home-Brace since then are not in it. Put them in the production Excel first (Download Excel below shows them): once switched back, the production Excel is copied into Home-Brace again, and Home-Brace’s versions stay only in History.')+'</div>'+
         '<div class="acts"><button class="btn" data-pd="swbackgo"'+(busy?' disabled':'')+'>'+(busy === 'sw' ? 'Switching…' : 'Switch back')+'</button><button class="btn ghost" data-pd="swcancel">Cancel</button></div></div>';
     }
     return h + '</div>';
@@ -168,17 +168,17 @@
   function switchDlgHTML(){
     var y = P().liveYear(IDX), Y = y && IDX.years[y], ok = function(b){ return b ? '✓' : '⚠️'; }, src = IDX && IDX.source;
     var ready = [
-      [!!Y, Y ? y+' is kept by Home-Brace ('+(Y.numbers||0).toLocaleString('en-US')+' numbers).' : 'This year isn’t kept yet - copy her Excel first.'],
-      [!!(Y && Y.check && !Y.check.differ), Y && Y.check ? (Y.check.differ ? Y.check.differ+' formulas came out differently from her Excel - explain those first.' : 'Every formula gave the same result as her Excel at the last copy.') : 'No formula check yet.'],
-      live() ? [!!src, src ? 'Last copy of her Excel: her save of '+when(src.modified)+(src.by ? ' by '+esc(src.by) : '')+'.' : 'Her Excel hasn’t been copied yet.']
+      [!!Y, Y ? y+' is kept by Home-Brace ('+(Y.numbers||0).toLocaleString('en-US')+' numbers).' : 'This year isn’t kept yet - copy the production Excel first.'],
+      [!!(Y && Y.check && !Y.check.differ), Y && Y.check ? (Y.check.differ ? Y.check.differ+' formulas came out differently from the production Excel - explain those first.' : 'Every formula gave the same result as the production Excel at the last copy.') : 'No formula check yet.'],
+      live() ? [!!src, src ? 'Last copy of the production Excel: saved '+when(src.modified)+(src.by ? ' by '+esc(src.by) : '')+'.' : 'The production Excel hasn’t been copied yet.']
              : [true, 'Sandbox: there is no Excel of hers here to copy.']
     ];
     var go = ready.every(function(r){ return r[0]; });
     return '<div class="dlg" style="margin-top:12px"><b>Switch to Home-Brace?</b>'+
       '<div>'+ready.map(function(r){ return ok(r[0])+' '+r[1]; }).join('<br>')+'</div>'+
-      '<div>From then on: <b>Enter Production saves into Home-Brace</b>, and <b>the dashboard shows Home-Brace’s numbers</b>. '+(live() ? 'Home-Brace copies her Excel one last time first, so nothing she typed is missed. ' : '')+
-      'Her Excel stays where it is; Home-Brace only compares with it from then on. You can switch back.</div>'+
-      '<label><input type="checkbox" id="pdmirror" checked> Keep Heather’s Excel up to date too (recommended until you retire it)</label>'+
+      '<div>From then on: <b>Enter Production saves into Home-Brace</b>, and <b>the dashboard shows Home-Brace’s numbers</b>. '+(live() ? 'Home-Brace copies the production Excel one last time first, so nothing typed there is missed. ' : '')+
+      'The production Excel stays where it is; Home-Brace only compares with it from then on. You can switch back.</div>'+
+      '<label><input type="checkbox" id="pdmirror" checked> Keep the production Excel up to date too (recommended until you retire it)</label>'+
       '<div class="acts"><button class="btn" data-pd="swgo"'+(go && !busy ? '' : ' disabled')+'>'+(busy === 'sw' ? 'Switching…' : 'Switch now')+'</button><button class="btn ghost" data-pd="swcancel">Cancel</button></div></div>';
   }
 
@@ -225,11 +225,11 @@
     if(!ys.length || !global.PH_WB) return '';
     if(!GY || ys.indexOf(String(GY)) < 0) GY = ys[0];
     var offs = Object.keys(global.PH_WB.TABS).filter(function(o){ return global.PH_WB.isBase(o) || !OFF2[GY] || !OFF2[GY].added || OFF2[GY].added.indexOf(o) >= 0; }); if(!GO || offs.indexOf(GO) < 0) GO = offs[0];
-    var h = '<div class="card"><h2>Goals</h2><p class="sub">Each office’s goals for a year, in Heather’s own terms. In a month, type a <b>growth number</b> (1.05 = last year + 5%) or a <b>dollar amount</b>; empty a month to go back to its formula. Changing one year never changes another, and the Excel download carries the new formulas. Any other calculation: <b>Formulas</b>, below.</p>'+
+    var h = '<div class="card"><h2>Goals</h2><p class="sub">Each office’s goals for a year, in the production Excel’s own terms. In a month, type a <b>growth number</b> (1.05 = last year + 5%) or a <b>dollar amount</b>; empty a month to go back to its formula. Changing one year never changes another, and the Excel download carries the new formulas. Any other calculation: <b>Formulas</b>, below.</p>'+
       '<div class="acts" style="align-items:center">Year <select data-pd="gy">'+ys.map(function(y){ return '<option'+(String(y) === String(GY) ? ' selected' : '')+'>'+esc(y)+'</option>'; }).join('')+'</select>'+
       'Office <select data-pd="go">'+offs.map(function(o){ return '<option'+(o === GO ? ' selected' : '')+'>'+esc(o)+'</option>'; }).join('')+'</select></div>';
     if(MODE && MODE.source !== 'homebrace' && IDX.source && +IDX.source.year === +GY)
-      h += '<div class="stat warn" style="margin-top:10px"><span>⚠️</span><span class="grow">'+esc(GY)+' is still copied from Heather’s Excel, so her next save puts her numbers back. Set goals here for a year she doesn’t keep in Excel (start it below), or after the switch.</span></div>';
+      h += '<div class="stat warn" style="margin-top:10px"><span>⚠️</span><span class="grow">'+esc(GY)+' is still copied from the production Excel, so its next save puts those numbers back. Set goals here for a year that isn’t kept in Excel (start it below), or after the switch.</span></div>';
     if(!GM || GM.year !== +GY || GM.office !== GO){ if(!gLoading) setTimeout(gLoad, 0); return h + '<div class="muted" style="margin-top:10px">Loading…</div></div>'; }
     var n = Object.keys(GEDIT).length;
     h += '<div class="tw" style="margin-top:10px"><table class="gt"><thead><tr><th>'+esc(GM.tab)+'</th>'+MO.map(function(m){ return '<th class="num">'+m+'</th>'; }).join('')+'</tr></thead><tbody>'+
@@ -260,7 +260,7 @@
   function gCell(row, x){
     var r = x.rule, ed = GEDIT[x.cell], dollars = (x.cell in GPREV) ? GPREV[x.cell] : x.value;
     var editable = row.key === 'days' || r.kind === 'times' || r.kind === 'amount' || r.kind === 'empty';
-    if(!editable) return '<td class="gc ro" data-gc="'+esc(x.cell)+'" title="'+esc(r.kind === 'sum' ? 'Worked out: TC goal + Medicaid goal' : 'Her formula: =' + r.f)+'"><span class="muted">'+(r.kind === 'sum' ? 'TC + Med' : 'formula')+'</span><div class="gv">'+money(dollars)+'</div></td>';
+    if(!editable) return '<td class="gc ro" data-gc="'+esc(x.cell)+'" title="'+esc(r.kind === 'sum' ? 'Worked out: TC goal + Medicaid goal' : 'Excel formula: =' + r.f)+'"><span class="muted">'+(r.kind === 'sum' ? 'TC + Med' : 'formula')+'</span><div class="gv">'+money(dollars)+'</div></td>';
     var val = ed ? ed.text : (row.key === 'days' ? (r.value == null ? '' : r.value) : r.kind === 'times' ? r.mult : r.kind === 'amount' ? r.value : '');
     var hint = row.key === 'days' ? '' : r.kind === 'times' && !ed ? '× ' + (r.base === 'lyNet' || r.base === 'lyMed' ? 'last yr' : r.base === 'total' ? 'goal' : r.base === 'tc' ? 'TC goal' : r.base === 'stretch' ? 'stretch' : 'goals') : '';
     return '<td class="gc'+(ed ? ' ch' : '')+'" data-gc="'+esc(x.cell)+'"><input data-gcell="'+esc(x.cell)+'" data-grow="'+row.key+'" value="'+esc(val)+'" inputmode="decimal" title="'+esc(row.key === 'days' ? 'Production days' : 'A growth number like 1.05, or a dollar amount')+'">'+
@@ -328,7 +328,7 @@
     var st = IDX.years[PY].started;
     h += '<div class="plstep">'+(st ? 'Step 1 · ✓ Set up from '+esc(st.from)+' on '+when(st.at)+(st.by ? ' by '+esc(st.by) : '') : esc(PY)+' is kept by Home-Brace')+'</div>';
     if(MODE && MODE.source !== 'homebrace' && IDX.source && +IDX.source.year === +PY)
-      h += '<div class="stat warn" style="margin:6px 0 10px"><span>⚠️</span><span class="grow">'+esc(PY)+' is still copied from Heather’s Excel, so her next save puts her goals back. Plan here the year she doesn’t keep in Excel'+(Y.list.indexOf(Y.next) >= 0 ? ' ('+Y.next+')' : '')+', or after the switch.</span></div>';
+      h += '<div class="stat warn" style="margin:6px 0 10px"><span>⚠️</span><span class="grow">'+esc(PY)+' is still copied from the production Excel, so its next save puts those goals back. Plan here a year that isn’t kept in Excel'+(Y.list.indexOf(Y.next) >= 0 ? ' ('+Y.next+')' : '')+', or after the switch.</span></div>';
     h += '<div class="plstep">Step 2 · Plan each office <span style="text-transform:none;letter-spacing:0;font-weight:600">- change it any time; every save can be undone</span></div>';
     if(!PM || PM.year !== +PY || (PO && PM.office !== PO)){ if(!pLoading) setTimeout(pLoad, 0); return h + '<div class="muted">Loading…</div></div>'; }
     if(PM.err) return h + '<div class="stat warn"><span>⚠️</span><span class="grow">'+esc(PM.err)+'</span></div></div>';
@@ -556,7 +556,7 @@
     if(FM && FM.tabs.length) h += 'Tab <select data-pd="ft">'+FM.tabs.map(function(x){ return '<option'+(x === FM.tab ? ' selected' : '')+'>'+esc(x)+'</option>'; }).join('')+'</select>';
     h += '<input type="search" data-pd="fq" placeholder="Find a row…" value="'+esc(FQ)+'" autocomplete="off"></div>';
     if(MODE && MODE.source !== 'homebrace' && IDX.source && +IDX.source.year === +FY)
-      h += '<div class="stat warn" style="margin-top:10px"><span>⚠️</span><span class="grow">'+esc(FY)+' is still copied from Heather’s Excel, so her next save puts her formulas back. Change formulas here for a year she doesn’t keep in Excel (start it below), or after the switch.</span></div>';
+      h += '<div class="stat warn" style="margin-top:10px"><span>⚠️</span><span class="grow">'+esc(FY)+' is still copied from the production Excel, so its next save puts those formulas back. Change formulas here for a year that isn’t kept in Excel (start it below), or after the switch.</span></div>';
     if(FMSG) h += '<div class="stat '+FMSG.cls+'" style="margin-top:10px"><span class="grow">'+FMSG.html+'</span>'+
       (FMSG.at ? '<button class="btn ghost tiny" data-pd="fxundo" data-y="'+esc(FMSG.year)+'" data-at="'+esc(FMSG.at)+'"'+(busy ? ' disabled' : '')+'>Undo</button>' : '')+'</div>';
     if(!FM || FM.year !== +FY || (FT && FM.tab !== FT)){ if(!fLoading) setTimeout(fLoad, 0); return h + '<div class="muted" style="margin-top:10px">Loading…</div></div>'; }
@@ -703,7 +703,7 @@
     var h = '<div class="dlg" style="margin-top:14px"><b>'+esc(p.name)+'</b><div>This is a <b>'+esc(p.year)+'</b> workbook: '+p.tabs+' tabs, '+p.formulas.toLocaleString('en-US')+' formulas, '+p.numbers.toLocaleString('en-US')+' numbers.</div>';
     if(p.year !== p.forYear) h += '<div class="stat warn"><span>⚠️</span><span class="grow">You chose it from the '+esc(p.forYear)+' row, but it is for '+esc(p.year)+'. It would become '+esc(p.year)+'’s layout.</span></div>';
     if(live() && IDX && IDX.source && +IDX.source.year === +p.year)
-      h += '<div class="stat warn"><span>⚠️</span><span class="grow">'+esc(p.year)+' is copied from Heather’s Excel. The next copy from her Excel puts her layout back if it is different.</span></div>';
+      h += '<div class="stat warn"><span>⚠️</span><span class="grow">'+esc(p.year)+' is copied from the production Excel. The next copy from the Excel puts its layout back if it is different.</span></div>';
     if(has) h += '<label><input type="radio" name="pdmode" value="keep" checked> Use its layout and formulas, and <b>keep Home-Brace’s numbers</b> — each one moves to the row and month with the same name.</label>'+
                  '<label><input type="radio" name="pdmode" value="take"> Use its layout, formulas <b>and its numbers</b>.</label>';
     else h += '<div>Its layout, formulas and numbers become '+esc(p.year)+'’s book.</div>';
@@ -727,7 +727,7 @@
         : f.how === 'plan' ? (f.undo ? 'A plan change undone' : 'Plan saved')+by+(f.office ? ' — '+esc(f.office) : '')
         : f.how === 'start' ? 'Started from '+esc(f.fromYear)+by
         : f.how === 'lastyear' ? esc(f.fromYear)+' numbers saved later, carried into “last year”'+by
-        : 'Copied from Heather’s Excel'+(f.modified ? ' (her save of '+when(f.modified)+(f.by ? ' by '+esc(f.by) : '')+')' : ''))+'</div>';
+        : 'Copied from the production Excel'+(f.modified ? ' (saved '+when(f.modified)+(f.by ? ' by '+esc(f.by) : '')+')' : ''))+'</div>';
       var body = [];
       if(e.first) body.push('<li>'+(f.how === 'start' ? 'Started with ' : 'First copy: ')+(e.numbers||0).toLocaleString('en-US')+' numbers.</li>');
       if(e.layout === 'new') body.push('<li>Layout and formulas saved.</li>');
@@ -739,7 +739,7 @@
         : '<button class="btn ghost tiny" data-pd="fxundo" data-y="'+esc(y)+'" data-at="'+esc(e.at)+'"'+(busy ? ' disabled' : '')+'>Undo this change</button>')+'</li>');
       var more = Math.max(0, (e.changes||[]).length - 40) + (e.more||0);
       if(more) body.push('<li class="muted">…and '+more+' more.</li>');
-      if(e.check && e.check.differ) body.push('<li>⚠️ '+e.check.differ+' formulas came out differently from her Excel.</li>');
+      if(e.check && e.check.differ) body.push('<li>⚠️ '+e.check.differ+' formulas came out differently from the production Excel.</li>');
       return '<div class="e">'+head+(body.length ? '<ul>'+body.join('')+'</ul>' : '')+'</div>';
     }).join('')+'</div>';
   }
@@ -767,7 +767,7 @@
       P().syncFromWorkbook({force:true}).then(function(r){
         busy = '';
         if(r && r.skipped) say('info','ℹ️','Nothing to copy ('+esc(r.skipped)+').');
-        else if(r && r.compared) say(r.differ ? 'warn' : 'ok', r.differ ? '⚠️' : '✓', r.differ ? 'Her Excel differs from Home-Brace in <b>'+r.differ+' number'+(r.differ > 1 ? 's' : '')+'</b> (listed below). Home-Brace’s numbers were not changed.' : 'Her Excel matches Home-Brace.');
+        else if(r && r.compared) say(r.differ ? 'warn' : 'ok', r.differ ? '⚠️' : '✓', r.differ ? 'The production Excel differs from Home-Brace in <b>'+r.differ+' number'+(r.differ > 1 ? 's' : '')+'</b> (listed below). Home-Brace’s numbers were not changed.' : 'The production Excel matches Home-Brace.');
         else say(r.check.differ ? 'warn' : 'ok', r.check.differ ? '⚠️' : '✓', summary(r));
         LOGS = {}; return refresh();
       }).catch(function(err){ busy = ''; say('warn','⚠️','That did not work: '+esc(err.message||err)+' Nothing was changed.'); render(); });
@@ -801,14 +801,14 @@
       var mirror = !!(host.querySelector('#pdmirror') || {}).checked;
       busy = 'sw'; render();
       (live() ? P().syncFromWorkbook({force:true}) : Promise.resolve(null)).then(function(r){
-        if(r && r.check && r.check.differ) throw new Error('The last copy of her Excel has '+r.check.differ+' formulas that came out differently. Nothing was switched.');
+        if(r && r.check && r.check.differ) throw new Error('The last copy of the production Excel has '+r.check.differ+' formulas that came out differently. Nothing was switched.');
         return P().setMode({source:'homebrace', mirror:mirror});
-      }).then(function(){ busy = ''; sw = null; say('ok','✓','<b>Switched.</b> The dashboard and Enter Production now use Home-Brace’s numbers'+(mirror ? ', and keep Heather’s Excel up to date too.' : '.')); return refresh(); },
+      }).then(function(){ busy = ''; sw = null; say('ok','✓','<b>Switched.</b> The dashboard and Enter Production now use Home-Brace’s numbers'+(mirror ? ', and keep the production Excel up to date too.' : '.')); return refresh(); },
         function(err){ busy = ''; say('warn','⚠️','Not switched: '+esc(err.message||err)); render(); });
     }
     if(act === 'swbackgo'){
       busy = 'sw'; render();
-      P().setMode({source:'excel'}).then(function(){ busy = ''; sw = null; say('ok','✓','Switched back: the dashboard and Enter Production use Heather’s Excel again.'); return refresh(); },
+      P().setMode({source:'excel'}).then(function(){ busy = ''; sw = null; say('ok','✓','Switched back: the dashboard and Enter Production use the production Excel again.'); return refresh(); },
         function(err){ busy = ''; say('warn','⚠️','Not switched back: '+esc(err.message||err)); render(); });
     }
     if(act === 'mirror'){

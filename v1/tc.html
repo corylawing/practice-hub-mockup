@@ -398,15 +398,15 @@
     *,*::before,*::after{animation-duration:.01ms !important;transition-duration:.01ms !important}
   }
 </style>
-<script src="user.js?v=hc323"></script>
+<script src="user.js?v=hc324"></script>
   <script src="https://cdn.jsdelivr.net/npm/@azure/msal-browser@3.30.0/lib/msal-browser.min.js"></script>
-  <script src="store.js?v=hc323"></script>
-  <script src="gate.js?v=hc323"></script>
-  <script src="_staff.js?v=hc323"></script>
-  <script src="tc.js?v=hc323"></script>
-  <script src="tcstore.js?v=hc323"></script>
-  <script src="orthofi.js?v=hc323"></script>
-  <script src="schedrec.js?v=hc323"></script>
+  <script src="store.js?v=hc324"></script>
+  <script src="gate.js?v=hc324"></script>
+  <script src="_staff.js?v=hc324"></script>
+  <script src="tc.js?v=hc324"></script>
+  <script src="tcstore.js?v=hc324"></script>
+  <script src="orthofi.js?v=hc324"></script>
+  <script src="schedrec.js?v=hc324"></script>
 </head>
 <body>
 <div class="ribbon">SANDBOX — made-up patients. Use “Try it as” to see it as a TC, an office manager or Selene.</div>
@@ -1782,10 +1782,10 @@
 })();
 </script>
 <script>PH.nav('tc');PH.dechrome();document.addEventListener('ph-signed-in',function(){PH.mount();PH.dechrome();if(PH.reloadPeople)PH.reloadPeople();if(PH.reloadAccess)PH.reloadAccess();if(window.TCPAGE)TCPAGE.identity();});document.addEventListener('ph-identity',function(){if(window.TCPAGE)TCPAGE.identity();});</script>
-<script src="tour.js?v=hc323"></script>
+<script src="tour.js?v=hc324"></script>
 <script>
 Tour.init([
-  {sel:'#offbar', title:'Your office', body:'You see the offices you work at. Heather, Selene and leadership see every office and can pick one.'},
+  {sel:'#offbar', title:'Your office', body:'You see the offices you work at. Admins, executives and leadership see every office and can pick one.'},
   {sel:'[data-act="new"], .todayhead', title:'Log a consult', body:'One for every new patient on the schedule, no-shows included. Name, type, lead source, then the outcome after the consult — only the questions that fit that outcome come up.'},
   {sel:'#tabs', title:'The call list builds itself', body:'Pending, no-show, observation and recall patients show up on the day they’re due. <b>Called</b>, <b>Started</b>, <b>Declined</b> fill in the follow-up columns for you.'},
   {sel:'#tabs', title:'Numbers, live', body:'<b>Numbers</b> is the spreadsheet’s Dashboard and Monthly Totals, worked out as you go. Nothing to email at month-end.'}

@@ -319,15 +319,15 @@
     .perhead .when{font-size:17px}
   }
 </style>
-<script src="user.js?v=hc323"></script>
+<script src="user.js?v=hc324"></script>
   <script src="https://cdn.jsdelivr.net/npm/@azure/msal-browser@3.30.0/lib/msal-browser.min.js"></script>
-  <script src="store.js?v=hc323"></script>
-  <script src="gate.js?v=hc323"></script>
-  <script src="alerts.js?v=hc323"></script>
-  <script src="_staff.js?v=hc323"></script>
-  <script src="payrules.js?v=hc323"></script>
-  <script src="paystore.js?v=hc323"></script>
-  <script src="docs.js?v=hc323"></script>
+  <script src="store.js?v=hc324"></script>
+  <script src="gate.js?v=hc324"></script>
+  <script src="alerts.js?v=hc324"></script>
+  <script src="_staff.js?v=hc324"></script>
+  <script src="payrules.js?v=hc324"></script>
+  <script src="paystore.js?v=hc324"></script>
+  <script src="docs.js?v=hc324"></script>
 </head>
 <body>
 <div class="ribbon">MOCK-UP for Heather — made-up people and amounts. Try it as the Carlsbad TC first, then as Heather.</div>
@@ -834,7 +834,7 @@
       const x=s.rows[p.id]||blank(), nm=esc(disp(p));     // nobody typed anything for them yet = a blank row, so "has no hours" asks (21/11/2026, code review)
       if(!(num(x.w1)+num(x.w2)) && !x.notes) out.push({p, t:'<b>'+nm+'</b> has no hours. On leave or not working this period? Add a note.'});
       [1,2].forEach(w=>{ const h=num(x['w'+w]);
-        if(h>40 && !otOK(x,w)) out.push({p, t:'<b>'+nm+'</b>: '+r2(h-40)+' hours of overtime in week '+w+'. Overtime needs Heather’s OK first — tick “Approved”, or fix the hours.'}); });
+        if(h>40 && !otOK(x,w)) out.push({p, t:'<b>'+nm+'</b>: '+r2(h-40)+' hours of overtime in week '+w+'. Overtime needs the payroll manager’s OK first — tick “Approved”, or fix the hours.'}); });
       if(x.mg==='Y' && x.bonus==='full' && !x.notes) out.push({p, t:'<b>'+nm+'</b> missed a green day but keeps the full bonus. That’s allowed for time off asked 3+ months ahead — say so in Notes.'});
       if(x.bonus==='partial' && !num(cutVal(x))) out.push({p, t:'<b>'+nm+'</b>: partial bonus — how much comes off? A % or a $ amount.'});
       if(x.bonus==='partial' && !x.notes) out.push({p, t:'<b>'+nm+'</b>: partial bonus — add a note saying why.'});
@@ -902,7 +902,7 @@
     el('lede').innerHTML = R().mgr
       ? esc(poss(OFF[R().office].n))+' payroll sheet - you fill this one in yourself. Mark it done and it joins the combined sheet with the offices.'
       : k==='om'
-      ? 'Your office’s payroll sheet, every other week. The same columns as the Excel form — totals and overtime work themselves out, and anything Heather would ask about is caught before you send it.'
+      ? 'Your office’s payroll sheet, every other week. The same columns as the Excel form — totals and overtime work themselves out, and anything the payroll manager would ask about is caught before you send it.'
       : 'Every office’s sheet in one place: who has sent it, one combined sheet like your main Excel, the things worth a second look, and every past pay period kept.';
     const T = (k==='om' ? [['sheet','Payroll sheet'],['past','Past sheets']] : [['sheet','This pay period'],['past','History']].concat(R().ro?[]:[['settings','Settings']]))
       .concat([['notes','📝 My notes'+(myNotesOpen() ? ' ('+myNotesOpen()+')' : '')]]);
@@ -980,7 +980,7 @@
   }
   function holHTML(p,pr){
     const RATE=rt(pr.start);   // this pay period's
-    if(!p.start) return '<span class="pill p-new" title="Heather adds it in Settings">Start date needed</span>';
+    if(!p.start) return '<span class="pill p-new" title="Whoever manages payroll adds it in Settings">Start date needed</span>';
     const hds=PR.holDates(pr.hol), paidN=hds.filter(d=>eligible(p,d)).length;
     if(!paidN) return '<span class="pill p-new">Not yet · 90 days on '+esc(fmt(eligibleOn(p)))+'</span>';
     if(hds.length>1 && paidN<hds.length) return '<span class="pill p-done" title="The 90-day review falls between the two holidays">'+paidN+' of '+hds.length+' paid</span>';
@@ -1040,7 +1040,7 @@
         ? info(esc(c.n)+' #','How many '+esc(c.n)+' this person did this pay period - each one is '+money(RATE[c.each])+'. Home-Brace works out the dollars.')
         : info(esc(c.n)+' $','A bonus only '+OFF[o].n+' has: the amount for this person, this pay period'))+'</th>').join('')+
       sp.map((c,i)=>'<th class="n wr'+(i?'':' gl')+'">'+info(specLabel(c),(c.tip?c.tip+' ':'')+KTIP[c.kind]+(c.to?' Taken off - still here because something was typed in it.':''))+'</th>').join('')+
-      (spbCol ? '<th class="n gl wr">'+info('Special bonus $','A one-off bonus for this person, this pay period: the amount. It goes into Heather’s Extra and the Total.')+'</th>'+
+      (spbCol ? '<th class="n gl wr">'+info('Special bonus $','A one-off bonus for this person, this pay period: the amount. It goes into the Extra column and the Total.')+'</th>'+
         '<th class="wr">'+info('What it’s for',(kinds.length?'Pick the category, then say':'Say')+' what this special bonus is for - required when there’s an amount.')+'</th>' : '')+
       '<th class="gl wr">'+info('Missed green','Missed a doctor (green) day? Then no bonus - unless one of your exceptions applies')+'</th>'+
       '<th>'+info('Bonus','Full, Partial or None. For Partial, put how much comes off (a % or a $ amount) and say why in Notes.')+'</th>'+
@@ -1065,7 +1065,7 @@
         (spbCol ? '<td class="n gl">'+cell(p,'spb',66,x.spb)+'</td><td>'+spbWhy(p,x)+'</td>' : '')+
         '<td class="gl">'+sel(p,'mg',x.mg,[['N','No'],['Y','Yes']],62)+'</td>'+
         '<td>'+bonusCell(p,x)+'</td>'+
-        '<td class="gl">'+(edit?'<input class="in" style="width:210px" type="text" data-p="'+p.id+'" data-f="notes" value="'+esc(x.notes)+'" placeholder="What Heather should know" title="'+esc(x.notes)+'">':'<span class="ro" style="white-space:normal;display:inline-block;min-width:220px">'+(x.notes?esc(x.notes):'—')+'</span>')+'</td></tr>';
+        '<td class="gl">'+(edit?'<input class="in" style="width:210px" type="text" data-p="'+p.id+'" data-f="notes" value="'+esc(x.notes)+'" placeholder="What payroll should know" title="'+esc(x.notes)+'">':'<span class="ro" style="white-space:normal;display:inline-block;min-width:220px">'+(x.notes?esc(x.notes):'—')+'</span>')+'</td></tr>';
     });
     return h+'</tbody></table></div>';
   }
@@ -1105,7 +1105,7 @@
       '<div class="small muted">Paid '+esc(fmt(pr.pay,{weekday:'long'}))+' · sheet '+esc(dueText(pr))+'</div></div>'+
       '<div class="row">'+(early?'<span class="pill p-go">In progress — ends '+esc(fmt(pr.end,{weekday:'short'}))+'</span>':statusPill(n,o))+periodPicker('perpick', true)+'</div></div></div>';
     if(n===CUR && !BEFORE){ const nx=P(NEXT); h+='<div class="note info">The pay period running now (<b>'+lab(NEXT)+' · '+esc(span(nx.start,nx.end))+'</b>) is open too: make notes and hours as you go - they save without sending. <button class="btn ghost sm" data-act="omopen" data-v="'+NEXT+'">Open '+lab(NEXT)+'</button></div>'; }
-    if(early) h+='<div class="note info">This pay period is still running. Everything you type saves as you go - nothing goes to '+(R().mgr?'the combined sheet':'Heather')+' until you '+(R().mgr?'mark it done':'send it')+', and you can send it once it ends ('+esc(fmt(pr.end,{weekday:'long'}))+').</div>';
+    if(early) h+='<div class="note info">This pay period is still running. Everything you type saves as you go - nothing goes to '+(R().mgr?'the combined sheet':'the payroll manager')+' until you '+(R().mgr?'mark it done':'send it')+', and you can send it once it ends ('+esc(fmt(pr.end,{weekday:'long'}))+').</div>';
     /* Home-Brace reminds whoever sends the sheet: the workday before it's due, the morning it's due, and at 1 pm if it
        still isn't sent - on the sheet and in the bell, and on their phone once alerts are on (the chat's alerts). */
     if(n===CUR && !e && s.status!=='sent' && !OFF[o].self && NOWDAY>=workdayBefore(pr.due)){
@@ -1117,16 +1117,16 @@
         (LIVEPAY ? '' : '<button class="btn ghost sm" data-act="phrem">See the phone reminder</button>')+'</div>';
     }
     if((n===CUR || early) && !e){
-      h+='<details class="rules"'+(s.status==='sent'?'':' open')+'><summary>Heather’s rules, in short</summary><ul>'+
+      h+='<details class="rules"'+(s.status==='sent'?'':' open')+'><summary>Payroll rules, in short</summary><ul>'+
         '<li><b>Due Tuesday by 2 pm Central</b> — Monday when a holiday falls later in that week.</li>'+
         ((OFF[o].own||[]).filter(c=>!c.hrs && !ownEach(c)).length ? '<li><b>'+(OFF[o].own||[]).filter(c=>!c.hrs && !ownEach(c)).map(c=>esc(c.n)).join(' and ')+':</b> type the amount for each person who gets it this pay period.</li>' : '')+
         (OFF[o].own||[]).filter(ownEach).map(c=>'<li><b>'+esc(c.n)+':</b> type how many each person did - each one is '+money(rtN(n)[c.each])+'.</li>').join('')+
-        '<li><b>Overtime</b> only when Heather approved it first. It’s worked out week by week — tick “Approved” for each week that has some.</li>'+
+        '<li><b>Overtime</b> only when the payroll manager approved it first. It’s worked out week by week — tick “Approved” for each week that has some.</li>'+
         '<li><b>Holiday pay</b> starts after the 90-day review. Home-Brace knows the dates, so there’s nothing to fill in.</li>'+
         '<li><b>On call:</b> 1 for each weekend on call. <b># of ERs taken:</b> 1 for each patient seen on an ER - each is 1 hour of pay.</li>'+
         '<li><b>Commutes:</b> round trips (1 each) and the office — no commuter miles or road time.</li>'+
         specCols(n,o).filter(c=>!c.to).map(c=>'<li><b>'+esc(c.n)+':</b> '+(c.tip?esc(c.tip)+' ':'')+'('+KSHORT[c.kind]+')</li>').join('')+
-        (SPBON() ? '<li><b>Special bonus:</b> a one-off amount for someone this pay period - '+(spbTypes().length?'pick the category and ':'')+'say what it’s for (required). It goes to Heather with the sheet.</li>' : '')+
+        (SPBON() ? '<li><b>Special bonus:</b> a one-off amount for someone this pay period - '+(spbTypes().length?'pick the category and ':'')+'say what it’s for (required). It goes to the payroll manager with the sheet.</li>' : '')+
         '<li><b>Exception commuter pay</b> only when a doctor asks. <b>Other miles</b> are for special events — say what for in Notes.</li>'+
         '<li><b>Reimbursed:</b> money someone spent for the office out of their own pocket — the amount and what they bought. It’s paid back with their pay, not as a bonus.</li>'+
         '<li><b>Missed a green day = no bonus.</b> Your exceptions: time off asked 3+ months ahead (full bonus is OK), or out a few hours for a funeral, school or appointment — take off a % or a $ amount.</li>'+
@@ -1135,7 +1135,7 @@
     if(s.status==='none' && !edit) h+='<div class="note info">Nothing was sent for this pay period.</div>';
     else{
       h+=sheetTable(n,o,edit);
-      if(edit) h+='<div class="row"><button class="btn ghost sm" data-act="addp" data-v="'+o+'">＋ Add someone new</button><span class="small muted">A new hire goes in alphabetically by last name. Heather sets their bonus.</span></div>';
+      if(edit) h+='<div class="row"><button class="btn ghost sm" data-act="addp" data-v="'+o+'">＋ Add someone new</button><span class="small muted">A new hire goes in alphabetically by last name. The payroll manager sets their bonus.</span></div>';
       h+=docsHTML(n,o,edit);
     }
     if(edit && early){
@@ -1145,10 +1145,10 @@
       h+=R().mgr
         ? '<div class="sendbar"><span class="small muted">'+(s.status==='sent'?'Done - you can still change it until you enter payroll.':'Saved as you type. Mark it done when it’s ready and it joins the combined sheet.')+'</span>'+
           '<button class="btn" data-act="send">'+(s.status==='sent'?'Mark the changes done':'Mark as done')+'</button></div>'
-        : '<div class="sendbar"><span class="small muted">'+(s.status==='sent'?'Already sent — you can still change it until Heather enters payroll.':'Saved as you type. Heather sees it once you send it.')+'</span>'+
-          '<button class="btn" data-act="send">'+(s.status==='sent'?'Send the changes to Heather':'Send to Heather')+'</button></div>';
+        : '<div class="sendbar"><span class="small muted">'+(s.status==='sent'?'Already sent — you can still change it until it’s entered in payroll.':'Saved as you type. The payroll manager sees it once you send it.')+'</span>'+
+          '<button class="btn" data-act="send">'+(s.status==='sent'?'Send the changes':'Send the sheet')+'</button></div>';
     } else if(s.log && s.log.length){
-      h+='<div class="log">'+s.log.map(l=>'<div>• '+esc(fmtT(l.at))+' — '+esc(l.t)+'</div>').join('')+(e?'<div>• '+esc(fmtT(e.at))+' — Entered in payroll by '+esc(e.by)+'</div>':'')+'</div>';
+      h+='<div class="log">'+s.log.map(l=>'<div>• '+esc(fmtT(l.at))+' — '+esc(l.t)+'</div>').join('')+(e?'<div>• '+esc(fmtT(e.at))+' — Entered in payroll'+(e.by?' by '+esc(e.by):'')+'</div>':'')+'</div>';
     }
     return h+'</div>';
   }
@@ -1859,7 +1859,7 @@
       '<div class="row"><label class="fld grow">Start date<input class="in" id="ns" type="date" value="'+(pf?'':TODAY)+'"></label>'+
       (o?'':'<label class="fld grow">Office<select class="in" id="no">'+OFFICES.map(q=>'<option value="'+q.k+'"'+(pf && q.k===pf.k?' selected':'')+'>'+esc(q.n)+'</option>').join('')+'</select></label><label class="fld grow">Pay-period bonus ($)<input class="in" id="nb" type="number" min="0" step="5" inputmode="decimal"></label>')+'</div>'+
       (pf?'<input type="hidden" id="nem" value="'+esc(pf.em)+'">':'')+
-      '<div class="note info">'+(pf?'From the team list (added in Admin → People). Type their start date. ':'')+'They go in alphabetically by last name, like the payroll software.'+(o?' Heather sets their pay-period bonus.':'')+' Holiday pay starts 90 days after the start date.</div>'+
+      '<div class="note info">'+(pf?'From the team list (added in Admin → People). Type their start date. ':'')+'They go in alphabetically by last name, like the payroll software.'+(o?' The payroll manager sets their pay-period bonus.':'')+' Holiday pay starts 90 days after the start date.</div>'+
       '<div id="nerr" class="small" style="color:#9a2f1e;font-weight:700"></div></div>'+
       '<div class="dm-foot"><button class="btn ghost" data-act="close">Cancel</button><button class="btn" data-act="addok" data-v="'+(o||'')+'">Add</button></div>');
     setTimeout(()=>{ const f=el(pf ? 'ns' : 'nf'); if(f) f.focus(); },30);
@@ -1987,7 +1987,7 @@
       if(list.length){ toast('Fix the '+list.length+' thing'+(list.length>1?'s':'')+' in yellow first'); const c=el('checks'); if(c) c.scrollIntoView({behavior:'smooth',block:'center'}); return; }
       const pr=P(per), s=get(per,o), ppl=rowPeople(per,o);
       const mgr=R().mgr;
-      openDlg(top(mgr?'Mark '+esc(OFF[o].n)+' as done?':'Send to Heather?')+'<div class="dm-body"><p style="margin:0">'+esc(poss(OFF[o].n))+' payroll for <b>'+esc(span(pr.start,pr.end))+'</b> — '+ppl.length+' people, '+hrs(ppl.reduce((a,p)=>a+num((s.rows[p.id]||{}).w1)+num((s.rows[p.id]||{}).w2),0))+' hours.</p><div class="note info">'+(mgr?'It joins the combined sheet with the offices. You can still change it until you enter payroll.':'Heather sees it straight away. You can still change it until she enters payroll — she’ll see what changed.')+'</div></div><div class="dm-foot"><button class="btn ghost" data-act="close">Not yet</button><button class="btn" data-act="sendok">'+(mgr?'Mark as done':'Send')+'</button></div>');
+      openDlg(top(mgr?'Mark '+esc(OFF[o].n)+' as done?':'Send the sheet?')+'<div class="dm-body"><p style="margin:0">'+esc(poss(OFF[o].n))+' payroll for <b>'+esc(span(pr.start,pr.end))+'</b> — '+ppl.length+' people, '+hrs(ppl.reduce((a,p)=>a+num((s.rows[p.id]||{}).w1)+num((s.rows[p.id]||{}).w2),0))+' hours.</p><div class="note info">'+(mgr?'It joins the combined sheet with the offices. You can still change it until you enter payroll.':'The payroll manager sees it straight away. You can still change it until it’s entered in payroll — they’ll see what changed.')+'</div></div><div class="dm-foot"><button class="btn ghost" data-act="close">Not yet</button><button class="btn" data-act="sendok">'+(mgr?'Mark as done':'Send')+'</button></div>');
       return;
     }
     if(act==='sendok'){
@@ -2002,17 +2002,17 @@
           if(LIVE.locked[o+'|'+n]){ closeDlg(); return; }       // entered meanwhile: not sent - the note at the top says so (21/11/2026, code review)
           s.status='sent'; s.at=s.at||at; s.log=s.log||[]; s.log.push(entry); delete s.changed;
           tellBell(n, o, again, at);
-          closeDlg(); render(); toast(mgr?(again?'Changes done ✓':'Done ✓ - it’s on the combined sheet'):(again?'Changes sent to Heather':'Sent to Heather ✓'));
+          closeDlg(); render(); toast(mgr?(again?'Changes done ✓':'Done ✓ - it’s on the combined sheet'):(again?'Changes sent ✓':'Sent ✓'));
         });
         return;
       }
       s.status='sent'; s.at=s.at||at; s.log=s.log||[]; s.log.push(entry); delete s.changed;
-      save(); closeDlg(); render(); toast(mgr?(again?'Changes done ✓':'Done ✓ - it’s on the combined sheet'):(again?'Changes sent to Heather':'Sent to Heather ✓')); return;
+      save(); closeDlg(); render(); toast(mgr?(again?'Changes done ✓':'Done ✓ - it’s on the combined sheet'):(again?'Changes sent ✓':'Sent ✓')); return;
     }
     if(act==='view'){
       const n=per, s=get(n,v), e=entOff(n,v);
       openDlg(top(esc(OFF[v].n)+' · pay period '+lab(n)+' — as sent')+'<div class="dm-body">'+sheetTable(n,v,false)+docsHTML(n,v,false)+
-        '<div class="log">'+(s.log||[]).map(l=>'<div>• '+esc(fmtT(l.at))+' — '+esc(l.t)+'</div>').join('')+(e?'<div>• '+esc(fmtT(e.at))+' — Entered in payroll by '+esc(e.by)+'</div>':'')+'</div></div>', true);
+        '<div class="log">'+(s.log||[]).map(l=>'<div>• '+esc(fmtT(l.at))+' — '+esc(l.t)+'</div>').join('')+(e?'<div>• '+esc(fmtT(e.at))+' — Entered in payroll'+(e.by?' by '+esc(e.by):'')+'</div>':'')+'</div></div>', true);
       return;
     }
     /* With alerts on for this device (the bell → Turn on), these send a REAL alert - in the mock-up it comes to you. */
@@ -2020,7 +2020,7 @@
     const realSend=(title, body)=>PH_ALERTS.send({title, body, url:PH_ALERTS.here('payroll.html'), tag:'hb-payroll-'+per, delay:5})
       .then(()=>toast('Sent to your phone ✓ It arrives in about 5 seconds - lock your phone to see it.'), err=>toast('Couldn’t send: '+(err&&err.message)));
     if(act==='remind'){
-      if(realOn()){ realSend('Reminder from Heather: payroll sheet due '+(P(per).due===TODAY?'today':fmt(P(per).due,{weekday:'long'}))+' by 2 pm', OFF[v].n+' · pay period '+lab(per)+' - tap to open it'); return; }
+      if(realOn()){ realSend(((PH.name && PH.name(PH.me())) ? 'Reminder from '+PH.name(PH.me()) : 'Reminder')+': payroll sheet due '+(P(per).due===TODAY?'today':fmt(P(per).due,{weekday:'long'}))+' by 2 pm', OFF[v].n+' · pay period '+lab(per)+' - tap to open it'); return; }
       toast('Reminder sent to '+sender(v)+' - in Home-Brace and on their phone. (Mock-up: nothing is sent.)'); return;
     }
     if(act==='phrem'){ const o=R().office, pr=P(per), title='Payroll sheet due '+(pr.due===TODAY?'today':fmt(pr.due,{weekday:'long'}))+' by 2 pm', body=OFF[o].n+' · pay period '+lab(per)+' - tap to open it';
@@ -2117,7 +2117,7 @@
        The bell's "entered" (ph_pay_status) follows the whole pay period. */
     if(act==='enter' || act==='reopen' || act==='entoff'){
       if(R().ro) return;
-      const n=per, val=(act==='enter' || (act==='entoff' && !entOff(n,v))) ? {at:nowISO(), by:LIVEPAY ? ((PH.name && PH.name(PH.me())) || 'Heather') : 'Heather'} : null;
+      const n=per, val=(act==='enter' || (act==='entoff' && !entOff(n,v))) ? {at:nowISO(), by:LIVEPAY ? ((PH.name && PH.name(PH.me())) || '') : 'Heather'} : null;
       const ks=act==='entoff' ? (OFF[v] ? [v] : []) : OFFICES.map(o=>o.k).filter(k=>act==='reopen' || !entOff(n,k));
       if(!ks.length) return;
       const wasAll=!!enteredOf(n);
@@ -2232,7 +2232,7 @@
         if(!heather){ const s=mine(pn,o); if(s.status==='none') s.status='draft'; liveSheet(pn,o,{row:p.id, f:'w1', v:''}); }
         liveFlushAll();
       }
-      save(); closeDlg(); render(); toast(disp(p)+' added'+(heather?'':' — Heather sets their bonus')); return;
+      save(); closeDlg(); render(); toast(disp(p)+' added'+(heather?'':' — the payroll manager sets their bonus')); return;
     }
     if(act==='unadd'){
       const p=who(v); if(!p) return;
@@ -2330,7 +2330,7 @@
   const entOnly=ch=>!!ch.set && Object.keys(ch.set).length===1 && ch.set.entered!==undefined && !ch.row && !ch.doc && !ch.drop && !ch.unset && !ch.log;
   function sheetLocked(n, k, en){
     LIVE.locked[k+'|'+n]=1; LIVE.refused++;
-    LIVE.lockMsg=((en && en.by) || 'Heather')+' has entered '+poss(OFF[k].n)+' sheet for pay period '+lab(n)+' in payroll, so it can’t be changed any more - your last change wasn’t saved. Reload the page to see it as entered.';
+    LIVE.lockMsg=((en && en.by) || 'The payroll manager')+' has entered '+poss(OFF[k].n)+' sheet for pay period '+lab(n)+' in payroll, so it can’t be changed any more - your last change wasn’t saved. Reload the page to see it as entered.';
     const v=el('view'); if(v && !el('locknote')) v.insertAdjacentHTML('afterbegin', lockNote());
   }
   const lockNote=()=>LIVEPAY && LIVE.lockMsg ? '<div class="note warn" id="locknote"><b>'+esc(LIVE.lockMsg)+'</b> <button class="btn ghost sm" data-act="reload">Reload</button></div>' : '';
@@ -2547,7 +2547,7 @@
   }
   /* Heather's own columns (Goal, TC/OM, Extra), onto the sheets already taken in. */
   function takeCols(cols, unread){
-    (cols.unread||[]).forEach(u=>unread.push('Heather '+u));
+    (cols.unread||[]).forEach(u=>unread.push('the payroll manager’s columns '+u));
     Object.keys(cols).forEach(key=>{
       const n=nOfKey(key.slice(5)); if(n===null) return; const c=cols[key]||{};
       Object.keys(c).forEach(k=>{ if(!OFF[k] || !c[k] || typeof c[k]!=='object') return;
@@ -2688,12 +2688,12 @@
 })();
 </script>
 <script>PH.nav('payroll');PH.dechrome();document.addEventListener('ph-signed-in',function(){PH.mount();PH.dechrome();if(PH.reloadPeople)PH.reloadPeople();if(PH.reloadAccess)PH.reloadAccess();});</script>
-<script src="tour.js?v=hc323"></script>
+<script src="tour.js?v=hc324"></script>
 <script>
 Tour.init([
   ...((window.PH && PH.isLive && PH.isLive()) || (()=>{ try{ return localStorage.getItem('ph_pay_real')==='1'; }catch(_){ return false; } })() ? [] : [{sel:'#persona', title:'A mock-up', body:'Made-up people and amounts. Start as the <b>Carlsbad TC</b>, who sends Carlsbad’s sheet, then switch to <b>Heather</b>.'}]),
   {sel:'#view', title:'The same sheet, with the rules built in', body:'The columns from the Excel form. Totals add themselves, overtime is split out by week, and missing notes or a missed green day are caught <b>before</b> it’s sent.'},
-  {sel:'#tabs', title:'Kept for good', body:'Every sheet is kept. Heather sees who has sent, one combined sheet like her main Excel, and any pay period or person from the past.'}
+  {sel:'#tabs', title:'Kept for good', body:'Every sheet is kept. Whoever manages payroll sees who has sent, one combined sheet like the main Excel, and any pay period or person from the past.'}
 ], {key:'payroll', title:'Payroll', next:{label:'Home', href:'home.html'}});
 </script>
 </body>

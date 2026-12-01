@@ -45,7 +45,7 @@ t('…the Category picker only when there are categories; one taken off since st
   /return \(ks\.length \? '<select/.test(T) && /if\(x\.spbType && ks\.indexOf\(x\.spbType\)<0\) ks\.push\(x\.spbType\);/.test(T) &&
   /'<option value="'\+esc\(k\)\+'"'/.test(T) && /value="'\+esc\(x\.spbWhy\|\|''\)\+'"/.test(T));
 t('typing in them is saved like Notes (text, 200 letters at most)', /\['notes','comTo','mg','bonus','cutBy','spbWhy','spbType','rmbWhy'\]\.indexOf\(f\)>=0\) x\[f\]=\(f==='spbWhy' \|\| f==='rmbWhy'\) \? String\(t\.value\)\.slice\(0,200\) : t\.value;/.test(H));
-t('the office’s "Heather’s rules" mention it only when it’s on', /\(SPBON\(\) \? '<li><b>Special bonus:<\/b>/.test(H));
+t('the office’s "Payroll rules" mention it only when it’s on', /\(SPBON\(\) \? '<li><b>Special bonus:<\/b>/.test(H));
 
 t('Heather: "Worth a second look" lists every special bonus (amount, type, what for)',
   /if\(spbHas\(x\)\) F\.spb\.push\(\{p,o,t:'Special bonus '\+spbLine\(x\), w:'Special bonus'\+\(x\.spbType\?' · '\+x\.spbType:''\), g:money\(num\(x\.spb\)\), k:'info', nt:String\(x\.spbWhy\|\|''\)\.trim\(\)\}\);/.test(fn('flags')) && /\['spb','🎁 Special bonuses'\]/.test(H) &&

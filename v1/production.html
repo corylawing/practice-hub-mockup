@@ -135,15 +135,15 @@
   }
 
 </style>
-<script src="user.js?v=hc323"></script>
+<script src="user.js?v=hc324"></script>
   <script src="https://cdn.jsdelivr.net/npm/@azure/msal-browser@3.30.0/lib/msal-browser.min.js"></script>
-  <script src="workbook.js?v=hc323"></script>
-  <script src="prodbook.js?v=hc323"></script>
-  <script src="prodstore.js?v=hc323"></script>
-<script src="schedrec.js?v=hc323"></script>
-<script src="proddays.js?v=hc323"></script>
-  <script src="store.js?v=hc323"></script>
-  <script src="gate.js?v=hc323"></script>
+  <script src="workbook.js?v=hc324"></script>
+  <script src="prodbook.js?v=hc324"></script>
+  <script src="prodstore.js?v=hc324"></script>
+<script src="schedrec.js?v=hc324"></script>
+<script src="proddays.js?v=hc324"></script>
+  <script src="store.js?v=hc324"></script>
+  <script src="gate.js?v=hc324"></script>
 </head>
 <body>
 <div class="ribbon">SANDBOX — made-up numbers. Saving here stays in your browser; the real workbook is never touched.</div>
@@ -504,8 +504,8 @@
           const miss=[];
           for(const f of Object.keys(values)){ try{ await PH_WB.writeCell(PH_AUTH.token, WB_DRIVE, WB_ITEM, o, f, m, values[f]); }catch(e){ miss.push(f+': '+((e&&e.message)||e)); } }
           try{ if(PH_WB.closeSession) await PH_WB.closeSession(PH_AUTH.token, WB_DRIVE, WB_ITEM); }catch(_){}
-          note = miss.length ? ' Heather\u2019s Excel was NOT updated: '+miss.join(' \u00b7 ').replace(/</g,'&lt;')+' (Home-Brace has the numbers).' : ' Heather\u2019s Excel updated too.';
-        } else if(xl) note=' Heather\u2019s Excel is for '+xl+', so it was left alone.';
+          note = miss.length ? ' The production Excel was NOT updated: '+miss.join(' \u00b7 ').replace(/</g,'&lt;')+' (Home-Brace has the numbers).' : ' The production Excel updated too.';
+        } else if(xl) note=' The production Excel is for '+xl+', so it was left alone.';
       }
       if(failed.length){
         settle('failed', 'Didn\u2019t save');
@@ -893,11 +893,11 @@
       ? '<b>You are entering numbers for '+HB_YEAR+'.</b> Pick '+Math.max.apply(null,HB_YEARS)+' above for this year. '
       : '<b>'+thisYear+' isn\u2019t started in Home-Brace yet, so numbers here go into '+HB_YEAR+'.</b> Ask an admin to start '+thisYear+' (Admin \u2192 Production data). ';
       wbBanner(warn+'\u25CF Home-Brace\u2019s production numbers for '+HB_YEAR+' \u2014 '+n+' of '+Object.keys(BASE).length+' offices'+
-               (stamp?(who?', '+who+' last saved '+stamp:', last saved '+stamp):'')+(MODE.mirror?' \u00b7 Heather\u2019s Excel is kept up to date too':''), past||res.errors.length>0);
+               (stamp?(who?', '+who+' last saved '+stamp:', last saved '+stamp):'')+(MODE.mirror?' \u00b7 the production Excel is kept up to date too':''), past||res.errors.length>0);
       // The page's own explanation was written for her Excel ("it's the same file"); after the switch it is not.
       const sb=el('syncbar'); if(sb) sb.innerHTML='\u{1F504} <b>Home-Brace keeps the production numbers now.</b> Type here and it saves to Home-Brace'+
-        (MODE.mirror?', and Heather\u2019s Excel is kept up to date too. Something typed in her Excel no longer shows up here \u2014 type it here instead.':'. Heather\u2019s Excel is not updated any more.');
-      const hp=document.querySelector('.page-head p'); if(hp) hp.textContent='Type the month\u2019s numbers once. '+(MODE.mirror?'The dashboard and Heather\u2019s Excel both update.':'The dashboard updates.');
+        (MODE.mirror?', and the production Excel is kept up to date too. Something typed in the Excel no longer shows up here \u2014 type it here instead.':'. The production Excel is not updated any more.');
+      const hp=document.querySelector('.page-head p'); if(hp) hp.textContent='Type the month\u2019s numbers once. '+(MODE.mirror?'The dashboard and the production Excel both update.':'The dashboard updates.');
       const b=el('pushbtn'); if(b) b.textContent=saveLabel();
   }
   /* Another kept year (this one or the one before), chosen above the boxes. */
@@ -938,7 +938,7 @@
 })();
 </script>
 <script>PH.nav('production');PH.dechrome();document.addEventListener('ph-signed-in',function(){PH.mount();PH.dechrome();if(PH.reloadPeople)PH.reloadPeople();if(PH.reloadAccess)PH.reloadAccess();if(window.PROD&&PROD.identity)PROD.identity();});document.addEventListener('ph-identity',function(){if(window.PROD&&PROD.identity)PROD.identity();});</script>
-<script src="tour.js?v=hc323"></script>
+<script src="tour.js?v=hc324"></script>
 <script>
 Tour.init([
   {sel:'.syncbar', title:'One set of numbers', body:'Type here and it saves into the <b>same Excel workbook</b> on SharePoint. If someone types in Excel instead, it shows up here. There is never a second copy to reconcile.'},

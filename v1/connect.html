@@ -122,7 +122,7 @@
   <div class="card" id="c3">
     <h2><span class="step">3</span> Reach SharePoint</h2>
     <p class="hint">Lists sites you can see. Proves <b>Sites.ReadWrite.All</b> works — the permission the
-      real hub needs to read Heather's workbook.</p>
+      real hub needs to read the production workbook.</p>
     <button id="btnSites" disabled>List SharePoint sites</button>
     <div class="res" id="r3"></div>
   </div>
@@ -150,8 +150,8 @@
 
   <div class="card" id="c7">
     <h2><span class="step">7</span> Does the live read match the dashboard?</h2>
-    <p class="hint">Runs the real reader against Heather's live file and compares all ten series against the
-      numbers she reviewed and confirmed. This is the check that has caught my mistakes
+    <p class="hint">Runs the real reader against the live production workbook and compares all ten series against the
+      numbers Heather reviewed and confirmed. This is the check that has caught my mistakes
       before &mdash; I will not switch the dashboard over until it comes back clean. Run steps 5
       and 6 first.</p>
     <button id="btnCompare" disabled>Compare all eight offices</button>
@@ -224,7 +224,7 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@azure/msal-browser@3.30.0/lib/msal-browser.min.js"></script>
-<script src="workbook.js?v=hc323"></script>
+<script src="workbook.js?v=hc324"></script>
 <script>
 (function(){
   'use strict';
