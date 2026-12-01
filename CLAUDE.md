@@ -370,7 +370,9 @@ that Heather sent"; "use her excels for the backfill as much as we can and ortho
    tile then "You said b — waiting for Heather · Take back". Everything (Heather): amber tile "Gabriela says 14 'why'"
    + Use 14 (typed from then on, note) / Keep OrthoFi's (note); Overview banner "🔎 N numbers an office says look
    wrong" with Open. HEATHER 01/12 on RIP: OrthoFi's RIP = ledger > view contract > RIP line item = what Home-Brace counts
-   (correct); ONLY Hobbs also sells RIP to Medicaid patients outside OrthoFi -> next: Hobbs types those, added on top.
+   (correct); ONLY Hobbs also sells RIP to Medicaid patients outside OrthoFi. Cory 01/12: "I don't need you to add another
+   box for hobbs they can just flag as wrong and tell heather so she can update!" -> NO extra box (a ripx box + Settings
+   column was built and thrown away unsaved); Hobbs uses Looks wrong?, Heather uses the number.
    NO PERSON'S NAME ON BUTTONS/MESSAGES (Cory 01/12: "It shouldn't always be send to heather what if the COO ever changes
    then we need to change each button etc. thats not scalable"): Monthly now says "Send for checking", "waiting to be
    checked", "whoever runs the report", "the admins are told". Other pages still name her on screen (payroll ~39 strings,
