@@ -215,7 +215,7 @@ that Heather sent"; "use her excels for the backfill as much as we can and ortho
    (Cory 01/12: "I think this can go away right?"). MONTHLY DUE ON A BUSINESS DAY (Cory 01/12: "can't be due on a Saturday.
    Its business days which are Mon-Fri"): monthly.js dueDate() moves a Saturday/Sunday to the Monday after (Nov 2026 report:
    Sat 5 Dec -> Mon 7 Dec); Settings says so; Your day's sample follows the same rule.
-   hc303 (sandbox, waits for "deploy"): YOUR DAY FIXES - payroll box read Payroll's status by office KEY but Payroll writes
+   hc303 (LIVE since 01/12/2026, prodpatch22): YOUR DAY FIXES - payroll box read Payroll's status by office KEY but Payroll writes
    it by NAME ({"Carlsbad": time}) -> lead saw "0 of 8 sent" with 4 in (live 01/12); payBox reads name or key. Month pace on
    day 1: no days worked = nothing behind ("Month just started"; was "$1.03M behind pace"); days unknown = no pill.
    HOME GLOW (Cory 01/12: "shadow in the left ... changes color depending on the animation"): .whoami::before/::after radial
