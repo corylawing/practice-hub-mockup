@@ -29,11 +29,22 @@
   function cleanStart(s){ const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(s||'')); if(!m) return ''; const y=+m[1], mo=+m[2], d=+m[3];
     if(y<1950 || y>2100 || mo<1 || mo>12 || d<1 || d>(mo===2 && !leap(y) ? 28 : DIM[mo-1])) return ''; return m[0]; }
   function dayIn(y, mmdd){ let mo=+mmdd.slice(0,2), d=+mmdd.slice(3,5); if(mo===2 && d===29 && !leap(y)) d=28; return new Date(y, mo-1, d); }
+  /* WHO A DATE BELONGS TO (01/12/2026): their work email - or, for the many staff with no email in Home-Brace (39 of 72 on
+     the team list), the team list's own key for them: 'emp:<employee id>' or 'name:<their name>' - the same as
+     PH.personKey. Cory: "Why didn't you load them I gave you all of them!!!" - Heather's file had 73 people; only 32 could
+     be matched by email. altKeys: every key a team-list row answers to, so a date saved under a name still finds them
+     once an email is added. */
+  const okKey=k=>/^[^\s@]+@[^\s@]+$/.test(k) || /^(emp|name):\S/.test(k);
+  const normName=r=>String((r && (r.name || ((r.f||'')+' '+(r.l||'')))) || '').trim().toLowerCase().replace(/\s+/g,' ');
+  function keyOf(r){ if(!r) return ''; const m=String(r.email||r.mail||'').trim().toLowerCase(); if(m) return m;
+    const emp=String(r.empId||r.emp||'').trim().toLowerCase(); if(emp) return 'emp:'+emp; const nm=normName(r); return nm ? 'name:'+nm : ''; }
+  function altKeys(r){ if(!r) return []; const out=[], m=String(r.email||r.mail||'').trim().toLowerCase(), emp=String(r.empId||r.emp||'').trim().toLowerCase(), nm=normName(r);
+    if(m) out.push(m); if(emp) out.push('emp:'+emp); if(nm) out.push('name:'+nm); return out; }
   /* the shared record, cleaned: only what a celebration needs */
   const s120=(x,n)=>typeof x==='string' ? x.trim().slice(0,n||120) : '';
   function cleanRecord(rec){
     const out={v:1, p:{}}, p=rec && typeof rec==='object' && rec.p && typeof rec.p==='object' ? rec.p : {};
-    Object.keys(p).slice(0,1000).forEach(k=>{ const e=String(k).toLowerCase().trim(); if(!/^[^\s@]+@[^\s@]+$/.test(e)) return; const x=p[k]||{};
+    Object.keys(p).slice(0,1000).forEach(k=>{ const e=String(k).toLowerCase().trim(); if(!okKey(e)) return; const x=p[k]||{};
       const o={bday:cleanBday(x.bday), started:cleanStart(x.started), name:s120(x.name), first:s120(x.first,60), office:s120(x.office), role:s120(x.role)};
       const no=x.no && typeof x.no==='object' ? x.no : {}; if(no.bday===true || no.anniv===true) o.no={bday:no.bday===true, anniv:no.anniv===true};
       const sn=x.seen && typeof x.seen==='object' ? x.seen : {}; const seen={}; ['bday','anniv'].forEach(k=>{ if(cleanStart(sn[k])) seen[k]=sn[k]; }); if(seen.bday||seen.anniv) o.seen=seen;
@@ -43,10 +54,11 @@
   /* the record -> people to celebrate. roster (optional): today's names and offices win over the ones saved with the
      dates; photoFor(email) -> a photo. */
   function peopleFrom(rec, roster, photoFor){
-    const r=cleanRecord(rec), by={}; (roster||[]).forEach(x=>{ if(x && x.email) by[String(x.email).toLowerCase()]=x; });
+    const r=cleanRecord(rec), by={}; (roster||[]).forEach(x=>{ altKeys(x).forEach(k=>{ if(!by[k]) by[k]=x; }); });
     return Object.keys(r.p).map(e=>{ const x=r.p[e], ro=by[e]||{}, nm=ro.name||x.name; if(!nm) return null;
-      return {email:e, name:nm, first:x.first||String(nm).split(' ')[0], office:(ro.offices&&ro.offices[0])||ro.loc||x.office, role:ro.role||x.role,
-        photo:photoFor ? photoFor(e) : '', bday:x.bday, bdayOn:!!x.bday && !(x.no&&x.no.bday), started:(x.no&&x.no.anniv) ? '' : x.started, seen:x.seen||null}; }).filter(Boolean);
+      const mail=e.indexOf('@')>0 ? e : String(ro.email||'').toLowerCase();       // no email = no "send a message" (the card hides it)
+      return {email:mail, key:e, name:nm, first:x.first||String(nm).split(' ')[0], office:(ro.offices&&ro.offices[0])||ro.loc||x.office, role:ro.role||x.role,
+        photo:photoFor && mail ? photoFor(mail) : '', bday:x.bday, bdayOn:!!x.bday && !(x.no&&x.no.bday), started:(x.no&&x.no.anniv) ? '' : x.started, seen:x.seen||null}; }).filter(Boolean);
   }
   /* people: [{email, name, first, office, role, photo, bday, bdayOn, started}] -> {today:[...], soon:[...]} */
   function celebrations(people, now){
@@ -139,10 +151,11 @@
     nick.split(/[\s,/]+/).filter(Boolean).forEach(k=>keys.push(k.replace(/[^a-z'-]/g,'')+' '+last)); return keys; }
   function matchPerson(name, roster){
     const want=nameKeys(name); if(!want.length) return '';
-    const hits=(roster||[]).filter(p=>p && p.email && nameKeys(p.name).some(k=>want.indexOf(k)>=0));
-    const emails=[...new Set(hits.map(p=>String(p.email).toLowerCase()))]; return emails.length===1 ? emails[0] : '';
+    /* -> their email, or their team-list key when they have none (p.key, else keyOf(p)) */
+    const hits=(roster||[]).filter(p=>p && (p.email || p.key || keyOf(p)) && nameKeys(p.name).some(k=>want.indexOf(k)>=0));
+    const ids=[...new Set(hits.map(p=>String(p.email || p.key || keyOf(p)).toLowerCase()))]; return ids.length===1 ? ids[0] : '';
   }
-  const RULES={cleanBday, cleanStart, dayIn, celebrations, cleanRecord, peopleFrom, demo, headline, whenWas, ordinal, wishText, yearsWord, parseBday, parseStart, fromHireSheet, matchPerson, KEY:'ph_celebrate'};
+  const RULES={keyOf, altKeys, okKey, cleanBday, cleanStart, dayIn, celebrations, cleanRecord, peopleFrom, demo, headline, whenWas, ordinal, wishText, yearsWord, parseBday, parseStart, fromHireSheet, matchPerson, KEY:'ph_celebrate'};
   if(typeof window==='undefined'){ global.PH_PARTY=RULES; return; }
 
 

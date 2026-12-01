@@ -98,6 +98,20 @@ t('pace: about 15% quicker than the first version (Cory 19/11: "Probably just 15
 /* chat photos say they can be opened (Cory 18/11) */
 t('chat: hovering a photo shows a magnifier with a + (mouse only)', /@media \(hover:hover\)\{\s*\.v2 \.media:has\(> img\[src\]\)\{cursor:zoom-in\}/.test(C) && /\.v2 \.media:has\(> img\[src\]\):hover::after\{opacity:1/.test(C));
 
+/* STAFF WITH NO WORK EMAIL (01/12/2026: 39 of 72 on the team list; Heather's file had 73 people, only 32 matched by email) */
+{ const roster=[{name:'Avery Example', email:'avery@example.com'}, {name:'Blake Sample', email:'', empId:'E77'}, {name:'Casey Demo (CJ) Person', email:''}];
+  t('a person with no email is keyed by the team list: employee id, else their name (the same as PH.personKey)',
+    P.keyOf(roster[1])==='emp:e77' && P.keyOf(roster[2])==='name:casey demo (cj) person' && P.keyOf(roster[0])==='avery@example.com');
+  t('the import matches them too (their key instead of an email)', P.matchPerson('Blake Sample', roster)==='emp:e77' && P.matchPerson('CJ Person', roster)==='name:casey demo (cj) person' &&
+    P.matchPerson('Avery Example', roster)==='avery@example.com');
+  const rec={v:1, p:{'emp:e77':{bday:'12-02', name:'Blake Sample'}, 'name:casey demo (cj) person':{started:'2020-12-03', name:'Casey Demo Person'}, 'junk key':{bday:'12-02'}}};
+  t('the record keeps those keys (and still drops junk)', Object.keys(P.cleanRecord(rec).p).sort().join()==='emp:e77,name:casey demo (cj) person');
+  const ppl=P.peopleFrom(rec, roster);
+  t('…and Home celebrates them, with no "send a message" (no email)', ppl.length===2 && ppl.every(p=>p.email==='') && ppl.some(p=>p.name==='Blake Sample' && p.bday==='12-02'));
+  const later=P.peopleFrom(rec, [{name:'Blake Sample', email:'blake@example.com', empId:'E77'}, roster[2]]);
+  t('given an email later, a date saved under their id still finds them - now with the message button', later.some(p=>p.name==='Blake Sample' && p.email==='blake@example.com'));
+  const c=P.celebrations(ppl, new Date(2026,11,1,9));
+  t('coming up: Blake’s birthday tomorrow, Casey’s 6th Workiversary in two days', c.soon.length===2 && c.soon[0].first==='Blake' && c.soon[1].years===6); }
 console.log(ok.map(s=>'  PASS  '+s).join('\n'));
 if(bad.length) console.log(bad.map(s=>'  FAIL  '+s).join('\n'));
 console.log('\n'+ok.length+' passed, '+bad.length+' failed');

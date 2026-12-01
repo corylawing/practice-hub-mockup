@@ -290,23 +290,23 @@
   }
 
 </style>
-<script src="user.js?v=hc304"></script>
+<script src="user.js?v=hc305"></script>
   <script src="https://cdn.jsdelivr.net/npm/@azure/msal-browser@3.30.0/lib/msal-browser.min.js"></script>
-  <script src="_staff.js?v=hc304"></script>
-  <script src="store.js?v=hc304"></script>
-  <script src="gate.js?v=hc304"></script>
-  <script src="docs.js?v=hc304"></script>
-  <script src="payrules.js?v=hc304"></script>
-  <script src="workbook.js?v=hc304"></script>
-  <script src="prodbook.js?v=hc304"></script>
-  <script src="party.js?v=hc304"></script>
-  <script src="prodfx.js?v=hc304"></script>
-  <script src="prodstore.js?v=hc304"></script>
-<script src="schedrec.js?v=hc304"></script>
-<script src="proddays.js?v=hc304"></script>
-  <script src="prodadmin.js?v=hc304"></script>
-  <script src="yourday.js?v=hc304"></script>
-  <script src="review.js?v=hc304"></script>
+  <script src="_staff.js?v=hc305"></script>
+  <script src="store.js?v=hc305"></script>
+  <script src="gate.js?v=hc305"></script>
+  <script src="docs.js?v=hc305"></script>
+  <script src="payrules.js?v=hc305"></script>
+  <script src="workbook.js?v=hc305"></script>
+  <script src="prodbook.js?v=hc305"></script>
+  <script src="party.js?v=hc305"></script>
+  <script src="prodfx.js?v=hc305"></script>
+  <script src="prodstore.js?v=hc305"></script>
+<script src="schedrec.js?v=hc305"></script>
+<script src="proddays.js?v=hc305"></script>
+  <script src="prodadmin.js?v=hc305"></script>
+  <script src="yourday.js?v=hc305"></script>
+  <script src="review.js?v=hc305"></script>
 </head>
 <body>
 <div class="ribbon">PROTOTYPE — admin console concept for validation. Real build: people sync from Microsoft 365; access is managed here.</div>
@@ -1051,9 +1051,10 @@
      record (merged - nobody else's dates are touched). The birthday is the day and month only: the year is never asked,
      so nobody's age is kept. Home shows them only as the celebration on the day (party.js). */
   const MONTHN=['January','February','March','April','May','June','July','August','September','October','November','December'];
+  const celebKey=u=>String(u.email||'').toLowerCase().trim() || String(u.ovrid||'').toLowerCase().trim();   // no work email: their team-list key (01/12/2026)
   function celebHTML(u){
     if(!(window.PH && PH.partyOn && PH.partyOn())) return '';
-    const e=String(u.email||'').toLowerCase().trim();
+    const e=celebKey(u);
     let x={}; try{ x=((JSON.parse(localStorage.getItem(PH.PARTY_KEY))||{}).p||{})[e]||{}; }catch(_){}
     const bm=x.bday ? +x.bday.slice(0,2) : 0, bd=x.bday ? +x.bday.slice(3,5) : 0, no=x.no||{};
     if(window.PH_STORE && e) PH_STORE.get(PH.PARTY_KEY).catch(()=>null);      // freshen the local copy for next time
@@ -1067,11 +1068,11 @@
         '<span id="fCelNote" style="font-size:12.5px;color:var(--soft)" role="status" aria-live="polite"></span></div>'+
         '<div style="font-size:12px;color:var(--soft);margin-top:6px">Home-Brace celebrates them on the day. The day and month of a birthday only — never the year.'+
           (no.bday||no.anniv ? ' <b>'+esc(u.f)+' has switched off '+(no.bday&&no.anniv?'both celebrations':no.bday?'the birthday celebration':'the Workiversary celebration')+'</b> in their profile.' : '')+'</div>'
-        : '<div style="font-size:12.5px;color:var(--soft)">Add an email address first — the celebration is matched by it.</div>')+
+        : '<div style="font-size:12.5px;color:var(--soft)">Save this person first, then add the dates.</div>')+
       '</div></div>';
   }
   function setCeleb(){
-    const u=users[tmpU.gi]; if(!u) return; const e=String(u.email||'').toLowerCase().trim(); if(!e) return;
+    const u=users[tmpU.gi]; if(!u) return; const e=celebKey(u); if(!e) return;
     const m=+(document.getElementById('fBm')||{}).value||0, d=+(document.getElementById('fBd')||{}).value||0, st=(document.getElementById('fStart')||{}).value||'';
     const note=document.getElementById('fCelNote'), say=t=>{ if(note) note.textContent=t; };
     const dim=[31,29,31,30,31,30,31,31,30,31,30,31];
@@ -1089,7 +1090,7 @@
      "Save" fills the shared ph_celebrate record - only empty dates (a date already set here is kept and counted). The
      birthday's year is never read; the original hire date is used when the sheet has one. */
   let HIRE=null;
-  function hireRoster(){ return users.filter(u=>u.email && u.status!=='Inactive').map(u=>({name:(u.f+' '+u.l).trim(), email:String(u.email).toLowerCase(), u})); }
+  function hireRoster(){ return users.filter(u=>celebKey(u) && u.status!=='Inactive').map(u=>({name:(u.f+' '+u.l).trim(), email:celebKey(u), u})); }   // email - or the team-list key for staff with none
   const fmtB=b=>b ? MONTHN[+b.slice(0,2)-1].slice(0,3)+' '+(+b.slice(3,5)) : '—';
   const fmtS=st=>{ if(!st) return '—'; const d=new Date(st+'T12:00:00'); return d.toLocaleDateString('en-US',{month:'short', day:'numeric', year:'numeric'}); };
   function hireOpen(){ HIRE=null; hireDraw(); }
@@ -2562,7 +2563,7 @@ function sizeWatch(){
   }).catch(()=>{});
 }
 </script>
-<script src="tour.js?v=hc304"></script>
+<script src="tour.js?v=hc305"></script>
 <script>
 Tour.init([
   {sel:'#tabs', title:'This is your control room', body:'Four tabs and you can run the whole hub: <b>People</b>, <b>Teams &amp; Access</b>, <b>Document Sections</b> and <b>Locations</b>. No developer, no consultant.', pre:()=>AD.tab('users')},

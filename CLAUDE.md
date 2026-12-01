@@ -229,6 +229,17 @@ that Heather sent"; "use her excels for the backfill as much as we can and ortho
    more"): the gradient ran past its box's left edge -> a straight line; now closest-side gradients in a bigger box
    (left -260, 900x560 / 720x440) fade to nothing before every edge. Your day month box cache key p_ -> p2_ (a page kept
    the old "$1.03M behind pace" for 30 min after hc303; December's numbers: days 5-11, done 0 = "Month just started").
+   CELEBRATION DATES LOADED IN PRODUCTION 01/12/2026 (Cory: "Why didn't you load them I gave you all of them!!!" - the 19/11
+   "next: load the file" had never been done; ph_celebrate was EMPTY, so no celebration ever showed live). From "Hire Dates
+   and Birthdays - Mansfield dates added.xlsx" (= her file + the six Mansfield dates from her email): two guarded saves,
+   read back: 72 people (32 by email, 40 by team-list key), 70 birthdays, 70 start dates; Anette Olvera on the file twice
+   (FFO Oct 2024, LCO Nov 2016) -> 2016-11-16. Spellings matched by hand: Cydal->Cyndal Gomez, Eicheleberger->Eichleberger,
+   Coehlo->Coelho; Dr. Kurtis Lightheart not on the team list (saved as name:dr. kurtis lightheart). Blank in her file: 2
+   birthdays (Jessica Lynch, Dr. Lightheart), 2 start dates (Dr. Coelho, Dr. Farnsworth).
+   hc305 (sandbox, waits for "deploy"): STAFF WITH NO WORK EMAIL CAN BE CELEBRATED (39 of 72 have none): party.js keyOf /
+   altKeys (= PH.personKey: email, else emp:<id>, else name:<name>), cleanRecord okKey, peopleFrom by every key, matchPerson
+   returns the key; Admin celebKey(u) = email or u.ovrid (dates band + Excel import). Until deployed, live shows only the 32
+   with email. + hc304's glow fix.
    WAITING ON HEATHER (30/11, Cory sent/sending): does she have Jan-Oct Active patients, comprehensive + Phase I debonds, OECD,
    kept clinical + comfort appointments for any office? If a spreadsheet comes: import like her monitor reports (empty boxes
    only, dry run -> one save -> read back). If not: office managers look them up in Ortho2 (past months are still editable).
