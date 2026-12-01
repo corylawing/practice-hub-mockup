@@ -225,6 +225,10 @@ that Heather sent"; "use her excels for the backfill as much as we can and ortho
    gp/gc/ar/starts filled except Clovis Apr A/R - blank in Heather's own sheet (H8 empty); practice health Jan-Oct empty
    (asked Heather); Nov open, due Mon 7 Dec - OrthoFi filled gp/gc/starts/A/R ages, A/R auto only for Mansfield, Lubbock,
    San Angelo, LCO, FFO (Carlsbad/Clovis/Hobbs type it - OrthoFi 1-4% under, Medicaid).
+   hc304 (sandbox, waits for "deploy"): GLOW BLENDS IN (Cory 01/12 on the live glow: "squared off ... any way to blend it in
+   more"): the gradient ran past its box's left edge -> a straight line; now closest-side gradients in a bigger box
+   (left -260, 900x560 / 720x440) fade to nothing before every edge. Your day month box cache key p_ -> p2_ (a page kept
+   the old "$1.03M behind pace" for 30 min after hc303; December's numbers: days 5-11, done 0 = "Month just started").
    WAITING ON HEATHER (30/11, Cory sent/sending): does she have Jan-Oct Active patients, comprehensive + Phase I debonds, OECD,
    kept clinical + comfort appointments for any office? If a spreadsheet comes: import like her monitor reports (empty boxes
    only, dry run -> one save -> read back). If not: office managers look them up in Ortho2 (past months are still editable).

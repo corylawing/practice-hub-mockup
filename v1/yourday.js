@@ -347,7 +347,7 @@
     if(who.can.pay && has('pay')) tasks.push(readPay(today, P).then(p=>{ if(p){ D.pay=p; paint(D); } }));
     if(who.can.dash && has('prod')){
       tasks.push(afterWhere.then(()=>{ const names=role==='lead' ? all : [(role==='doctor' ? D.office : office)].filter(Boolean); if(!names.length) return;
-        return kept('p_'+names.join('|')+'_'+today, 30, ()=>readProd(names, today)).then(p=>{ if(p){ D.prod=Object.assign({office:role==='lead' ? '' : names[0]}, p); paint(D); } }); })); }
+        return kept('p2_'+names.join('|')+'_'+today, 30, ()=>readProd(names, today))   /* p2: the pace rule of 01/12/2026 - a page kept the old answer for 30 min */.then(p=>{ if(p){ D.prod=Object.assign({office:role==='lead' ? '' : names[0]}, p); paint(D); } }); })); }
     if(who.can.monthly && has('monthly')){ const offs=role==='lead' ? all : (Array.isArray(who.offices) ? who.offices : [office]).filter(Boolean);
       if(offs.length) tasks.push(kept('m_'+offs.join('|')+'_'+today, 10, ()=>readMonthly(offs, role==='lead', today)).then(m=>{ if(m){ D.monthly=m; paint(D); } })); }
     return Promise.all(tasks);
