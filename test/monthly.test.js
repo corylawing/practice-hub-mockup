@@ -281,7 +281,8 @@ console.log(ok.map(s=>'  PASS  '+s).join('\n'));
   t('"Looks wrong?" (Cory 01/12: "just add looks wrong even to RIP"): kept on the month only for OrthoFi numbers an office can\u2019t type, with a real number; the field list knows it (an older page keeps it)',
     c.ask && Object.keys(c.ask).join()==='rip' && c.ask.rip.v===14 && c.ask.rip.why==='Ledger' && /'notes','ask'\]/.test(MJ));
   t('...an office manager gets "Looks wrong?" under each OrthoFi number: what it should be + where they saw it -> waiting (Take back); a note on the report; admins told in the bell',
-    /'<button class="lw" onclick="MONTHLY\.askOpen\(/.test(H) && /You said <b>'\+fmt\(f\.t,a\.v\)\+'<\/b> — waiting for Heather/.test(H) && /'Looks wrong — '\+f\.n\+': OrthoFi says '/.test(H) &&
+    /'<button class="lw" onclick="MONTHLY\.askOpen\(/.test(H) && /You said <b>'\+fmt\(f\.t,a\.v\)\+'<\/b> — waiting to be checked/.test(H) && /Send for checking<\/button>/.test(H) &&
+    !/Send to Heather|waiting for Heather|Heather sees it straight away|Ask Heather if|Heather can see it now|Heather is told/.test(H) && /'Looks wrong — '\+f\.n\+': OrthoFi says '/.test(H) &&
     /PH\.logActivity\(\{kind:'monthly', sec:'monthly', ic:'🔎', scope:'admins'/.test(H));
   t('...Heather sees it on the number (Use it -> typed from then on / Keep OrthoFi\u2019s, both noted) and on the Overview until settled',
     /onclick="MONTHLY\.askUse\(/.test(H) && /x\.v\[k\]=a\.v; x\.src\[k\]='typed';/.test(H) && /kept OrthoFi’s '/.test(H) && /an office says '\+\(asks\.length===1\?'looks':'look'\)\+' wrong<\/b>'/.test(H)); }

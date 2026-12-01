@@ -54,7 +54,7 @@ t('a save the store refused (blocked or error) is not "Saved": said on the page,
 t('a failed read is said (years and settings), and settings are never saved over one; the Medicaid add merges into what is saved',
   /YFAIL\[y\]=readFailed\(M\.KEY\(y\)\);/.test(P) && /SETFAIL=readFailed\(M\.SET_KEY\);/.test(P) && /if\(SETFAIL\)\{ toast\('Not saved/.test(fnOf(P,'saveSet')) &&
   /couldn’t read the saved reports for/.test(P) && /SET\.medicaid\.indexOf\(x\.office\)<0 && !SETFAIL/.test(P) && !/PH_STORE\.update\(M\.SET_KEY, \(\)=>next\)/.test(P) && /await loadRuns\(\); showWarn\(\);/.test(P));
-t('the Overview/office buttons carry the office in data-o', !/MONTHLY\.(open|office)\(\\''\+esc\(/.test(P) && (P.match(/onclick="MONTHLY\.(open|office)\(this\.dataset\.o\)"/g)||[]).length===5);
+t('the Overview/office buttons carry the office in data-o', !/MONTHLY\.(open|office)\(\\''\+esc\(/.test(P) && (P.match(/onclick="MONTHLY\.(open|office)\(this\.dataset\.o\)"/g)||[]).length===6);   // +1: the Overview's "Open" on a number that looks wrong (01/12/2026)
 
 require(path.join(__dirname,'..','v1','monthly.js')); const M=globalThis.PH_MONTHLY;
 t('streaks: where a run began (a run that began in January reads the year before, up to 36 months)',

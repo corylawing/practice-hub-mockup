@@ -370,7 +370,11 @@ that Heather sent"; "use her excels for the backfill as much as we can and ortho
    tile then "You said b — waiting for Heather · Take back". Everything (Heather): amber tile "Gabriela says 14 'why'"
    + Use 14 (typed from then on, note) / Keep OrthoFi's (note); Overview banner "🔎 N numbers an office says look
    wrong" with Open. HEATHER 01/12 on RIP: OrthoFi's RIP = ledger > view contract > RIP line item = what Home-Brace counts
-   (correct); ONLY Hobbs also sells RIP to Medicaid patients outside OrthoFi -> next: Hobbs types those, added on top. Microsoft itself not changed (Cory asked if it
+   (correct); ONLY Hobbs also sells RIP to Medicaid patients outside OrthoFi -> next: Hobbs types those, added on top.
+   NO PERSON'S NAME ON BUTTONS/MESSAGES (Cory 01/12: "It shouldn't always be send to heather what if the COO ever changes
+   then we need to change each button etc. thats not scalable"): Monthly now says "Send for checking", "waiting to be
+   checked", "whoever runs the report", "the admins are told". Other pages still name her on screen (payroll ~39 strings,
+   prodadmin 18, review 9, user.js 8, production 7, orthofi 11) - a sweep is offered, not done. Microsoft itself not changed (Cory asked if it
    could be: needs User.ReadWrite.All granted AND the person saving to hold an Entra admin role - asked, not built).
    WAITING ON HEATHER (30/11, Cory sent/sending): does she have Jan-Oct Active patients, comprehensive + Phase I debonds, OECD,
    kept clinical + comfort appointments for any office? If a spreadsheet comes: import like her monitor reports (empty boxes

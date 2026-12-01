@@ -811,7 +811,7 @@
     if(rn>=1) h+='<div class="skban">'+(ms?burstHTML():'')+flame(rn>=3)+'<div><b><span data-count="'+rn+'">'+rn+'</span> '+(rn===1?'month':'months')+' in a row on every target'+(M.MILESTONES.indexOf(rn)>=0?' 🎉':'')+'</b>'+
       '<span>'+(isOpen(y,m) ? 'Through '+M.MONTHS[step(y,m,-1).m-1]+' — keep '+M.MONTHS[m-1]+' on target to make it '+(rn+1)+'.' : rn===1 ? 'One more month on target starts a run.' : 'Collection, adjustments and late accounts all on target.')+'</span></div></div>';
     /* THREE STEPS, until it's sent (30/11/2026, for the office managers' first month): what to do, in order. */
-    if(typ && s!=='sent' && s!=='final') h+='<ol class="steps" aria-label="How to send your report"><li><span><b>Type the yellow boxes</b> from your practice software</span></li><li><span><b>Check “At a glance”</b> - it works itself out as you type</span></li><li><span><b>Press “Send the report”</b> - Heather sees it straight away</span></li></ol>';
+    if(typ && s!=='sent' && s!=='final') h+='<ol class="steps" aria-label="How to send your report"><li><span><b>Type the yellow boxes</b> from your practice software</span></li><li><span><b>Check “At a glance”</b> - it works itself out as you type</span></li><li><span><b>Press “Send the report”</b> - whoever runs the report sees it straight away</span></li></ol>';
     /* WHAT TO TYPE FIRST (Cory: "saving time"): a box OrthoFi has filled is not a box - it goes in the grid below. */
     const locked=f=>f.from==='orthofi' && r.src[f.k]==='orthofi' && !CORRECT[f.k] && (f.auto || ofOn(f.k, o));
     const groups=[
@@ -854,11 +854,14 @@
      what it should be and where they saw it. It's kept on the month (r.ask), written into the report's notes, and the
      admins are told in the bell. Whoever runs the report (Everything) sees it on the number - Use it (typed, from then
      on) or Keep OrthoFi's - and on the Overview until it's settled. */
+  /* NO PERSON'S NAME ON A BUTTON (01/12/2026, Cory: "It shouldn't always be send to heather what if the COO ever changes
+     then we need to change each button etc. thats not scalable"): the words say "whoever runs the report" / "the admins"
+     (the bell goes to admins); the only names shown are the people who actually did something (by()). */
   function askBit(f, r, o, typ){
     const a=(r.ask||{})[f.k];
     if(a && at('manage')) return '<div class="ask"><b>'+esc(String(a.by).split(' ')[0]||'The office')+' says '+fmt(f.t,a.v)+'</b>'+(a.why ? '<span class="why">“'+esc(a.why)+'”</span>' : '')+'</div>'+
       (typ || canFix(o) ? '<div class="acts"><button class="go" onclick="MONTHLY.askUse(\''+f.k+'\')">Use '+fmt(f.t,a.v)+'</button><button onclick="MONTHLY.askKeep(\''+f.k+'\')">Keep OrthoFi’s</button></div>' : '');
-    if(a) return '<div class="ask">You said <b>'+fmt(f.t,a.v)+'</b> — waiting for Heather'+(mine(o) && typ ? ' · <button class="lw" style="margin:0;display:inline" onclick="MONTHLY.askCancel(\''+f.k+'\')">Take back</button>' : '')+'</div>';
+    if(a) return '<div class="ask">You said <b>'+fmt(f.t,a.v)+'</b> — waiting to be checked'+(mine(o) && typ ? ' · <button class="lw" style="margin:0;display:inline" onclick="MONTHLY.askCancel(\''+f.k+'\')">Take back</button>' : '')+'</div>';
     return typ && !at('manage') ? '<button class="lw" onclick="MONTHLY.askOpen(\''+f.k+'\')">Looks wrong?</button>' : '';
   }
   const canFix=o=>at('manage') && myOffices().indexOf(o)>=0;
@@ -869,10 +872,10 @@
     el('modalCard').innerHTML='<div class="m-top"><h3>Looks wrong?</h3><button class="x" onclick="MONTHLY.unpick()" aria-label="Close">×</button></div>'+
       '<div class="m-body lwf"><p class="now">'+esc(OFF)+' · '+esc(f.n)+' · '+M.MONTHS[MO-1]+'<br>OrthoFi says <b>'+fmt(f.t, r.v[k])+'</b></p>'+
         '<label for="lw_v">What should it be?</label><div class="inp '+kind+'">'+(kind==='pre'?'<span class="a">$</span>':'')+'<input id="lw_v" inputmode="decimal" data-nomic autocomplete="off" aria-label="What it should be">'+(kind==='suf'?'<span class="a">%</span>':'')+'</div>'+
-        '<label for="lw_why">Where did you see it? <small>(optional — helps Heather check)</small></label><textarea id="lw_why" maxlength="300" placeholder="e.g. Ledger view: 14 contracts with RIP in November"></textarea>'+
-        '<p class="soft" style="font-size:12.5px;margin:10px 0 0">Heather is told in her 🔔, and it goes in this report’s notes. OrthoFi’s number stays until she checks it.</p>'+
+        '<label for="lw_why">Where did you see it? <small>(optional — helps it get checked)</small></label><textarea id="lw_why" maxlength="300" placeholder="e.g. Ledger view: 14 contracts with RIP in November"></textarea>'+
+        '<p class="soft" style="font-size:12.5px;margin:10px 0 0">The admins are told in their 🔔, and it goes in this report’s notes. OrthoFi’s number stays until someone who runs the report checks it.</p>'+
         '<div class="err" id="lw_err" role="alert"></div></div>'+
-      '<div class="m-foot"><span style="flex:1"></span><button class="btn ghost" onclick="MONTHLY.unpick()">Cancel</button><button class="btn" onclick="MONTHLY.askSend()">Send to Heather</button></div>';
+      '<div class="m-foot"><span style="flex:1"></span><button class="btn ghost" onclick="MONTHLY.unpick()">Cancel</button><button class="btn" onclick="MONTHLY.askSend()">Send for checking</button></div>';
     el('modal').classList.add('open'); setTimeout(()=>{ const i=el('lw_v'); if(i) i.focus(); }, 40);
   }
   async function askSend(){
@@ -886,7 +889,7 @@
     if(!ok) return;
     if(window.PH && PH.logActivity && LIVE) PH.logActivity({kind:'monthly', sec:'monthly', ic:'🔎', scope:'admins', offices:[A.o],
       title:A.o+' · '+M.MONTHS[A.m-1]+': '+String(by()).split(' ')[0]+' says '+f.n+' should be '+fmt(f.t,v)+' (OrthoFi says '+fmt(f.t,was)+')'});
-    toast('Sent — Heather is told, and it’s in the notes'); render();
+    toast('Sent — the admins are told, and it’s in the notes'); render();
   }
   async function askUse(k){
     const f=M.BY[k], r=recOf(OFF,Y,MO), a=r && r.ask && r.ask[k]; if(!f || !a) return; const now=new Date().toISOString(), was=r.v[k];
@@ -923,7 +926,7 @@
   }
   function actionsHTML(o,r,s,typ,fields){
     if(isOpen(Y,MO)) return '<div class="savebar"><span class="note">You can send '+M.MONTHS[MO-1]+'’s report from 1 '+MON[MO%12]+'.</span></div>';
-    if(!typ) return r.final && at('edit') && mine(o) ? '<div class="savebar"><span class="note">This month is final. Ask Heather if a number needs changing.</span></div>' : '';
+    if(!typ) return r.final && at('edit') && mine(o) ? '<div class="savebar"><span class="note">This month is final. Ask whoever runs the Monthly Report if a number needs changing.</span></div>' : '';
     const empty=fields.filter(f=>{ const e=EDIT[f.k]; const has=e!==undefined ? M.num(e)!==null : r.v[f.k]!==undefined; return !has; });
     let h='<div class="savebar">';
     h+='<button class="btn ghost" id="savebtn" onclick="MONTHLY.save()">Save</button>';
@@ -1408,7 +1411,7 @@
     const empty=fields.filter(f=>{ const e=EDIT[f.k]; return e!==undefined ? M.num(e)===null : r.v[f.k]===undefined; });
     if(empty.length && !force){ SENDASK=true; render(); return; }
     SENDASK=false; const mo=MO, saved=await write((x,e)=>{ applyEdits(x,e); x.sent={at:new Date().toISOString(), by:by()}; });
-    if(saved){ doneEditing(saved); toast(M.MONTHS[mo-1]+' sent — Heather can see it now'); if(typeof PH!=='undefined' && PH.did) PH.did('monthly'); render(); }
+    if(saved){ doneEditing(saved); toast(M.MONTHS[mo-1]+' sent — it’s in'); if(typeof PH!=='undefined' && PH.did) PH.did('monthly'); render(); }
   }
   async function markFinal(on){ const mo=MO, saved=await write((x,e)=>{ applyEdits(x,e); if(on){ x.final={at:new Date().toISOString(), by:by()}; if(!x.sent) x.sent={at:x.final.at, by:by()}; } else delete x.final; });
     if(saved){ doneEditing(saved); toast(on ? M.MONTHS[mo-1]+' marked final' : 'Reopened'); render(); } }
