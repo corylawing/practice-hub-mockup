@@ -240,7 +240,7 @@ that Heather sent"; "use her excels for the backfill as much as we can and ortho
    altKeys (= PH.personKey: email, else emp:<id>, else name:<name>), cleanRecord okKey, peopleFrom by every key, matchPerson
    returns the key; Admin celebKey(u) = email or u.ovrid (dates band + Excel import). Until deployed, live shows only the 32
    with email. + hc304's glow fix.
-   hc306 (sandbox, waits for "deploy"): FILES IN CHAT (Cory 01/12: "Chat won't let me add pdf or excel or anything into
+   hc306 (LIVE 01/12/2026, prodpatch24): FILES IN CHAT (Cory 01/12: "Chat won't let me add pdf or excel or anything into
    it" - the picker was accept="image/*,video/*"): PDF / Excel / Word / PowerPoint / CSV / txt / zip go the video road
    (chatgraph upload -> OneDrive "Microsoft Teams Chat Files", share read-only with the chat, reference attachment), 250 MB
    max; staged as a file card (ext, name, size); shown as the 📄 card that already opened Teams-sent files. test/chatfiles.
