@@ -433,12 +433,12 @@
   }
   /* The GUID in a OneDrive file's eTag ("{GUID},n") - Teams uses it as the attachment's id. */
   function etagGuid(etag){ const m=/\{?([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\}?/i.exec(String(etag||'')); return m ? m[1].toLowerCase() : ''; }
-  function safeName(n){ return String(n||'video.mp4').replace(/[\\/:*?"<>|#%]+/g,' ').replace(/\s+/g,' ').trim().slice(0,120) || 'video.mp4'; }
+  function safeName(n){ return String(n||'file').replace(/[\\/:*?"<>|#%]+/g,' ').replace(/\s+/g,' ').trim().slice(0,120) || 'file'; }
   const itemPath=name=>'/me/drive/root:/'+encodeURIComponent(FOLDER)+'/'+encodeURIComponent(safeName(name));
   /* Into the sender's OneDrive. onProgress(0..1). */
   async function upload(blob, name, onProgress){
     const size=blob.size||0;
-    if(size>MAX_VIDEO) throw new Error('That video is too big (over '+Math.round(MAX_VIDEO/1048576)+' MB). Try a shorter one.');
+    if(size>MAX_VIDEO) throw new Error('That file is too big (over '+Math.round(MAX_VIDEO/1048576)+' MB).');
     const prog=f=>{ try{ onProgress && onProgress(f); }catch(_){} };
     if(size<=SMALL){
       const t=await token();
@@ -471,7 +471,7 @@
   }
   async function sendFile(chatId, item, text, rich){
     const id=etagGuid(item.eTag);
-    if(!id || !item.webUrl) throw new Error('The video uploaded, but Microsoft did not say where it is.');
+    if(!id || !item.webUrl) throw new Error('The file uploaded, but Microsoft did not say where it is.');
     const tb=rich && rich.html ? teamsBody(rich.html, rich.mentions) : null;
     return call('POST', '/chats/'+encodeURIComponent(chatId)+'/messages', Object.assign({
       body:{contentType:'html', content:(tb ? tb.content+' ' : (text?textHTML(text)+' ':''))+'<attachment id="'+id+'"></attachment>'},

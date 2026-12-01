@@ -131,7 +131,9 @@
   .staged .thumb img,.staged .thumb video{width:100%;height:100%;object-fit:cover;display:block}
   .staged .thumb .x{position:absolute;top:4px;right:4px;width:24px;height:24px;border-radius:50%;border:0;background:rgba(15,42,74,.78);color:#fff;font-size:15px;line-height:24px;cursor:pointer;padding:0}
   .staged .thumb .kind{position:absolute;left:5px;bottom:4px;font-size:11px;font-weight:700;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.6)}
-  .staged .hint{font-size:13px;color:var(--soft);line-height:1.4}
+  .staged .hint{font-size:13px;color:var(--soft);line-height:1.4;min-width:0}
+  .staged .thumb.doc{background:#E5F4F3;display:grid;place-items:center} .staged .thumb .ext{font-size:15px;font-weight:800;color:var(--teal-600,#0F827E);letter-spacing:.02em}
+  .staged .fname{color:var(--navy);word-break:break-word}
   .composer textarea{flex:1;resize:none;border:1px solid var(--line);border-radius:12px;padding:9px 12px;font:inherit;font-size:14.5px;max-height:120px;min-height:40px;background:#F7F9FB}
   .composer textarea:focus{outline:2px solid var(--teal2);background:#fff}
   .ib{width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;flex:none;color:var(--navy)}
@@ -382,13 +384,13 @@
   .lb .lbnav.p{left:14px}.lb .lbnav.n{right:14px}
   .lb .lbnav[hidden]{display:none}
 </style>
-<script src="user.js?v=hc305"></script>
+<script src="user.js?v=hc306"></script>
   <script src="https://cdn.jsdelivr.net/npm/@azure/msal-browser@3.30.0/lib/msal-browser.min.js"></script>
-  <script src="store.js?v=hc305"></script>
-  <script src="gate.js?v=hc305"></script>
-  <script src="_staff.js?v=hc305"></script>
-  <script src="alerts.js?v=hc305"></script>
-  <script src="chatgraph.js?v=hc305"></script>
+  <script src="store.js?v=hc306"></script>
+  <script src="gate.js?v=hc306"></script>
+  <script src="_staff.js?v=hc306"></script>
+  <script src="alerts.js?v=hc306"></script>
+  <script src="chatgraph.js?v=hc306"></script>
 </head>
 <body>
 <div class="ribbon" id="ribbon">MOCK-UP for Heather and Dr. Jae — made-up people, messages and videos. Nothing is sent anywhere.</div>
@@ -419,7 +421,7 @@
 <div class="dm" id="dlg" role="dialog" aria-modal="true"><div class="dmc" id="dlgcard"></div></div>
 <div class="notif" id="notif" role="status" aria-live="polite"></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<input type="file" id="file" accept="image/*,video/*" hidden>
+<input type="file" id="file" accept="image/*,video/*,.pdf,.doc,.docx,.xls,.xlsx,.xlsm,.csv,.ppt,.pptx,.txt,.rtf,.zip" hidden>
 
 <script>
 (function(){
@@ -526,7 +528,7 @@
     const who=mineOf(m) ? 'You: ' : (c.type==='person' || !m.from ? '' : short(m.from)+': ');
     const vid=m.video || m.localVideo || (m.files && m.files.some(f=>f.video));
     const pic=m.photo || m.localImg || (!m.text && m.images && m.images.length);
-    return who+(vid ? '🎥 Video' : pic ? '📷 Photo' : (m.text || (m.files && m.files.length ? '📎 '+m.files[0].name : '')));
+    return who+(vid ? '🎥 Video' : pic ? '📷 Photo' : (m.text || (m.files && m.files.length ? '📎 '+m.files[0].name : m.doc || m.localFile ? '📎 '+(m.name || m.localFile) : '')));
   }
 
   /* ---------- the alerts strip ---------- */
@@ -602,6 +604,8 @@
         '<button class="play" data-act="play" aria-label="Play the video">▶</button><span class="dur">🎥 '+esc(m.dur||'')+'</span></div>';
     } else if(m.photo){
       body=(m.text?'<div class="bub">'+esc(m.text)+'</div>':'')+'<div class="media wide"><img src="'+esc(m.photo)+'"'+(m.w?' width="'+m.w+'" height="'+m.h+'"':'')+' alt="A photo from '+esc(m.from)+'"></div>';
+    } else if(m.doc){                                                                   // the sandbox: a file sent (FILES TOO)
+      body=(m.text?'<div class="bub">'+esc(m.text)+'</div>':'')+'<span class="file">📄 <span>'+esc(m.name||'File')+'</span></span>';
     } else body='<div class="bub">'+esc(m.text)+'</div>';
     if(!REALCHAT && m.richHtml && V2()) body=body.replace(/^<div class="bub">[\s\S]*?<\/div>/, '<div class="bub rich">'+m.richHtml+'</div>');
     const meta=m.failed ? '<div class="meta bad">Not sent - '+esc(m.failed)+'</div>'
@@ -619,6 +623,7 @@
     else if(m.text) h+='<div class="bub">'+esc(m.text)+'</div>';
     if(m.localImg) h+='<div class="media wide"><img src="'+esc(m.localImg)+'" alt="Your photo"></div>';
     else (m.images||[]).forEach(u=>{ if(httpsOnly(u)) h+='<div class="media wide"><img data-hc="'+esc(u)+'" alt="A photo from '+esc(m.from)+'"></div>'; });
+    if(m.localFile) h+='<span class="file">📄 <span>'+esc(m.localFile)+'</span></span>';
     if(m.localVideo) h+='<div class="media"><video src="'+esc(m.localVideo)+'" preload="metadata" playsinline></video><button class="play" data-act="play" aria-label="Play the video">▶</button><span class="dur">🎥 Video</span></div>';
     else (m.files||[]).forEach(f=>{
       if(!httpsOnly(f.url)) return;
@@ -674,11 +679,18 @@
     trash:SVG('<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>'),
     send:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.4 20.4L21 12 3.4 3.6 3.3 10.2 15 12 3.3 13.8z"/></svg>'};
   const tb=(act, v, label, inner, on, cls)=>'<button type="button" class="tb'+(on?' on':'')+(cls?' '+cls:'')+'" data-act="'+act+'"'+(v?' data-v="'+v+'"':'')+' title="'+esc(label)+'" aria-label="'+esc(label)+'"'+(on!==undefined && on!==null && act==='fmt'?' aria-pressed="'+(on?'true':'false')+'"':'')+'>'+inner+'</button>';
-  function stagedHTML(st){
-    return st ? '<div class="staged"><div class="thumb">'+(st.photo ? '<img src="'+esc(st.photo)+'" alt="The photo you’re sending">' : '<video src="'+esc(st.video)+'" muted playsinline preload="metadata"></video><span class="kind">🎥 Video</span>')+
-      '<button class="x" data-act="unstage" aria-label="Don’t send this '+(st.photo?'photo':'video')+'" title="Remove">×</button></div>'+
-      '<div class="hint">Add a message if you like, then press <b>Send</b> - they go together.</div></div>' : '';
+  /* FILES TOO (01/12/2026, Cory: "Chat won't let me add pdf or excel or anything into it"): a PDF, Excel, Word or other
+     file goes the way a video always has - into the sender's OneDrive (Teams' own "Microsoft Teams Chat Files"), shared
+     read-only with the people in the chat, sent as a file attachment - so it opens here and in Teams. */
+  const fileExt=n=>((/\.([a-z0-9]{1,5})$/i.exec(String(n||''))||[])[1]||'file').toUpperCase();
+  const fileSize=b=>!b ? '' : b<1024*1024 ? Math.max(1,Math.round(b/1024))+' KB' : (b/1048576).toFixed(1).replace(/\.0$/,'')+' MB';
+  function stagedThumb(st){
+    const what=st.doc ? 'file' : st.photo ? 'photo' : 'video';
+    return '<div class="thumb'+(st.doc?' doc':'')+'">'+(st.doc ? '<span class="ext">'+esc(fileExt(st.name))+'</span>' : st.photo ? '<img src="'+esc(st.photo)+'" alt="The photo you’re sending">' : '<video src="'+esc(st.video)+'" muted playsinline preload="metadata"></video><span class="kind">🎥 Video</span>')+
+      '<button class="x" data-act="unstage" aria-label="Don’t send this '+what+'" title="Remove">×</button></div>'+
+      '<div class="hint">'+(st.doc ? '<b class="fname">'+esc(st.name)+'</b>'+(st.size ? ' · '+fileSize(st.size) : '')+'<br>' : '')+'Add a message if you like, then press <b>Send</b> - they go together.</div>';
   }
+  function stagedHTML(st){ return st ? '<div class="staged">'+stagedThumb(st)+'</div>' : ''; }
   function composerHTML2(c){
     const st=STAGED[c.id], ph=st ? 'Add a message…' : 'Message '+c.name+'…';
     return '<div class="composer v2">'+stagedHTML(st)+'<div class="cbox">'+
@@ -686,7 +698,7 @@
         tb('cmd','bold','Bold','<b>B</b>')+tb('cmd','italic','Italic','<i>I</i>')+tb('cmd','underline','Underline','<u>U</u>')+tb('cmd','strikeThrough','Strikethrough','<s>S</s>')+'<span class="sep"></span>'+
         tb('link','','Link',ICO.link)+tb('cmd','insertOrderedList','Numbered list',ICO.ol)+tb('cmd','insertUnorderedList','Bulleted list',ICO.ul)+'<span class="sep"></span>'+tb('quote','','Quote',ICO.quote)+'</div>' : '')+
       '<div id="txt" class="ed blank" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Message" data-ph="'+esc(ph)+'" data-nomic spellcheck="true"></div>'+
-      '<div class="cbar">'+tb('attach','','Add a photo or video',ICO.plus)+tb('fmt','','Formatting','<span style="text-decoration:underline;font-weight:600">Aa</span>',fmtOn())+
+      '<div class="cbar">'+tb('attach','','Add a photo, video or file',ICO.plus)+tb('fmt','','Formatting','<span style="text-decoration:underline;font-weight:600">Aa</span>',fmtOn())+
         tb('emoji','','Emoji',ICO.smile)+tb('mention','','Mention someone','<span style="font-size:17px;font-weight:600">@</span>')+'<span class="sep"></span>'+
         tb('record','','Record a video',ICO.video)+(SR ? tb('mic','','Talk to type',ICO.mic,!!micRec,'mic') : '')+
         '<span class="grow"></span><button type="button" class="sendb" data-act="send" title="Send (Enter) · new line: Shift+Enter" aria-label="Send">'+ICO.send+'</button></div>'+
@@ -737,7 +749,7 @@
   function emoLoad(){
     if(window.PH_EMOJI) return Promise.resolve(window.PH_EMOJI);
     if(emoP) return emoP;
-    emoP=new Promise((res, rej)=>{ const sc=document.createElement('script'); sc.src='emoji.js?v=hc305'; sc.async=true;
+    emoP=new Promise((res, rej)=>{ const sc=document.createElement('script'); sc.src='emoji.js?v=hc306'; sc.async=true;
       sc.onload=()=>window.PH_EMOJI ? res(window.PH_EMOJI) : rej(new Error('no emoji')); sc.onerror=()=>{ emoP=null; sc.remove(); rej(new Error('no emoji')); };
       document.head.appendChild(sc); });
     return emoP;
@@ -920,10 +932,8 @@
     if(V2()) return composerHTML2(c);
     const st=STAGED[c.id];
     return '<div class="composer">'+
-      (st ? '<div class="staged"><div class="thumb">'+(st.photo ? '<img src="'+esc(st.photo)+'" alt="The photo you’re sending">' : '<video src="'+esc(st.video)+'" muted playsinline preload="metadata"></video><span class="kind">🎥 Video</span>')+
-        '<button class="x" data-act="unstage" aria-label="Don’t send this '+(st.photo?'photo':'video')+'" title="Remove">×</button></div>'+
-        '<div class="hint">Add a message if you like, then press <b>Send</b> - they go together.</div></div>' : '')+
-      '<button class="ib" data-act="attach" title="Send a photo or a video from your phone or computer" aria-label="Send a photo or video"><svg viewBox="0 0 24 24"><path d="M21 11.5l-8.6 8.6a5.5 5.5 0 0 1-7.8-7.8l8.6-8.6a3.7 3.7 0 0 1 5.2 5.2l-8.6 8.6a1.8 1.8 0 0 1-2.6-2.6l7.9-7.9"/></svg></button>'+
+      stagedHTML(st)+
+      '<button class="ib" data-act="attach" title="Send a photo, a video or a file (PDF, Excel, Word…)" aria-label="Send a photo, video or file"><svg viewBox="0 0 24 24"><path d="M21 11.5l-8.6 8.6a5.5 5.5 0 0 1-7.8-7.8l8.6-8.6a3.7 3.7 0 0 1 5.2 5.2l-8.6 8.6a1.8 1.8 0 0 1-2.6-2.6l7.9-7.9"/></svg></button>'+
       '<button class="ib rec" data-act="record" title="Record a video (up to 5 minutes)" aria-label="Record a video"><svg viewBox="0 0 24 24"><rect x="2.5" y="6" width="13" height="12" rx="2.5"/><path d="M15.5 10.5l6-3.5v10l-6-3.5z"/></svg></button>'+
       '<textarea id="txt" rows="1" placeholder="'+(st ? 'Add a message…' : 'Message'+(window.matchMedia('(min-width:761px)').matches?' '+esc(c.name):'')+'…')+'" aria-label="Message"></textarea>'+
       '<button class="ib send" data-act="send" title="Send" aria-label="Send"><svg viewBox="0 0 24 24"><path d="M4 12l16-8-6 16-2.5-6.5z"/></svg></button></div>';
@@ -1335,10 +1345,10 @@
   async function sendReal(m){
     const c=cur(); if(!c) return;
     if(!CG.canSend(c, MEID)){ toast(ONLIVE ? 'Pilot: you can only send to the pilot group for now.' : 'Test: you can only send to your testers.'); return; }
-    const kind=m.blob ? 'video' : m.b64 ? 'photo' : 'text';
+    const kind=m.doc ? 'file' : m.blob ? 'video' : m.b64 ? 'photo' : 'text';
     const rich=m.rich && m.rich.html ? m.rich : null;
     const local={id:'local-'+Date.now(), at:Date.now(), from:ME, mine:true, pending:true, text:m.text||'', images:[], files:[], rich:rich ? CG.cleanRich(rich.html) : '', reactions:[],
-      localImg:kind==='photo' ? m.photo : '', localVideo:kind==='video' ? m.video : '', progress:kind==='video' ? 0 : null};
+      localImg:kind==='photo' ? m.photo : '', localVideo:kind==='video' ? m.video : '', localFile:kind==='file' ? m.name : '', progress:(kind==='video' || kind==='file') ? 0 : null};
     const prev=c.msgs[c.msgs.length-1]; c.msgs.push(local); c.loaded=true; appendConv(c, [local], prev); renderList();
     try{
       let res, warn='';
@@ -1346,10 +1356,10 @@
       else if(kind==='photo') res=await CG.sendPhoto(c, MEID, m.b64, m.w, m.h, m.text||'', rich);
       else {
         const r=await CG.sendVideo(c, MEID, m.blob, m.name, f=>{ local.progress=f; const x=msgEl(local.id), mt=x && x.querySelector('.meta'); if(mt) mt.textContent='Uploading… '+Math.round(f*100)+'%'; }, m.text||'', rich);
-        res=r.message; if(!r.shared) warn='Sent - but sharing the video with them didn’t work, so they may not be able to open it.';
+        res=r.message; if(!r.shared) warn='Sent - but sharing the '+(kind==='file'?'file':'video')+' with them didn’t work, so they may not be able to open it.';
       }
       const got=CG._t.mapMessage(res, MEID) || {};
-      const done=Object.assign({}, local, got, {pending:false, progress:null, mine:true, from:ME, localImg:local.localImg, localVideo:local.localVideo});
+      const done=Object.assign({}, local, got, {pending:false, progress:null, mine:true, from:ME, localImg:local.localImg, localVideo:local.localVideo, localFile:(got.files||[]).length ? '' : local.localFile});
       if(!done.text && m.text) done.text=m.text;
       if(!done.at) done.at=local.at;
       const i=c.msgs.indexOf(local); if(i>=0) c.msgs[i]=done;
@@ -1357,8 +1367,8 @@
       c._lastId=done.id; c.lastMsg={id:done.id, at:done.at, text:done.text, mine:true, from:ME, video:kind==='video', photo:kind==='photo'};
       renderList();
       if(typeof PH!=='undefined' && PH.did) PH.did('chat');                                   // did work: a message sent (review.js)
-      if(warn) toast(warn); else if(kind!=='text') toast((kind==='video'?'Video':'Photo')+' sent ✓');
-      chatAlert(c, kind, m.text||'');
+      if(warn) toast(warn); else if(kind!=='text') toast((kind==='video'?'Video':kind==='file'?'File':'Photo')+' sent ✓');
+      chatAlert(c, kind, kind==='file' ? (m.text ? m.text+' · ' : '')+'📄 '+m.name : (m.text||''));
     }catch(e){
       local.pending=false; local.failed=(e && e.message)||'error';
       replaceEl(c, local.id, local, c.msgs[c.msgs.indexOf(local)-1]);
@@ -1372,7 +1382,7 @@
     let to=(c.people||[]).filter(p=>p.id!==MEID && p.email).map(p=>p.email);
     if(CG.TEST){ const ok=CG.testers().map(t=>t.email); to=to.filter(e=>ok.indexOf(e)>=0); }
     if(!to.length) return;
-    A.sendTo(to, {title:c.type==='person' ? ME : ME+' · '+c.name, body:kind==='video' ? '🎥 Sent a video' : kind==='photo' ? '📷 Sent a photo' : String(text).slice(0,140),
+    A.sendTo(to, {title:c.type==='person' ? ME : ME+' · '+c.name, body:kind==='video' ? '🎥 Sent a video' : kind==='photo' ? '📷 Sent a photo' : kind==='file' ? String(text).slice(0,140) : String(text).slice(0,140),
       url:A.here('chat.html')+'#chat='+encodeURIComponent(c.id), tag:'hb-chat'}, {skipInstant:true}).catch(()=>{});   // a phone with instant chat alerts gets this one from Microsoft already (21/11)
   }
   /* Microsoft said no - in words. Before IT approves Chat.ReadWrite this is what shows. */
@@ -1941,13 +1951,17 @@
   }
   el('file').addEventListener('change', e=>{
     const f=e.target.files && e.target.files[0]; e.target.value=''; if(!f) return;
+    const isVid=/^video\//.test(f.type) || /\.(mp4|mov|m4v|webm|3gp)$/i.test(f.name||''), isPic=!isVid && (/^image\//.test(f.type) || /\.(jpe?g|png|gif|webp|heic|heif)$/i.test(f.name||''));
+    if(!isVid && !isPic){                                                              // a PDF, Excel, Word... (FILES TOO)
+      if(f.size>250*1024*1024){ toast('That file is too big (over 250 MB).'); return; }
+      stage({doc:true, blob:f, name:f.name||'file', size:f.size||0}); return; }
     if(REALCHAT){
-      if(/^video\//.test(f.type) || /\.(mp4|mov|m4v|webm|3gp)$/i.test(f.name||'')){ const u=URL.createObjectURL(f); objectUrls.push(u); stage({video:u, blob:f, name:f.name||'video.mp4'}); }
+      if(isVid){ const u=URL.createObjectURL(f); objectUrls.push(u); stage({video:u, blob:f, name:f.name||'video.mp4'}); }
       else CG.photo(f).then(p=>stage({photo:p.dataUrl, b64:p.b64, w:p.w, h:p.h}), err=>toast((err && err.message) || 'That file could not be sent.'));
       return;
     }
     const url=URL.createObjectURL(f); objectUrls.push(url);
-    if(/^video\//.test(f.type)) stage({video:url, dur:'video'}); else stage({photo:url});
+    if(isVid) stage({video:url, dur:'video'}); else stage({photo:url});
   });
   /* PASTE a picture straight into the message box (like Slack): it waits there like a picked one. */
   document.addEventListener('paste', e=>{
