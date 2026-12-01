@@ -112,6 +112,14 @@ t('chat: hovering a photo shows a magnifier with a + (mouse only)', /@media \(ho
   t('given an email later, a date saved under their id still finds them - now with the message button', later.some(p=>p.name==='Blake Sample' && p.email==='blake@example.com'));
   const c=P.celebrations(ppl, new Date(2026,11,1,9));
   t('coming up: Blake’s birthday tomorrow, Casey’s 6th Workiversary in two days', c.soon.length===2 && c.soon[0].first==='Blake' && c.soon[1].years===6); }
+/* first AND last name for everyone else (Cory 01/12: "some have the same first name") */
+t('the name shown: first and last; a nickname is the name they go by; Dr. stays', P.fullName({name:'Idaly Tarango'})==='Idaly Tarango' &&
+  P.fullName({name:'Alicyn "Haley" Gossett'})==='Haley Gossett' && P.fullName({name:'Alexandra (Lexi) Espinosa'})==='Lexi Espinosa' &&
+  P.fullName({name:'Dr. Carla Coelho'})==='Dr. Carla Coelho' && P.fullName({name:'', first:'Sam'})==='Sam');
+{ const src=require('fs').readFileSync(require('path').join(__dirname,'..','v1','party.js'),'utf8');
+  t('…on the Home card, in "Coming up" and on the big celebration; your own still says your first name',
+    /'’s birthday 🎂' : fullName\(it\)\+' · '/.test(src) && /esc\(fullName\(it\)\)\+'’s '/.test(src) && /letters\(fullName\(it\)\+'!', 0\.22\)/.test(src) &&
+    /it\.mine \? esc\(headline\(it\)\)/.test(src) && /'Happy '\+late\+'birthday, '\+it\.first\+'!'/.test(src)); }
 console.log(ok.map(s=>'  PASS  '+s).join('\n'));
 if(bad.length) console.log(bad.map(s=>'  FAIL  '+s).join('\n'));
 console.log('\n'+ok.length+' passed, '+bad.length+' failed');

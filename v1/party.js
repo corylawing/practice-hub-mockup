@@ -82,6 +82,17 @@
     return out;
   }
   const yearsWord=n=>n+' year'+(n===1?'':'s');
+  /* FIRST AND LAST NAME (01/12/2026, Cory: "we will need to know first and last name because some have the same first
+     name"): everyone else's celebration says who - "Idaly Tarango". A nickname is the name they go by:
+     'Alicyn "Haley" Gossett' -> "Haley Gossett", 'Alexandra (Lexi) Espinosa' -> "Lexi Espinosa"; "Dr." stays.
+     Your own celebration still says just your first name. */
+  function fullName(it){
+    const n=String((it && it.name)||'').trim(), nick=(/["“(]([^")”]+)[")”]/.exec(n)||[])[1];
+    const base=n.replace(/\s*["“(][^")”]*[")”]\s*/g,' ').replace(/\s+/g,' ').trim();
+    if(!nick) return base || String((it && it.first)||'');
+    const t=base.split(' '), dr=/^dr\.?$/i.test(t[0]) ? 'Dr. ' : '';
+    return dr+nick.trim()+(t.length>1 ? ' '+t[t.length-1] : '');
+  }
   function headline(it){ const late=it.belated ? 'belated ' : '';
     return it.kind==='bday' ? 'Happy '+late+'birthday, '+it.first+'!' : 'Happy '+late+ordinal(it.years)+' Workiversary, '+it.first+'!'; }
   /* "We celebrated you on Tuesday" - "a week ago" on the 7th day (the same weekday as today would read oddly) */
@@ -155,7 +166,7 @@
     const hits=(roster||[]).filter(p=>p && (p.email || p.key || keyOf(p)) && nameKeys(p.name).some(k=>want.indexOf(k)>=0));
     const ids=[...new Set(hits.map(p=>String(p.email || p.key || keyOf(p)).toLowerCase()))]; return ids.length===1 ? ids[0] : '';
   }
-  const RULES={keyOf, altKeys, okKey, cleanBday, cleanStart, dayIn, celebrations, cleanRecord, peopleFrom, demo, headline, whenWas, ordinal, wishText, yearsWord, parseBday, parseStart, fromHireSheet, matchPerson, KEY:'ph_celebrate'};
+  const RULES={fullName, keyOf, altKeys, okKey, cleanBday, cleanStart, dayIn, celebrations, cleanRecord, peopleFrom, demo, headline, whenWas, ordinal, wishText, yearsWord, parseBday, parseStart, fromHireSheet, matchPerson, KEY:'ph_celebrate'};
   if(typeof window==='undefined'){ global.PH_PARTY=RULES; return; }
 
 
@@ -402,14 +413,14 @@
     const step=now=>{ const k=Math.min(1,(now-t0)/dur), e=1-Math.pow(1-k,4), v=Math.round(e*it.years); if(n){ n.textContent=v; n.dataset.n=v; } if(k<1) requestAnimationFrame(step); }; setTimeout(()=>requestAnimationFrame(step), 430); }
   function show(){
     const it=LIST[AT], card=document.getElementById('pp-card'); if(!it || !card) return;
-    document.getElementById('ph-party').setAttribute('aria-label', headline(it));
+    document.getElementById('ph-party').setAttribute('aria-label', it.mine ? headline(it) : (it.kind==='bday' ? 'Happy birthday, '+fullName(it) : 'Happy '+ordinal(it.years)+' Workiversary, '+fullName(it)));
     card.style.animation='none'; void card.offsetWidth; card.style.animation='';
     if(it.mine){ mineCard(card, it); return; }
     const bday=it.kind==='bday', when=it.in===0 ? 'Today' : it.in<0 ? 'This weekend · '+it.day : it.day;
     card.innerHTML='<div class="pp-av"><span class="ring"></span><span class="face">'+faceHTML(it)+'</span><span class="badge" aria-hidden="true">'+(bday?'🎂':'🏆')+'</span></div>'+
       '<div class="pp-kick">'+esc(when)+' · '+(bday?'Birthday':'Workiversary')+'</div>'+
       '<div class="pp-pre">'+(bday ? 'Happy birthday' : 'Happy '+ordinal(it.years)+' Workiversary')+'</div>'+
-      '<h2 class="pp-title">'+letters(it.first+'!', 0.22)+'</h2>'+
+      '<h2 class="pp-title">'+letters(fullName(it)+'!', 0.22)+'</h2>'+
       '<div class="pp-sub">'+esc([it.role, it.office].filter(Boolean).join(' · '))+'</div>'+
       (bday ? '' : yearsHTML(it))+
       '<div class="pp-btns">'+(it.email||!(window.PH && PH.isLive && PH.isLive()) ? '<button class="pp-btn" id="pp-wish">💬 Send '+esc(it.first)+' a message</button>' : '')+
@@ -499,10 +510,10 @@
     host.hidden=false;
     const others=c.today.filter(it=>!it.mine), onlyAnniv=shown.length && shown.every(it=>it.kind==='anniv');
     const bok=RM ? '' : '<div class="bok" aria-hidden="true">'+Array.from({length:14},(_,i)=>{ const s=3+(i*7)%9; return '<i style="left:'+((i*37)%100)+'%;width:'+s+'px;height:'+s+'px;animation-duration:'+(9+(i*5)%9)+'s;animation-delay:-'+((i*1.7)%9).toFixed(1)+'s"></i>'; }).join('')+'</div>';
-    const soonTxt=it=>'<span><b>'+esc(it.day)+'</b> · '+esc(it.first)+'’s '+(it.kind==='bday' ? 'birthday 🎂' : ordinal(it.years)+' Workiversary 🏆')+'</span>';
+    const soonTxt=it=>'<span><b>'+esc(it.day)+'</b> · '+esc(fullName(it))+'’s '+(it.kind==='bday' ? 'birthday 🎂' : ordinal(it.years)+' Workiversary 🏆')+'</span>';
     const item=(it,i)=>'<div class="pp-it"><span class="mini">'+faceHTML(it)+'</span>'+
         '<div class="tx"><b>'+(it.mine ? esc(headline(it))+(it.kind==='bday' ? ' 🥳' : ' 🏆')
-                         : esc(it.kind==='bday' ? it.first+'’s birthday 🎂' : it.first+' · '+yearsWord(it.years)+' with us 🏆'))+'</b>'+
+                         : esc(it.kind==='bday' ? fullName(it)+'’s birthday 🎂' : fullName(it)+' · '+yearsWord(it.years)+' with us 🏆'))+'</b>'+
         '<span>'+esc(it.belated ? 'It was '+whenWas(it)+' — tap to see your celebration' : it.mine ? 'Tap to see your celebration again' : [it.in<0?it.day:'', it.role, it.office].filter(Boolean).join(' · '))+'</span></div>'+
         '<span class="acts">'+(it.mine ? '' : '<button class="say" data-w="'+i+'">💬 Send '+esc(it.first)+' a message</button>')+
         '<button class="go" data-i="'+i+'">'+(it.mine?'✨ My celebration':'🎉 Celebrate')+'</button></span></div>';

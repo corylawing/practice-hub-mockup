@@ -244,6 +244,9 @@ that Heather sent"; "use her excels for the backfill as much as we can and ortho
    it" - the picker was accept="image/*,video/*"): PDF / Excel / Word / PowerPoint / CSV / txt / zip go the video road
    (chatgraph upload -> OneDrive "Microsoft Teams Chat Files", share read-only with the chat, reference attachment), 250 MB
    max; staged as a file card (ext, name, size); shown as the 📄 card that already opened Teams-sent files. test/chatfiles.
+   hc307 (sandbox, waits for "deploy"): CELEBRATIONS SAY FIRST + LAST NAME (Cory 01/12: "some have the same first name"):
+   party.js fullName() - Home card, "Coming up", the big celebration; a nickname is the name they go by ('Alicyn "Haley"
+   Gossett' -> Haley Gossett); your own celebration and the "Send X a message" buttons keep the first name.
    WAITING ON HEATHER (30/11, Cory sent/sending): does she have Jan-Oct Active patients, comprehensive + Phase I debonds, OECD,
    kept clinical + comfort appointments for any office? If a spreadsheet comes: import like her monitor reports (empty boxes
    only, dry run -> one save -> read back). If not: office managers look them up in Ortho2 (past months are still editable).
