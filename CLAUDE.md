@@ -334,7 +334,21 @@ that Heather sent"; "use her excels for the backfill as much as we can and ortho
    shouldn't be different at all" than the rest of the app) = the Schedule's "Go to" (schedule.html pickMonth): the label
    between ‹ › is a button (.lab) on every Monthly tab -> modal: year row ‹ 2026 › + 4x3 month grid (.pmgrid/.pm, .on =
    shown, .now = this month, future disabled) + Last month / Cancel; Results-Quarter = Q1-Q4 (Jan – Mar ...), Results-Year
-   = the last 4 years. Esc / × / outside close; unsaved typed numbers ask first (confirmLeave) like ‹ ›. Microsoft itself not changed (Cory asked if it
+   = the last 4 years. Esc / × / outside close; unsaved typed numbers ask first (confirmLeave) like ‹ ›.
+   hc320 (sandbox, waits for "deploy"): DEVELOPMENT OBJECTIVES (Cory 01/12: "Heather should be able to assign Development
+   Objectives, which when assigned the user has it on their home and can say what have they done ... Heather can add
+   items (mini objectives within the objectives). Then people can see these things (like doctors ...)"; his picks: who
+   sees = person + giver + anyone allowed; person ticks, giver can undo and marks Achieved). v1/objectives.js (rules,
+   test/objectives 29): ph_objectives {v:1,o:{id:{title,why,aim,by,byName,at,to,toName,items[{t,d,dBy,gone}],log[{at,by,
+   byName,t,item}],achieved,closed}}} - one per person, nothing deleted (items gone / closed). Access column
+   'objectives' none/view/edit/manage = Their own / See all / Can give / Everything (user.js DEPT_CAN + canForTeams
+   fallback: Admin manage; Doctors, Executive, Leadership view; admin.html same starting values). tasks.html: tab
+   "🎯 Objectives" (everyone), ＋ New objective sheet (For: names, several = a copy each; Objective; Why; Mini objectives,
+   Enter adds; Aim by 1/3/6 months or a date; says who can see it), cards = mini objectives (person ticks; giver Undo /
+   Remove / Add), "What X did" (person adds, giver sends notes), Mark achieved / Change / Take back (asks). Bell: giver
+   hears ticks + what they did; person hears new one (+alert), new mini objectives, notes, achieved. #objectives /
+   #obj-<id>. home.html "🎯 Your development objectives": progress, next 2 to tick, "What did you do?" box. Sandbox
+   personas + Dr. Ellis (See all); O.demo 3 made-up objectives (ph_obj_demo). Microsoft itself not changed (Cory asked if it
    could be: needs User.ReadWrite.All granted AND the person saving to hold an Entra admin role - asked, not built).
    WAITING ON HEATHER (30/11, Cory sent/sending): does she have Jan-Oct Active patients, comprehensive + Phase I debonds, OECD,
    kept clinical + comfort appointments for any office? If a spreadsheet comes: import like her monitor reports (empty boxes

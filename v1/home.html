@@ -151,6 +151,23 @@
   .updates .ushow{display:block;width:100%;background:none;border:none;border-top:1px solid var(--line);color:var(--soft);font-size:12.5px;font-weight:600;padding:10px;cursor:pointer;font-family:inherit;margin-top:4px}
   .updates .ushow:hover{color:var(--teal-600)}
   /* YOUR TASKS (19/11/2026, tasks.js) - what's been asked of you, overdue first, ticked off right here. */
+  /* YOUR DEVELOPMENT OBJECTIVES (01/12/2026) - the tasks card's look */
+  .ocard .oone{padding:12px 0 2px;border-top:1px solid var(--line)}
+  .tcard h2+.oone{margin-top:8px}
+  .ocard .ott{font-size:14.5px;font-weight:750;color:var(--navy);line-height:1.35}
+  .ocard .otm{font-size:12px;color:var(--soft);margin-top:2px}
+  .ocard .otm b{color:var(--navy)}
+  .ocard .opb{height:6px;background:#edf1f5;border-radius:99px;overflow:hidden;margin:8px 0 4px}
+  .ocard .opb span{display:block;height:100%;background:var(--teal);border-radius:99px;transition:width .6s ease}
+  .ocard .trow{padding:8px 0;border-top:0}
+  .ocard .trow .tt{font-weight:600;font-size:13.5px}
+  .owr{display:flex;gap:8px;margin:6px 0 10px}
+  .owr input{flex:1;min-width:0;border:1px solid var(--line);border-radius:10px;padding:8px 11px;font-size:13.5px;font-family:inherit;background:#fff;color:var(--ink)}
+  .owr input:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 3px var(--teal-soft,#E5F4F3)}
+  .owr button{border:0;background:var(--teal);color:#fff;font-weight:700;font-size:13px;font-family:inherit;border-radius:10px;padding:0 14px;cursor:pointer}
+  .owr button:disabled{opacity:.5}
+  .osaid{font-size:12px;color:#1f6e4a;margin:-4px 0 8px}
+  @media (max-width:560px){ .owr input{font-size:16px} }
   .tcard{background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:16px 18px;margin-bottom:22px;border-left:5px solid var(--teal)}
   .tcard.late{border-left-color:var(--bad)}
   .tcard h2{font-size:15px;color:var(--navy);margin:0;display:flex;align-items:center;gap:8px}
@@ -188,13 +205,14 @@
   }
 
 </style>
-<script src="user.js?v=hc319"></script>
+<script src="user.js?v=hc320"></script>
   <script src="https://cdn.jsdelivr.net/npm/@azure/msal-browser@3.30.0/lib/msal-browser.min.js"></script>
-  <script src="store.js?v=hc319"></script>
-  <script src="gate.js?v=hc319"></script>
-  <script src="party.js?v=hc319"></script>
-  <script src="tasks.js?v=hc319"></script>
-  <script src="yourday.js?v=hc319"></script>
+  <script src="store.js?v=hc320"></script>
+  <script src="gate.js?v=hc320"></script>
+  <script src="party.js?v=hc320"></script>
+  <script src="tasks.js?v=hc320"></script>
+  <script src="objectives.js?v=hc320"></script>
+  <script src="yourday.js?v=hc320"></script>
 </head>
 <body>
 <div class="ribbon">PROTOTYPE — this is the logged-in home. Use “Viewing as” to see how the app changes for each role.</div>
@@ -220,6 +238,7 @@
   <div id="party" hidden></div>
 
   <div id="tasks" hidden></div>
+  <div id="objs" hidden></div>
 
   <div class="updates" id="updates"></div>
 
@@ -425,7 +444,7 @@
     PH.nav('home'); renderUpdates(cur);
     /* YOUR DAY (26/11/2026) replaces the app tiles and the "Sees N sections" line (Cory: the tiles repeat the menu). */
     yourDay();
-    if(typeof renderTasks==='function' && TASKS_READY) try{ renderTasks(); }catch(_){}
+    if(typeof renderTasks==='function' && TASKS_READY) try{ renderTasks(); renderObjs(); }catch(_){}
   }
 
   /* Your day: drawn once identity has settled (sign-in fires several updates), a moment after the last one. */
@@ -507,7 +526,69 @@
     b.classList.add('on'); const r=b.closest('.trow'); if(r) setTimeout(()=>r.classList.add('gone'), 250);
     setTimeout(function(){ R.finish(id, k, TASKME.name, null).then(function(res){ if(res && res.value) TASKREC=R.cleanRecord(res.value); drawTasks(); }, drawTasks); }, 650);
   });
-  TASKS_READY=true; renderTasks();
+  /* YOUR DEVELOPMENT OBJECTIVES (01/12/2026, objectives.js; Cory: "when assigned the user has it on their home and can
+     say what have they done"). The open ones given to you: progress, the next mini objectives to tick right here, and a
+     box to add what you did - the person who gave it sees it. Hidden when you have none. Sandbox: the Tasks page's
+     made-up practice, as the person this role stands for. */
+  let OBJME=null, OBJREC=null, OBJ_P=null;
+  function renderObjs(){
+    const host=el('objs'), O=window.PH_OBJECTIVES, R=window.PH_TASKS; if(!host) return;
+    if(!(window.PH && PH.tasksOn && PH.tasksOn()) || !O || !R){ host.hidden=true; return; }
+    const live=!!(PH.isLive && PH.isLive());
+    if(live){ const m=PH.me()||{}; OBJME={name:(PH.name && PH.name(m))||'', email:String((PH.email && PH.email(m))||'').toLowerCase(), as:''}; }
+    else { const a=TASK_AS[cur && cur.id]; if(!a){ host.hidden=true; return; }
+      const p=R.demo(PH.officeNames()).people.find(x=>x.name===a[0]); OBJME={name:p.name, email:p.email, as:a[1]}; }
+    const got=raw=>{ OBJREC=O.cleanRecord(raw); drawObjs(); };
+    if(live){ if(window.PH_STORE) (OBJ_P || (OBJ_P=PH_STORE.get(O.KEY).then(r=>{ OBJ_P=null; return r; }, e=>{ OBJ_P=null; throw e; }))).then(got, ()=>{ host.hidden=true; }); return; }
+    let v=''; try{ v=localStorage.getItem('ph_obj_demo'); }catch(_){}
+    let raw=null; try{ raw=JSON.parse(localStorage.getItem(O.KEY)); }catch(_){}
+    if(v!=='1' || !raw){ raw=O.demo(R.demo(PH.officeNames()).people, new Date()); if(window.PH_STORE) PH_STORE.set(O.KEY, raw); try{ localStorage.setItem('ph_obj_demo','1'); }catch(_){} }
+    got(raw);
+  }
+  function drawObjs(){
+    const host=el('objs'), O=window.PH_OBJECTIVES, R=window.PH_TASKS; if(!host || !OBJME || !OBJREC) return;
+    const keys=R.myKeys(OBJME), today=(PH.centralNow ? PH.centralNow().date : O.dayOf(new Date())), mine=O.view(OBJREC, keys, 'none').mine;
+    if(!mine.length){ host.hidden=true; return; }
+    const link=id=>'tasks.html#'+[OBJME.as ? 'as-'+OBJME.as : '', id ? 'obj-'+id : 'objectives'].filter(Boolean).join('-');
+    const aim=o=>{ if(!o.aim) return ''; const d=new Date(o.aim+'T12:00:00').toLocaleDateString('en-US',{month:'short', day:'numeric'}); return O.state(o, today)==='late' ? ' · <span style="color:var(--bad,#D7503A);font-weight:700">aim was '+esc(d)+'</span>' : ' · aim '+esc(d); };
+    const one=o=>{ const pg=O.progress(o), next=O.liveItems(o).filter(x=>!x.d).slice(0,2);
+      return '<div class="oone" data-oid="'+esc(o.id)+'"><a class="ott" href="'+link(o.id)+'" style="text-decoration:none;display:block">'+esc(o.title)+'</a>'+
+        '<div class="otm">From '+esc(String(o.byName||'').split(' ')[0])+' · <b>'+pg.done+' of '+pg.total+'</b> done'+aim(o)+'</div>'+
+        (pg.total ? '<div class="opb"><span style="width:'+pg.pct+'%"></span></div>' : '')+
+        next.map(it=>'<div class="trow"><button class="tchk" type="button" data-otick="'+esc(it.id)+'" aria-label="Done" title="Done"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button><div><div class="tt">'+esc(it.t)+'</div></div></div>').join('')+
+        '<div class="owr"><input data-olog="'+esc(o.id)+'" maxlength="'+O.MAX_LOG_T+'" placeholder="What did you do? Add it here" aria-label="What did you do for: '+esc(o.title)+'"><button type="button" data-ologgo="'+esc(o.id)+'">Add</button></div></div>'; };
+    host.className='tcard ocard';
+    host.innerHTML='<h2>🎯 Your development objectives <span class="cnt">'+mine.length+'</span><a href="'+link('')+'">See all →</a></h2>'+mine.slice(0,2).map(one).join('')+
+      (mine.length>2 ? '<a class="tmore" href="'+link('')+'">+ '+(mine.length-2)+' more</a>' : '');
+    host.hidden=false;
+  }
+  async function objSave(id, fn, done){
+    const O=window.PH_OBJECTIVES, R=window.PH_TASKS; let r=null;
+    try{ r=await PH_STORE.update(O.KEY, c=>fn(O.cleanRecord(c))); }catch(e){ r={error:e}; }
+    if(r && r.value && !r.blocked) OBJREC=O.cleanRecord(r.value);
+    const ok=r && !r.error && !r.blocked, o=OBJREC && OBJREC.o[id];
+    if(ok && o){ if(PH.did) PH.did('tasks'); if(o.by && R.myKeys(OBJME).indexOf(o.by)<0) O.tell([o.by], done(o), '🎯'); }
+    drawObjs();
+    if(!ok){ const h=document.querySelector('#objs [data-oid="'+id+'"]'); if(h) h.insertAdjacentHTML('beforeend', '<div class="osaid" style="color:#a63a27">That didn’t save — try again in a moment</div>'); }
+    return ok;
+  }
+  document.addEventListener('click', function(e){
+    const O=window.PH_OBJECTIVES; if(!O || !OBJME) return;
+    const t=e.target.closest('[data-otick]');
+    if(t){ const box=t.closest('[data-oid]'), id=box && box.dataset.oid, o=OBJREC && OBJREC.o[id], it=o && o.items.find(x=>x.id===t.dataset.otick); if(!it) return;
+      t.classList.add('on'); const r=t.closest('.trow'); if(r) setTimeout(()=>r.classList.add('gone'), 250);
+      setTimeout(()=>objSave(id, c=>O.tick(c, id, it.id, OBJME.email, OBJME.name, new Date()), o=>{ const pg=O.progress(o); return (pg.done===pg.total ? '🎉 ' : '')+String(OBJME.name).split(' ')[0]+' did “'+it.t+'” — '+o.title+(pg.done===pg.total ? ' (every mini objective done)' : ''); }), 600);
+      return; }
+    const g=e.target.closest('[data-ologgo]'); if(g) objLog(g.dataset.ologgo);
+  });
+  document.addEventListener('keydown', function(e){ if(e.key==='Enter' && e.target.dataset && e.target.dataset.olog){ e.preventDefault(); objLog(e.target.dataset.olog); } });
+  async function objLog(id){
+    const O=window.PH_OBJECTIVES, i=document.querySelector('[data-olog="'+id+'"]'), t=i ? i.value.trim() : ''; if(!t){ if(i) i.focus(); return; }
+    const b=document.querySelector('[data-ologgo="'+id+'"]'); if(b) b.disabled=true;
+    const ok=await objSave(id, c=>O.write(c, id, t, OBJME.email, OBJME.name, new Date()), o=>String(OBJME.name).split(' ')[0]+' on “'+o.title+'”: '+t.slice(0,120));
+    if(ok){ const h=document.querySelector('#objs [data-oid="'+id+'"] .owr'); if(h) h.insertAdjacentHTML('afterend', '<div class="osaid">✓ Added — '+esc(String((OBJREC.o[id]||{}).byName||'').split(' ')[0])+' can see it</div>'); }
+  }
+  TASKS_READY=true; renderTasks(); renderObjs();
   // No second ph-identity listener here: set() already redraws the tasks on every identity update (21/11/2026, code review).
   window.HOME={set, refreshUpdates};
   let saved='admin'; try{ saved=localStorage.getItem('ph_viewas')||'admin'; }catch(_){}
@@ -516,7 +597,7 @@
 })();
 </script>
 <script>PH.nav('home');PH.dechrome();document.addEventListener('ph-signed-in',function(){PH.mount();PH.dechrome();if(PH.reloadPeople)PH.reloadPeople();if(PH.reloadAccess)PH.reloadAccess();if(PH.loadActivity)PH.loadActivity().then(function(){return PH.loadSeen?PH.loadSeen():null;}).then(function(){if(window.HOME&&HOME.refreshUpdates)HOME.refreshUpdates();if(PH.refreshBell)PH.refreshBell();});});</script>
-<script src="tour.js?v=hc319"></script>
+<script src="tour.js?v=hc320"></script>
 <script>
 Tour.init([
   {sel:'.ph-av', title:'This is you', body:'Your name and photo, top right. Tap it any time for <b>My profile</b> \u2014 your photo, preferred name, phone and \u201cAbout me\u201d. Those follow you between devices.'},

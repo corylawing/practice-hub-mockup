@@ -184,6 +184,42 @@
   .sh-f{display:flex;gap:8px;justify-content:flex-end;align-items:center;margin-top:14px;flex-wrap:wrap}
   .sh-f .kbd{margin-right:auto;font-size:12px;color:#8a96aa}
 
+  /* DEVELOPMENT OBJECTIVES (01/12/2026) - the same rows, ticks and sheet as tasks */
+  .oav{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:800;color:#fff;background:var(--navy2)}
+  .oav.me{background:var(--teal)}
+  .ost{flex:none;font-size:12px;font-weight:700;border-radius:999px;padding:3px 9px;white-space:nowrap}
+  .ost.achieved{background:var(--good-soft);color:#1f6e4a} .ost.late{background:var(--bad-soft);color:var(--bad-ink)} .ost.soon{background:var(--amber-soft);color:var(--amber-ink)} .ost.closed{background:#eef1f5;color:var(--soft)}
+  .olab{font-size:11.5px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--soft);margin:4px 0 -2px;display:flex;align-items:center;gap:8px}
+  .olab .c{font-weight:700;color:#8a96aa;letter-spacing:0;text-transform:none}
+  .mis{background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+  .mi{display:flex;align-items:center;gap:10px;padding:9px 12px;font-size:14px}
+  .mi+.mi{border-top:1px solid var(--line)}
+  .mi .chk{width:24px;height:24px} .mi .chk svg{width:13px;height:13px}
+  .mi .chk.ro{cursor:default} .mi .chk.ro:hover{border-color:#b9c4d2} .mi .chk.ro:hover svg{stroke-dashoffset:22;opacity:1} .mi .chk.ro.on:hover svg{stroke-dashoffset:0}
+  .mi .mt{flex:1;min-width:0;color:var(--ink);font-weight:550;overflow-wrap:anywhere}
+  .mi.dn .mt{color:var(--soft);text-decoration:line-through;text-decoration-color:#b9c4d2}
+  .mi .md{font-size:12px;color:var(--soft);white-space:nowrap}
+  .mi.add{background:#fafcfd}
+  .mi.add input{flex:1;min-width:0;border:0;background:none;font:inherit;font-size:14px;color:var(--ink);padding:3px 0}
+  .mi.add input:focus{outline:none}
+  .mi .plus{flex:none;width:24px;height:24px;border-radius:50%;border:2px dashed #c6d0dc;display:grid;place-items:center;color:#9aa6b6;font-weight:800;font-size:14px}
+  .logs{display:flex;flex-direction:column;gap:6px}
+  .lg{background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:13.5px;color:var(--ink);overflow-wrap:anywhere;white-space:pre-wrap}
+  .lg .lw{display:block;font-size:12px;color:var(--soft);margin-bottom:2px;white-space:normal}
+  .lg .lw b{color:var(--navy)}
+  .lg.tk{background:var(--good-soft);border-color:#cfe8db;color:#1f6e4a}
+  .lg.gv{border-left:3px solid var(--teal)}
+  .wr{display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap}
+  .wr textarea{flex:1;min-width:200px;border:1px solid var(--line);border-radius:10px;padding:9px 11px;font-size:14px;line-height:1.4;font-family:inherit;background:#fff;resize:vertical;min-height:42px;max-height:180px}
+  .wr textarea:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 3px var(--teal-soft)}
+  .ofind{display:flex;gap:8px;align-items:center;margin:14px 0 0}
+  .ofind .fi{max-width:300px}
+  .u.o .ul{width:92px}
+  .mrow{display:flex;align-items:center;gap:8px;width:100%}
+  .mrow .n{flex:none;width:22px;height:22px;border-radius:50%;background:var(--teal-soft);color:var(--teal-600);font-size:11.5px;font-weight:800;display:grid;place-items:center}
+  .mrow .fi{flex:1}
+  .mrow .x{border:0;background:none;color:#9aa6b6;font-size:18px;cursor:pointer;padding:0 4px} .mrow .x:hover{color:var(--bad)}
+  .ostack{display:flex;flex-direction:column;gap:6px;width:100%}
   .toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);background:var(--navy);color:#fff;border-radius:12px;padding:11px 16px;font-size:14px;font-weight:600;box-shadow:0 12px 30px rgba(15,42,74,.3);opacity:0;pointer-events:none;transition:opacity .2s, transform .2s;z-index:7200;display:flex;align-items:center;gap:12px;max-width:min(560px,92vw)}
   .toast.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
   .toast button{border:0;background:rgba(255,255,255,.16);color:#fff;font-weight:700;font-size:13px;font-family:inherit;border-radius:8px;padding:6px 10px;cursor:pointer}
@@ -195,14 +231,17 @@
     .xp{padding-left:14px} .sheet{padding:12px 10px 90px} .toast{bottom:84px}
     .ur{flex-direction:column;gap:6px} .ul{padding-top:0} .unk,.addbox,.count{margin-left:0;padding-left:0}
     .rmd{flex-wrap:wrap;row-gap:0} .rmd small{flex-basis:100%;margin-left:25px}
+    .u.o .ul{width:auto} .u.o .uv{width:100%;align-self:stretch} .ost{display:none} .item.open .ost{display:inline-block} .ofind .fi{max-width:none}
+    .wr textarea{min-width:0;flex-basis:100%} .wr .btn{width:100%;justify-content:center}
   }
   @media (prefers-reduced-motion: reduce){ *,*::before,*::after{animation-duration:.01ms !important;transition-duration:.01ms !important} .burst{display:none} }
 </style>
-<script src="user.js?v=hc319"></script>
+<script src="user.js?v=hc320"></script>
   <script src="https://cdn.jsdelivr.net/npm/@azure/msal-browser@3.30.0/lib/msal-browser.min.js"></script>
-  <script src="store.js?v=hc319"></script>
-  <script src="gate.js?v=hc319"></script>
-  <script src="tasks.js?v=hc319"></script>
+  <script src="store.js?v=hc320"></script>
+  <script src="gate.js?v=hc320"></script>
+  <script src="tasks.js?v=hc320"></script>
+  <script src="objectives.js?v=hc320"></script>
 </head>
 <body>
 <div class="ribbon">MOCK-UP for Heather — made-up people. Try it as Jordan to make a task, then as Maya to tick it off.</div>
@@ -238,7 +277,7 @@
      assigned". So: one box you type the task into the way you'd say it; lists grouped by when (Late / Today / This
      week); for the giver one line per task ("2 of 4 done · waiting on Maya and Sam · 1 day late"), a Nudge only when one
      is due, and everything else - move the date, mark someone done, give it again, close - one tap inside the task. */
-  const R=window.PH_TASKS, LIVE=!!(window.PH && PH.isLive && PH.isLive());
+  const R=window.PH_TASKS, O=window.PH_OBJECTIVES, LIVE=!!(window.PH && PH.isLive && PH.isLive());
   const el=id=>document.getElementById(id);
   const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const RANK={none:0,view:1,add:2,edit:3,manage:4};
@@ -250,21 +289,23 @@
 
   let REC=R.cleanRecord(null), OLDREC=null, WHO=null, TAB='mine', FILTER='open', DEMO=null;
   let FORM=null, OPEN={}, ASK={}, SHOWDONE=false;
+  let OREC=O.cleanRecord(null), OFORM=null, OOPEN={}, OASK={}, OSHOWDONE=false, OFIND='', OALL={};
 
   /* ---------- who is looking ---------- */
   const PERSONAS=[
-    {id:'jordan', n:'Jordan — Leadership (can give tasks)', who:'Jordan Reyes', level:'edit'},
-    {id:'maya',   n:'Maya — staff (gets tasks; reminders for herself)', who:'Maya Chen', level:'none'},
-    {id:'priya',  n:'Priya — admin (every task in the practice)', who:'Priya Nair', level:'manage'},
-    {id:'luis',   n:'Luis — TC (gets tasks)', who:'Luis Ortega', level:'none'}];
+    {id:'jordan', n:'Jordan — Leadership (gives tasks and objectives)', who:'Jordan Reyes', level:'edit', olevel:'edit'},
+    {id:'maya',   n:'Maya — office manager (has objectives to work on)', who:'Maya Chen', level:'none', olevel:'none'},
+    {id:'priya',  n:'Priya — admin (everything)', who:'Priya Nair', level:'manage', olevel:'manage'},
+    {id:'luis',   n:'Luis — TC (gets tasks, has an objective)', who:'Luis Ortega', level:'none', olevel:'none'},
+    {id:'doc',    n:'Dr. Ellis — doctor (sees everyone’s objectives)', who:'Morgan Ellis', level:'none', olevel:'view'}];
   function demoData(){ if(!DEMO) DEMO=R.demo(PH.officeNames(), new Date(), today()); return DEMO; }
   function who(){
     if(LIVE){ const m=PH.me()||{}, mail=String((PH.email && PH.email(m))||'').toLowerCase(), nm=(PH.name && PH.name(m))||'';
-      return {level:PH.isAdmin(m) ? 'manage' : PH.can('tasks'), name:nm, key:mail || R.personId({name:nm}), keys:R.myKeys({email:mail, name:nm})}; }
+      return {level:PH.isAdmin(m) ? 'manage' : PH.can('tasks'), olevel:PH.isAdmin(m) ? 'manage' : (PH.can('objectives')||'none'), name:nm, key:mail || R.personId({name:nm}), keys:R.myKeys({email:mail, name:nm})}; }
     let id='jordan'; try{ id=localStorage.getItem('ph_tasks_as')||'jordan'; }catch(_){}
     const h=/as-(\w+)/.exec(location.hash||''); if(h && PERSONAS.some(p=>p.id===h[1])) id=h[1];
-    const p=PERSONAS.find(x=>x.id===id)||PERSONAS[0], row=demoData().people.find(x=>x.name===p.who);
-    return {id:p.id, level:p.level, name:row.name, key:row.email, keys:R.myKeys({email:row.email, name:row.name})};
+    const p=PERSONAS.find(x=>x.id===id)||PERSONAS[0], row=demoData().people.find(x=>x.name===p.who) || {name:p.who, email:p.who.toLowerCase().replace(/[^a-z]+/g,'.')+'@example.com'};
+    return {id:p.id, level:p.level, olevel:p.olevel, name:row.name, key:row.email, keys:R.myKeys({email:row.email, name:row.name})};
   }
   const can=l=>RANK[(WHO&&WHO.level)||'none']>=RANK[l];
   function roster(){
@@ -283,6 +324,10 @@
     if(!LIVE){ let v=''; try{ v=localStorage.getItem('ph_tasks_demo'); }catch(_){}
       if(v!=='2' || !r){ DEMO=null; r=demoData().rec; await PH_STORE.set(R.KEY, r); try{ localStorage.setItem('ph_tasks_demo','2'); }catch(_){} } }
     REC=R.cleanRecord(r);
+    let o=null; try{ o=await PH_STORE.get(O.KEY); }catch(_){}
+    if(!LIVE){ let v=''; try{ v=localStorage.getItem('ph_obj_demo'); }catch(_){}
+      if(v!=='1' || !o){ o=O.demo(demoData().people, new Date()); await PH_STORE.set(O.KEY, o); try{ localStorage.setItem('ph_obj_demo','1'); }catch(_){} } }
+    OREC=O.cleanRecord(o);
   }
   /* Every change goes through PH_STORE.update: the shared copy is read first and this one change laid on it. */
   async function save(mutate, ok, chore){                            // chore: housekeeping, not someone's work (review.js)
@@ -413,20 +458,22 @@
     if(!WHO) return;
     const T=today(), m=R.mine(REC, WHO.keys, T, new Date()), g=R.given(REC, WHO.keys, T), a=R.given(REC, null, T);
     const late=m.open.filter(t=>R.dueState(t.due,T)==='late').length, glate=g.open.filter(t=>R.dueState(t.due,T)==='late').length;
-    if(!can('edit') && TAB!=='mine') TAB='mine';
+    if(!can('edit') && TAB!=='mine' && TAB!=='obj') TAB='mine';
     if(!can('manage') && TAB==='all') TAB='mine';
-    el('giveBtn').hidden=false; el('giveBtn').textContent=can('edit') ? '＋ New task' : '＋ Reminder for me';
+    const ov=O.view(OREC, WHO.keys, WHO.olevel), olate=ov.mine.filter(o=>O.state(o, T)==='late').length;
+    el('giveBtn').hidden=TAB==='obj' && !O.canGive(WHO.olevel); el('giveBtn').textContent=TAB==='obj' ? '＋ New objective' : can('edit') ? '＋ New task' : '＋ Reminder for me';
     const tab=(k,n,c,cls)=>'<button role="tab" class="'+(TAB===k?'on':'')+'" data-tab="'+k+'">'+n+(c ? '<span class="n'+(cls?' '+cls:'')+'">'+c+'</span>' : '')+'</button>';
-    el('tabs').innerHTML=tab('mine','My tasks', m.open.length, late?'late':'')+(can('edit') ? tab('gave','Tasks I assigned', g.open.length, glate?'late':'') : '')+(can('manage') ? tab('all','Everyone’s', a.open.length) : '');
-    el('pills').innerHTML=TAB==='mine' ? '' : '<button class="'+(FILTER==='open'?'on':'')+'" data-filter="open">Open</button><button class="'+(FILTER==='done'?'on':'')+'" data-filter="done">Finished</button>';
-    el('view').innerHTML=TAB==='mine' ? viewMine() : viewGave(TAB==='all');
+    el('tabs').innerHTML=tab('mine','My tasks', m.open.length, late?'late':'')+(can('edit') ? tab('gave','Tasks I assigned', g.open.length, glate?'late':'') : '')+(can('manage') ? tab('all','Everyone’s', a.open.length) : '')+
+      tab('obj','🎯 Objectives', ov.mine.length, olate?'late':'');
+    el('pills').innerHTML=TAB==='mine' || TAB==='obj' ? '' : '<button class="'+(FILTER==='open'?'on':'')+'" data-filter="open">Open</button><button class="'+(FILTER==='done'?'on':'')+'" data-filter="done">Finished</button>';
+    el('view').innerHTML=TAB==='obj' ? viewObj(ov) : TAB==='mine' ? viewMine() : viewGave(TAB==='all');
   }
 
   /* ---------- the give box ---------- */
   function blank(){ return {mode:'new', id:'', say:'', notes:'', showNotes:false, due:undefined, picks:{people:[], offices:[], teams:[], all:false}, skip:{}, adding:true, q:'', hi:0, errs:[], drop:{}, remind:true}; }   // adding: the people list starts open (Cory 20/11: "the most used use case will be assigning to someone so it should start with that")
   /* REMINDER FOR ME (20/11/2026, Cory: "Can you give the ability to assign a task to yourself as a reminder, so you don't
      forget something?"): someone who can't assign tasks gets the same box, for themselves only - no names, no groups. */
-  function give(text){ FORM=blank(); FORM.self=!can('edit'); if(FORM.self) FORM.picks.people=[WHO.key]; if(text) FORM.say=text; drawSheet(); }
+  function give(text){ if(TAB==='obj') return oGive(); FORM=blank(); FORM.self=!can('edit'); if(FORM.self) FORM.picks.people=[WHO.key]; if(text) FORM.say=text; drawSheet(); }
   function changeTask(id){ const t=REC.t[id]; if(!t) return; FORM=Object.assign(blank(), {mode:'edit', id, say:t.title, notes:t.notes, showNotes:!!t.notes, due:t.due, remind:t.remind, adding:false}); drawSheet(); }
   function again(id){ const t=REC.t[id] || (OLDREC && OLDREC.t[id]); if(!t) return;
     const whoTxt=t.how.length ? t.how.join(', ') : R.people(t).map(x=>x.n).join(', ');
@@ -607,8 +654,201 @@
     x.classList.add('on'); clearTimeout(TT); TT=setTimeout(()=>x.classList.remove('on'), undoId ? 6000 : 3600);
   }
 
+  /* ---------- DEVELOPMENT OBJECTIVES (01/12/2026, objectives.js has the rules and the reasons) ----------
+     Cory: "Heather should be able to assign Development Objectives, which when assigned the user has it on their home
+     and can say what have they done ... Heather can add items (mini objectives within the objectives). Then people can
+     see these things (like doctors ...)". One card per objective: the goal, its mini objectives (the person ticks them),
+     the story of what they did, and - for whoever gave it - add a mini objective, change, mark achieved, take back. */
+  const oFirst=o=>first(o.toName)||first(nameOf(o.to));
+  function oDay(isoS){ return isoS ? R.shortDay(R.dayOf(new Date(isoS)), today()) : ''; }
+  function aimText(o){
+    const st=O.state(o, today());
+    if(st==='achieved') return '🎉 Achieved '+esc(oDay(o.achieved)); if(st==='closed') return 'Taken back '+esc(oDay(o.closed)); if(!o.aim) return '';
+    const d=new Date(o.aim+'T12:00:00').toLocaleDateString('en-US',{month:'short', day:'numeric', year:o.aim.slice(0,4)===today().slice(0,4)?undefined:'numeric'});
+    return st==='late' ? '<span class="late">aim was '+esc(d)+'</span>' : 'aim '+esc(d);
+  }
+  function oChip(o){ const st=O.state(o, today()); return st==='achieved' ? '<span class="ost achieved">🎉 Achieved</span>' : st==='late' ? '<span class="ost late">Past the aim date</span>' : st==='soon' ? '<span class="ost soon">Aim date soon</span>' : st==='closed' ? '<span class="ost closed">Taken back</span>' : ''; }
+  function oItem(o){
+    const mine=O.isPerson(o, WHO.keys), pg=O.progress(o), open=!!OOPEN[o.id], last=O.lastAt(o);
+    const who=mine ? 'From <b>'+esc(first(o.byName)||nameOf(o.by))+'</b>' : '<b>'+esc(o.toName||nameOf(o.to))+'</b>'+(O.isGiver(o, WHO.keys) ? '' : ' · from '+esc(first(o.byName)||nameOf(o.by)));
+    const meta=[who, pg.total ? '<b>'+pg.done+' of '+pg.total+'</b> done' : 'no mini objectives yet', aimText(o), last && last!==o.at ? 'updated '+esc(ago(last)) : ''].filter(Boolean).join(' · ');
+    let h='<div class="item'+(open?' open':'')+'" data-oid="'+esc(o.id)+'" id="obj-'+esc(o.id)+'"><div class="row">'+
+      '<span class="oav'+(mine?' me':'')+'" aria-hidden="true">'+esc(ini(o.toName||nameOf(o.to)))+'</span>'+
+      '<div class="rb" data-act="oopen"><div class="rt">'+esc(o.title)+'</div><div class="rm">'+meta+'</div>'+
+        (o.closed ? '' : '<div class="pbar'+(O.state(o, today())==='late'?' late':'')+'"><span style="width:'+pg.pct+'%"></span></div>')+'</div>'+
+      oChip(o)+'<span class="chev" data-act="oopen">›</span></div>';
+    if(open) h+=oOpen(o);
+    return h+'</div>';
+  }
+  function oOpen(o){
+    const mine=O.isPerson(o, WHO.keys), run=O.canRun(o, WHO.keys, WHO.olevel), tickOK=O.canTick(o, WHO.keys), writeOK=O.canWrite(o, WHO.keys, WHO.olevel);
+    const items=O.liveItems(o), fin=!!(o.achieved || o.closed), nm=oFirst(o);
+    let h='<div class="xp g">'+(o.why ? '<div class="tn">'+esc(o.why)+'</div>' : '');
+    /* the mini objectives */
+    h+='<div class="olab">Mini objectives'+(items.length ? ' <span class="c">'+O.progress(o).done+' of '+items.length+' done</span>' : '')+'</div><div class="mis">'+
+      items.map(it=>{ const btn=tickOK ? '<button class="chk'+(it.d?' on':'')+'" data-act="'+(it.d?'ountick':'otick')+'" data-item="'+esc(it.id)+'" aria-label="'+(it.d?'Not done after all':'Done')+'" title="'+(it.d?'Done — tap to undo':'Mark done')+'">'+CHECK+'</button>'
+          : '<span class="chk ro'+(it.d?' on':'')+'" aria-label="'+(it.d?'Done':'Not done yet')+'">'+CHECK+'</span>';
+        return '<div class="mi'+(it.d?' dn':'')+'">'+btn+'<span class="mt">'+esc(it.t)+'</span>'+(it.d ? '<span class="md">'+esc(oDay(it.d))+'</span>' : '')+
+          (run && it.d && !mine && !fin ? '<button class="lnk quiet" data-act="ountick" data-item="'+esc(it.id)+'" title="Take the tick back">Undo</button>' : '')+
+          (run && !it.d && !fin ? '<button class="lnk quiet" data-act="odrop" data-item="'+esc(it.id)+'" title="Take this mini objective off">Remove</button>' : '')+'</div>'; }).join('')+
+      (run && !fin ? '<div class="mi add"><span class="plus" aria-hidden="true">＋</span><input id="oadd_'+esc(o.id)+'" maxlength="'+O.MAX_ITEM+'" placeholder="Add a mini objective — Enter to add" data-oenter="oadditem"><button class="btn sm ghost" data-act="oadditem">Add</button></div>'
+        : (!items.length ? '<div class="mi"><span class="mt" style="color:var(--soft)">None yet'+(mine ? ' — '+esc(first(o.byName))+' can add them' : '')+'.</span></div>' : ''))+'</div>';
+    /* the story: what they did (newest first) */
+    const logs=o.log.slice().reverse(), many=logs.length>4 && !OALL[o.id], shown=many ? logs.slice(0,4) : logs;
+    h+='<div class="olab">'+(mine ? 'What you did' : 'What '+esc(nm)+' did')+(logs.length ? ' <span class="c">'+logs.length+'</span>' : '')+'</div>';
+    if(writeOK) h+='<div class="wr"><textarea id="olog_'+esc(o.id)+'" rows="1" maxlength="'+O.MAX_LOG_T+'" placeholder="'+(mine ? 'What did you do? e.g. Shadowed Avery on check-in all week' : 'A note for '+esc(nm)+' (they’ll see it)')+'" data-oenter="olog"></textarea><button class="btn sm" data-act="olog">'+(mine ? 'Add' : 'Send note')+'</button></div>';
+    h+=logs.length ? '<div class="logs">'+shown.map(x=>{ const own=x.by===o.to, tk=!!x.item;
+        return '<div class="lg'+(tk?' tk':'')+(!own?' gv':'')+'"><span class="lw">'+esc(dayTime(x.at))+(own ? '' : ' · <b>'+esc(x.byName||nameOf(x.by))+'</b>')+'</span>'+esc(tk ? '✓ '+x.t.replace(/^Done: /,'') : x.t)+'</div>'; }).join('')+
+        (many ? '<button class="lnk" data-act="oall" style="align-self:flex-start">Show all '+logs.length+'</button>' : '')+'</div>'
+      : '<div class="meta">'+(mine ? 'Nothing yet — add what you’ve done as you go.' : 'Nothing yet.')+'</div>';
+    h+='<div class="meta">Given by <b>'+esc(o.byName||nameOf(o.by))+'</b> '+esc(ago(o.at))+(o.aim ? ' · aim '+esc(R.dueText(o.aim, today()).replace(/^Due /,'').replace('Overdue · was due','was')) : '')+'</div>';
+    if(run){
+      if(OASK[o.id]) h+='<div class="acts"><span class="q">Take this objective back? It comes off '+esc(nm)+'’s list (nothing is deleted).</span><span class="grow"></span><button class="btn sm ghost" data-act="okeep">Keep it</button><button class="btn sm danger" data-act="ocloseyes">Take it back</button></div>';
+      else h+='<div class="acts">'+(fin ? '<button class="btn sm ghost" data-act="oreopen">Reopen</button>' :
+        '<button class="btn sm'+(O.progress(o).total && O.progress(o).done===O.progress(o).total ? '' : ' ghost')+'" data-act="oachieve">🎉 Mark achieved</button><button class="btn sm ghost" data-act="oedit">Change</button><span class="grow"></span><button class="lnk quiet" data-act="oclose">Take back</button>')+'</div>';
+    }
+    return h+'</div>';
+  }
+  function viewObj(v){
+    const can2=O.canGive(WHO.olevel), q=R.fold(OFIND), match=o=>!q || R.fold(o.toName+' '+o.title).indexOf(q)>=0;
+    let h='';
+    const any=v.mine.length+v.gave.length+v.others.length+v.done.length;
+    if(!any) return '<div class="empty"><div class="big">🎯</div><b>No development objectives yet</b>'+(can2 ? 'Press <b>＋ New objective</b> to give one: the goal, the mini objectives that get them there, and when to aim for.' : 'When one is given to you it shows here and on your Home.')+'</div>';
+    if(v.mine.length) h+=group('', 'Your objectives', v.mine.length, v.mine.map(oItem).join(''));
+    else if(!can2 && WHO.olevel==='none') h+='<div class="empty"><div class="big">🎯</div><b>No development objectives yet</b>When one is given to you it shows here and on your Home.</div>';
+    if(v.gave.length) h+=group('', 'Objectives you gave', v.gave.length, v.gave.map(oItem).join(''));
+    else if(can2 && !v.mine.length) h+='<div class="calm">🎯 Press <b>＋ New objective</b> to give someone a development objective — they’ll see it on their Home.</div>';
+    if(v.others.length){
+      if(v.others.length>6) h+='<div class="ofind"><input class="fi" id="ofind" placeholder="Find a person or objective…" value="'+esc(OFIND)+'" autocomplete="off"></div>';
+      const l=v.others.filter(match);
+      h+=group('', 'Everyone else’s', l.length, l.length ? l.map(oItem).join('') : '<div class="row"><span class="rm">Nobody by that name.</span></div>');
+    }
+    if(v.done.length) h+='<section class="grp fin"><h3>Achieved and taken back <span class="c">'+v.done.length+'</span><button class="lnk" data-act="oshowdone">'+(OSHOWDONE?'Hide':'Show')+'</button></h3>'+(OSHOWDONE ? '<div class="list">'+v.done.map(oItem).join('')+'</div>' : '')+'</section>';
+    return h;
+  }
+  async function osave(mutate, ok){
+    let r=null; try{ r=await PH_STORE.update(O.KEY, cur=>mutate(O.cleanRecord(cur))); }catch(e){ r={error:e}; }
+    if(r && r.value && !r.blocked) OREC=O.cleanRecord(r.value);
+    const bad=!r || r.error || r.blocked;
+    if(bad) toast('That didn’t save — try again in a moment'); else if(ok) toast(ok);
+    if(!bad && typeof PH!=='undefined' && PH.did) PH.did('tasks');
+    render(); return bad ? null : r;
+  }
+  /* the giver hears about the person's progress; the person hears about the giver's changes */
+  const toGiver=o=>o.by && !O.isGiver(o, [o.to]) && WHO.keys.indexOf(o.by)<0 ? [o.by] : [];
+  const toPerson=o=>WHO.keys.indexOf(o.to)<0 ? [o.to] : [];
+  async function oAct(a, id, b){
+    const o=OREC.o[id]; if(!o && a!=='oshowdone') return;
+    const item=b && b.dataset.item;
+    switch(a){
+      case 'oopen': OOPEN[id]=!OOPEN[id]; OASK={}; return render();
+      case 'oall': OALL[id]=true; return render();
+      case 'oshowdone': OSHOWDONE=!OSHOWDONE; return render();
+      case 'otick': { const it=o.items.find(x=>x.id===item); if(b && b.classList){ b.classList.add('on'); burst(b); }
+        await new Promise(r=>setTimeout(r, 320));
+        const r=await osave(cur=>O.tick(cur, id, item, WHO.key, WHO.name, new Date())); if(!r) return;
+        const n=OREC.o[id], pg=O.progress(n);
+        toast(pg.done===pg.total ? '🎉 Every mini objective done — '+first(n.byName)+' can mark it achieved' : 'Done ✓ '+first(n.byName)+' can see it');
+        O.tell(toGiver(n), (pg.done===pg.total ? '🎉 ' : '')+first(WHO.name)+' did “'+(it?it.t:'')+'” — '+n.title+(pg.done===pg.total ? ' (every mini objective done)' : ''), '🎯'); return; }
+      case 'ountick': return osave(cur=>O.untick(cur, id, item), 'Tick taken back');
+      case 'odrop': return osave(cur=>O.dropItem(cur, id, item, new Date()), 'Mini objective taken off');
+      case 'oadditem': { const i=el('oadd_'+id), t=i ? i.value.trim() : ''; if(!t) return i && i.focus();
+        const r=await osave(cur=>O.addItem(cur, id, t, WHO.key, new Date()), 'Added — '+oFirst(o)+' sees it');
+        if(r){ O.tell(toPerson(o), 'New mini objective on “'+o.title+'”: '+t, '🎯'); const j=el('oadd_'+id); if(j) j.focus(); } return; }
+      case 'olog': { const i=el('olog_'+id), t=i ? i.value.trim() : ''; if(!t) return i && i.focus(); const mine=O.isPerson(o, WHO.keys);
+        const r=await osave(cur=>O.write(cur, id, t, WHO.key, WHO.name, new Date()), mine ? 'Added — '+first(o.byName)+' can see it' : 'Sent — '+oFirst(o)+' sees it');
+        if(r) O.tell(mine ? toGiver(o) : toPerson(o), mine ? first(WHO.name)+' on “'+o.title+'”: '+t.slice(0,120) : 'Note from '+first(WHO.name)+' on “'+o.title+'”: '+t.slice(0,120), '🎯'); return; }
+      case 'oachieve': { const r=await osave(cur=>O.achieve(cur, id, WHO.key, new Date()), '🎉 Achieved — '+oFirst(o)+' is told');
+        if(r){ O.tell(toPerson(o), '🎉 '+first(WHO.name)+' marked “'+o.title+'” achieved — well done!', '🎉'); O.buzz(toPerson(o), {title:'🎉 Objective achieved', body:o.title}, 'hb-obj-'+id); } return; }
+      case 'oreopen': return osave(cur=>O.reopen(cur, id), 'Reopened');
+      case 'oclose': OASK={}; OASK[id]=1; return render();
+      case 'okeep': OASK={}; return render();
+      case 'ocloseyes': OASK={}; return osave(cur=>O.close(cur, id, new Date()), 'Taken back — it’s off '+oFirst(o)+'’s list');
+      case 'oedit': return oGive(id);
+    }
+  }
+  /* ---------- the "New objective" sheet ---------- */
+  function oGive(editId){
+    const e=editId && OREC.o[editId];
+    OFORM=e ? {mode:'edit', id:e.id, people:[{id:e.to, name:e.toName}], title:e.title, why:e.why, aim:e.aim, items:[], q:'', hi:0, errs:[]}
+            : {mode:'new', people:[], title:'', why:'', aim:'', items:[], q:'', hi:0, errs:[]};
+    oDraw();
+    setTimeout(()=>{ const i=el(e ? 'o_title' : 'o_q'); if(i) i.focus(); }, 60);
+  }
+  function oResults(){
+    const q=R.fold(OFORM.q); if(!q) return [];
+    const taken=OFORM.people.map(p=>p.id);
+    return roster().filter(r=>R.fold(r.name).split(' ').some(w=>w.indexOf(q)===0) || R.fold(r.name).indexOf(q)===0).filter(r=>taken.indexOf(R.personId(r))<0).slice(0,7);
+  }
+  function oResHTML(){
+    const res=oResults();
+    return res.length ? '<div class="res">'+res.map((r,i)=>'<button type="button" class="'+(i===OFORM.hi?'hi':'')+'" data-operson="'+esc(R.personId(r))+'" data-oname="'+esc(r.name)+'"><span class="av">'+esc(ini(r.name))+'</span><span>'+esc(r.name)+'<small>'+esc([r.role, (Array.isArray(r.offices)?r.offices:[r.loc]).filter(Boolean).join(', ')].filter(Boolean).join(' · '))+'</small></span></button>').join('')+'</div>'
+      : (OFORM.q.trim() ? '<div class="res"><div style="padding:10px;color:var(--soft);font-size:13px">Nobody by that name</div></div>' : '');
+  }
+  function oDraw(){
+    const F=OFORM, edit=F.mode==='edit', qa=O.quickAims(today()), isQuick=!F.aim || qa.some(x=>x.d===F.aim);
+    const aimChip=(d,n)=>'<button type="button" class="chip'+(F.aim===d?' on':'')+'" data-oaim="'+d+'">'+n+'</button>';
+    const names=F.people.map(p=>first(p.name));
+    el('sheet').innerHTML='<div class="bg" data-act="osheetx"></div><div class="card" role="dialog" aria-modal="true" aria-labelledby="oshTitle">'+
+      '<div class="sh-h"><h2 id="oshTitle">'+(edit ? 'Change this objective' : 'New development objective')+'</h2><button type="button" class="x" data-act="osheetx" aria-label="Close">×</button></div>'+
+      '<div class="u o">'+
+        '<div class="ur"><span class="ul">For</span><div class="uv" style="display:block">'+
+          (edit ? '<span class="who lock">'+esc(F.people[0].name)+'</span>' :
+          '<div class="uv">'+F.people.map(p=>'<span class="who">'+esc(p.name)+'<button type="button" class="x" data-ounpick="'+esc(p.id)+'" aria-label="Take off">×</button></span>').join('')+'</div>'+
+          '<div class="srch" style="margin-top:'+(F.people.length?'8px':'0')+'"><input class="fi" id="o_q" autocomplete="off" placeholder="'+(F.people.length ? 'Add someone else…' : 'Type a name…')+'" value="'+esc(F.q)+'"><div id="o_res">'+oResHTML()+'</div></div>')+'</div></div>'+
+        '<div class="ur"><span class="ul">Objective</span><div class="uv" style="display:block"><textarea class="say" id="o_title" rows="1" maxlength="'+O.MAX_TITLE+'" placeholder="e.g. Run the front desk on your own">'+esc(F.title)+'</textarea></div></div>'+
+        '<div class="ur"><span class="ul">Why</span><div class="uv" style="display:block"><textarea class="fi" id="o_why" maxlength="'+O.MAX_WHY+'" placeholder="Why it matters — optional, they’ll see it">'+esc(F.why)+'</textarea></div></div>'+
+        (edit ? '' : '<div class="ur"><span class="ul">Mini objectives</span><div class="uv"><div class="ostack">'+
+          F.items.map((t,i)=>'<div class="mrow"><span class="n">'+(i+1)+'</span><input class="fi" data-oi="'+i+'" maxlength="'+O.MAX_ITEM+'" value="'+esc(t)+'"><button type="button" class="x" data-oidrop="'+i+'" aria-label="Take off">×</button></div>').join('')+
+          '<div class="mrow"><span class="n" style="background:#eef1f5;color:#9aa6b6">＋</span><input class="fi" id="o_new" maxlength="'+O.MAX_ITEM+'" placeholder="'+(F.items.length ? 'Another one — Enter to add' : 'e.g. Shadow check-in for a week — Enter to add')+'"></div></div></div></div>')+
+        '<div class="ur"><span class="ul">Aim by</span><div class="uv">'+aimChip('','No date')+qa.map(x=>aimChip(x.d, x.n)).join('')+
+          '<label class="chip'+(!isQuick ? ' on' : '')+'">📅 <input type="date" id="o_date" min="'+today()+'" value="'+(!isQuick ? F.aim : '')+'" aria-label="Pick a date"></label></div></div>'+
+      '</div>'+
+      '<p class="warn">👀 '+(names.length ? esc(names.join(', ')) : 'They')+', you, and anyone allowed to see objectives (Admin → Teams &amp; Access) can see it. 🔒 No patient details.</p>'+
+      (F.errs.length ? '<div class="errs">'+F.errs.map(esc).join(' · ')+'</div>' : '')+
+      '<div class="sh-f"><span class="kbd">'+(edit ? '' : (F.people.length>1 ? 'Each gets their own copy to work on' : ''))+'</span><button type="button" class="btn ghost" data-act="osheetx">Cancel</button><button type="button" class="btn" data-act="'+(edit?'osavechange':'osend')+'">'+
+        (edit ? 'Save changes' : F.people.length ? 'Give to '+(F.people.length===1 ? esc(names[0]) : F.people.length+' people') : 'Give objective')+'</button></div></div>';
+    el('sheet').hidden=false; document.body.style.overflow='hidden';
+    const t=el('o_title'); if(t){ t.style.height='auto'; t.style.height=Math.min(t.scrollHeight+2, 140)+'px'; }
+  }
+  function oGrab(){ const t=el('o_title'), w=el('o_why'), n=el('o_new'); if(!OFORM) return; if(t) OFORM.title=t.value; if(w) OFORM.why=w.value;
+    document.querySelectorAll('[data-oi]').forEach(i=>{ OFORM.items[+i.dataset.oi]=i.value; }); if(n && n.value.trim()){ OFORM.items.push(n.value.trim()); n.value=''; } }
+  function oClose(){ OFORM=null; el('sheet').hidden=true; el('sheet').innerHTML=''; document.body.style.overflow=''; }
+  async function oSend(){
+    oGrab(); const F=OFORM; F.items=F.items.map(x=>String(x||'').trim()).filter(Boolean);
+    F.errs=O.problems({title:F.title, people:F.people, aim:F.aim}); if(F.errs.length) return oDraw();
+    if(F.busy) return; F.busy=true;
+    const objs=O.create({title:F.title, why:F.why, aim:F.aim, by:WHO.key, byName:WHO.name, people:F.people, items:F.items}, new Date());
+    let r=null; try{ r=await PH_STORE.update(O.KEY, cur=>O.add(O.cleanRecord(cur), objs)); }catch(e){ r={error:e}; }
+    F.busy=false;
+    if(!r || r.blocked || r.error){ F.errs=['That didn’t save — try again in a moment']; if(OFORM===F) oDraw(); return; }
+    if(r.value) OREC=O.cleanRecord(r.value);
+    if(typeof PH!=='undefined' && PH.did) PH.did('tasks');
+    oClose(); OOPEN={}; objs.forEach(o=>{ OOPEN[o.id]=objs.length===1; });
+    const ids=objs.map(o=>o.to).filter(k=>WHO.keys.indexOf(k)<0);
+    O.tell(ids, 'New development objective from '+first(WHO.name)+': “'+objs[0].title+'”', '🎯'); O.buzz(ids, {title:'🎯 New development objective', body:objs[0].title+' — from '+first(WHO.name)}, 'hb-obj-'+objs[0].id);
+    toast('Given to '+(objs.length===1 ? first(objs[0].toName) : objs.length+' people')+' — on their Home and in their 🔔'+(LIVE ? ', with an alert' : ''));
+    render();
+  }
+  async function oSaveChange(){
+    oGrab(); const F=OFORM; if(!String(F.title).trim()){ F.errs=['Say what the objective is']; return oDraw(); }
+    const id=F.id; oClose();
+    return osave(cur=>O.edit(cur, id, {title:F.title, why:F.why, aim:F.aim}, new Date()), 'Saved');
+  }
+
   /* ---------- wiring ---------- */
+  const OACTS=['oopen','oall','oshowdone','otick','ountick','odrop','oadditem','olog','oachieve','oreopen','oclose','okeep','ocloseyes','oedit'];
   document.addEventListener('click', e=>{
+    if(OFORM){
+      const am=e.target.closest('[data-oaim]'); if(am){ oGrab(); OFORM.aim=am.dataset.oaim; OFORM.errs=[]; return oDraw(); }
+      const up=e.target.closest('[data-ounpick]'); if(up){ oGrab(); OFORM.people=OFORM.people.filter(p=>p.id!==up.dataset.ounpick); return oDraw(); }
+      const pp=e.target.closest('[data-operson]'); if(pp){ oGrab(); OFORM.people.push({id:pp.dataset.operson, name:pp.dataset.oname}); OFORM.q=''; OFORM.hi=0; OFORM.errs=[]; oDraw(); const q=el('o_q'); if(q) q.focus(); return; }
+      const dr=e.target.closest('[data-oidrop]'); if(dr){ oGrab(); OFORM.items.splice(+dr.dataset.oidrop, 1); return oDraw(); }
+      const sa=e.target.closest('[data-act]'); if(sa){ const a=sa.dataset.act;
+        if(a==='osheetx'){ if(!OFORM.busy) oClose(); return; } if(a==='osend') return oSend(); if(a==='osavechange') return oSaveChange(); }
+      return;
+    }
+    const ob=e.target.closest('[data-act]'); if(ob && OACTS.indexOf(ob.dataset.act)>=0 && ob.tagName!=='INPUT'){ const it=ob.closest('[data-oid]'); return oAct(ob.dataset.act, it ? it.dataset.oid : '', ob); }
     const tb=e.target.closest('[data-tab]'); if(tb){ TAB=tb.dataset.tab; try{ localStorage.setItem('ph_tasks_tab', TAB); }catch(_){} OLDREC=null; OPEN={}; return render(); }
     const fl=e.target.closest('[data-filter]'); if(fl){ FILTER=fl.dataset.filter; OPEN={}; return render(); }
     const tu=e.target.closest('[data-toast]'); if(tu && UNDO){ const id=UNDO; UNDO=''; el('toast').classList.remove('on'); const t=REC.t[id]; return save(cur=>R.undo(cur, id, R.slotFor(t, WHO.keys)), 'Back on your list'); }
@@ -631,14 +871,37 @@
     if(a==='redate' && item && e.target.value) return redue(REC.t[item.dataset.id], e.target.value);
     if(FORM && e.target.id==='f_remind') FORM.remind=e.target.checked;
     if(FORM && e.target.id==='f_date'){ grabNotes(); FORM.due=e.target.value || ''; FORM.errs=[]; drawParts(); }
+    if(OFORM && e.target.id==='o_date'){ oGrab(); OFORM.aim=e.target.value || ''; OFORM.errs=[]; oDraw(); }
   });
   document.addEventListener('input', e=>{
+    if(e.target.id==='ofind'){ OFIND=e.target.value; const pos=e.target.selectionStart; render(); const f=el('ofind'); if(f){ f.focus(); try{ f.setSelectionRange(pos,pos); }catch(_){} } return; }
+    if(e.target.id && /^olog_/.test(e.target.id)){ e.target.style.height='auto'; e.target.style.height=Math.min(e.target.scrollHeight+2, 180)+'px'; return; }
+    if(OFORM){
+      if(e.target.id==='o_q'){ OFORM.q=e.target.value; OFORM.hi=0; const r=el('o_res'); if(r) r.innerHTML=oResHTML(); }
+      else if(e.target.id==='o_title'){ OFORM.title=e.target.value; e.target.style.height='auto'; e.target.style.height=Math.min(e.target.scrollHeight+2, 140)+'px'; }
+      else if(e.target.id==='o_why') OFORM.why=e.target.value;
+      else if(e.target.dataset && e.target.dataset.oi!=null) OFORM.items[+e.target.dataset.oi]=e.target.value;
+      return;
+    }
     if(!FORM) return;
     if(e.target.id==='f_say'){ FORM.say=e.target.value; FORM.errs=[]; grow(); grabNotes(); drawParts(); }
     else if(e.target.id==='f_notes') FORM.notes=e.target.value;
     else if(e.target.id==='f_q'){ FORM.q=e.target.value; FORM.hi=0; const pos=e.target.selectionStart; grabNotes(); drawParts(); const q=el('f_q'); if(q){ q.focus(); try{ q.setSelectionRange(pos,pos); }catch(_){} } }
   });
   document.addEventListener('keydown', e=>{
+    if(OFORM){
+      if(e.key==='Escape'){ if(!OFORM.busy) oClose(); return; }
+      if(e.target.id==='o_new' && e.key==='Enter'){ e.preventDefault(); if(!e.target.value.trim()) return; oGrab(); oDraw(); const n=el('o_new'); if(n) n.focus(); return; }
+      if(e.target.dataset && e.target.dataset.oi!=null && e.key==='Enter'){ e.preventDefault(); const n=el('o_new'); if(n) n.focus(); return; }
+      if(e.target.id==='o_title' && e.key==='Enter'){ e.preventDefault(); const n=el('o_why'); if(n) n.focus(); return; }
+      if(e.target.id==='o_q'){ const res=oResults();
+        if(e.key==='ArrowDown' && res.length){ e.preventDefault(); OFORM.hi=(OFORM.hi+1)%res.length; el('o_res').innerHTML=oResHTML(); }
+        else if(e.key==='ArrowUp' && res.length){ e.preventDefault(); OFORM.hi=(OFORM.hi-1+res.length)%res.length; el('o_res').innerHTML=oResHTML(); }
+        else if(e.key==='Enter' && res.length){ e.preventDefault(); oGrab(); const r=res[OFORM.hi]||res[0]; OFORM.people.push({id:R.personId(r), name:r.name}); OFORM.q=''; OFORM.hi=0; oDraw(); const q=el('o_q'); if(q) q.focus(); }
+      }
+      return;
+    }
+    if(e.target.dataset && e.target.dataset.oenter && e.key==='Enter' && !e.shiftKey){ e.preventDefault(); const it=e.target.closest('[data-oid]'); if(it) oAct(e.target.dataset.oenter, it.dataset.oid, e.target); return; }
     if(e.key==='Escape' && FORM){ if(FORM.busy) return; return closeSheet(); }
     if(FORM && e.target.id==='f_say' && e.key==='Enter' && !e.shiftKey){ e.preventDefault(); return FORM.mode==='edit' ? saveChange() : send(); }
     if(FORM && e.target.id==='f_q'){
@@ -654,8 +917,8 @@
     s.innerHTML=PERSONAS.map(p=>'<option value="'+p.id+'" '+(p.id===WHO.id?'selected':'')+'>'+esc(p.n)+'</option>').join(''); }
   window.TASKS={
     as(id){ try{ localStorage.setItem('ph_tasks_as', id); }catch(_){} if(location.hash) history.replaceState(null, '', location.pathname+location.search);
-      WHO=who(); persona(); TAB='mine'; FILTER='open'; ASK={}; OPEN={}; OLDREC=null; closeSheet(); render(); },
-    give, reset(){ try{ localStorage.removeItem('ph_tasks_demo'); }catch(_){} location.reload(); }
+      WHO=who(); persona(); TAB=TAB==='obj' ? 'obj' : 'mine'; FILTER='open'; ASK={}; OPEN={}; OOPEN={}; OASK={}; OLDREC=null; closeSheet(); if(OFORM) oClose(); render(); },
+    give, reset(){ try{ localStorage.removeItem('ph_tasks_demo'); localStorage.removeItem('ph_obj_demo'); }catch(_){} location.reload(); }
   };
 
   async function boot(){
@@ -663,7 +926,9 @@
     if(LIVE){ const t=el('tryas'); if(t) t.remove(); } else persona();
     try{ const t=localStorage.getItem('ph_tasks_tab'); if(t) TAB=t; }catch(_){}
     if(/gave\b/.test(location.hash||'') && can('edit')) TAB='gave';
+    { const h=String(location.hash||''), m=/obj-([\w-]+)/.exec(h); if(/objectives|obj-/.test(h)){ TAB='obj'; if(m) OOPEN[m[1]]=true; } }
     await load(); render();
+    { const m=/obj-([\w-]+)/.exec(location.hash||''), t=m && el('obj-'+m[1]); if(t) setTimeout(()=>t.scrollIntoView({block:'center', behavior:'smooth'}), 120); }
     if(window.PH && PH.loadDone) PH.loadDone('page');
     tidy().catch(()=>{}); R.remindTick();
   }
