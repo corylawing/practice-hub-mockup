@@ -273,6 +273,13 @@ that Heather sent"; "use her excels for the backfill as much as we can and ortho
    price-list item)" - hand-typed words never leave); COUNT_FIELDS + it (eq exact name -> a count). Client plan 'ripc'
    (misc charges created that month, grouped by description + count rip), way 'misc.rip' (max of name-regex groups and
    exact count), AUTO.rip since Nov 2026, PROVEN.rip.
+   hc311 LIVE (prodpatch27): RIP sold excludes "RIP copay" (charged when a patient USES it). 01/12 live: ph_orthofi.auto
+   ar90/disc/rip switched on for all 8 (one guarded save, read back: 11 switches x 8) and November filled (dry run, one
+   save, 45 changes, read back): 90+ Carlsbad 19,032.42 Clovis 5,122.95 Hobbs 23,459.55 SA 11,518.75 Lubbock 2,922.10
+   Mansfield 3,864.90 LCO 5,481.38; discounts 15,071 / 19,300 / 7,900 / 20,376 / 11,000 / 15,500 / 12,072; RIP 19 / 10 /
+   12 / 10 / 6 / 3 / 6 / FFO 12 (OrthoFi). Cruces FFO had TYPED its own (90+ 1,416.45, discounts 14,800.01 vs OrthoFi
+   15,350.01, RIP 14 vs 12) - kept. Price-list names seen in Nov: Retainer Insurance Program 77, RIP copay 8, Braces,
+   Invisalign, Vivera/Essix, Tax, repairs... Summary for Heather to double-check sent via Cory.
    WAITING ON HEATHER (30/11, Cory sent/sending): does she have Jan-Oct Active patients, comprehensive + Phase I debonds, OECD,
    kept clinical + comfort appointments for any office? If a spreadsheet comes: import like her monitor reports (empty boxes
    only, dry run -> one save -> read back). If not: office managers look them up in Ortho2 (past months are still editable).
