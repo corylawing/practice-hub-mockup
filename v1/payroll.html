@@ -136,6 +136,7 @@
   /* Headings wrap, so the columns sit closer together (Heather, 22/10) */
   table.sheet th{white-space:normal;vertical-align:bottom;line-height:1.25}
   table.sheet th.wr{max-width:78px;min-width:50px}
+  table.sheet th.hol{white-space:nowrap}
   /* No up/down arrows in the number boxes: they hid part of "41.33" in a narrow box */
   .in[type=number]{-moz-appearance:textfield;appearance:textfield}
   .in[type=number]::-webkit-inner-spin-button, .in[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
@@ -299,15 +300,15 @@
     .perhead .when{font-size:17px}
   }
 </style>
-<script src="user.js?v=hc311"></script>
+<script src="user.js?v=hc312"></script>
   <script src="https://cdn.jsdelivr.net/npm/@azure/msal-browser@3.30.0/lib/msal-browser.min.js"></script>
-  <script src="store.js?v=hc311"></script>
-  <script src="gate.js?v=hc311"></script>
-  <script src="alerts.js?v=hc311"></script>
-  <script src="_staff.js?v=hc311"></script>
-  <script src="payrules.js?v=hc311"></script>
-  <script src="paystore.js?v=hc311"></script>
-  <script src="docs.js?v=hc311"></script>
+  <script src="store.js?v=hc312"></script>
+  <script src="gate.js?v=hc312"></script>
+  <script src="alerts.js?v=hc312"></script>
+  <script src="_staff.js?v=hc312"></script>
+  <script src="payrules.js?v=hc312"></script>
+  <script src="paystore.js?v=hc312"></script>
+  <script src="docs.js?v=hc312"></script>
 </head>
 <body>
 <div class="ribbon">MOCK-UP for Heather — made-up people and amounts. Try it as the Carlsbad TC first, then as Heather.</div>
@@ -912,7 +913,7 @@
       : '<span class="ro'+(num(val)?'':' dim')+'">'+(num(val)?esc(val):'—')+'</span>';
     const sel=(p,f,val,opts,w)=>edit
       ? '<select class="in" style="width:'+w+'px" data-p="'+p.id+'" data-f="'+f+'">'+opts.map(x=>'<option value="'+x[0]+'"'+(x[0]===val?' selected':'')+'>'+x[1]+'</option>').join('')+'</select>'
-      : '<span class="ro">'+esc((opts.find(x=>x[0]===val)||['',val||'—'])[1])+'</span>';
+      : '<span class="ro'+(val?'':' dim')+'">'+esc((opts.find(x=>x[0]===val)||['',val||'—'])[1])+'</span>';   // an empty one is as quiet as every other empty cell
     const bonusCell=(p,x)=>{
       if(!edit) return '<span class="ro">'+(x.bonus==='partial' ? 'Partial · '+esc(cutText(x))+' off' : x.bonus==='none' ? 'None' : 'Full')+'</span>';
       return sel(p,'bonus',x.bonus,[['full','Full'],['partial','Partial'],['none','None']],86)+
@@ -927,7 +928,7 @@
       '<th class="n wr">'+info('OT Wk 1','Hours over 40 in week 1 ('+span(pr.start,pr.w1end)+')')+'</th><th class="n wr">'+info('OT Wk 2','Hours over 40 in week 2 ('+span(pr.w2start,pr.end)+')')+'</th>'+
       '<th class="n gl wr">'+info('PTO hrs','Vacation / PTO hours')+'</th>'+
       (sickCol?'<th class="n wr">'+info('Sick hrs','Sick hours - only for the person who kept them from before')+'</th>':'')+
-      (hol?'<th class="wr">'+info(esc(pr.hol.n),'Home-Brace knows each person’s 90-day review date, so nobody fills this in')+'</th>':'')+
+      (hol?'<th class="hol">'+info(esc(pr.hol.n),'Home-Brace knows each person’s 90-day review date, so nobody fills this in')+'</th>':'')+   // its own width: "Thanksgiving" is one long word (01/12/2026, Cory: it ran into On call)
       '<th class="n gl wr">'+info('On call','Count 1 for each weekend they were on call this pay period')+'</th>'+
       '<th class="n wr">'+info('# of ERs taken','Each patient seen on an ER = 1 hour of pay. Count the patients seen this pay period.')+'</th>'+
       '<th class="n wr">'+info('Com&shy;mutes','Round trips to another office (a round trip = 1). Don’t add commuter miles or road time - commuter pay is worked out from the federal rate.')+'</th><th>'+info('To','Which office they commuted to')+'</th>'+
@@ -2581,7 +2582,7 @@
 })();
 </script>
 <script>PH.nav('payroll');PH.dechrome();document.addEventListener('ph-signed-in',function(){PH.mount();PH.dechrome();if(PH.reloadPeople)PH.reloadPeople();if(PH.reloadAccess)PH.reloadAccess();});</script>
-<script src="tour.js?v=hc311"></script>
+<script src="tour.js?v=hc312"></script>
 <script>
 Tour.init([
   ...((window.PH && PH.isLive && PH.isLive()) || (()=>{ try{ return localStorage.getItem('ph_pay_real')==='1'; }catch(_){ return false; } })() ? [] : [{sel:'#persona', title:'A mock-up', body:'Made-up people and amounts. Start as the <b>Carlsbad TC</b>, who sends Carlsbad’s sheet, then switch to <b>Heather</b>.'}]),

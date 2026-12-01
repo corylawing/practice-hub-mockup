@@ -280,6 +280,9 @@ that Heather sent"; "use her excels for the backfill as much as we can and ortho
    12 / 10 / 6 / 3 / 6 / FFO 12 (OrthoFi). Cruces FFO had TYPED its own (90+ 1,416.45, discounts 14,800.01 vs OrthoFi
    15,350.01, RIP 14 vs 12) - kept. Price-list names seen in Nov: Retainer Insurance Program 77, RIP copay 8, Braces,
    Invisalign, Vivera/Essix, Tax, repairs... Summary for Heather to double-check sent via Cory.
+   hc312 (sandbox, waits for "deploy"): PAYROLL SHEET HEADER (Cory: "The ux is off here" - #25 "as sent"): the holiday
+   column's heading had th.wr's 78px cap, so "THANKSGIVING" (one word) ran into "ON CALL" -> th.hol, nowrap, its own
+   width; an empty read-only select ("To") is .ro.dim like every other empty cell.
    WAITING ON HEATHER (30/11, Cory sent/sending): does she have Jan-Oct Active patients, comprehensive + Phase I debonds, OECD,
    kept clinical + comfort appointments for any office? If a spreadsheet comes: import like her monitor reports (empty boxes
    only, dry run -> one save -> read back). If not: office managers look them up in Ortho2 (past months are still editable).
