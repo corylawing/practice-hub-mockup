@@ -69,8 +69,19 @@ t('doctor: where says today and tomorrow', B[0].big==='Hobbs' && /Tomorrow: Carl
 t('behind pace says by how much', B[2].pill.t==='$8,400 behind pace' && B[2].pill.tone==='warn');
 t('every box opens the page behind it', B.every(b=>/\.html$/.test(b.href)));
 t('a box only when its numbers are there (nothing read = no box, never a false zero)', Y.boxes({today:TODAY, role:'om', office:'Hobbs'}).length===0);
-const L=Y.boxes({today:TODAY, role:'lead', sched:{open:6, total:8, closed:['Clovis','Mansfield']}, pay:all});
-t('leadership: offices open and payroll', L[0].big==='6 of 8 open' && /Clovis, Mansfield closed/.test(L[0].sub) && L[1].big==='1 of 2 sent');
+/* Heather 30/11: "which offices have a doctor, not which offices are open" */
+const DT=Y.doctorsToday(sched, docs, offs, TODAY);
+t('which offices have a doctor today: Hobbs and Carlsbad (a closed office, a Yellow Dot day and nothing on the Schedule have none)',
+  JSON.stringify(DT.with.map(x=>x.o).sort())==='["Carlsbad","Hobbs"]' && DT.without.indexOf('Clovis')>=0 && DT.without.indexOf('Lubbock')>=0 && DT.total===offs.length && DT.with.length+DT.without.length===offs.length);
+const L=Y.boxes({today:TODAY, role:'lead', docsToday:{total:8, with:[{o:'Hobbs', docs:['Dr. Coleman']},{o:'Carlsbad', docs:['Dr. Reyes','Dr. Lin']}], without:['Clovis']}, pay:all});
+t('leadership: which offices have a doctor (not how many are open) and WHICH doctor, one chip per office; and payroll',
+  L[0].label==='Doctors today' && L[0].big==='2 of 8 offices' && L[0].wide && JSON.stringify(L[0].list)==='[{"t":"Hobbs","s":"Dr. Coleman"},{"t":"Carlsbad","s":"Dr. Reyes + Dr. Lin"}]' &&
+  L[0].foot==='No doctor: Clovis' && !/open/.test(L[0].big+L[0].sub) && L[1].big==='1 of 2 sent');
+t('…drawn as a strip: the count on the left, a chip per office with its doctor, then who has none',
+  (h=>/class="yd-b dark wide"/.test(h) && /<span class="yd-wl"><span class="k">🩺 Doctors today<\/span><span class="v">2 of 8 offices<\/span><\/span>/.test(h) &&
+    /<span class="yd-chip"><b>Hobbs<\/b>Dr\. Coleman<\/span><span class="yd-chip"><b>Carlsbad<\/b>Dr\. Reyes \+ Dr\. Lin<\/span><span class="yd-foot">No doctor: Clovis<\/span>/.test(h))(Y.boxHTML(L[0])));
+t('…every office, or none', Y.boxes({today:TODAY, role:'lead', docsToday:{total:2, with:[{o:'A', docs:['Dr. X']},{o:'B', docs:['Dr. Y']}], without:[]}})[0].big==='All 2 offices' &&
+  Y.boxes({today:TODAY, role:'lead', docsToday:{total:8, with:[], without:[]}})[0].big==='No doctors');
 const S=Y.boxes({today:TODAY, role:'staff', office:'Hobbs', day:{open:true, docs:['Dr. Coleman'], s:480, e:1020}, week:[{day:'Monday', open:true},{day:'Tuesday', open:false}]});
 t('staff: their office today and the week', S.map(b=>b.k).join()==='where,week' && S[0].big==='Open' && S[1].big==='1 day open');
 const src=fs.readFileSync(path.join(__dirname,'..','v1','yourday.js'),'utf8');

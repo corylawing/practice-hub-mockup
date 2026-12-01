@@ -195,12 +195,16 @@ that Heather sent"; "use her excels for the backfill as much as we can and ortho
    its other consults (role names never count) else the staff list -> "Carlsbad Treatment Coordinator" (jennifer@) = Jennifer
    Peters, "Melinda Angelo Treatment Coordinator" (melinda@) = Melinda Tavarez (checked live). Shared dropdown: <option
    data-photo|data-ini> draws a photo / initials.
-   PAYROLL: WHO GETS A GOAL BOX AND A TC/OM BOX (sandbox hc299, waits for "deploy"; Heather 30/11 feedback: TC/OM box only
+   PAYROLL: WHO GETS A GOAL BOX AND A TC/OM BOX (LIVE hc299 since 01/12/2026, prodpatch19; Heather 30/11 feedback: TC/OM box only
    for TCs and OMs; no Goal box for Zihua Partners - "we will not ever be a part of that one"). Settings card (after Who sends):
    answer at a glance, TC/OM = Everyone | Only the people I choose (starts from the team list: sheet senders + office manager/TC
    by team or job; her own list is kept if she goes back to Everyone), offices down the side with Goal Yes/No + TC/OM chips;
    stacks on a phone. Her settings.json `boxes` {goalOff, tcom, tcomWas}; nothing saved = every box (no change on deploy).
    Only EMPTY boxes go (a dash that says why on hover); typed amounts and Add to payroll lines always show. test/payboxes.
+   YOUR DAY - DOCTORS TODAY (sandbox hc300, waits for "deploy"; Heather 30/11 21:59: "which offices have a doctor, not which
+   offices are open. Most of them are always open Mon-Thurs." + Cory 01/12: "she means which doctor as well"): the all-offices
+   (lead) 'where' box is now a strip across the card - "Doctors today · 5 of 8 offices", a chip per office with its doctor(s)
+   from the Schedule, then "No doctor: ...". yourday.js doctorsToday(); a Yellow Dot day / closed office = no doctor.
    WAITING ON HEATHER (30/11, Cory sent/sending): does she have Jan-Oct Active patients, comprehensive + Phase I debonds, OECD,
    kept clinical + comfort appointments for any office? If a spreadsheet comes: import like her monitor reports (empty boxes
    only, dry run -> one save -> read back). If not: office managers look them up in Ortho2 (past months are still editable).

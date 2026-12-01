@@ -34,7 +34,7 @@
 
   /* ---------- the boxes Admin picks from, and what each team gets until Admin picks ---------- */
   const CATALOG=[
-    {k:'where',    icon:'📍', n:'Where & when',     d:'Doctors: where they work today and tomorrow. Office people: their office today. All offices: how many are open.'},
+    {k:'where',    icon:'📍', n:'Where & when',     d:'Doctors: where they work today and tomorrow. Office people: their office today. All offices: which offices have a doctor today.'},
     {k:'consults', icon:'🦷', n:'Consults',         d:'New-patient consults today and calls to make (TC Tracker).'},
     {k:'pay',      icon:'💵', n:'Payroll',          d:'This pay period: their sheet, or how many offices have sent theirs (Payroll).'},
     {k:'prod',     icon:'📈', n:'Month vs goal',    d:'Production this month against the goal (Production Dashboard).'},
@@ -90,6 +90,15 @@
       .map(o=>({office:o, s:((sched[day]||{})[o]||{}).s, e:((sched[day]||{})[o]||{}).e}));
   }
 
+  /* Which offices have a doctor on a day (Heather 30/11/2026, on her Your day: "I would prefer to [see] which offices have a
+     doctor, not which offices are open. Most of them are always open Mon-Thurs."): {total, with:[{o, docs}], without:[o]},
+     in the offices' own order. A Yellow Dot day or a closed office has no doctor. */
+  function doctorsToday(sched, docs, offices, day){
+    const out={total:(offices||[]).length, with:[], without:[]};
+    (offices||[]).forEach(o=>{ const d=officeDay(sched, docs, o, day); if(d && !d.closed && d.docs.length) out.with.push({o, docs:d.docs}); else out.without.push(o); });
+    return out;
+  }
+
   /* ---------- the boxes (pure: the data in, what to show out) ----------
      D = {today, role, office, offices, where, tomorrow, week, sched:{open,closed,total}, consults:{today, calls}, pay, prod} */
   function boxes(D){
@@ -102,8 +111,11 @@
           sub:[w.s!=null && w.e!=null ? hm(w.s)+' – '+hm(w.e) : '', D.tomorrow ? D.tomorrow.label+': '+(D.tomorrow.offices.length ? D.tomorrow.offices.join(' + ') : 'not on the schedule') : ''].filter(Boolean).join(' · '), href:'schedule.html'}); }
       else if(D.where) out.push({k:'where', dark:true, icon:'📍', label:'Today', big:'Not scheduled', sub:D.tomorrow && D.tomorrow.offices.length ? D.tomorrow.label+': '+D.tomorrow.offices.join(' + ') : 'No office on the Schedule for you today', href:'schedule.html'});
     } else if(r==='lead'){
-      if(D.sched) out.push({k:'where', dark:true, icon:'📍', label:'Today', big:D.sched.open+' of '+D.sched.total+' open',
-        sub:D.sched.closed.length ? D.sched.closed.join(', ')+' closed' : 'Every office open', href:'schedule.html'});
+      if(D.docsToday){ const t=D.docsToday, n=t.with.length;
+        /* and WHICH doctor (Cory 01/12: "I also think she means which doctor as well"): a strip across the card, one chip per office */
+        out.push({k:'where', dark:true, wide:true, icon:'🩺', label:'Doctors today', big:!n ? 'No doctors' : n===t.total ? 'All '+t.total+' offices' : n+' of '+t.total+' offices',
+          sub:n ? '' : 'No doctor on the Schedule today', list:t.with.map(x=>({t:x.o, s:x.docs.join(' + ')})),
+          foot:n && t.without.length ? 'No doctor: '+t.without.join(', ') : '', href:'schedule.html'}); }
     } else if(o && D.day){
       const d=D.day;
       out.push({k:'where', dark:true, icon:'📍', label:o+' today', big:d.closed ? 'Closed' : d.ydot ? 'Yellow Dot day' : d.open ? 'Open' : 'Not on the schedule',
@@ -233,7 +245,8 @@
     const tomorrow=addDays(today,1);
     const D={sample:true};
     if(role==='doctor'){ D.where=[{office:office||offices[0], s:480, e:1020}]; D.tomorrow={label:dayName(tomorrow)==='Saturday' ? 'Monday' : 'Tomorrow', offices:[offices[(offices.indexOf(office)+1)%offices.length]]}; }
-    if(role==='lead') D.sched={open:offices.length-2, total:offices.length, closed:offices.slice(-2)};
+    if(role==='lead'){ const dr=['Dr. Coleman','Dr. Reyes','Dr. Patel','Dr. Brooks','Dr. Lin'];      // made-up doctors
+      D.docsToday={total:offices.length, with:offices.slice(0, Math.max(1, offices.length-3)).map((o,i)=>({o, docs:[dr[i%dr.length]]})), without:offices.slice(Math.max(1, offices.length-3))}; }
     if(['om','tc','staff'].indexOf(role)>=0) D.day={open:true, closed:false, ydot:false, docs:['Dr. Coleman'], s:480, e:1020, event:''};
     if(role==='staff') D.week=['Monday','Tuesday','Wednesday','Thursday','Friday'].map((d,i)=>({day:d, open:i%2===0}));
     if(['doctor','om','tc','lead'].indexOf(role)>=0){ D.consults={today:role==='lead' ? 31 : 4+Math.floor(rnd()*4), calls:role==='doctor' ? null : (role==='lead' ? 58 : 8+Math.floor(rnd()*8))}; D.consultsAt=role==='lead' ? '' : (office||offices[0]); }
@@ -261,17 +274,25 @@
     .yd-b .k{font-size:11.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--soft,#56627A)}
     .yd-b .v{font-size:26px;font-weight:800;color:var(--navy,#0F2A4A);line-height:1.15;overflow-wrap:anywhere}.yd-b .s{font-size:13px;color:var(--soft,#56627A);line-height:1.35}
     .yd-b.dark{background:var(--navy,#0F2A4A);border-color:var(--navy,#0F2A4A)}.yd-b.dark .k{color:#9fb3cc}.yd-b.dark .v{color:#fff}.yd-b.dark .s{color:#cdd9ea}
+    .yd-b.wide{grid-column:1 / -1;flex-direction:row;flex-wrap:wrap;align-items:center;gap:10px 24px}
+    .yd-wl{display:flex;flex-direction:column;gap:3px;flex:none}
+    .yd-list{display:flex;flex-wrap:wrap;align-items:center;gap:6px;flex:1 1 300px;min-width:0}
+    .yd-chip{display:inline-flex;align-items:baseline;gap:7px;border-radius:999px;padding:5px 12px;font-size:13px;background:#fff;border:1px solid var(--line,#E4E8EE);color:var(--soft,#56627A)}
+    .yd-chip b{font-weight:800;color:var(--navy,#0F2A4A)}
+    .yd-foot{font-size:12.5px;color:var(--soft,#56627A);padding-left:4px}
+    .yd-b.dark .yd-chip{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.14);color:#cdd9ea}.yd-b.dark .yd-chip b{color:#fff}.yd-b.dark .yd-foot{color:#9fb3cc}
     .yd-b .go{margin-top:auto;padding-top:4px;font-size:12.5px;font-weight:700;color:var(--teal-600,#0F827E)}
     .yd-pill{align-self:flex-start;font-size:11.5px;font-weight:700;border-radius:99px;padding:2px 9px;margin-top:3px}
     .yd-pill.ok{background:#E7F4EE;color:#1d6b46}.yd-pill.warn{background:#FFF4DC;color:#8a5a00}.yd-pill.bad{background:#FBEAE7;color:#9a2f1e}
     .yd-bar{height:8px;border-radius:99px;background:var(--line,#E4E8EE);overflow:hidden;margin-top:6px}.yd-bar i{display:block;height:100%;background:var(--teal,#149B96);border-radius:99px}
     .yd-b.wait .v{color:#c3ccd8}
-    @media (max-width:520px){ .yd{padding:14px} .yd-row{grid-template-columns:1fr 1fr} .yd-b .v{font-size:22px} .yd-b.dark{grid-column:1 / -1} }`;
+    @media (max-width:520px){ .yd{padding:14px} .yd-row{grid-template-columns:1fr 1fr} .yd-b .v{font-size:22px} .yd-b.dark{grid-column:1 / -1} .yd-b.wide{flex-direction:column;align-items:flex-start;gap:8px} .yd-list{flex-basis:auto} }`;
     document.head.appendChild(s);
   }
   function boxHTML(b){
-    return '<a class="yd-b'+(b.dark?' dark':'')+'" href="'+esc(b.href||'#')+'"><span class="k">'+b.icon+' '+esc(b.label)+'</span><span class="v">'+esc(b.big)+'</span>'+
-      (b.sub ? '<span class="s">'+esc(b.sub)+'</span>' : '')+(b.bar!=null ? '<span class="yd-bar" aria-hidden="true"><i style="width:'+Math.round(b.bar*100)+'%"></i></span>' : '')+
+    const head='<span class="k">'+b.icon+' '+esc(b.label)+'</span><span class="v">'+esc(b.big)+'</span>'+(b.sub ? '<span class="s">'+esc(b.sub)+'</span>' : '');
+    const list=b.list && b.list.length ? '<span class="yd-list">'+b.list.map(x=>'<span class="yd-chip"><b>'+esc(x.t)+'</b>'+esc(x.s)+'</span>').join('')+(b.foot ? '<span class="yd-foot">'+esc(b.foot)+'</span>' : '')+'</span>' : '';
+    return '<a class="yd-b'+(b.dark?' dark':'')+(b.wide?' wide':'')+'" href="'+esc(b.href||'#')+'">'+(b.wide ? '<span class="yd-wl">'+head+'</span>' : head)+list+(b.bar!=null ? '<span class="yd-bar" aria-hidden="true"><i style="width:'+Math.round(b.bar*100)+'%"></i></span>' : '')+
       (b.pill ? '<span class="yd-pill '+b.pill.tone+'">'+esc(b.pill.t)+'</span>' : '')+(b.go ? '<span class="go">'+esc(b.go)+' →</span>' : '')+'</a>';
   }
   let RUN=0;
@@ -305,8 +326,7 @@
         let nx=addDays(today,1); while(/Saturday|Sunday/.test(dayName(nx))) nx=addDays(nx,1);
         D.tomorrow={label:nx===addDays(today,1) ? 'Tomorrow' : dayName(nx), offices:doctorAt(S.sched, S.docs, all, who.name, nx).map(x=>x.office)};
         D.office=D.where.length ? D.where[0].office : ''; }
-      else if(role==='lead'){ const days=all.map(o=>({o, d:officeDay(S.sched, S.docs, o, today)}));
-        D.sched={open:days.filter(x=>x.d && x.d.open).length, total:all.length, closed:days.filter(x=>!x.d || !x.d.open).map(x=>x.o)}; }
+      else if(role==='lead') D.docsToday=doctorsToday(S.sched, S.docs, all, today);
       else if(office){ D.day=officeDay(S.sched, S.docs, office, today) || {open:false, closed:false, ydot:false, docs:[], event:''};
         if(has('week')){ const mon=addDays(today, -((new Date().getDay()+6)%7)); D.week=[0,1,2,3,4].map(i=>{ const d=addDays(mon,i), x=officeDay(S.sched, S.docs, office, d); return {day:dayName(d), open:!!(x && x.open)}; }); } }
       if(role==='doctor' && has('week')){ const mon=addDays(today, -((new Date().getDay()+6)%7)); D.week=[0,1,2,3,4].map(i=>{ const d=addDays(mon,i); return {day:dayName(d), offices:doctorAt(S.sched, S.docs, all, who.name, d).map(x=>x.office)}; }); }
@@ -341,5 +361,5 @@
     return {name:role==='doctor' ? 'Dr. Coleman' : '', role, teams, office:scope==='all' ? '' : scope, offices:scope==='all' ? 'all' : [scope], can:{tc:true, pay:true, dash:true, monthly:true}};
   }
 
-  global.PH_DAY={mount, whoFrom, preview, CATALOG, CFG_KEY, suggested, teamRole, cleanCfg, lineup, _pure:{roleOf, officeDay, doctorAt, boxes, consultCounts, monthPace, payBox, sample, norm, monthlyBox, lineup, cleanCfg, teamRole}};
+  global.PH_DAY={mount, whoFrom, preview, CATALOG, CFG_KEY, suggested, teamRole, cleanCfg, lineup, _pure:{roleOf, officeDay, doctorAt, doctorsToday, boxes, boxHTML, consultCounts, monthPace, payBox, sample, norm, monthlyBox, lineup, cleanCfg, teamRole}};
 })(typeof window!=='undefined' ? window : globalThis);
