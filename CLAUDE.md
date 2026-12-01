@@ -313,14 +313,14 @@ that Heather sent"; "use her excels for the backfill as much as we can and ortho
    hc316 (LIVE 01/12/2026, prodpatch31): NO ADMIN "CHAT" TAB WHILE CHAT IS FOR EVERYONE (Heather 01/12: "This is live for
    anyone right? I see this chat pilot tab still"). user.js exports PH.chatEveryone(); admin.html removes the Chat tab
    button and tabSet sends 'chat' to People while it's true. The pilot code/list stay (CHAT_EVERYONE off = tab back).
-   hc317 (sandbox, waits for "deploy"): "CHAT IS HERE" ONE-TIME POP-UP (Cory: "Can we bring users attention to it?" ...
+   hc317 (LIVE 01/12/2026, prodpatch32): "CHAT IS HERE" ONE-TIME POP-UP (Cory: "Can we bring users attention to it?" ...
    "Like a banner pop-up next time someone logs in (that hasn't used it)?"; 01/12 live: 5 of 14 signed-in had opened chat).
    user.js chatHint()/showChatHint(): on ph-identity / page load, page has .ph-chat, signed in and settled, not viewing as;
    reads their own ph_use_<email> - never opened (p.chat) or sent (w.chat) in chat and no hint.chat -> after 1.2 s (waits
    for #ph-party) a modal (phone: bottom sheet): "<First>, chat is here" + 2 ticks (one person or a group; photos, videos, PDFs, Excel - no Teams line, Cory: "thats useless") + Open chat / Not now. Shown = hint.chat
    saved in their record (only if it exists and isn't off) + localStorage ph_chathint_<email>. CHAT_HINT=false = off.
    test/chathint (7).
-   hc318 (sandbox, waits for "deploy"): RESULTS (was "Year sheet") - the practice's notes via Cory: "Gross Production % to
+   hc318 (LIVE 01/12/2026, prodpatch32): RESULTS (was "Year sheet") - the practice's notes via Cory: "Gross Production % to
    goal (small below it)", "Year or Monthly, you should be able to select a month", "Monthly Quarterly Annually Filters as
    well", rename ("Results is fine"). monthly.html: RP month|quarter|year (localStorage ph_monthly_rp, default year), win()
    = months [A..B] from MO (shared with One office); tab key stays 'year' (#year and #results both open it); renderBar
