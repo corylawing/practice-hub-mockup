@@ -138,7 +138,10 @@ const chatWith=(...people)=>({id:'19:abc@thread.v2', type:people.length>2?'group
       /@media \(max-width:760px\), \(pointer:coarse\)\{\n\s*\.composer textarea, \.search, \.composer \.ed\{font-size:16px\}/.test(CHAT) && /html,body\{overflow-x:hidden;overscroll-behavior-x:none\}/.test(CHAT) &&
       /overflow-wrap:anywhere/.test(CHAT) && /max-width:calc\(100vw - 32px\);white-space:normal/.test(CHAT) && /@media \(pointer:coarse\)\{\.phpk-q\{font-size:16px\}\}/.test(USER));
     const ADM=R('admin.html');
-    t('admin.html: Admin -> Chat lists the pilot; adding or taking out asks first; a list that didn’t read can’t be changed',
+    t('admin.html: the Chat tab goes once chat is for everyone (Heather 01/12: "I see this chat pilot tab still"); it comes back if CHAT_EVERYONE is switched off',
+      /chatEveryone:\(\)=>CHAT_EVERYONE/.test(USER) && /if\(chatTabGone\(\)\)\{ const b=document\.querySelector\('\.tab\[data-t="chat"\]'\); if\(b\) b\.remove\(\); \}/.test(ADM) &&
+      /function tabSet\(t\)\{ if\(t==='chat' && chatTabGone\(\)\) t='users';/.test(ADM));
+    t('admin.html: Admin -> Chat (while a pilot) lists the pilot; adding or taking out asks first; a list that didn’t read can’t be changed',
       /data-t="chat" onclick="AD\.tab\('chat'\)">Chat</.test(ADM) && /if\(!confirm\('Give '\+nm\+' the real Teams chat in Home-Brace\?/.test(ADM) &&
       /if\(!confirm\('Take '\+x\.name\+' out of the chat pilot\?/.test(ADM) && /if\(!em \|\| !CHATP\) return;/.test(ADM) && /\(CHATP \? '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:14px"><select id="chatAddSel"/.test(ADM));
   }
