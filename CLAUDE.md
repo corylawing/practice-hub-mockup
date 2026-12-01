@@ -205,13 +205,13 @@ that Heather sent"; "use her excels for the backfill as much as we can and ortho
    offices are open. Most of them are always open Mon-Thurs." + Cory 01/12: "she means which doctor as well"): the all-offices
    (lead) 'where' box is now a strip across the card - "Doctors today · 5 of 8 offices", a chip per office with its doctor(s)
    from the Schedule, then "No doctor: ...". yourday.js doctorsToday(); a Yellow Dot day / closed office = no doctor.
-   PAYROLL: OFFICES ENTER REIMBURSEMENTS (sandbox hc301, waits for "deploy"; Heather 30/11 22:36: "sometimes they will need
+   PAYROLL: OFFICES ENTER REIMBURSEMENTS (LIVE hc302 since 01/12/2026, prodpatch21; Heather 30/11 22:36: "sometimes they will need
    to be able to put in a reimbursement like if they bought something for the office with their own money"): the office
    sheet has a "Reimbursed" group - Reimburse $ (rmb) + What for (rmbWhy, required: checked before sending). calc() adds
    it to Reimburse (never Total); Heather's combined sheet shows "incl. $38.50 · what" under Reimburse; review group
    "Reimbursements"; download Reimburse + "[Reimbursed $..: what]" in Notes; two offices merge (amounts added, what-for
    with office names); rules box line. test/payrmb.
-   ALSO IN hc302 (sandbox, waits for "deploy"): Home's old "How this works / Two-way with your Microsoft drive" box removed
+   ALSO IN hc302 (LIVE since 01/12/2026, prodpatch21): Home's old "How this works / Two-way with your Microsoft drive" box removed
    (Cory 01/12: "I think this can go away right?"). MONTHLY DUE ON A BUSINESS DAY (Cory 01/12: "can't be due on a Saturday.
    Its business days which are Mon-Fri"): monthly.js dueDate() moves a Saturday/Sunday to the Monday after (Nov 2026 report:
    Sat 5 Dec -> Mon 7 Dec); Settings says so; Your day's sample follows the same rule.
