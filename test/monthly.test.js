@@ -271,6 +271,11 @@ console.log(ok.map(s=>'  PASS  '+s).join('\n'));
     /\(fut\?' disabled':''\)\+' onclick="MONTHLY\.goTo\('\+y\+','\+m\+'\)">'\+n\+'<\/button>'/.test(H) && /onclick="MONTHLY\.goTo\('\+y\+','\+\(q\*3-2\)\+'\)">Q'\+q\+'<small>'/.test(H) &&
     /if\(e\.key==='Escape' && el\('modal'\) && el\('modal'\)\.classList\.contains\('open'\)\) unpick\(\);/.test(H) && /onclick="if\(event\.target===this\) MONTHLY\.unpick\(\)"/.test(H) &&
     /\.pmgrid\{display:grid;grid-template-columns:repeat\(4,1fr\);gap:8px\}/.test(H) && /function pick\(\)\{\n    if\(busy\(\)\) return; if\(Object\.keys\(EDIT\)\.length && !confirmLeave\(\)\) return;/.test(H)); }
+{ const H=require('fs').readFileSync(require('path').join(__dirname,'..','v1','monthly.html'),'utf8');
+  t('an OrthoFi number is locked only while its OrthoFi switch is on for that office (RIP, 01/12: switched off = the office types it, even where OrthoFi filled it); ages stay OrthoFi\u2019s; an unread list keeps it locked',
+    /const ofOn=\(k, o\)=>\{ const A=window\.PH_ORTHOFI && PH_ORTHOFI\.AUTO; if\(!OFMAP \|\| !A \|\| !A\[k\]\) return true; return \(\(OFMAP\.auto\|\|\{\}\)\[k\]\|\|\[\]\)\.indexOf\(o\)>=0; \};/.test(H) &&
+    /const locked=f=>f\.from==='orthofi' && r\.src\[f\.k\]==='orthofi' && !CORRECT\[f\.k\] && \(f\.auto \|\| ofOn\(f\.k, o\)\);/.test(H) &&
+    /lockedAuto=f\.from==='orthofi' && src==='orthofi' && !CORRECT\[f\.k\] && \(f\.auto \|\| ofOn\(f\.k, OFF\)\);/.test(H)); }
 if(bad.length) console.log(bad.map(s=>'  FAIL  '+s).join('\n'));
 console.log('\n'+ok.length+' passed, '+bad.length+' failed');
 process.exit(bad.length?1:0);

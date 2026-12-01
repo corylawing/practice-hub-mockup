@@ -352,7 +352,16 @@ that Heather sent"; "use her excels for the backfill as much as we can and ortho
    hc321 (LIVE, prodpatch34): THE PERSON ADDS THEIR OWN STEPS (Cory: "Can the person who gets the objectives add what they have done
    ... Mini objectives are good, but also for other person to add right"). O.canAddItem = person or giver/Everything;
    O.canDropItem = giver any unticked, person only their own unticked. The person's box says "Add your own step"; their
-   steps show "· added by you / by Maya"; the giver hears "Maya added a step to ...". (What they did = the existing box.) Microsoft itself not changed (Cory asked if it
+   steps show "· added by you / by Maya"; the giver hears "Maya added a step to ...". (What they did = the existing box.)
+   hc322 (sandbox, waits for "deploy"): RIP FROM ORTHOFI IS WRONG (01/12: Yessenia/Hobbs couldn't change RIP; Cory "several
+   of them were wrong", Heather: the API "is calculating wrong"; Cory: "I told you to double check that" / Heather had said
+   RIP "might be tricky" - it was switched on 01/12 WITHOUT matching her numbers: never again, see
+   heathers-numbers-are-the-reference). What misc.rip counts: OrthoFi's "Retainer Insurance Program" misc charges CREATED in
+   the month (Nov: Carlsbad 19 = $11,400 at $600, Clovis 10 = $6,000; "RIP copay" already left out). Fix 1 (code):
+   monthly.html ofOn(k,o) - an OrthoFi box is locked only while its OrthoFi switch (ph_orthofi.auto[k]) is on for that
+   office, so switching RIP off lets every office type it again (also over Nov's OrthoFi value). Fix 2 (live data, needs
+   Cory's yes): ph_orthofi.auto.rip = [] (dry run -> one guarded save -> read back). Then: Heather's Nov RIP per office +
+   how she counts -> find her rule, prove it, only then switch on again. Microsoft itself not changed (Cory asked if it
    could be: needs User.ReadWrite.All granted AND the person saving to hold an Entra admin role - asked, not built).
    WAITING ON HEATHER (30/11, Cory sent/sending): does she have Jan-Oct Active patients, comprehensive + Phase I debonds, OECD,
    kept clinical + comfort appointments for any office? If a spreadsheet comes: import like her monitor reports (empty boxes

@@ -371,13 +371,13 @@
   }
   @media (prefers-reduced-motion: reduce){ *,*::before,*::after{animation-duration:.01ms !important;transition-duration:.01ms !important} }
 </style>
-<script src="user.js?v=hc321"></script>
+<script src="user.js?v=hc322"></script>
   <script src="https://cdn.jsdelivr.net/npm/@azure/msal-browser@3.30.0/lib/msal-browser.min.js"></script>
-  <script src="store.js?v=hc321"></script>
-  <script src="gate.js?v=hc321"></script>
-  <script src="prodbook.js?v=hc321"></script>
-  <script src="monthly.js?v=hc321"></script>
-  <script src="orthofi.js?v=hc321"></script>
+  <script src="store.js?v=hc322"></script>
+  <script src="gate.js?v=hc322"></script>
+  <script src="prodbook.js?v=hc322"></script>
+  <script src="monthly.js?v=hc322"></script>
+  <script src="orthofi.js?v=hc322"></script>
 </head>
 <body>
 <div class="ribbon">MOCK-UP for Heather — made-up numbers. Try it as an office manager first, then as Heather.</div>
@@ -429,6 +429,12 @@
   /* live: "connected" once an admin has ticked an office to fill itself in (OrthoFi page, step 3) - OFMAP below */
   let ORTHOFI_CONNECTED=!LIVE;                    // the sandbox shows how it will work, with made-up OrthoFi numbers
   let OFMAP=null;
+  /* AN ORTHOFI NUMBER IS LOCKED ONLY WHILE ITS SWITCH IS ON (01/12/2026). RIP sold from OrthoFi turned out not to be what
+     Heather counts (Cory: "several of them were wrong"; Heather: the API "is calculating wrong") - Yessenia (Hobbs) couldn't
+     type the right one. With OrthoFi -> Settings' switch off for an office, that office types the number again, even
+     where OrthoFi filled it before. A list that didn't read (or the sandbox) keeps it locked, as before. The A/R ages
+     (never typed) stay OrthoFi's. */
+  const ofOn=(k, o)=>{ const A=window.PH_ORTHOFI && PH_ORTHOFI.AUTO; if(!OFMAP || !A || !A[k]) return true; return ((OFMAP.auto||{})[k]||[]).indexOf(o)>=0; };
   let Y=LM.y, MO=LM.m, TAB=null, OFF=null, SHOWALL=false;
   const DATA={}; let SET=M.cleanSettings(null), WHO=null;
   let EDIT={}, CORRECT={}, BUSY=false, SENDASK=false;
@@ -779,7 +785,7 @@
     /* THREE STEPS, until it's sent (30/11/2026, for the office managers' first month): what to do, in order. */
     if(typ && s!=='sent' && s!=='final') h+='<ol class="steps" aria-label="How to send your report"><li><span><b>Type the yellow boxes</b> from your practice software</span></li><li><span><b>Check “At a glance”</b> - it works itself out as you type</span></li><li><span><b>Press “Send the report”</b> - Heather sees it straight away</span></li></ol>';
     /* WHAT TO TYPE FIRST (Cory: "saving time"): a box OrthoFi has filled is not a box - it goes in the grid below. */
-    const locked=f=>f.from==='orthofi' && r.src[f.k]==='orthofi' && !CORRECT[f.k];
+    const locked=f=>f.from==='orthofi' && r.src[f.k]==='orthofi' && !CORRECT[f.k] && (f.auto || ofOn(f.k, o));
     const groups=[
       {t: typ ? 'Type these' : 'From the practice software', s: typ ? 'From the practice software'+(fields.some(f=>f.from==='orthofi' && !locked(f)) ? ', plus anything OrthoFi hasn’t filled in yet.' : '.') : 'Typed by the office.',
         f:fields.filter(f=>!f.medicaid && !f.oldsys && !locked(f))},
@@ -814,7 +820,7 @@
   function showIn(t, v){ const n=Number(v); if(!isFinite(n)) return String(v);
     return t==='$' ? n.toLocaleString('en-US',{minimumFractionDigits:2, maximumFractionDigits:2}) : t==='#' ? Math.round(n).toLocaleString('en-US') : String(n); }
   function fieldRow(f,r,typ){
-    const v=r.v[f.k], src=r.src[f.k], lockedAuto=f.from==='orthofi' && src==='orthofi' && !CORRECT[f.k];
+    const v=r.v[f.k], src=r.src[f.k], lockedAuto=f.from==='orthofi' && src==='orthofi' && !CORRECT[f.k] && (f.auto || ofOn(f.k, OFF));
     const label='<label for="f_'+f.k+'">'+esc(f.n)+(f.help?'<small>'+esc(f.help)+'</small>':'')+'</label>';
     let right;
     if(lockedAuto || !typ){
@@ -1431,7 +1437,7 @@
 })();
 </script>
 <script>PH.nav('monthly');PH.dechrome();document.addEventListener('ph-signed-in',function(){PH.mount();PH.dechrome();if(PH.reloadPeople)PH.reloadPeople();if(PH.reloadAccess)PH.reloadAccess();});</script>
-<script src="tour.js?v=hc321"></script>
+<script src="tour.js?v=hc322"></script>
 <script>
 Tour.init([
   {sel:'.statusline, .openbanner', title:'Who has sent it', body:'Every office’s report for the month, in one line: final, waiting for you, or late. No chasing eight Excel files.'},
