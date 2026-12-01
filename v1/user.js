@@ -3371,6 +3371,77 @@
   /* CHAT FOR EVERYONE (30/11/2026, Heather: "Good to go live"; Cory: "deploy chat"): every signed-in person of the practice
      has the chat - not guests (CHAT_GUESTS, here and in chatgraph.js, until one guest has tried it). The pilot list in
      Admin -> Chat stays but no longer limits anyone. chatgraph.js CHAT_LIVE is the same switch for the chat itself. */
+  /* CHAT IS HERE - A ONE-TIME POP-UP (01/12/2026, Cory: "Can we bring users attention to it?" ... "Like a banner pop-up next
+     time someone logs in (that hasn't used it)?"). The day after chat went live, 5 of the 14 people signed in had opened it.
+     Shown ONCE per person, on the first page they open that has the chat button, only to someone whose own visit record
+     (ph_use_<email> - any device) has never opened or sent in chat. Once shown it is remembered in that record (hint.chat)
+     and on this device, so it never comes back whichever button they press. Never while an admin views as someone, never
+     on the chat page, never over the celebration pop-up; a record that didn't read = not shown (tried again next page).
+     CHAT_HINT=false switches it off. */
+  var CHAT_HINT=true, chatHintTried=false;
+  function chatHint(){
+    if(!CHAT_HINT || chatHintTried) return;
+    if(isLive() && (!SIGNED_IN || stillLearning())) return;
+    if(impersonating()) return;
+    const em=useEmail() || (isLive() ? '' : 'sandbox'); if(!em) return;
+    const flag='ph_chathint_'+em, mark=function(){ try{ localStorage.setItem(flag, '1'); }catch(_){} };
+    if(/chat\.html$/.test(location.pathname)){ mark(); return; }                    // they're in it
+    if(!document.querySelector('.ph-chat')) return;                                 // no chat button on this page (or not for them)
+    let seen=false; try{ seen=!!localStorage.getItem(flag); }catch(_){} if(seen) return;
+    chatHintTried=true;
+    const live=isLive() && window.PH_STORE && PH_STORE.get, key='ph_use_'+em;
+    (live ? PH_STORE.get(key).then(function(r){ return (PH_STORE.readFailed && PH_STORE.readFailed(key)) ? undefined : (r||null); }, function(){ return undefined; }) : Promise.resolve(null))
+      .then(function(r){
+        if(r===undefined){ chatHintTried=false; return; }
+        const used=!!(r && r.d && typeof r.d==='object' && Object.keys(r.d).some(function(d){ const x=r.d[d]||{}; return (x.p && x.p.chat>0) || (x.w && x.w.chat>0); }));
+        if(used || (r && r.hint && r.hint.chat)){ mark(); return; }
+        let waits=0;
+        const go=function(){ if(document.getElementById('ph-party') && waits++<40) return setTimeout(go, 1500); showChatHint(em, mark, r, live); };
+        setTimeout(go, 1200);
+      });
+  }
+  function showChatHint(em, mark, rec, live){
+    if(document.getElementById('ph-chathint')) return;
+    mark();
+    if(live && rec && !rec.off && PH_STORE.update) PH_STORE.update('ph_use_'+em, function(cur){
+      if(!cur || cur.off) return undefined;                                         // nothing new is started for it
+      const x=Object.assign({}, cur); x.hint=Object.assign({}, (cur.hint && typeof cur.hint==='object') ? cur.hint : {}, {chat:new Date().toISOString()}); return x;
+    }).catch(function(){});
+    if(!document.getElementById('ph-ch-css')){ const st=document.createElement('style'); st.id='ph-ch-css'; st.textContent=
+      '.ph-ch-ov{position:fixed;inset:0;z-index:2147483000;background:rgba(15,42,74,.45);display:flex;align-items:center;justify-content:center;padding:16px;animation:phChIn .2s ease-out}'+
+      '.ph-ch-card{background:#fff;color:#0F2A4A;border-radius:20px;max-width:400px;width:100%;padding:26px 26px 22px;box-shadow:0 24px 60px rgba(15,42,74,.28);font-family:inherit;text-align:left;animation:phChUp .28s cubic-bezier(.2,.9,.3,1.2)}'+
+      '.ph-ch-ic{width:52px;height:52px;border-radius:16px;background:#E3F4F3;display:flex;align-items:center;justify-content:center;font-size:28px;margin-bottom:14px}'+
+      '.ph-ch-card h2{margin:0 0 6px;font-size:21px;line-height:1.25;color:#0F2A4A}'+
+      '.ph-ch-card p{margin:0 0 12px;font-size:14.5px;line-height:1.5;color:#3E4C63}'+
+      '.ph-ch-card ul{margin:0 0 20px;padding:0;list-style:none;display:grid;gap:8px}'+
+      '.ph-ch-card li{font-size:14px;line-height:1.4;color:#0F2A4A;padding-left:24px;position:relative}'+
+      '.ph-ch-card li::before{content:"✓";position:absolute;left:0;top:0;color:#149B96;font-weight:800}'+
+      '.ph-ch-b{display:flex;gap:10px;align-items:center}'+
+      '.ph-ch-go{flex:1;display:inline-flex;align-items:center;justify-content:center;min-height:44px;border-radius:12px;background:#149B96;color:#fff;font-weight:700;font-size:15px;text-decoration:none}'+
+      '.ph-ch-go:hover{background:#108580}'+
+      '.ph-ch-no{min-height:44px;padding:0 16px;border-radius:12px;border:1px solid #D6DEE8;background:#fff;color:#3E4C63;font:inherit;font-size:14.5px;font-weight:600;cursor:pointer}'+
+      '.ph-ch-go:focus-visible,.ph-ch-no:focus-visible{outline:3px solid #9ED9D5;outline-offset:2px}'+
+      '@keyframes phChIn{from{opacity:0}to{opacity:1}} @keyframes phChUp{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:none}}'+
+      '@media (max-width:520px){.ph-ch-ov{align-items:flex-end;padding:0}.ph-ch-card{max-width:none;border-radius:20px 20px 0 0;padding-bottom:calc(22px + env(safe-area-inset-bottom,0px))}}'+
+      '@media (prefers-reduced-motion:reduce){.ph-ch-ov,.ph-ch-card{animation:none}}';
+      document.head.appendChild(st); }
+    const first=String((me()||{}).first||'').trim();
+    const ov=document.createElement('div'); ov.id='ph-chathint'; ov.className='ph-ch-ov';
+    ov.setAttribute('role','dialog'); ov.setAttribute('aria-modal','true'); ov.setAttribute('aria-labelledby','ph-ch-t');
+    ov.innerHTML='<div class="ph-ch-card"><div class="ph-ch-ic" aria-hidden="true">💬</div>'+
+      '<h2 id="ph-ch-t">'+(first ? esc(first)+', chat is here' : 'Chat is here')+'</h2>'+
+      '<p>Message anyone at the practice right here in Home-Brace.</p>'+
+      '<ul><li>One person or a whole group</li><li>Photos, videos, PDFs and Excel files</li><li>It’s your Microsoft Teams chat, so nothing gets lost</li></ul>'+
+      '<div class="ph-ch-b"><a class="ph-ch-go" href="chat.html">Open chat</a><button type="button" class="ph-ch-no">Not now</button></div></div>';
+    const close=function(){ ov.remove(); document.removeEventListener('keydown', key); };
+    const key=function(e){ if(e.key==='Escape') close(); };
+    ov.addEventListener('click', function(e){ if(e.target===ov || e.target.closest('.ph-ch-no')) close(); });
+    document.addEventListener('keydown', key);
+    document.body.appendChild(ov);
+    try{ ov.querySelector('.ph-ch-go').focus(); }catch(_){}
+  }
+  document.addEventListener('ph-identity', function(){ setTimeout(chatHint, 2000); });
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', function(){ setTimeout(chatHint, 2500); }); else setTimeout(chatHint, 2500);
   var CHAT_EVERYONE=true;
   function chatPilotMe(){
     if(CHAT_EVERYONE) return !!(PROFILE && PROFILE.id) && !chatGuest();
