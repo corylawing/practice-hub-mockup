@@ -186,7 +186,7 @@ that Heather sent"; "use her excels for the backfill as much as we can and ortho
    Comfort % and OECD stay typed (Ortho2 only).
    (Monthly Report FINISHED 30/11: Nov New starts filled by Heather's rule - Carlsbad 17, Clovis 24, FFO 18, LCO 10, Hobbs 20,
     Lubbock 21, Mansfield 19, San Angelo 23; A/R ages in.)
-   TC NUMBERS AS PICTURES (sandbox hc298, waits for "deploy"; Cory 30/11: "do like we did on the Year sheet with graphs ... a lot
+   TC NUMBERS AS PICTURES (LIVE hc298 since 01/12/2026, prodpatch18; Cory 30/11: "do like we did on the Year sheet with graphs ... a lot
    of the sections look like excel sheets"; OrthoFi conversion per TC dropped - "stick with Selines because if we redo it with
    orthofi numbers it would be wrong"): Are we on target? (six tiles + last six months each), Consults (tiles = Selene's counts,
    outcome mix bar), Open work (tiles), Logged vs OrthoFi (pill per office, cards folded), By office + Every TC (rows of
