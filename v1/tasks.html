@@ -236,12 +236,12 @@
   }
   @media (prefers-reduced-motion: reduce){ *,*::before,*::after{animation-duration:.01ms !important;transition-duration:.01ms !important} .burst{display:none} }
 </style>
-<script src="user.js?v=hc320"></script>
+<script src="user.js?v=hc321"></script>
   <script src="https://cdn.jsdelivr.net/npm/@azure/msal-browser@3.30.0/lib/msal-browser.min.js"></script>
-  <script src="store.js?v=hc320"></script>
-  <script src="gate.js?v=hc320"></script>
-  <script src="tasks.js?v=hc320"></script>
-  <script src="objectives.js?v=hc320"></script>
+  <script src="store.js?v=hc321"></script>
+  <script src="gate.js?v=hc321"></script>
+  <script src="tasks.js?v=hc321"></script>
+  <script src="objectives.js?v=hc321"></script>
 </head>
 <body>
 <div class="ribbon">MOCK-UP for Heather — made-up people. Try it as Jordan to make a task, then as Maya to tick it off.</div>
@@ -681,18 +681,19 @@
     return h+'</div>';
   }
   function oOpen(o){
-    const mine=O.isPerson(o, WHO.keys), run=O.canRun(o, WHO.keys, WHO.olevel), tickOK=O.canTick(o, WHO.keys), writeOK=O.canWrite(o, WHO.keys, WHO.olevel);
+    const mine=O.isPerson(o, WHO.keys), run=O.canRun(o, WHO.keys, WHO.olevel), tickOK=O.canTick(o, WHO.keys), writeOK=O.canWrite(o, WHO.keys, WHO.olevel), addOK=O.canAddItem(o, WHO.keys, WHO.olevel);
     const items=O.liveItems(o), fin=!!(o.achieved || o.closed), nm=oFirst(o);
     let h='<div class="xp g">'+(o.why ? '<div class="tn">'+esc(o.why)+'</div>' : '');
     /* the mini objectives */
     h+='<div class="olab">Mini objectives'+(items.length ? ' <span class="c">'+O.progress(o).done+' of '+items.length+' done</span>' : '')+'</div><div class="mis">'+
       items.map(it=>{ const btn=tickOK ? '<button class="chk'+(it.d?' on':'')+'" data-act="'+(it.d?'ountick':'otick')+'" data-item="'+esc(it.id)+'" aria-label="'+(it.d?'Not done after all':'Done')+'" title="'+(it.d?'Done — tap to undo':'Mark done')+'">'+CHECK+'</button>'
           : '<span class="chk ro'+(it.d?' on':'')+'" aria-label="'+(it.d?'Done':'Not done yet')+'">'+CHECK+'</span>';
-        return '<div class="mi'+(it.d?' dn':'')+'">'+btn+'<span class="mt">'+esc(it.t)+'</span>'+(it.d ? '<span class="md">'+esc(oDay(it.d))+'</span>' : '')+
+        const theirs=it.by && it.by===o.to && it.by!==o.by;      // a step the person added themselves
+        return '<div class="mi'+(it.d?' dn':'')+'">'+btn+'<span class="mt">'+esc(it.t)+(theirs ? ' <span class="md" style="font-style:italic">· added by '+(mine ? 'you' : esc(nm))+'</span>' : '')+'</span>'+(it.d ? '<span class="md">'+esc(oDay(it.d))+'</span>' : '')+
           (run && it.d && !mine && !fin ? '<button class="lnk quiet" data-act="ountick" data-item="'+esc(it.id)+'" title="Take the tick back">Undo</button>' : '')+
-          (run && !it.d && !fin ? '<button class="lnk quiet" data-act="odrop" data-item="'+esc(it.id)+'" title="Take this mini objective off">Remove</button>' : '')+'</div>'; }).join('')+
-      (run && !fin ? '<div class="mi add"><span class="plus" aria-hidden="true">＋</span><input id="oadd_'+esc(o.id)+'" maxlength="'+O.MAX_ITEM+'" placeholder="Add a mini objective — Enter to add" data-oenter="oadditem"><button class="btn sm ghost" data-act="oadditem">Add</button></div>'
-        : (!items.length ? '<div class="mi"><span class="mt" style="color:var(--soft)">None yet'+(mine ? ' — '+esc(first(o.byName))+' can add them' : '')+'.</span></div>' : ''))+'</div>';
+          (O.canDropItem(o, it, WHO.keys, WHO.olevel) ? '<button class="lnk quiet" data-act="odrop" data-item="'+esc(it.id)+'" title="Take this mini objective off">Remove</button>' : '')+'</div>'; }).join('')+
+      (addOK ? '<div class="mi add"><span class="plus" aria-hidden="true">＋</span><input id="oadd_'+esc(o.id)+'" maxlength="'+O.MAX_ITEM+'" placeholder="'+(mine ? 'Add your own step — Enter to add' : 'Add a mini objective — Enter to add')+'" data-oenter="oadditem"><button class="btn sm ghost" data-act="oadditem">Add</button></div>'
+        : (!items.length ? '<div class="mi"><span class="mt" style="color:var(--soft)">None yet.</span></div>' : ''))+'</div>';
     /* the story: what they did (newest first) */
     const logs=o.log.slice().reverse(), many=logs.length>4 && !OALL[o.id], shown=many ? logs.slice(0,4) : logs;
     h+='<div class="olab">'+(mine ? 'What you did' : 'What '+esc(nm)+' did')+(logs.length ? ' <span class="c">'+logs.length+'</span>' : '')+'</div>';
@@ -753,8 +754,9 @@
       case 'ountick': return osave(cur=>O.untick(cur, id, item), 'Tick taken back');
       case 'odrop': return osave(cur=>O.dropItem(cur, id, item, new Date()), 'Mini objective taken off');
       case 'oadditem': { const i=el('oadd_'+id), t=i ? i.value.trim() : ''; if(!t) return i && i.focus();
-        const r=await osave(cur=>O.addItem(cur, id, t, WHO.key, new Date()), 'Added — '+oFirst(o)+' sees it');
-        if(r){ O.tell(toPerson(o), 'New mini objective on “'+o.title+'”: '+t, '🎯'); const j=el('oadd_'+id); if(j) j.focus(); } return; }
+        const mine=O.isPerson(o, WHO.keys), r=await osave(cur=>O.addItem(cur, id, t, WHO.key, new Date()), 'Added — '+(mine ? first(o.byName) : oFirst(o))+' sees it');
+        if(r){ if(mine) O.tell(toGiver(o), first(WHO.name)+' added a step to “'+o.title+'”: '+t, '🎯'); else O.tell(toPerson(o), 'New mini objective on “'+o.title+'”: '+t, '🎯');
+          const j=el('oadd_'+id); if(j) j.focus(); } return; }
       case 'olog': { const i=el('olog_'+id), t=i ? i.value.trim() : ''; if(!t) return i && i.focus(); const mine=O.isPerson(o, WHO.keys);
         const r=await osave(cur=>O.write(cur, id, t, WHO.key, WHO.name, new Date()), mine ? 'Added — '+first(o.byName)+' can see it' : 'Sent — '+oFirst(o)+' sees it');
         if(r) O.tell(mine ? toGiver(o) : toPerson(o), mine ? first(WHO.name)+' on “'+o.title+'”: '+t.slice(0,120) : 'Note from '+first(WHO.name)+' on “'+o.title+'”: '+t.slice(0,120), '🎯'); return; }

@@ -76,6 +76,11 @@
   const canRun=(o, keys, level)=>!!o && ((isGiver(o, keys) && atLeast(level, 'edit')) || atLeast(level, 'manage'));
   /* who ticks a mini objective: the person only (the giver can take a tick back - canRun) */
   const canTick=(o, keys)=>isPerson(o, keys) && !o.closed && !o.achieved;
+  /* who adds a mini objective (01/12/2026, Cory: "Mini objectives are good, but also for other person to add right"): the
+     giver, and the person working on it - their own steps; who takes one off before it's ticked: the giver any, the person
+     only the ones they added */
+  const canAddItem=(o, keys, level)=>!!o && !o.closed && !o.achieved && (isPerson(o, keys) || canRun(o, keys, level));
+  const canDropItem=(o, it, keys, level)=>!!o && !!it && !it.d && !it.gone && !o.closed && !o.achieved && (canRun(o, keys, level) || (isPerson(o, keys) && has(keys, it.by)));
   /* who writes "what I did": the person; the giver (or Everything) can add a note too - it shows with their name */
   const canWrite=(o, keys, level)=>!o.closed && (isPerson(o, keys) || canRun(o, keys, level));
 
@@ -171,6 +176,6 @@
   }
 
   global.PH_OBJECTIVES={KEY, MAX_TITLE, MAX_WHY, MAX_ITEM, MAX_ITEMS, MAX_LOG_T, RANK, dayOf, isDay, addMonths, cleanRecord, cleanObj,
-    isPerson, isGiver, canSee, canGive, canRun, canTick, canWrite, liveItems, progress, lastAt, state, view, problems, quickAims,
+    isPerson, isGiver, canSee, canGive, canRun, canTick, canWrite, canAddItem, canDropItem, liveItems, progress, lastAt, state, view, problems, quickAims,
     create, add, edit, addItem, dropItem, tick, untick, write, achieve, close, reopen, tell, buzz, demo};
 })(typeof window!=='undefined' ? window : globalThis);

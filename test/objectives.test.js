@@ -52,6 +52,16 @@ t('reopened: back on the list', !rec.o[mo].achieved && O.view(rec,[M],'none').mi
 rec=O.close(rec, lo, now);
 t('taken back: closed (kept), off Luis’s list, can be reopened', !!rec.o[lo].closed && O.view(rec,[L],'none').mine.length===0 && O.reopen(rec, lo).o[lo].closed==='');
 
+/* the person adds their own steps (Cory: "Mini objectives are good, but also for other person to add right") */
+{ let r2=O.add(null, O.create({title:'Lead the huddle', by:H, byName:'Heather', people:[{id:M, name:'Maya'}], items:['Watch two']}, now)); const id2=Object.keys(r2.o)[0];
+  t('the person can add a mini objective, the giver too; someone who only sees (Doctors) can’t',
+    O.canAddItem(r2.o[id2], [M], 'none') && O.canAddItem(r2.o[id2], [H], 'edit') && !O.canAddItem(r2.o[id2], [D], 'view'));
+  r2=O.addItem(r2, id2, 'Write the agenda the night before', M, now); const mine=r2.o[id2].items[1], gave=r2.o[id2].items[0];
+  t('...it’s kept as theirs; they can take off their own (before ticking) but not the giver’s; the giver can take off any',
+    mine.by===M && O.canDropItem(r2.o[id2], mine, [M], 'none') && !O.canDropItem(r2.o[id2], gave, [M], 'none') && O.canDropItem(r2.o[id2], mine, [H], 'edit'));
+  t('Tasks: the person gets "Add your own step", marked "added by you" / "added by Maya"; the giver hears about it',
+    /'Add your own step — Enter to add'/.test(read('tasks.html')) && /added by '\+\(mine \? 'you' : esc\(nm\)\)/.test(read('tasks.html')) && /' added a step to “'/.test(read('tasks.html'))); }
+
 /* states and the shared row */
 t('states: past the aim date / soon (14 days) / ok / none',
   O.state({aim:'2026-11-30'}, '2026-12-01')==='late' && O.state({aim:'2026-12-10'}, '2026-12-01')==='soon' && O.state({aim:'2027-03-01'}, '2026-12-01')==='ok' && O.state({aim:''}, '2026-12-01')==='none');

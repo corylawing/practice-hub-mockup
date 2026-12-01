@@ -348,7 +348,11 @@ that Heather sent"; "use her excels for the backfill as much as we can and ortho
    Remove / Add), "What X did" (person adds, giver sends notes), Mark achieved / Change / Take back (asks). Bell: giver
    hears ticks + what they did; person hears new one (+alert), new mini objectives, notes, achieved. #objectives /
    #obj-<id>. home.html "🎯 Your development objectives": progress, next 2 to tick, "What did you do?" box. Sandbox
-   personas + Dr. Ellis (See all); O.demo 3 made-up objectives (ph_obj_demo). Microsoft itself not changed (Cory asked if it
+   personas + Dr. Ellis (See all); O.demo 3 made-up objectives (ph_obj_demo).
+   hc321 (sandbox): THE PERSON ADDS THEIR OWN STEPS (Cory: "Can the person who gets the objectives add what they have done
+   ... Mini objectives are good, but also for other person to add right"). O.canAddItem = person or giver/Everything;
+   O.canDropItem = giver any unticked, person only their own unticked. The person's box says "Add your own step"; their
+   steps show "· added by you / by Maya"; the giver hears "Maya added a step to ...". (What they did = the existing box.) Microsoft itself not changed (Cory asked if it
    could be: needs User.ReadWrite.All granted AND the person saving to hold an Entra admin role - asked, not built).
    WAITING ON HEATHER (30/11, Cory sent/sending): does she have Jan-Oct Active patients, comprehensive + Phase I debonds, OECD,
    kept clinical + comfort appointments for any office? If a spreadsheet comes: import like her monitor reports (empty boxes
