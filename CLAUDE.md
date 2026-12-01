@@ -244,7 +244,7 @@ that Heather sent"; "use her excels for the backfill as much as we can and ortho
    it" - the picker was accept="image/*,video/*"): PDF / Excel / Word / PowerPoint / CSV / txt / zip go the video road
    (chatgraph upload -> OneDrive "Microsoft Teams Chat Files", share read-only with the chat, reference attachment), 250 MB
    max; staged as a file card (ext, name, size); shown as the 📄 card that already opened Teams-sent files. test/chatfiles.
-   hc307 (sandbox, waits for "deploy"): CELEBRATIONS SAY FIRST + LAST NAME (Cory 01/12: "some have the same first name"):
+   hc307 (LIVE with hc308): CELEBRATIONS SAY FIRST + LAST NAME (Cory 01/12: "some have the same first name"):
    party.js fullName() - Home card, "Coming up", the big celebration; a nickname is the name they go by ('Alicyn "Haley"
    Gossett' -> Haley Gossett); your own celebration and the "Send X a message" buttons keep the first name.
    A/R FROM ORTHOFI FOR ALL 8 (01/12/2026, Cory on Carlsbad's empty November: "Shouldn't ortho fi pull what it has
@@ -253,6 +253,8 @@ that Heather sent"; "use her excels for the backfill as much as we can and ortho
    guarded save, read back: ar 8/8). Known: their OrthoFi month-end A/R runs 0-4% UNDER Heather's sheets (Carlsbad Oct
    1,582,070 vs 1,598,529; Hobbs Oct -3.1%; Clovis Sep exact) - past months keep her numbers (fill never overwrites typed).
    "$ 90+ days past due" stays typed: OrthoFi's 91+ bucket doesn't match what offices typed (Mansfield Oct 3,953 vs 29,594).
+   hc308 (LIVE 01/12/2026, prodpatch25): NO 🎤 ON NUMBER BOXES (Cory: "turn off microphone for the fields on monthly
+   report"): user.js micOK skips inputmode decimal/numeric/tel; Monthly's boxes also data-nomic. Notes box keeps it.
    WAITING ON HEATHER (30/11, Cory sent/sending): does she have Jan-Oct Active patients, comprehensive + Phase I debonds, OECD,
    kept clinical + comfort appointments for any office? If a spreadsheet comes: import like her monitor reports (empty boxes
    only, dry run -> one save -> read back). If not: office managers look them up in Ortho2 (past months are still editable).

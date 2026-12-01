@@ -3723,6 +3723,9 @@
     if(el.closest && el.closest('[data-nomic]')) return false;
     if(el.tagName==='TEXTAREA') return true;
     if(el.tagName!=='INPUT') return false;
+    /* a number box typed as text (inputmode decimal/numeric - the Monthly Report's boxes) is still a number box: no 🎤
+       (01/12/2026, Cory: "turn off microphone for the fields on monthly report") */
+    const im=String(el.getAttribute('inputmode')||'').toLowerCase(); if(im==='decimal' || im==='numeric' || im==='tel') return false;
     const t=String(el.getAttribute('type')||'text').toLowerCase();
     return t==='text' || t==='search';
   }

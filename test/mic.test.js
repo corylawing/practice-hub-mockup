@@ -16,6 +16,9 @@ t('it only shows when the browser says its own box is what is under it', /micBtn
 t('...a little thing drawn inside the box (a clear ×) still counts as the box', /u\.left>=r\.left-1 && u\.right<=r\.right\+1/.test(U));
 t('it still follows its box every frame, and goes when the box goes or loses the cursor', /if\(!micFor\.isConnected \|\| \(document\.activeElement!==micFor && !micRec\)\)\{ micHide\(\); return; \}/.test(U));
 t('never on the TC Tracker, or a box marked data-nomic', /tc\\\.html\$\/\.test\(location\.pathname\)\) return false/.test(U) && /closest\('\[data-nomic\]'\)\) return false/.test(U));
+const M=fs.readFileSync(path.join(__dirname,'..','v1','monthly.html'),'utf8');
+t('never on a number box typed as text (inputmode decimal / numeric) - the Monthly Report’s boxes (Cory 01/12: "turn off microphone for the fields on monthly report")',
+  /if\(im==='decimal' \|\| im==='numeric' \|\| im==='tel'\) return false;/.test(U) && /inputmode="decimal" data-nomic autocomplete="off"/.test(M));
 console.log(ok.map(s=>'  PASS  '+s).join('\n'));
 if(bad.length) console.log(bad.map(s=>'  FAIL  '+s).join('\n'));
 console.log('\n'+ok.length+' passed, '+bad.length+' failed');
