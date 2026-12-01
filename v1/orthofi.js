@@ -68,6 +68,10 @@
          misc charges, less the courtesies given on them, + late fees + NSF fees + interest earned */
       {id:'misc', path:'/v1/practice-locations/miscellaneous-charges', params:{'created-on-start-date':b.first, 'created-on-end-date':b.last},
         count:[{name:'adhoc', eq:{miscellaneousChargeType:['Miscellaneous Charge As AdHoc Contract']}}]},
+      /* RIP SOLD (01/12/2026): the "Retainer Insurance Program" additional cost added that month - by its name among the
+         practice's price-list items, or by exact name (a count only) */
+      {id:'ripc', path:'/v1/practice-locations/miscellaneous-charges', params:{'created-on-start-date':b.first, 'created-on-end-date':b.last}, group:'miscellaneousChargeDescription',
+        count:[{name:'rip', eq:{miscellaneousChargeDescription:['Retainer Insurance Program', 'Retainer Insurance', 'RIP', 'Retainer Insurance Program (RIP)']}}]},
       {id:'fee', path:'/v1/practice-locations/fees', params:{'created-on-start-date':b.first, 'created-on-end-date':b.last},
         count:[{name:'late', eq:{contractFeeTypeName:['Late Fee']}}, {name:'nsf', eq:{contractFeeTypeName:['NSF Fee']}}]},
       {id:'int', path:'/v1/practice-locations/interest', params:{'accrual-start-date':b.first, 'accrual-end-date':b.last}},
@@ -175,7 +179,8 @@
             {way:'bh.kept', label:'Business health — kept new patient exams', v:s('bh','sum','keptNewPatientExam')}],
       act: [{way:'trs.active', label:'Treatments in treatment / active', v:groupCount(A.trs, ids, ACTIVE)}, {way:'par.rows', label:'Patient accounts (all)', v:s('par','n')}],
       disc:[{way:'disc.amount', label:'Discounts given this month', v:s('disc','sum','discountAmount')}, {way:'trm.discounts', label:'Discounts on contracts signed this month', v:s('trm','sum','discounts')}],
-      rip: [{way:'trm.rip', label:'Retainer Insurance Program on contracts signed this month', v:groupCount(A.trm, ids, RIP)}],
+      rip: [{way:'misc.rip', label:'“Retainer Insurance Program” additional costs added this month', v:(()=>{ const g=groupCount(A.ripc, ids, RIP), c=z('ripc','cnt','rip'); return g===null && c===null ? null : Math.max(g||0, c||0); })()},
+            {way:'trm.rip', label:'Retainer Insurance Program on contracts signed this month', v:groupCount(A.trm, ids, RIP)}],
       /* A/R BY AGE (30/11/2026, Cory "yes"): OrthoFi's own age fields. Patient - named by each bucket's top: pastDue10Day = 1-10
          days, pastDue30Day = 11-30, pastDue60Day = 31-60, pastDue90Day = 61-90, pastDueOver90Day = 91+ (= pastDue120Day +
          pastDueOver120Day, and so on down); current + the buckets = outstanding TO THE CENT (October, all 8 offices). The
@@ -227,7 +232,10 @@
      (patient pastDueOver90Day + insurance dollarsAgedOver_90_Days). */
   /* disc (01/12/2026, Cory: "Total Discounts as well should pull" / "Total discounts is on the starts report"): OrthoFi's starts
      report = the treatments whose contract was signed in the month; its Total discounts = their discounts added up. */
-  const PROVEN={gp:'bh.production', gc:'cd.collection', adj:'bs.adj', np:'bs.np', ar:'par+iar.rep', ar90:'age.91', disc:'trm.discounts', deln:'del.d30', starts:'stt.heather'};
+  /* rip (01/12/2026, Heather: "RIP is available but the only way she knows how to get it is to go to ledger view contract and
+     its in the PDF and its a line item"): it is an OrthoFi "Additional Cost" miscellaneous charge - counted by its name. Not
+     a product line (November: only Braces, Invisalign, Interceptive Treatment), so trm.rip found 0. */
+  const PROVEN={gp:'bh.production', gc:'cd.collection', adj:'bs.adj', np:'bs.np', ar:'par+iar.rep', ar90:'age.91', disc:'trm.discounts', rip:'misc.rip', deln:'del.d30', starts:'stt.heather'};
   const AUTO={gp:{way:'bh.production', check:'bh.production+mdp', lists:['bh'], label:'Gross production', plus:'+ Medicaid + old system, as typed'},
               gc:{way:'cd.collection', check:'cd.collection+mdc', lists:['cd'], label:'Gross collections', plus:'+ Medicaid + old system, as typed'},
               adj:{way:'bs.adj', check:'bs.adj', lists:['adjr','misc','disc','fee','int'], label:'Net production adjustments', plus:'— the Monthly Balance Sheet’s Adjustments Total'},
@@ -235,6 +243,7 @@
               ar:{way:'par+iar.rep', check:'par+iar.rep', lists:['par','iar'], label:'Accounts receivable', plus:'+ old system, as typed'},
               ar90:{way:'age.91', check:'age.91', lists:['par','iar'], label:'$ 90+ days past due', plus:'— OrthoFi’s patient + insurance A/R over 90 days, + old system, as typed'},
               disc:{way:'trm.discounts', check:'trm.discounts', lists:['trm'], label:'Total discounts', plus:'— OrthoFi’s starts report: discounts on the contracts signed that month'},
+              rip:{way:'misc.rip', check:'misc.rip', lists:['ripc'], label:'RIP sold', plus:'— OrthoFi’s “Retainer Insurance Program” additional costs added that month', since:[2026,11]},
               deln:{way:'del.d30', check:'del.d30', lists:['del'], label:'Delinquent accounts past 30 days', plus:'Delinquent report, everyone 30+ days past due — counted on the day it fills in', snapshot:true},
               arage:{way:'age', check:'age', lists:['par','iar'], label:'A/R by age (patient and insurance)', plus:'— OrthoFi’s own age buckets; they add up to the A/R total', fields:['pa_tot','pa_cur','pa_31','pa_61','pa_91','ia_tot','ia_cur','ia_31','ia_61','ia_91']},
               starts:{way:'stt.heather', check:'stt.heather', lists:['stt'], label:'New starts', plus:'— comprehensive, Phase 2, re-treatments and limited over $4,500, and Phase 1 (Heather’s rule), from November 2026', since:[2026,11]}};

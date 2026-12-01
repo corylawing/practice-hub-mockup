@@ -64,14 +64,19 @@ const ALLOWED = {
 const GROUPS = ['productLine', 'treatmentTypeName', 'treatmentStatusName', 'treatmentStatusId', 'discountType', 'discountName', 'adjustmentType',
   'submissionStatus', 'collectionType', 'monthDate', 'endDate', 'creditTier', 'planPriority', 'dentition', 'keptExamFlag', 'examTypeName', 'patientExamResultName', 'miscellaneousChargeType', 'contractInterestTypeName', 'contractFeeTypeName', 'chargeTypeName', 'dateType', 'includedInContract',
   /* staff - the TC and the doctor on an exam (21/11/2026, TC scorecards): the practice's own people, never a patient */
-  'treatmentCoordinatorName', 'doctorName', 'patientExamTreatmentStatusName', 'referralSource', 'paymentTypeName', 'paymentClassName', 'invoiceTypeName'];
+  'treatmentCoordinatorName', 'doctorName', 'patientExamTreatmentStatusName', 'referralSource', 'paymentTypeName', 'paymentClassName', 'invoiceTypeName',
+  /* RIP (01/12/2026, Heather: RIP sold is "in the PDF and its a line item"; Cory: "yes build RIP"): an additional-cost charge's
+     NAME - only for the practice's own price-list items (isConfigured); any other charge's words never leave (PRICE_LIST) */
+  'miscellaneousChargeDescription'];
+/* a group whose words could be typed by hand: only rows that are the practice's own configured items show their name */
+const PRICE_LIST = { miscellaneousChargeDescription: 'isConfigured' };
 /* THE ONLY FIELDS A COUNT RULE MAY LOOK AT (21/11/2026, code review): a rule on any other field - eq:{patientLastName:[..]}
    - would turn "how many rows meet it" and their sums into ONE patient's balance. These are the fields Home-Brace's pages
    actually count by (orthofi.js plan(), insights.html); none holds a person. A new count = add its field here. */
 const COUNT_FIELDS = new Set(['outstandingBalance', 'daysPastDue', 'pastDue10Day', 'pastDue30Day', 'pastDue60Day', 'pastDue90Day',
   'pastDueOver90Day', 'pastDue120Day', 'pastDueOver120Day', 'pastDue180Day', 'pastDueOver180Day', 'pastDue365Day', 'pastDueOver365Day',
   'submissionStatus', 'submissionStatusName', 'isCollectionSuccessful', 'keptExamFlag', 'examTypeName', 'patientExamResultName',
-  'patientExamTreatmentStatusName', 'miscellaneousChargeType', 'contractFeeTypeName', 'discountName',
+  'patientExamTreatmentStatusName', 'miscellaneousChargeType', 'contractFeeTypeName', 'discountName', 'miscellaneousChargeDescription',
   'startDate', 'contractSignedOn', 'createdOn',
   /* NEW STARTS (30/11/2026, Heather: comprehensive "should also include retreats and limited that are above $4500, all phase
      2"): a treatment's fee, so re-treatments and limited cases over $4,500 can be COUNTED per treatment type. A count by a fee
@@ -158,7 +163,7 @@ function summarize(rows, group, counts) {
       L.cnt[c.name] = (L.cnt[c.name] || 0) + 1;
       const C = L.csum[c.name] = L.csum[c.name] || { sum: {}, nz: {} }; addRow(C, row);
       if (pid) (S.c[c.name] = S.c[c.name] || new Set()).add(pid); });
-    if (group) { const gv = clip(row[group] == null ? '(none)' : row[group], 80), G = L.groups[gv] = L.groups[gv] || { n: 0, sum: {}, nz: {}, cnt: {} }; G.n++; addRow(G, row);
+    if (group) { const gv = PRICE_LIST[group] && row[PRICE_LIST[group]] !== true ? '(not a price-list item)' : clip(row[group] == null ? '(none)' : row[group], 80), G = L.groups[gv] = L.groups[gv] || { n: 0, sum: {}, nz: {}, cnt: {} }; G.n++; addRow(G, row);
       (counts || []).forEach(c => { if (meets(row, c)) G.cnt[c.name] = (G.cnt[c.name] || 0) + 1; }); }   // per TC: kept, recommended, started (21/11/2026)
   });
   Object.keys(by).forEach(loc => { const S = P[loc]; by[loc].pat = S.all.size; Object.keys(S.c).forEach(k => { by[loc].patc[k] = S.c[k].size; }); });

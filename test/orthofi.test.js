@@ -194,7 +194,7 @@ const call=async (body, origin)=>{ const ctx={}; await F(ctx, {method:'POST', he
     const s=T.summarize(rows, 'treatmentCoordinatorName', [{name:'kept', any:[], min:{}, is:{}, eq:{keptExamFlag:['kept exam']}, on:null}]);
     t('per TC: the counts are kept inside each TC’s group too (a TC is staff, never a patient; no patient name comes back)', s.by['11'].groups['Tess Front'].n===2 && s.by['11'].groups['Tess Front'].cnt.kept===1 && s.by['11'].groups['Rae Desk'].cnt.kept===1 && !/Zelda/.test(JSON.stringify(s))); }
   /* 20/11/2026: proven to the dollar (Sept + Oct) - and still nothing fills itself in for an office until it is ticked */
-  t('proven: gross production = business health production, collections = collection details (successful payments), A/R = patient + insurance (report claim statuses) - nothing else', JSON.stringify(O.PROVEN)==='{"gp":"bh.production","gc":"cd.collection","adj":"bs.adj","np":"bs.np","ar":"par+iar.rep","ar90":"age.91","disc":"trm.discounts","deln":"del.d30","starts":"stt.heather"}');
+  t('proven: gross production = business health production, collections = collection details (successful payments), A/R = patient + insurance (report claim statuses) - nothing else', JSON.stringify(O.PROVEN)==='{"gp":"bh.production","gc":"cd.collection","adj":"bs.adj","np":"bs.np","ar":"par+iar.rep","ar90":"age.91","disc":"trm.discounts","rip":"misc.rip","deln":"del.d30","starts":"stt.heather"}');
   /* NEW STARTS (30/11/2026, Heather): comprehensive + all Phase 2 + re-treatments and limited over $4,500, + Phase 1 */
   { const G=(n,c)=>({n, sum:{}, nz:{}, cnt:c?{over4500:c}:{}});
     const W=O.ways({stt:{rows:12, by:{'11':{n:12, sum:{}, nz:{}, cnt:{}, groups:{'Comprehensive':G(5,5), 'Phase 2':G(2,1), 'Re-Treatment':G(3,1), 'Limited':G(2,0), 'Phase 1':G(4,0)}}}}}, [11], {});
@@ -265,6 +265,17 @@ const call=async (body, origin)=>{ const ctx={}; await F(ctx, {method:'POST', he
     !!w && w.v===Math.round(((W.pa_91||[{v:0}])[0].v+(W.ia_91||[{v:0}])[0].v)*100)/100 && w.v>=1200.5 && !!O.AUTO.ar90 && O.AUTO.ar90.way==='age.91' && O.PROVEN.ar90==='age.91'); }
 t('Total discounts (Cory 01/12: "is on the starts report") = discounts on the contracts signed that month', O.AUTO.disc && O.AUTO.disc.way==='trm.discounts' &&
   JSON.stringify(O.AUTO.disc.lists)==='["trm"]' && O.PROVEN.disc==='trm.discounts');
+/* RIP (01/12/2026): an "Additional Cost" charge, counted by its name - and only price-list names ever leave the server */
+{ const rows=[{practiceLocationId:1, patientId:7, miscellaneousChargeDescription:'Retainer Insurance Program', isConfigured:true, miscellaneousChargeType:'Additional Cost - Included in Primary Contract', miscellaneousChargeAmount:0},
+              {practiceLocationId:1, patientId:8, miscellaneousChargeDescription:'Retainer Insurance Program', isConfigured:true, miscellaneousChargeAmount:0},
+              {practiceLocationId:1, patientId:9, miscellaneousChargeDescription:'Typed note: Example Person owes for a lost retainer', isConfigured:false, miscellaneousChargeAmount:150}];
+  const S=T.summarize(rows, 'miscellaneousChargeDescription', [{name:'rip', any:[], min:{}, is:{}, eq:{miscellaneousChargeDescription:['retainer insurance program']}, on:null}]), G=S.by['1'].groups;
+  t('the server names only the practice’s price-list items; anything typed by hand is "(not a price-list item)"',
+    G['Retainer Insurance Program'].n===2 && G['(not a price-list item)'].n===1 && !Object.keys(G).some(k=>/Example Person/.test(k)) && T.GROUPS.indexOf('miscellaneousChargeDescription')>=0);
+  t('…and an exact-name count gives only a number', S.by['1'].cnt.rip===2);
+  const W=O.ways({ripc:{rows:3, by:{'1':{n:3, sum:{}, nz:{}, cnt:{rip:2}, groups:{'Retainer Insurance Program':{n:2}, '(not a price-list item)':{n:1}}}}}}, [1], {});
+  t('RIP sold = those charges added that month (2), from November 2026; a switch on the OrthoFi page like the others',
+    W.rip[0].way==='misc.rip' && W.rip[0].v===2 && O.AUTO.rip.way==='misc.rip' && JSON.stringify(O.AUTO.rip.since)==='[2026,11]' && O.plan(2026,11).some(q=>q.id==='ripc' && q.group==='miscellaneousChargeDescription')); }
 console.log(ok.map(s=>'  PASS  '+s).join('\n'));
   if(bad.length) console.log(bad.map(s=>'  FAIL  '+s).join('\n'));
   console.log('\n'+ok.length+' passed, '+bad.length+' failed');
