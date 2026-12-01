@@ -310,7 +310,7 @@ that Heather sent"; "use her excels for the backfill as much as we can and ortho
    GUSTO (Cory 01/12/2026): the practice's payroll software is GUSTO. A name change must also be made in Gusto (Cory
    reminds Heather) - "for the future automation": a Home-Brace -> Gusto link is planned but NOT built; when it is, a name
    changed in Admin should be part of what it sends (and Gusto's name is the one Payroll's own list should match).
-   hc316 (sandbox, waits for "deploy"): NO ADMIN "CHAT" TAB WHILE CHAT IS FOR EVERYONE (Heather 01/12: "This is live for
+   hc316 (LIVE 01/12/2026, prodpatch31): NO ADMIN "CHAT" TAB WHILE CHAT IS FOR EVERYONE (Heather 01/12: "This is live for
    anyone right? I see this chat pilot tab still"). user.js exports PH.chatEveryone(); admin.html removes the Chat tab
    button and tabSet sends 'chat' to People while it's true. The pilot code/list stay (CHAT_EVERYONE off = tab back). Microsoft itself not changed (Cory asked if it
    could be: needs User.ReadWrite.All granted AND the person saving to hold an Entra admin role - asked, not built).
