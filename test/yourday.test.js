@@ -48,6 +48,13 @@ t('% of the month\'s goal', Math.abs(P1.pct-0.81)<1e-9);
 t('pace: the goal for the days worked (16 of 20) = 80,000 -> 1,000 ahead', Math.abs(P1.vpace-1000)<1e-9);
 t('several offices summed', Math.abs(Y.monthPace(prod, ['Hobbs','Clovis'], 10).pct-131000/150000)<1e-9);
 t('no goal: nothing shown', Y.monthPace(prod, ['Hobbs'], 2)===null && Y.monthPace(prod, ['Nowhere'], 10)===null);
+/* the 1st of the month: no days worked yet = not behind (01/12/2026: the card said "$1.03M behind pace" on 1 December) */
+{ const first={Hobbs:{act:[0], goal:[1030000], days:[21], done:[0]}}, P0=Y.monthPace(first, ['Hobbs'], 0);
+  t('no days worked yet: nothing behind, "Month just started"', P0.vpace===0 && P0.started===false &&
+    Y.boxes({today:TODAY, role:'lead', show:['prod'], prod:Object.assign({month:'December'}, P0)})[0].pill.t==='Month just started');
+  const nodays={Hobbs:{act:[5000], goal:[100000], days:[0], done:[0]}};
+  t('working days not known: no pace pill at all (never a made-up "behind")', Y.monthPace(nodays, ['Hobbs'], 0).vpace===null &&
+    !Y.boxes({today:TODAY, role:'lead', show:['prod'], prod:Object.assign({month:'December'}, Y.monthPace(nodays, ['Hobbs'], 0))})[0].pill); }
 
 /* payroll */
 const R={FIRST:'', OFFICES:[{k:'hobbs', n:'Hobbs'},{k:'clovis', n:'Clovis'},{k:'xpartners', n:'Partners', self:true}],
@@ -60,6 +67,12 @@ const all=Y.payBox(R, st, TODAY, null, 'manage');
 t('whoever runs payroll: sheets in of the offices that send one (not the one she fills in herself)', all.sent===1 && all.total===2 && all.waiting.join()==='Clovis');
 t('late once the due day has passed', Y.payBox(R, st, '2026-12-02', ['clovis'], 'send').late===true);
 t('no payroll role: no box', Y.payBox(R, st, TODAY, null, '')===null);
+/* the real list, as Payroll writes it: by office NAME (01/12/2026 - the card said "0 of 8 sent" when 4 were in) */
+{ const live={p:{'2026-25':{sent:{'Hobbs':'2026-11-30T15:00:00Z', 'Partners':'2026-11-30T16:00:00Z'}}}};
+  const a=Y.payBox(R, live, TODAY, null, 'manage');
+  t('Payroll’s own list (by office name): Hobbs counts as sent; the office she fills in herself never counts', a.sent===1 && a.total===2 && a.waiting.join()==='Clovis');
+  t('a sender (the sender list holds office names): Hobbs sent, Clovis not, with the office named',
+    (m=>m.sent===true && m.office==='Hobbs')(Y.payBox(R, live, TODAY, ['Hobbs'], 'send')) && (m=>m.sent===false && m.office==='Clovis')(Y.payBox(R, live, TODAY, ['Clovis'], 'send'))); }
 t('the status list didn\'t read: no box (never a false "0 sent")', Y.payBox(R, null, TODAY, null, 'manage')===null);
 
 /* the boxes */

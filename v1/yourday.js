@@ -135,7 +135,7 @@
     /* 4. the month against goal */
     if(show.has('prod') && D.prod){ const p=D.prod;
       out.push({k:'prod', icon:'📈', label:(p.office ? p.office+' in ' : '')+p.month, big:Math.round(p.pct*100)+'% of goal', bar:Math.min(1, p.pct),
-        pill:p.vpace>=0 ? {t:'On pace', tone:'ok'} : {t:money(-p.vpace)+' behind pace', tone:'warn'}, href:'index.html'}); }
+        pill:p.vpace===null ? null : p.started===false ? {t:'Month just started', tone:'ok'} : !(p.vpace<0) ? {t:'On pace', tone:'ok'} : {t:money(-p.vpace)+' behind pace', tone:'warn'}, href:'index.html'}); }
     /* 5. the Monthly Report: my office's report for last month, or how many offices sent theirs */
     if(show.has('monthly') && D.monthly){ const m=D.monthly;
       if(m.kind==='mine') out.push({k:'monthly', icon:'📋', label:m.month+' report', big:m.s==='final' ? 'Final ✓' : m.s==='sent' ? 'Sent ✓' : m.s==='late' ? 'Late' : 'Due '+m.dueDay,
@@ -166,20 +166,25 @@
     let act=0, goal=0, days=0, done=0, any=false;
     names.forEach(n=>{ const o=offices[n]; if(!o) return; any=true; act+=(o.act||[])[m]||0; goal+=(o.goal||[])[m]||0; days+=(o.days||[])[m]||0; done+=(o.done||[])[m]||0; });
     if(!any || !goal) return null;
-    const paced=days && done ? goal*Math.min(1, done/days) : goal;
-    return {pct:act/goal, vpace:act-paced, act, goal};
+    /* no days worked yet this month = nothing is behind yet (01/12/2026: on the 1st the card said "$1.03M behind pace" -
+       the whole month's goal counted as already due). Days not known = no pace at all. */
+    const paced=days ? goal*Math.min(1, done/days) : null;
+    return {pct:act/goal, vpace:paced===null ? null : act-paced, act, goal, started:done>0};
   }
   function payBox(R, status, today, mine, level, offNames){
     if(!R || !R.period || !R.currentIndex || !status || typeof status!=='object') return null;     // the list didn't read: no box, never "0 sent"
     const per=R.period(R.currentIndex(today)); if(R.FIRST && per.key<R.FIRST) return null;
     const st=((status && status.p) || {})[per.key] || {}, sent=st.sent || {}, due=per.due;
+    /* Payroll writes "sent" by the office's NAME ({"Carlsbad": time}) - read by name, or by key for anything older
+       (01/12/2026: Cory's card said "0 of 8 sent" while Carlsbad, San Angelo, Lubbock and Cruces FFO had sent theirs) */
+    const isSent=o=>!!(o && (sent[o.n] || sent[o.k]));
     const late=today>due, dueSoon=today>=addDays(due,-1);
     if(level==='manage' || level==='view'){
-      const offs=(R.OFFICES||[]).filter(o=>!o.self), done=offs.filter(o=>sent[o.k]);
-      return {kind:'all', n:per.n, entered:!!st.entered, sent:done.length, total:offs.length, waiting:offs.filter(o=>!sent[o.k]).map(o=>o.n), dueDay:dayName(due), late:late && !st.entered};
+      const offs=(R.OFFICES||[]).filter(o=>!o.self), done=offs.filter(isSent);
+      return {kind:'all', n:per.n, entered:!!st.entered, sent:done.length, total:offs.length, waiting:offs.filter(o=>!isSent(o)).map(o=>o.n), dueDay:dayName(due), late:late && !st.entered};
     }
-    if(mine && mine.length){ const k=mine[0], off=(R.OFFICES||[]).find(o=>o.k===k);
-      return {kind:'mine', n:per.n, office:(off && off.n) || offNames || '', sent:!!sent[k], dueDay:dayName(due), late:late && !sent[k], dueSoon}; }
+    if(mine && mine.length){ const k=mine[0], off=(R.OFFICES||[]).find(o=>o.k===k || o.n===k), done=!!sent[k] || isSent(off);   // the sender list holds office names
+      return {kind:'mine', n:per.n, office:(off && off.n) || offNames || k || '', sent:done, dueDay:dayName(due), late:late && !done, dueSoon}; }
     return null;
   }
 

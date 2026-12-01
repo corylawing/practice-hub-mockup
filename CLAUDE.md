@@ -215,6 +215,16 @@ that Heather sent"; "use her excels for the backfill as much as we can and ortho
    (Cory 01/12: "I think this can go away right?"). MONTHLY DUE ON A BUSINESS DAY (Cory 01/12: "can't be due on a Saturday.
    Its business days which are Mon-Fri"): monthly.js dueDate() moves a Saturday/Sunday to the Monday after (Nov 2026 report:
    Sat 5 Dec -> Mon 7 Dec); Settings says so; Your day's sample follows the same rule.
+   hc303 (sandbox, waits for "deploy"): YOUR DAY FIXES - payroll box read Payroll's status by office KEY but Payroll writes
+   it by NAME ({"Carlsbad": time}) -> lead saw "0 of 8 sent" with 4 in (live 01/12); payBox reads name or key. Month pace on
+   day 1: no days worked = nothing behind ("Month just started"; was "$1.03M behind pace"); days unknown = no pill.
+   HOME GLOW (Cory 01/12: "shadow in the left ... changes color depending on the animation"): .whoami::before/::after radial
+   glows in the daypart's colours (morning peach/gold, afternoon gold/amber, evening lavender, late indigo - class
+   'evening late'), cross-fading at twice the icon's beat; z-index -1 behind cards; still with reduced motion.
+   MONTHLY STATUS (read live 01/12): Jan-Oct submitted for every office from its first month (FFO/LCO May, Mansfield Jul);
+   gp/gc/ar/starts filled except Clovis Apr A/R - blank in Heather's own sheet (H8 empty); practice health Jan-Oct empty
+   (asked Heather); Nov open, due Mon 7 Dec - OrthoFi filled gp/gc/starts/A/R ages, A/R auto only for Mansfield, Lubbock,
+   San Angelo, LCO, FFO (Carlsbad/Clovis/Hobbs type it - OrthoFi 1-4% under, Medicaid).
    WAITING ON HEATHER (30/11, Cory sent/sending): does she have Jan-Oct Active patients, comprehensive + Phase I debonds, OECD,
    kept clinical + comfort appointments for any office? If a spreadsheet comes: import like her monitor reports (empty boxes
    only, dry run -> one save -> read back). If not: office managers look them up in Ortho2 (past months are still editable).

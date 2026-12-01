@@ -85,6 +85,22 @@
   @keyframes dp-float{0%,100%{transform:translateY(2px) rotate(-5deg)}50%{transform:translateY(-3px) rotate(3deg)}}
   @keyframes dp-twinkle{0%,35%,100%{opacity:0;transform:scale(.5)}50%,72%{opacity:1;transform:scale(1)}}
   @media (prefers-reduced-motion:reduce){.dpi i{animation:none}.dpi .spark{opacity:1}}
+  /* THE GLOW (01/12/2026, Cory: "some kind of shadow in the left ... that changes color depending on the animation? It
+     brings a bit of life to the Home"): a soft light behind the greeting in the colours of its little sun / moon -
+     sunrise peach and gold in the morning, gold and amber in the afternoon, lavender at dusk, deep indigo working late.
+     Two layers cross-fade in step with the icon (twice its beat, so it breathes rather than flickers). Behind the
+     cards, never over them; nothing to click; still for anyone who asks their device for less motion. */
+  .whoami{position:relative;--g1:transparent;--g2:transparent;--gt:5s}
+  .whoami::before,.whoami::after{content:"";position:absolute;left:-72px;top:-96px;width:calc(100% + 72px);max-width:760px;height:310px;pointer-events:none;z-index:-1;
+    background:radial-gradient(ellipse 58% 56% at 20% 46%, var(--g1), transparent 72%);animation:glow-a var(--gt) ease-in-out infinite}
+  .whoami::after{background:radial-gradient(ellipse 52% 50% at 30% 38%, var(--g2), transparent 72%);animation-name:glow-b}
+  .whoami.morning{--g1:rgba(255,206,120,.55);--g2:rgba(255,166,140,.46);--gt:5.2s}
+  .whoami.afternoon{--g1:rgba(255,200,104,.5);--g2:rgba(255,160,72,.36);--gt:4.4s}
+  .whoami.evening{--g1:rgba(146,138,245,.32);--g2:rgba(104,150,240,.26);--gt:6s}
+  .whoami.late{--g1:rgba(96,88,220,.32);--g2:rgba(70,78,180,.26)}
+  @keyframes glow-a{0%,100%{opacity:1;transform:translateY(0)}50%{opacity:.45;transform:translateY(-4px)}}
+  @keyframes glow-b{0%,100%{opacity:.1}50%{opacity:1}}
+  @media (prefers-reduced-motion:reduce){.whoami::before,.whoami::after{animation:none}.whoami::after{opacity:.5}}
   .summary{font-size:14px;color:var(--soft);margin:2px 0 20px}
   .summary b{color:var(--navy)}
   /* tiles */
@@ -170,13 +186,13 @@
   }
 
 </style>
-<script src="user.js?v=hc302"></script>
+<script src="user.js?v=hc303"></script>
   <script src="https://cdn.jsdelivr.net/npm/@azure/msal-browser@3.30.0/lib/msal-browser.min.js"></script>
-  <script src="store.js?v=hc302"></script>
-  <script src="gate.js?v=hc302"></script>
-  <script src="party.js?v=hc302"></script>
-  <script src="tasks.js?v=hc302"></script>
-  <script src="yourday.js?v=hc302"></script>
+  <script src="store.js?v=hc303"></script>
+  <script src="gate.js?v=hc303"></script>
+  <script src="party.js?v=hc303"></script>
+  <script src="tasks.js?v=hc303"></script>
+  <script src="yourday.js?v=hc303"></script>
 </head>
 <body>
 <div class="ribbon">PROTOTYPE — this is the logged-in home. Use “Viewing as” to see how the app changes for each role.</div>
@@ -386,7 +402,7 @@
     const dp=daypart(), live=!!(window.PH && PH.isLive && PH.isLive()), nm=live ? (String(cur.name||'').trim().split(/\s+/)[0]||'') : (cur.name||'');
     el('who_name').textContent=dp==='late' ? 'Working late'+(nm?', '+nm:'')+'?' : 'Good '+dp+(nm?', '+nm:'');
     el('who_name').title=cur.name||'';
-    el('whoami').className='whoami '+(dp==='late' ? 'evening' : dp);
+    el('whoami').className='whoami '+(dp==='late' ? 'evening late' : dp);
     el('who_dp').innerHTML='<span class="dpi">'+(dp==='morning'||dp==='afternoon'
       ? (dp==='morning'?'<i class="horizon"></i>':'')+'<i class="sun"></i>'+[0,1,2,3,4,5,6,7].map(i=>'<i class="ray" style="transform:rotate('+(i*45)+'deg)"></i>').join('')
       : '<i class="moon"></i><i class="spark one"></i><i class="spark two"></i>')+'</span>';
@@ -498,7 +514,7 @@
 })();
 </script>
 <script>PH.nav('home');PH.dechrome();document.addEventListener('ph-signed-in',function(){PH.mount();PH.dechrome();if(PH.reloadPeople)PH.reloadPeople();if(PH.reloadAccess)PH.reloadAccess();if(PH.loadActivity)PH.loadActivity().then(function(){return PH.loadSeen?PH.loadSeen():null;}).then(function(){if(window.HOME&&HOME.refreshUpdates)HOME.refreshUpdates();if(PH.refreshBell)PH.refreshBell();});});</script>
-<script src="tour.js?v=hc302"></script>
+<script src="tour.js?v=hc303"></script>
 <script>
 Tour.init([
   {sel:'.ph-av', title:'This is you', body:'Your name and photo, top right. Tap it any time for <b>My profile</b> \u2014 your photo, preferred name, phone and \u201cAbout me\u201d. Those follow you between devices.'},
