@@ -373,6 +373,16 @@ that Heather sent"; "use her excels for the backfill as much as we can and ortho
    (correct); ONLY Hobbs also sells RIP to Medicaid patients outside OrthoFi. Cory 01/12: "I don't need you to add another
    box for hobbs they can just flag as wrong and tell heather so she can update!" -> NO extra box (a ripx box + Settings
    column was built and thrown away unsaved); Hobbs uses Looks wrong?, Heather uses the number.
+   HEATHER 01/12 (later): "No, it was wrong for other also" -> OrthoFi's RIP (misc charges "Retainer Insurance Program"
+   CREATED in the month) is NOT her number for several offices, not just Hobbs. Her way: ledger > view contract > RIP
+   line item. NOT CONFIRMED - needs her Nov per-office numbers to find the difference (date basis? removed charges?).
+   The RIP switch stays ON (Cory) - offices use Looks wrong? meanwhile.
+   PAYROLL "📝 MY NOTES" (sandbox; a payroll user - not Heather: "future payroll notes ... a subsection to payroll with a
+   'notes for self' ... that whole January paycheck date thing"): payroll.html tab 'notes' for every Payroll user;
+   viewMyNotes() add (text + Show it on: any time / pay period CUR..CUR+26), groups Earlier / Coming up / Any time / Done
+   (Undo); myNotesDue() puts a note at the top of its pay period's sheet (n===per) with Done. Kept in notes_<email>.json in
+   a locked payroll folder (sender: their first office's; manager: PAYSTORE.PRIVATE '_h') via liveQueue; sandbox
+   localStorage ph_pay_mynotes_<persona>. test/paynotes (5).
    NO PERSON'S NAME ON BUTTONS/MESSAGES (Cory 01/12: "It shouldn't always be send to heather what if the COO ever changes
    then we need to change each button etc. thats not scalable"): Monthly now says "Send for checking", "waiting to be
    checked", "whoever runs the report", "the admins are told". Other pages still name her on screen (payroll ~39 strings,

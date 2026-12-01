@@ -65,6 +65,25 @@
   .tab{background:none;border:none;border-bottom:3px solid transparent;padding:11px 14px;font-size:14.5px;font-weight:700;color:var(--soft);cursor:pointer;white-space:nowrap}
   .tab.on{color:var(--navy);border-bottom-color:var(--teal)}
   .card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px}
+  /* MY NOTES (01/12/2026) */
+  .mn-add{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:end}
+  .mn-add textarea{grid-column:1/-1;width:100%;min-height:70px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:inherit;font-size:14.5px;line-height:1.45;resize:vertical}
+  .mn-add textarea:focus,.mn-add select:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 3px var(--teal-soft)}
+  .mn-add label{display:flex;flex-direction:column;gap:4px;font-size:12.5px;font-weight:700;color:var(--soft)}
+  .mn-add select{border:1px solid var(--line);border-radius:10px;padding:9px 10px;font:inherit;font-size:14px;color:var(--navy);background:#fff;max-width:100%}
+  .mn-g{margin-top:18px} .mn-g h3{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--soft);margin:0 0 8px;display:flex;gap:8px;align-items:center}
+  .mn-g h3 .c{font-weight:700;color:#8a96aa;letter-spacing:0}
+  .mn{display:flex;gap:12px;align-items:flex-start;padding:11px 14px;background:#fff;border:1px solid var(--line);border-radius:12px}
+  .mn+.mn{margin-top:8px}
+  .mn .t{flex:1;min-width:0;font-size:14.5px;color:var(--ink);white-space:pre-wrap;overflow-wrap:anywhere}
+  .mn .w{display:block;font-size:12px;color:var(--soft);margin-top:4px;white-space:normal}
+  .mn .w b{color:var(--navy)}
+  .mn.done .t{color:var(--soft);text-decoration:line-through;text-decoration-color:#b9c4d2}
+  .mn.now{border-color:#c3ddf2;background:var(--blue-soft)}
+  .mnbar{display:flex;gap:10px;align-items:flex-start;background:#FFF8E6;border:1px solid #f3d7a6;border-radius:12px;padding:11px 14px;margin-bottom:14px;font-size:14px;color:#5c3800}
+  .mnbar .t{flex:1;white-space:pre-wrap;overflow-wrap:anywhere}
+  .mnbar b{color:#5c3800}
+  @media (max-width:560px){ .mn-add{grid-template-columns:1fr} .mn-add textarea{font-size:16px} }
   .card h2{margin:0 0 3px;font-size:16px;color:var(--navy)}
   .card .sub{font-size:12.5px;color:var(--soft);margin:0 0 12px}
   .stack{display:flex;flex-direction:column;gap:16px}
@@ -885,15 +904,69 @@
       : k==='om'
       ? 'Your office’s payroll sheet, every other week. The same columns as the Excel form — totals and overtime work themselves out, and anything Heather would ask about is caught before you send it.'
       : 'Every office’s sheet in one place: who has sent it, one combined sheet like your main Excel, the things worth a second look, and every past pay period kept.';
-    const T = k==='om' ? [['sheet','Payroll sheet'],['past','Past sheets']] : [['sheet','This pay period'],['past','History']].concat(R().ro?[]:[['settings','Settings']]);
+    const T = (k==='om' ? [['sheet','Payroll sheet'],['past','Past sheets']] : [['sheet','This pay period'],['past','History']].concat(R().ro?[]:[['settings','Settings']]))
+      .concat([['notes','📝 My notes'+(myNotesOpen() ? ' ('+myNotesOpen()+')' : '')]]);
     if(!T.some(t=>t[0]===tab)) tab='sheet';
     const offs=LIVEPAY && k==='om' ? myOffices() : [];
     el('tabs').innerHTML=(R().mgr ? '<button class="btn ghost sm" data-act="unfill">← All offices</button>' : '')+T.map(t=>'<button class="tab'+(t[0]===tab?' on':'')+'" data-act="tab" data-v="'+t[0]+'">'+t[1]+'</button>').join('')+
       (offs.length>1 ? '<select class="in" id="offpick" style="margin-left:auto" aria-label="Office">'+offs.map(o=>'<option value="'+o+'"'+(o===R().office?' selected':'')+'>'+esc(OFF[o].n)+'</option>').join('')+'</select>' : '');
-    el('view').innerHTML = k==='om' ? (tab==='past' ? viewOmPast() : viewOmSheet()) : (tab==='past' ? viewHistory() : tab==='settings' ? viewSettings() : viewBoard());
+    el('view').innerHTML = tab==='notes' ? viewMyNotes() : k==='om' ? (tab==='past' ? viewOmPast() : viewOmSheet()) : (tab==='past' ? viewHistory() : tab==='settings' ? viewSettings() : viewBoard());
+    if(tab==='sheet') el('view').insertAdjacentHTML('afterbegin', myNotesDue());
     if(LIVEPAY && LIVE.lockMsg) el('view').insertAdjacentHTML('afterbegin', lockNote());   // a save refused on an entered sheet: say so until reloaded
     if(tab==='sheet') el('view').insertAdjacentHTML('afterbegin', allEnteredNote());
     if(k!=='om' && tab==='past' && LIVEPAY) loadOlder();          // RECENT FIRST: History is what needs the older pay periods
+  }
+
+  /* ---------- MY NOTES (01/12/2026) ----------
+     A payroll user (not Heather): "I've got some future payroll notes I'd like to keep in HB and my payroll section so I
+     don't forget, but I only have the "next" payroll sheet available ... What do you think about like a subsection to
+     payroll with a "notes for self" or "future payroll notes" type thing? We could add that whole January paycheck date
+     thing on it too." So: a "📝 My notes" tab for everyone who uses Payroll. A note can be tied to a coming pay period -
+     it then shows at the top of that pay period's sheet when it comes up - or be for any time. Done = struck through,
+     kept (Undo). Each person's own file in a locked payroll folder (theirs: their office's; payroll managers': their own
+     private one), notes_<email>.json - only they see them here. Sandbox: kept on this device. */
+  let MYN=null, MYN_SHOWDONE=false;
+  const mynFolder=()=>manages() || R().kind!=='om' ? '_h' : (myOffices()[0] || R().office);
+  const mynFile=()=>'notes_'+String(myEmail()||'me').replace(/[^a-z0-9]+/g,'-').slice(0,80);
+  const mynClean=x=>(x && Array.isArray(x.notes) ? x.notes : []).filter(n=>n && typeof n.t==='string' && n.t.trim()).slice(-300)
+    .map(n=>({id:String(n.id||'').slice(0,40)||('n'+Date.now().toString(36)), t:n.t.trim().slice(0,1500), n:Number.isInteger(n.n) ? n.n : null, at:String(n.at||'').slice(0,40), done:String(n.done||'').slice(0,40)}));
+  function mynLoad(){
+    if(MYN) return;
+    if(!LIVEPAY){ let x=null; try{ x=JSON.parse(localStorage.getItem('ph_pay_mynotes_'+as)); }catch(_){} MYN=mynClean(x); return; }
+    MYN=[]; MYN.loading=true;
+    store(mynFolder()).get(mynFile()).then(x=>{ MYN=mynClean(x); render(); }, ()=>{ MYN=[]; MYN.err=true; render(); });
+  }
+  function mynSave(fn, said){
+    if(!LIVEPAY){ MYN=fn(MYN.slice()); try{ localStorage.setItem('ph_pay_mynotes_'+as, JSON.stringify({v:1, notes:MYN})); }catch(_){} if(said) toast(said); render(); return; }
+    MYN=fn(MYN.slice()); render();
+    liveQueue(mynFolder(), mynFile(), cur=>({v:1, notes:fn(mynClean(cur))}));
+    if(said) toast(said);
+  }
+  const myNotesOpen=()=>{ mynLoad(); return (MYN||[]).filter(n=>!n.done && (n.n===null || n.n>=CUR)).length; };
+  const pLine=n=>{ const p=P(n); return 'Pay period '+lab(n)+' · '+span(p.start, p.end)+' · paid '+fmt(p.pay,{weekday:'short'}); };
+  function myNotesDue(){
+    mynLoad(); const due=(MYN||[]).filter(n=>!n.done && n.n===per); if(!due.length) return '';
+    return due.map(n=>'<div class="mnbar"><span aria-hidden="true">📝</span><span class="t"><b>Your note for this pay period:</b> '+esc(n.t)+'</span><button class="btn ghost sm" data-act="ndone" data-v="'+esc(n.id)+'">✓ Done</button></div>').join('');
+  }
+  function viewMyNotes(){
+    mynLoad();
+    const opts=[]; for(let n=CUR;n<=CUR+26;n++) opts.push(n);
+    let h='<div class="card"><h2>📝 My notes</h2><p class="sub">Only you see these. Tie one to a pay period and it shows at the top of that sheet when it comes up — or keep it for any time.</p>'+
+      '<div class="mn-add"><textarea id="mn_t" maxlength="1500" placeholder="e.g. January: paychecks go out early because of New Year’s — check the dates before sending"></textarea>'+
+      '<label>Show it on<select id="mn_n"><option value="">Any time (no pay period)</option>'+opts.map(n=>'<option value="'+n+'">'+esc(pLine(n))+(n===CUR?' (this one)':n===NEXT?' (next)':'')+'</option>').join('')+'</select></label>'+
+      '<button class="btn" data-act="nadd">Add note</button></div>';
+    if(MYN && MYN.loading) return h+'<div class="note info" style="margin-top:14px">Reading your notes…</div></div>';
+    if(MYN && MYN.err) h+='<div class="note warn" style="margin-top:14px">Your notes couldn’t be read just now — what you add is still saved.</div>';
+    const L=MYN||[], open=L.filter(n=>!n.done), done=L.filter(n=>n.done);
+    const item=n=>'<div class="mn'+(n.done?' done':'')+(n.n===CUR||n.n===NEXT?' now':'')+'"><span class="t">'+esc(n.t)+'<span class="w">'+(n.n!==null ? '<b>'+esc(pLine(n.n))+'</b>' : 'Any time')+(n.done ? ' · done '+esc(fmt(n.done.slice(0,10))) : '')+'</span></span>'+
+      (n.done ? '<button class="link" data-act="nundo" data-v="'+esc(n.id)+'">Undo</button>' : '<button class="btn ghost sm" data-act="ndone" data-v="'+esc(n.id)+'">✓ Done</button>')+'</div>';
+    const coming=open.filter(n=>n.n!==null && n.n>=CUR).sort((a,b)=>a.n-b.n), any=open.filter(n=>n.n===null), past=open.filter(n=>n.n!==null && n.n<CUR).sort((a,b)=>a.n-b.n);
+    if(!L.length) h+='<div class="note" style="margin-top:14px;color:var(--soft)">No notes yet. Anything you want to remember for a later pay period goes here.</div>';
+    if(past.length) h+='<div class="mn-g"><h3>Earlier pay periods <span class="c">'+past.length+'</span></h3>'+past.map(item).join('')+'</div>';
+    if(coming.length) h+='<div class="mn-g"><h3>Coming up <span class="c">'+coming.length+'</span></h3>'+coming.map(item).join('')+'</div>';
+    if(any.length) h+='<div class="mn-g"><h3>Any time <span class="c">'+any.length+'</span></h3>'+any.map(item).join('')+'</div>';
+    if(done.length) h+='<div class="mn-g"><h3>Done <span class="c">'+done.length+'</span><button class="link" data-act="nshowdone">'+(MYN_SHOWDONE?'Hide':'Show')+'</button></h3>'+(MYN_SHOWDONE ? done.slice().reverse().map(item).join('') : '')+'</div>';
+    return h+'</div>';
   }
 
   /* ---------- the office's sheet ---------- */
@@ -1900,6 +1973,12 @@
     const b=e.target.closest('[data-act]'); if(!b) return;
     const act=b.dataset.act, v=b.dataset.v;
     if(act==='tab'){ tab=v; per=HOME(); render(); return; }
+    if(act==='nadd'){ const t=String((el('mn_t')||{}).value||'').trim(), nv=(el('mn_n')||{}).value; if(!t){ const i=el('mn_t'); if(i) i.focus(); return; }
+      const note={id:'n'+Date.now().toString(36)+Math.random().toString(36).slice(2,5), t:t.slice(0,1500), n:nv==='' ? null : +nv, at:new Date().toISOString(), done:''};
+      mynSave(L=>L.concat([note]), note.n===null ? 'Note saved' : 'Saved — it shows on pay period '+lab(note.n)+'’s sheet'); return; }
+    if(act==='ndone'){ mynSave(L=>L.map(n=>n.id===v ? Object.assign({}, n, {done:new Date().toISOString()}) : n), 'Done ✓'); return; }
+    if(act==='nundo'){ mynSave(L=>L.map(n=>n.id===v ? Object.assign({}, n, {done:''}) : n), 'Back on your list'); return; }
+    if(act==='nshowdone'){ MYN_SHOWDONE=!MYN_SHOWDONE; render(); return; }
     if(act==='open'){ tab='sheet'; per=+v; render(); window.scrollTo({top:0}); return; }
     if(act==='oldretry'){ LIVE.old=null; paintHistList(); loadOlder(); return; }
     if(act==='omopen'){ tab='sheet'; per=+v; render(); window.scrollTo({top:0}); return; }
