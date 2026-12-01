@@ -292,7 +292,7 @@ that Heather sent"; "use her excels for the backfill as much as we can and ortho
    year tile / bars / sparks / glance / Settings (one box + "or over", band to the top) all follow. Streaks (onTarget) use
    colpct >= col[0], so they follow too. The sandbox's made-up numbers were built round 91-93% so they now read ~103-107%
    (red); real Carlsbad 85.1% collected ÷ produced = 117.5% (on target).
-   hc314 (sandbox, waits for "deploy"): CHANGE A NAME IN ADMIN -> PEOPLE (Heather 01/12: "Where can I change an employee's
+   hc314+hc315 (LIVE 01/12/2026, prodpatch30): CHANGE A NAME IN ADMIN -> PEOPLE (Heather 01/12: "Where can I change an employee's
    name? ... One of our girls got divorced and wants to update her last name"; Cory: "Its important they can change names
    and not rely on microsoft"). The editor's First/Last were read-only under a false "SYNCS FROM MICROSOFT" badge (names
    come from the staff list). Now First name / Last name / Goes by inputs; saved as ph_people[slot].name (full name in the
@@ -300,8 +300,13 @@ that Heather sent"; "use her excels for the backfill as much as we can and ortho
    staff list itself is never written. user.js rosterView: v.name = it, v._was = the list's name; personKey's name branch
    uses _was (a no-email/no-id person keeps their slot); staffName: Admin's name beats Microsoft's (found by email, or by
    Microsoft's name); rosterByName also finds the Admin name (Microsoft catching up). party.js keyOf/altKeys + _was;
-   payroll tcomSuggest/newOnList/liveFill match _was too (never added twice). Payroll's own people records (first/last)
-   are NOT changed - the sheet keeps the payroll name. test/rename (14). Microsoft itself not changed (Cory asked if it
+   payroll tcomSuggest/newOnList/liveFill match _was too (never added twice). hc315 PAYROLL FOLLOWS ADMIN (Cory: "yes
+   build it and deploy" - one place to change a name): payroll.html adminNames() (top of render(), and on ph-identity
+   when Admin's names land late) shows the part Admin changed (first and/or last) on top of Payroll's own name, kept in
+   _pf/_pl and NEVER rewritten in the payroll records (ownFirst/ownLast when a person is copied to another office's list);
+   linked by email, else the staff list's old name with or without nickname; ambiguous = left alone; put back in Admin =
+   Payroll's own again. Sheets read names live by id, so past sheets show the current name (numbers unchanged).
+   test/rename (22). Microsoft itself not changed (Cory asked if it
    could be: needs User.ReadWrite.All granted AND the person saving to hold an Entra admin role - asked, not built).
    WAITING ON HEATHER (30/11, Cory sent/sending): does she have Jan-Oct Active patients, comprehensive + Phase I debonds, OECD,
    kept clinical + comfort appointments for any office? If a spreadsheet comes: import like her monitor reports (empty boxes

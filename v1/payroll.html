@@ -300,15 +300,15 @@
     .perhead .when{font-size:17px}
   }
 </style>
-<script src="user.js?v=hc314"></script>
+<script src="user.js?v=hc315"></script>
   <script src="https://cdn.jsdelivr.net/npm/@azure/msal-browser@3.30.0/lib/msal-browser.min.js"></script>
-  <script src="store.js?v=hc314"></script>
-  <script src="gate.js?v=hc314"></script>
-  <script src="alerts.js?v=hc314"></script>
-  <script src="_staff.js?v=hc314"></script>
-  <script src="payrules.js?v=hc314"></script>
-  <script src="paystore.js?v=hc314"></script>
-  <script src="docs.js?v=hc314"></script>
+  <script src="store.js?v=hc315"></script>
+  <script src="gate.js?v=hc315"></script>
+  <script src="alerts.js?v=hc315"></script>
+  <script src="_staff.js?v=hc315"></script>
+  <script src="payrules.js?v=hc315"></script>
+  <script src="paystore.js?v=hc315"></script>
+  <script src="docs.js?v=hc315"></script>
 </head>
 <body>
 <div class="ribbon">MOCK-UP for Heather — made-up people and amounts. Try it as the Carlsbad TC first, then as Heather.</div>
@@ -565,6 +565,32 @@
   const who=id=>everyone().find(p=>p.id===id);
   const byLast=(a,b)=>(a.last+' '+a.first).localeCompare(b.last+' '+b.first);
   const disp=p=>p.last+', '+p.first;
+  /* A NAME CHANGED IN ADMIN -> PEOPLE SHOWS HERE TOO (01/12/2026, Cory: "yes build it and deploy" - Heather changes a name in
+     ONE place; Heather's ask: "One of our girls got divorced and wants to update her last name"). Payroll's own list is
+     never rewritten: what it holds stays in _pf/_pl, and the part Admin changed (first and/or last) is shown on top -
+     every sheet, the lists, the download. Linked by email, else by the staff list's old name (with or without the
+     nickname); a name two staff-list people could own is left alone. Put back in Admin = Payroll's own name again.
+     true = something changed (so the page redraws once). */
+  function adminNames(){
+    const all=everyone(), low=x=>String(x||'').trim().toLowerCase(), norm=x=>low(x).replace(/\s+/g,' ');
+    const ren=((window.PH && PH.rosterView && PH.rosterView())||[]).filter(r=>r && r._was && r.name);
+    const parts=raw=>{ raw=String(raw||''); const nick=((raw.match(/"([^"]*)"/)||raw.match(/\(([^)]*)\)/)||[])[1]||'').trim();
+      const b=raw.replace(/"[^"]*"|\([^)]*\)/g,' ').replace(/^\s*dr\.?\s+/i,'').replace(/\s+/g,' ').trim().split(' ');
+      return {first:b[0]||'', last:b.slice(1).join(' '), nick}; };
+    const was=ren.map(r=>{ const w=parts(r._was); return {r, w, now:parts(r.name), names:[norm(w.first+' '+w.last)].concat(w.nick ? [norm(w.nick+' '+w.last)] : [])}; });
+    let changed=false;
+    all.forEach(p=>{
+      const f0=p._pf!==undefined ? p._pf : p.first, l0=p._pl!==undefined ? p._pl : p.last;     // Payroll's own name
+      const em=low(p.email), full=norm(f0+' '+l0);
+      const hit=was.filter(x=>(em && low(x.r.email)===em) || x.names.indexOf(full)>=0), h=hit.length===1 ? hit[0] : null;
+      const f=h && low(h.now.first)!==low(h.w.first) ? h.now.first : f0, l=h && low(h.now.last)!==low(h.w.last) ? h.now.last : l0;
+      if(f===p.first && l===p.last) return;
+      if(p._pf===undefined){ p._pf=f0; p._pl=l0; }
+      p.first=f; p.last=l; if(p.n!==undefined) p.n=f+' '+l; changed=true;
+    });
+    return changed;
+  }
+  const ownFirst=p=>p._pf!==undefined ? p._pf : p.first, ownLast=p=>p._pl!==undefined ? p._pl : p.last;   // what Payroll's own list holds
   const bonusOf=p=>S.bonus[p.id]!==undefined ? num(S.bonus[p.id]) : num(p.bonus);
   const basePeopleAt=o=>PEOPLE.filter(p=>p.offices.indexOf(o)>=0).sort(byLast);
   const activeAt=o=>everyone().filter(p=>p.offices.indexOf(o)>=0 && !S.removed[p.id]).sort(byLast);
@@ -844,6 +870,7 @@
       '<button class="link" data-act="'+(mine?'omopen':'open')+'" data-v="'+CUR+'">Back to '+esc(lab(CUR))+'</button></div>';
   }
   function render(){
+    adminNames();     // a name changed in Admin -> People (01/12/2026)
     if(LIVEPAY && !LIVE.ready){
       el('lede').innerHTML=''; el('tabs').innerHTML='';
       el('view').innerHTML=LIVE.err ? '<div class="note warn"><b>Payroll couldn’t be opened.</b> '+esc(LIVE.err)+' <button class="btn ghost sm" data-act="reload">Try again</button></div>'
@@ -2352,7 +2379,7 @@
     if(LIVEPAY) livePeopleOf(k, x=>{
       const q=x.people.find(y=>y.id===p.id && !y.mistake && !y.linked);
       if(q) delete q.gone;
-      else x.people.push({id:p.id, first:p.first, last:p.last, email:p.email||'', start:p.start||'', byKind:'coo', at:nowISO(), from:'also works here', by:(PH.email && PH.email(PH.me()))||''});
+      else x.people.push({id:p.id, first:ownFirst(p), last:ownLast(p), email:p.email||'', start:p.start||'', byKind:'coo', at:nowISO(), from:'also works here', by:(PH.email && PH.email(PH.me()))||''});
     }, true);
     else { S.also[p.id]=(S.also[p.id]||[]).concat(k); save(); }
     return true;
@@ -2390,7 +2417,7 @@
       if(keep.offices.indexOf(k)<0) keep.offices.push(k);
       livePeopleOf(k, x=>{
         const old=x.people.find(y=>y.id===q.id && !y.mistake && !y.linked); if(old){ old.linked=keep.id; old.linkedAt=nowISO(); }
-        if(!x.people.some(y=>y.id===keep.id && !y.mistake && !y.linked)) x.people.push({id:keep.id, first:keep.first, last:keep.last, email:keep.email||'', start, byKind:'coo', at:nowISO(), from:'one person (was listed twice)', by:(PH.email && PH.email(PH.me()))||''});
+        if(!x.people.some(y=>y.id===keep.id && !y.mistake && !y.linked)) x.people.push({id:keep.id, first:ownFirst(keep), last:ownLast(keep), email:keep.email||'', start, byKind:'coo', at:nowISO(), from:'one person (was listed twice)', by:(PH.email && PH.email(PH.me()))||''});
       });
     }));
     PEOPLE=PEOPLE.filter(p=>rest.indexOf(p)<0); S.added=S.added.filter(p=>rest.indexOf(p)<0);
@@ -2550,7 +2577,7 @@
     if(window.PH && PH.loadHold) PH.loadHold('page', 'Opening payroll…');   // the loading screen stays up until the numbers are in (user.js)
 
     document.addEventListener('ph-signed-in', ()=>setTimeout(liveLoad, 0));
-    document.addEventListener('ph-identity', ()=>{ if(!LIVE.ready && !LIVE.loading){ LIVE.err=''; liveLoad(); } });
+    document.addEventListener('ph-identity', ()=>{ if(!LIVE.ready && !LIVE.loading){ LIVE.err=''; liveLoad(); } else if(LIVE.ready && adminNames()) render(); });   // Admin's names landed late
   }
 
   document.querySelectorAll('.segb').forEach(b=>b.classList.toggle('on', (b.dataset.v==='1')===TRY));
@@ -2582,7 +2609,7 @@
 })();
 </script>
 <script>PH.nav('payroll');PH.dechrome();document.addEventListener('ph-signed-in',function(){PH.mount();PH.dechrome();if(PH.reloadPeople)PH.reloadPeople();if(PH.reloadAccess)PH.reloadAccess();});</script>
-<script src="tour.js?v=hc314"></script>
+<script src="tour.js?v=hc315"></script>
 <script>
 Tour.init([
   ...((window.PH && PH.isLive && PH.isLive()) || (()=>{ try{ return localStorage.getItem('ph_pay_real')==='1'; }catch(_){ return false; } })() ? [] : [{sel:'#persona', title:'A mock-up', body:'Made-up people and amounts. Start as the <b>Carlsbad TC</b>, who sends Carlsbad’s sheet, then switch to <b>Heather</b>.'}]),

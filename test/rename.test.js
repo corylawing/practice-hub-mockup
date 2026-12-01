@@ -117,6 +117,26 @@ const read=f=>fs.readFileSync(path.join(V1,f),'utf8');
   t('Payroll: a person renamed in Admin is matched by the old name too (never added twice, still suggested)',
     /nm\(r\._was\)/.test(PAY) && /r\._was && have\[String\(r\._was\)\.trim\(\)\.toLowerCase\(\)\]\) \|\| !key/.test(PAY) && /!\(r\._was && have\[String\(r\._was\)\.trim\(\)\.toLowerCase\(\)\]\)\)/.test(PAY));
 
+  /* Payroll follows Admin (Cory 01/12: "yes build it and deploy") - shown on top, Payroll's own list never rewritten */
+  { const a=PAY.indexOf('function adminNames(){'), b=PAY.indexOf('const ownFirst=');
+    const people=[{id:'a', first:'Brooke', last:'Barrow', email:''}, {id:'b', first:'Alex', last:'Rivera', email:'alex@x.com'},
+                  {id:'c', first:'Sam', last:'Stone', email:''}, {id:'d', first:'Lexi', last:'Espinosa', email:''}];
+    let ROSTER=[{name:'Brooke Hale', _was:'Brooke Barrow', email:''}, {name:'Alexandra Rivera-Cole', _was:'Alexandra Rivera', email:'alex@x.com'},
+                {name:'Alexandra "Lexi" Hale', _was:'Alexandra "Lexi" Espinosa', email:''}];
+    const PHX={rosterView:()=>ROSTER}, C={everyone:()=>people, PH:PHX, window:{PH:PHX}}; vm.createContext(C); vm.runInContext(PAY.slice(a,b)+';this.adminNames=adminNames;', C);
+    const ch=C.adminNames();
+    t('Payroll: a last name changed in Admin shows on the payroll sheet (matched by the old name)', ch && people[0].first==='Brooke' && people[0].last==='Hale');
+    t('...matched by email, only the part that changed: Payroll\u2019s own "Alex" stays, the new last name shows', people[1].first==='Alex' && people[1].last==='Rivera-Cole');
+    t('...matched through the nickname too (Payroll has "Lexi Espinosa")', people[3].first==='Lexi' && people[3].last==='Hale');
+    t('...nobody else changes, and Payroll\u2019s own name is kept underneath', people[2].last==='Stone' && people[2]._pf===undefined && people[0]._pl==='Barrow' && people[1]._pf==='Alex');
+    t('...running again changes nothing', C.adminNames()===false && people[0].last==='Hale');
+    ROSTER=[]; C.adminNames();
+    t('...put back in Admin = Payroll\u2019s own name again', people[0].last==='Barrow' && people[1].last==='Rivera' && people[3].last==='Espinosa');
+    ROSTER=[{name:'Brooke Hale', _was:'Brooke Barrow', email:''}, {name:'Brooke Moss', _was:'Brooke Barrow', email:''}]; C.adminNames();
+    t('...a name two staff-list people could own is left alone', people[0].last==='Barrow');
+    t('Payroll: copying a person into another office\u2019s list writes Payroll\u2019s own name, never the shown one; the page redraws when Admin\u2019s names land late',
+      /first:ownFirst\(p\), last:ownLast\(p\)/.test(PAY) && /first:ownFirst\(keep\), last:ownLast\(keep\)/.test(PAY) && /function render\(\)\{\n    adminNames\(\);/.test(PAY) && /else if\(LIVE\.ready && adminNames\(\)\) render\(\);/.test(PAY)); }
+
   if(bad.length) console.log(bad.map(s=>'  FAIL  '+s).join('\n'));
   ok.forEach(s=>console.log('  PASS  '+s));
   console.log('\n'+ok.length+' passed, '+bad.length+' failed');
