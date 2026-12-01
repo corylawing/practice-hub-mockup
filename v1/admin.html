@@ -254,6 +254,8 @@
   .minigrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
   @media(max-width:640px){ .minigrid{grid-template-columns:1fr} }
   .panel-lab{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--soft);font-weight:700;margin:0 0 10px;display:flex;align-items:center;gap:8px}
+  .namerow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .namehint{font-size:12px;color:var(--soft);margin:-4px 0 12px;line-height:1.4}
   .msbadge{background:#eef3fb;color:#2b5f9e;font-size:10px;font-weight:700;padding:2px 7px;border-radius:5px}
   .selfbadge{background:var(--good-soft);color:var(--good);font-size:10px;font-weight:700;padding:2px 7px;border-radius:5px}
   .fld{margin-bottom:12px}
@@ -290,23 +292,23 @@
   }
 
 </style>
-<script src="user.js?v=hc313"></script>
+<script src="user.js?v=hc314"></script>
   <script src="https://cdn.jsdelivr.net/npm/@azure/msal-browser@3.30.0/lib/msal-browser.min.js"></script>
-  <script src="_staff.js?v=hc313"></script>
-  <script src="store.js?v=hc313"></script>
-  <script src="gate.js?v=hc313"></script>
-  <script src="docs.js?v=hc313"></script>
-  <script src="payrules.js?v=hc313"></script>
-  <script src="workbook.js?v=hc313"></script>
-  <script src="prodbook.js?v=hc313"></script>
-  <script src="party.js?v=hc313"></script>
-  <script src="prodfx.js?v=hc313"></script>
-  <script src="prodstore.js?v=hc313"></script>
-<script src="schedrec.js?v=hc313"></script>
-<script src="proddays.js?v=hc313"></script>
-  <script src="prodadmin.js?v=hc313"></script>
-  <script src="yourday.js?v=hc313"></script>
-  <script src="review.js?v=hc313"></script>
+  <script src="_staff.js?v=hc314"></script>
+  <script src="store.js?v=hc314"></script>
+  <script src="gate.js?v=hc314"></script>
+  <script src="docs.js?v=hc314"></script>
+  <script src="payrules.js?v=hc314"></script>
+  <script src="workbook.js?v=hc314"></script>
+  <script src="prodbook.js?v=hc314"></script>
+  <script src="party.js?v=hc314"></script>
+  <script src="prodfx.js?v=hc314"></script>
+  <script src="prodstore.js?v=hc314"></script>
+<script src="schedrec.js?v=hc314"></script>
+<script src="proddays.js?v=hc314"></script>
+  <script src="prodadmin.js?v=hc314"></script>
+  <script src="yourday.js?v=hc314"></script>
+  <script src="review.js?v=hc314"></script>
 </head>
 <body>
 <div class="ribbon">PROTOTYPE — admin console concept for validation. Real build: people sync from Microsoft 365; access is managed here.</div>
@@ -648,7 +650,7 @@
       const clean=full.replace(/"[^"]*"/g,'').replace(/\([^)]*\)/g,'').replace(/\s+/g,' ').trim();
       const parts=clean.replace(/^Dr\.\s*/,'').split(' ');
       const first=parts[0]||full, last=parts.slice(1).join(' ');
-      return { f:isDoc?('Dr. '+first):first, l:last,
+      return { f:isDoc?('Dr. '+first):first, l:last, raw:full,
         // The slot their settings live in, from the roster and fixed for good.
         ovrid:(window.PH && PH.personKey) ? PH.personKey(r) : '',
         _added:!!r._added,
@@ -674,7 +676,7 @@
       const b=clean.replace(/^Dr\.\s*/,'').toLowerCase().trim();
       return a===b;
     });
-    return {f:isDoc?('Dr. '+first):first, l:last,
+    return {f:isDoc?('Dr. '+first):first, l:last, raw:(isDoc && !/^Dr\.\s/.test(full) ? 'Dr. ' : '')+full,
       /* The built-in name list is the sandbox's stand-in. Key it by NAME - the old
          'E-'+index employee ids were positional, so a slot could land on whoever
          happened to sit at that index. */
@@ -719,6 +721,17 @@
     if(u && u.emp) push('emp:'+u.emp);
     return out;
   }
+  /* A NAME IN PIECES (01/12/2026, Heather: "Where can I change an employee's name? ... One of our girls got divorced and
+     wants to update her last name"; Cory: "not rely on microsoft"). 'Dr. Jane "JJ" Smith' <-> {dr, first, nick, last}.
+     The name is kept with the person's other settings (ph_people, their own fixed slot), never in the staff list itself,
+     so their slot, their dates and everything saved for them stay theirs. */
+  function nameParts(full){
+    const raw=String(full||'').trim(), dr=/^Dr\.?\s/i.test(raw);
+    const nick=((raw.match(/"([^"]*)"/)||raw.match(/\(([^)]*)\)/)||[])[1]||'').trim();
+    const bits=raw.replace(/"[^"]*"/g,' ').replace(/\([^)]*\)/g,' ').replace(/^Dr\.?\s*/i,'').replace(/\s+/g,' ').trim().split(' ');
+    return {dr, first:bits[0]||'', nick, last:bits.slice(1).join(' ')};
+  }
+  function nameJoin(p){ return ((p.dr?'Dr. ':'')+String(p.first||'').trim()+(String(p.nick||'').trim()?' "'+String(p.nick).trim()+'"':'')+(String(p.last||'').trim()?' '+String(p.last).trim():'')).replace(/\s+/g,' ').trim(); }
   function applyOverride(u){
     const hit=ovrKeysFor(u).filter(k=>PEOPLE_OVR[k])[0];
     const o=hit?PEOPLE_OVR[hit]:null;
@@ -731,6 +744,7 @@
       if(o.role!==undefined)  u.role=o.role;
       if(o.photo!==undefined) u.photo=o.photo;
       if(o.access)            u.access=o.access;      // per-person overrides of the team grid
+      if(typeof o.name==='string' && o.name.trim()){ const p=nameParts(o.name); u.f=((p.dr || /^Dr\. /.test(u.f)) ? 'Dr. ' : '')+p.first; u.l=p.last; u.named=o.name.trim(); }
     }
     // A photo set here lives in the person's own row now (see PH.saveFace).
     const fp=(window.PH && PH.faceOf) ? PH.faceOf(ovrKey(u)) : '';
@@ -990,7 +1004,8 @@
   function parseLoc(loc){ if(!loc||loc==='Unassigned')return []; if(loc==='All offices')return ['All offices']; return loc.split(',').map(x=>x.trim()).filter(Boolean); }
   function profile(gi){
     const u=users[gi];
-    tmpU={ gi, teams:u.teams.slice(), status:u.status, locs:parseLoc(u.loc),
+    const np=nameParts(u.named || u.raw || ((u.f||'')+' '+(u.l||''))); if(/^Dr\. /.test(u.f||'')) np.dr=true;
+    tmpU={ gi, teams:u.teams.slice(), status:u.status, locs:parseLoc(u.loc), nm:np,
            email:u.email||'', emp:u.emp||'', role:u.role||'',
            photo:(u.photo!==undefined?u.photo:undefined),
            access:u.access?Object.assign({},u.access):null };
@@ -1001,8 +1016,15 @@
     openModal(
       '<div class="m-top">'+faceFor(u,44)+'<div><div style="font-weight:800;font-size:18px;color:var(--navy)">'+u.f+' '+u.l+'</div><div style="font-size:13px;color:var(--soft)">'+u.teams.join(' · ')+' · '+u.loc+'</div></div><span class="pill '+u.status.toLowerCase()+'" style="margin-left:auto">'+u.status+'</span><button class="x" onclick="AD.close()">×</button></div>'+
       '<div class="m-body"><div class="grid2">'+
-        '<div><div class="panel-lab">Person <span class="msbadge">SYNCS FROM MICROSOFT</span></div>'+
-          fldRO('First name',u.f)+fldRO('Last name',u.l)+
+        '<div><div class="panel-lab">Person</div>'+
+          /* the name is Home-Brace's own now - typed here, shown everywhere, whatever Microsoft says (01/12/2026) */
+          '<div class="namerow">'+
+            '<div class="fld"><label>First name</label><input id="fFirst" value="'+esc(tmpU.nm.first)+'" autocomplete="off" oninput="AD.setName(\'first\',this.value)"></div>'+
+            '<div class="fld"><label>Last name</label><input id="fLast" value="'+esc(tmpU.nm.last)+'" autocomplete="off" oninput="AD.setName(\'last\',this.value)"></div>'+
+          '</div>'+
+          '<div class="fld"><label>Goes by <span style="color:var(--soft);font-weight:400">(only if different from the first name)</span></label>'+
+            '<input id="fNick" value="'+esc(tmpU.nm.nick)+'" autocomplete="off" placeholder="e.g. Jen" oninput="AD.setName(\'nick\',this.value)"></div>'+
+          '<div class="namehint">Changes their name everywhere in Home-Brace (Microsoft keeps its own).'+(u.named ? ' Was <b>'+esc((p=>(p.first+' '+p.last).trim())(nameParts(u.raw)))+'</b> — put that back to undo.' : '')+'</div>'+
           /* These were read-only, which left nowhere to fix a missing address or a
              wrong employee number. Microsoft still fills them in when it can; what
              an admin types here wins. */
@@ -1216,6 +1238,7 @@
   function clearUserLevel(k){ if(tmpU.access) delete tmpU.access[k]; refreshAccessPreview(); }
 
   function setField(f,v){ tmpU[f]=v; }
+  function setName(part,v){ if(tmpU && tmpU.nm) tmpU.nm[part]=String(v||''); }
   function pickPhoto(){ const i=el('fPhotoInput'); if(i) i.click(); }
   function photoChosen(input){
     const f=input.files&&input.files[0]; if(!f) return;
@@ -1283,6 +1306,14 @@
   function saveUser(){
     const u=users[tmpU.gi];
     const oldKey=ovrKey(u);
+    /* the name: kept only when it differs from the staff list's (so putting it back to that clears it) */
+    const typed=v=>String(v||'').replace(/["()]/g,' ').replace(/\s+/g,' ').trim().slice(0,60);    // quotes and brackets mark a nickname - never typed in
+    const nm={dr:!!tmpU.nm.dr, first:typed(tmpU.nm.first).replace(/^Dr\.?\s+/i,''), nick:typed(tmpU.nm.nick), last:typed(tmpU.nm.last)};
+    if(!nm.first){ alert('Type their first name.'); const f=el('fFirst'); if(f) f.focus(); return; }
+    if(nm.nick && nm.nick.toLowerCase()===nm.first.toLowerCase()) nm.nick='';
+    const wasShown=(u.f+' '+u.l).trim(), newName=nameJoin(nm), listName=nameJoin(Object.assign(nameParts(u.raw||''), /^Dr\. /.test(u.f||'') ? {dr:true} : {}));
+    const keepName=newName===listName ? undefined : newName;
+    u.named=keepName; { const p=nameParts(newName); u.f=(nm.dr?'Dr. ':'')+p.first; u.l=p.last; }
     u.teams=tmpU.teams.slice();
     u.status=tmpU.status;
     // Only real offices are stored - a stray value like "Las Cruces" never gets saved back.
@@ -1306,14 +1337,14 @@
     retired.forEach(function(k){ delete PEOPLE_OVR[k]; });
     PEOPLE_OVR[key]={teams:u.teams.slice(), locs:locs.slice(), status:u.status,
                      email:u.email, emp:u.emp, role:u.role,
-                     access:u.access};
+                     access:u.access, name:keepName};
     if((tmpU.photo!==undefined || legacyPhoto) && window.PH && PH.saveFace)
       PH.saveFace(key, u.photo||'');
     savePeopleOverrides([key].concat(retired));
     if(window.PH && PH.logActivity && PH.isLive())
       PH.logActivity({kind:'access', sec:'admin', ic:'\u2699\uFE0F',
         // Admin housekeeping — only people who can reach Admin should see it.
-        title:'Access changed for '+u.f+' '+u.l, scope:'admins'});
+        title:((u.f+' '+u.l).trim()!==wasShown ? 'Name changed: '+wasShown+' → '+(u.f+' '+u.l).trim() : 'Access changed for '+u.f+' '+u.l), scope:'admins'});
     closeModal(); renderUsersBody();
   }
   /* ---------- ADD, REMOVE, RESTORE ----------
@@ -2479,7 +2510,7 @@
   window.addEventListener('hashchange', ()=>{ if(location.hash==='#feedback') tabSet('fb'); else if(location.hash==='#usage') tabSet('use'); else if(location.hash==='#review') tabSet('rev'); });
   if(location.hash==='#usage') setTimeout(()=>tabSet('use'), 0);      // the bell's "new feedback" opens here
   window.AD={ydSet,ydReset,ydPrev,chatAdd,chatDel,chatRetry,tabNow:()=>tab,setupSecs,editSyncNow,tcSyncNow,paySyncNow,sensAdd,sensChange,sensRemove,sensClose,sensQ,sensToggle,sensClear,sensLevel,sensTyped,sensBack,sensNext,sensGo,sensSyncNow,tab:tabSet,viewAs:doViewAs,newTeam,editTeam,saveTeam:thenSync(saveTeam),delTeam:thenSync(delTeam),resetTeams,profile,whyNoAdd,
-    addPerson,npSet,npLoc,npTeam,saveNewPerson:thenSync(saveNewPerson),accTeam:setAccTeam,removePerson:thenSync(removePerson),restorePerson:thenSync(restorePerson),showRemoved,togTeam,togLoc,setStatus,saveUser:thenSync(saveUser),pickLevel,pickAud,setField,pickPhoto,photoChosen,clearPhoto,pickUserLevel,clearUserLevel,tog,addFile,noop,newSec,editSec,saveSec:thenSync(saveSec),delSec,delSecGo,resetSecs,setSecName,setSecIcon,setSecStruct,setSecLocMode,setSecTeamMode,togSecLoc,togSecTeam,saveFile,cd,useFile,clearFile,uploadFile,setFileTeamMode,setFileLocMode,togFileLoc,togFileTeam,renderLocs,newLoc,editLoc,saveLoc,delLoc,delLocGo,resetLocs,setLocBrand,setLocState,setLocTZ,testAlert,setCeleb,hireOpen,hireRead,hireSet,hireSave,close:closeModal};
+    addPerson,npSet,npLoc,npTeam,saveNewPerson:thenSync(saveNewPerson),accTeam:setAccTeam,removePerson:thenSync(removePerson),restorePerson:thenSync(restorePerson),showRemoved,togTeam,togLoc,setStatus,saveUser:thenSync(saveUser),setName,pickLevel,pickAud,setField,pickPhoto,photoChosen,clearPhoto,pickUserLevel,clearUserLevel,tog,addFile,noop,newSec,editSec,saveSec:thenSync(saveSec),delSec,delSecGo,resetSecs,setSecName,setSecIcon,setSecStruct,setSecLocMode,setSecTeamMode,togSecLoc,togSecTeam,saveFile,cd,useFile,clearFile,uploadFile,setFileTeamMode,setFileLocMode,togFileLoc,togFileTeam,renderLocs,newLoc,editLoc,saveLoc,delLoc,delLocGo,resetLocs,setLocBrand,setLocState,setLocTZ,testAlert,setCeleb,hireOpen,hireRead,hireSet,hireSave,close:closeModal};
   el('modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal();});
   document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal();});
   /* Load the real roster before the first paint. If it isn't there (the public
@@ -2563,7 +2594,7 @@ function sizeWatch(){
   }).catch(()=>{});
 }
 </script>
-<script src="tour.js?v=hc313"></script>
+<script src="tour.js?v=hc314"></script>
 <script>
 Tour.init([
   {sel:'#tabs', title:'This is your control room', body:'Four tabs and you can run the whole hub: <b>People</b>, <b>Teams &amp; Access</b>, <b>Document Sections</b> and <b>Locations</b>. No developer, no consultant.', pre:()=>AD.tab('users')},

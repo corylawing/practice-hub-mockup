@@ -292,6 +292,17 @@ that Heather sent"; "use her excels for the backfill as much as we can and ortho
    year tile / bars / sparks / glance / Settings (one box + "or over", band to the top) all follow. Streaks (onTarget) use
    colpct >= col[0], so they follow too. The sandbox's made-up numbers were built round 91-93% so they now read ~103-107%
    (red); real Carlsbad 85.1% collected ÷ produced = 117.5% (on target).
+   hc314 (sandbox, waits for "deploy"): CHANGE A NAME IN ADMIN -> PEOPLE (Heather 01/12: "Where can I change an employee's
+   name? ... One of our girls got divorced and wants to update her last name"; Cory: "Its important they can change names
+   and not rely on microsoft"). The editor's First/Last were read-only under a false "SYNCS FROM MICROSOFT" badge (names
+   come from the staff list). Now First name / Last name / Goes by inputs; saved as ph_people[slot].name (full name in the
+   staff list's format, 'Dr. Jane "JJ" Smith'), ONLY when it differs from the staff list (put it back = cleared); the
+   staff list itself is never written. user.js rosterView: v.name = it, v._was = the list's name; personKey's name branch
+   uses _was (a no-email/no-id person keeps their slot); staffName: Admin's name beats Microsoft's (found by email, or by
+   Microsoft's name); rosterByName also finds the Admin name (Microsoft catching up). party.js keyOf/altKeys + _was;
+   payroll tcomSuggest/newOnList/liveFill match _was too (never added twice). Payroll's own people records (first/last)
+   are NOT changed - the sheet keeps the payroll name. test/rename (14). Microsoft itself not changed (Cory asked if it
+   could be: needs User.ReadWrite.All granted AND the person saving to hold an Entra admin role - asked, not built).
    WAITING ON HEATHER (30/11, Cory sent/sending): does she have Jan-Oct Active patients, comprehensive + Phase I debonds, OECD,
    kept clinical + comfort appointments for any office? If a spreadsheet comes: import like her monitor reports (empty boxes
    only, dry run -> one save -> read back). If not: office managers look them up in Ortho2 (past months are still editable).

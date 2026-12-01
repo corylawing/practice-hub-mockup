@@ -306,6 +306,10 @@
       if(typeof o.email==='string') v.email=o.email;
       if(Array.isArray(o.teams) && o.teams.length) v.teams=o.teams.slice();
       if(o.access && typeof o.access==='object') v.access=Object.assign({}, o.access);   // Admin's per-person levels (the review counts who HAS a tool)
+      /* A NAME CHANGED IN ADMIN -> PEOPLE (01/12/2026, Heather: "One of our girls got divorced and wants to update her last
+         name"; Cory: "Its important they can change names and not rely on microsoft"). Shown everywhere that reads this
+         list; _was keeps the staff list's own name so anything matched or keyed by the old name still finds them. */
+      if(typeof o.name==='string' && o.name.trim() && o.name.trim()!==String(r.name||'').trim()){ v._was=r.name; v.name=o.name.trim(); }
       return v;
     });
   }
@@ -436,8 +440,13 @@
      each sit on one person's staff-list row, but a clinic login is likely shared at the front desk, and one person's
      name on everyone's saves would be wrong). */
   function staffName(mail, msName){
-    const m=String(mail||'').toLowerCase().trim(); if(!m) return '';
+    const m=String(mail||'').toLowerCase().trim();
     if(/\bclinic\b/i.test(String(msName||''))) return '';
+    /* A NAME ADMIN CHANGED wins over Microsoft's (01/12/2026, Cory: "not rely on microsoft") - found by email, or by the
+       Microsoft name for the staff who have no email on the list. Shown the same way (nickname first, no "Dr."). */
+    const own=(m && (rosterFor(m) || rosterByAdminMail(m))) || rosterByName(msName), set=own && overrideForRow(own);
+    if(set && typeof set.name==='string' && set.name.trim()) return shownName(set.name);
+    if(!m) return '';
     const row=rosterFor(m) || rosterByAdminMail(m); if(!row || !row.name) return '';
     const raw=String(row.name), nick=((raw.match(/"([^"]*)"/)||raw.match(/\(([^)]*)\)/)||[])[1]||'').trim();
     const clean=raw.replace(/"[^"]*"|\([^)]*\)/g,' ').replace(/^\s*dr\.?\s+/i,'').replace(/\s+/g,' ').trim();
@@ -445,6 +454,13 @@
     const theirs=words(clean+' '+nick); if(!theirs.length) return '';
     if(words(String(msName||'').replace(/^\s*dr\.?\s+/i,'')).some(w=>theirs.indexOf(w)>=0)) return '';
     const bits=clean.split(' '); if(nick && bits.length>1) bits[0]=nick;
+    return bits.join(' ');
+  }
+  /* a full name as it's shown on screen: the nickname as the first name, no "Dr." */
+  function shownName(raw){
+    raw=String(raw||''); const nick=((raw.match(/"([^"]*)"/)||raw.match(/\(([^)]*)\)/)||[])[1]||'').trim();
+    const bits=raw.replace(/"[^"]*"|\([^)]*\)/g,' ').replace(/^\s*dr\.?\s+/i,'').replace(/\s+/g,' ').trim().split(' ');
+    if(nick && bits.length>1) bits[0]=nick;
     return bits.join(' ');
   }
   function rosterByName(name){
@@ -460,7 +476,11 @@
         const n=rosterName(r && r.name); if(n) ROSTER_BY_NAME[n]=r;
       });
     }
-    return ROSTER_BY_NAME[want] || null;
+    if(ROSTER_BY_NAME[want]) return ROSTER_BY_NAME[want];
+    /* the name Admin set (01/12/2026): when Microsoft's name catches up with it, it still finds the same row */
+    if(PEOPLE_OVR) for(let i=0;i<(ROSTER_ROWS||[]).length;i++){ const o=overrideForRow(ROSTER_ROWS[i]);
+      if(o && typeof o.name==='string' && o.name.trim() && rosterName(o.name)===want) return ROSTER_ROWS[i]; }
+    return null;
   }
 
   /* GUESTS FROM ANOTHER TENANT.
@@ -507,7 +527,8 @@
     if(mail) return mail;
     const emp=String(row.empId||row.emp||'').trim().toLowerCase();
     if(emp) return 'emp:'+emp;
-    const nm=String(row.name || ((row.f||'')+' '+(row.l||''))).trim()
+    /* _was: a name changed in Admin (rosterView) keeps the slot the staff list's name gave them - nothing orphans */
+    const nm=String(row._was || row.name || ((row.f||'')+' '+(row.l||''))).trim()
       .toLowerCase().replace(/\s+/g,' ');
     return nm ? 'name:'+nm : '';
   }

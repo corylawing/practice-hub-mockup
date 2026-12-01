@@ -300,15 +300,15 @@
     .perhead .when{font-size:17px}
   }
 </style>
-<script src="user.js?v=hc313"></script>
+<script src="user.js?v=hc314"></script>
   <script src="https://cdn.jsdelivr.net/npm/@azure/msal-browser@3.30.0/lib/msal-browser.min.js"></script>
-  <script src="store.js?v=hc313"></script>
-  <script src="gate.js?v=hc313"></script>
-  <script src="alerts.js?v=hc313"></script>
-  <script src="_staff.js?v=hc313"></script>
-  <script src="payrules.js?v=hc313"></script>
-  <script src="paystore.js?v=hc313"></script>
-  <script src="docs.js?v=hc313"></script>
+  <script src="store.js?v=hc314"></script>
+  <script src="gate.js?v=hc314"></script>
+  <script src="alerts.js?v=hc314"></script>
+  <script src="_staff.js?v=hc314"></script>
+  <script src="payrules.js?v=hc314"></script>
+  <script src="paystore.js?v=hc314"></script>
+  <script src="docs.js?v=hc314"></script>
 </head>
 <body>
 <div class="ribbon">MOCK-UP for Heather — made-up people and amounts. Try it as the Carlsbad TC first, then as Heather.</div>
@@ -1627,7 +1627,7 @@
     const ro=(PH.rosterView && PH.rosterView())||[], low=s=>String(s||'').trim().toLowerCase(), nm=s=>low(s).replace(/[^a-z ]/g,'').replace(/\s+/g,' ');
     const sends=new Set([].concat(...Object.values((PH.paySenders && PH.paySenders().offices)||{})).map(low));
     const hit=ro.filter(r=>sends.has(low(r.email)) || isTCOM(r.role) || (r.teams||[]).some(isTCOM));
-    const ems=new Set(hit.map(r=>low(r.email)).filter(Boolean)), nms=new Set(hit.map(r=>nm(r.name)).filter(Boolean));
+    const ems=new Set(hit.map(r=>low(r.email)).filter(Boolean)), nms=new Set([].concat(...hit.map(r=>[nm(r.name), nm(r._was)])).filter(Boolean));   // _was: renamed in Admin
     return ppl.filter(p=>(p.email && ems.has(low(p.email))) || nms.has(nm((p.first||'')+' '+(p.last||'')))).map(p=>p.id);
   }
   function boxSave(b, done){
@@ -2295,7 +2295,7 @@
       everyone().filter(p=>p.offices.indexOf(o.k)>=0).forEach(p=>{ have[(p.first+' '+p.last).toLowerCase()]=1; if(p.email) have[String(p.email).toLowerCase()]=1; });
       ro.filter(r=>(r.offices||[]).indexOf(o.n)>=0).forEach(r=>{
         const em=String(r.email||'').toLowerCase(), nm=String(r.name||'').trim(), key=rkey(r);
-        if((em && have[em]) || have[nm.toLowerCase()] || !key || skip.indexOf(key)>=0) return;
+        if((em && have[em]) || have[nm.toLowerCase()] || (r._was && have[String(r._was).trim().toLowerCase()]) || !key || skip.indexOf(key)>=0) return;   // _was: renamed in Admin, already here
         out.push({k:o.k, key, em, nm});
       });
     });
@@ -2329,7 +2329,7 @@
     const name=OFF[k].n, have={};
     everyone().filter(p=>p.offices.indexOf(k)>=0).forEach(p=>{ have[(p.first+' '+p.last).toLowerCase()]=1; if(p.email) have[p.email]=1; });
     let add=((PH.rosterView && PH.rosterView())||[]).filter(r=>(r.offices||[]).indexOf(name)>=0 && !(r.teams||[]).some(t=>/doctor/i.test(t)))
-      .filter(r=>!have[String(r.email||'').toLowerCase()] && !have[String(r.name||'').toLowerCase()]);
+      .filter(r=>!have[String(r.email||'').toLowerCase()] && !have[String(r.name||'').toLowerCase()] && !(r._was && have[String(r._was).trim().toLowerCase()]));   // renamed in Admin = still the same person
     if(!add.length){ toast('Everyone on '+name+'’s team list is already here'); return; }
     const linked=[];
     add=add.filter(r=>{ const p=elsewhere(String(r.email||'').toLowerCase(), k); if(!p) return true; addToOffice(p, k); linked.push(p); return false; });
@@ -2582,7 +2582,7 @@
 })();
 </script>
 <script>PH.nav('payroll');PH.dechrome();document.addEventListener('ph-signed-in',function(){PH.mount();PH.dechrome();if(PH.reloadPeople)PH.reloadPeople();if(PH.reloadAccess)PH.reloadAccess();});</script>
-<script src="tour.js?v=hc313"></script>
+<script src="tour.js?v=hc314"></script>
 <script>
 Tour.init([
   ...((window.PH && PH.isLive && PH.isLive()) || (()=>{ try{ return localStorage.getItem('ph_pay_real')==='1'; }catch(_){ return false; } })() ? [] : [{sel:'#persona', title:'A mock-up', body:'Made-up people and amounts. Start as the <b>Carlsbad TC</b>, who sends Carlsbad’s sheet, then switch to <b>Heather</b>.'}]),

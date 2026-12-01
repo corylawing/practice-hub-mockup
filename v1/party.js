@@ -37,9 +37,9 @@
   const okKey=k=>/^[^\s@]+@[^\s@]+$/.test(k) || /^(emp|name):\S/.test(k);
   const normName=r=>String((r && (r.name || ((r.f||'')+' '+(r.l||'')))) || '').trim().toLowerCase().replace(/\s+/g,' ');
   function keyOf(r){ if(!r) return ''; const m=String(r.email||r.mail||'').trim().toLowerCase(); if(m) return m;
-    const emp=String(r.empId||r.emp||'').trim().toLowerCase(); if(emp) return 'emp:'+emp; const nm=normName(r); return nm ? 'name:'+nm : ''; }
+    const emp=String(r.empId||r.emp||'').trim().toLowerCase(); if(emp) return 'emp:'+emp; const nm=normName(r._was ? {name:r._was} : r); return nm ? 'name:'+nm : ''; }   // _was: renamed in Admin, same slot (01/12/2026)
   function altKeys(r){ if(!r) return []; const out=[], m=String(r.email||r.mail||'').trim().toLowerCase(), emp=String(r.empId||r.emp||'').trim().toLowerCase(), nm=normName(r);
-    if(m) out.push(m); if(emp) out.push('emp:'+emp); if(nm) out.push('name:'+nm); return out; }
+    if(m) out.push(m); if(emp) out.push('emp:'+emp); if(nm) out.push('name:'+nm); if(r._was){ const w=normName({name:r._was}); if(w && w!==nm) out.push('name:'+w); } return out; }
   /* the shared record, cleaned: only what a celebration needs */
   const s120=(x,n)=>typeof x==='string' ? x.trim().slice(0,n||120) : '';
   function cleanRecord(rec){
