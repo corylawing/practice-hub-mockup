@@ -247,6 +247,12 @@ that Heather sent"; "use her excels for the backfill as much as we can and ortho
    hc307 (sandbox, waits for "deploy"): CELEBRATIONS SAY FIRST + LAST NAME (Cory 01/12: "some have the same first name"):
    party.js fullName() - Home card, "Coming up", the big celebration; a nickname is the name they go by ('Alicyn "Haley"
    Gossett' -> Haley Gossett); your own celebration and the "Send X a message" buttons keep the first name.
+   A/R FROM ORTHOFI FOR ALL 8 (01/12/2026, Cory on Carlsbad's empty November: "Shouldn't ortho fi pull what it has
+   (accounts recievable) and they can update (but update for the practices who are still on other systems) but not change
+   Ortho fi number its more there system plus OrthoFI"): ph_orthofi.auto.ar += Carlsbad, Clovis, Hobbs (dry run, one
+   guarded save, read back: ar 8/8). Known: their OrthoFi month-end A/R runs 0-4% UNDER Heather's sheets (Carlsbad Oct
+   1,582,070 vs 1,598,529; Hobbs Oct -3.1%; Clovis Sep exact) - past months keep her numbers (fill never overwrites typed).
+   "$ 90+ days past due" stays typed: OrthoFi's 91+ bucket doesn't match what offices typed (Mansfield Oct 3,953 vs 29,594).
    WAITING ON HEATHER (30/11, Cory sent/sending): does she have Jan-Oct Active patients, comprehensive + Phase I debonds, OECD,
    kept clinical + comfort appointments for any office? If a spreadsheet comes: import like her monitor reports (empty boxes
    only, dry run -> one save -> read back). If not: office managers look them up in Ortho2 (past months are still editable).
