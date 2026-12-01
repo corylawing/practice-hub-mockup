@@ -330,7 +330,7 @@ that Heather sent"; "use her excels for the backfill as much as we can and ortho
    PH_WB.demo, whose made-up goals don't match the made-up Monthly numbers -> ~230%), finished months, offices with goal AND
    gp: sum gp ÷ sum goal, "N% of production goal" (green >=100). Checked 01/12 live: goal and gross production on the same
    scale (most office-months 70-160%; Cruces FFO 194-324% since Sep - its goal looks low, Heather to check).
-   hc319 (sandbox, waits for "deploy"): JUMP TO A MONTH (Cory: "yes add the month.. not sure if its button or ... it
+   hc319 (LIVE 01/12/2026, prodpatch33): JUMP TO A MONTH (Cory: "yes add the month.. not sure if its button or ... it
    shouldn't be different at all" than the rest of the app) = the Schedule's "Go to" (schedule.html pickMonth): the label
    between ‹ › is a button (.lab) on every Monthly tab -> modal: year row ‹ 2026 › + 4x3 month grid (.pmgrid/.pm, .on =
    shown, .now = this month, future disabled) + Last month / Cancel; Results-Quarter = Q1-Q4 (Jan – Mar ...), Results-Year
