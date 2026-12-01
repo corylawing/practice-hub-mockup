@@ -227,7 +227,7 @@ console.log(ok.map(s=>'  PASS  '+s).join('\n'));
 /* OFFICE MANAGERS (30/11/2026, Cory: "extremely good ux ... easy to use for the OMs") */
 { const H=fs.readFileSync(path.join(__dirname,'..','v1','monthly.html'),'utf8');
   t('whoever fills in their own office (not the whole report) opens on My report, every time', /else if\(at\('edit'\) && !at\('manage'\) && WHO\.offices!=='all'\) TAB='office';/.test(H));
-  t('...unless a link asked for a tab (monthly.html#year)', /if\(\['overview','office','year','settings'\]\.indexOf\(hz\)>=0\) TAB=hz;\s*\/\*[\s\S]*?\*\/\s*else if/.test(H));
+  t('...unless a link asked for a tab (monthly.html#year, or #results)', /if\(\['overview','office','year','settings','results'\]\.indexOf\(hz\)>=0\) TAB=hz==='results' \? 'year' : hz;\s*\/\*[\s\S]*?\*\/\s*else if/.test(H));
   t('three steps until the report is sent: type, check, send', /if\(typ && s!=='sent' && s!=='final'\) h\+='<ol class="steps"/.test(H) && /Type the yellow boxes/.test(H) && /Send the report/.test(H)); }
 /* BACKFILL + NOT REPORTING YET (30/11/2026, Cory: "use her excels for the backfill as much as we can"; "I want those past
    monthly reports and data in there") */
@@ -252,6 +252,19 @@ console.log(ok.map(s=>'  PASS  '+s).join('\n'));
     /how:'Produced ÷ collected'/.test(H) && /'<span class="soft">or over<\/span><\/div>'/.test(H) && /if\(M\.OR_OVER\[k\]\) g\[1\]=g\[0\]=v;/.test(H) && /const top=opts\.over \? 0 : Yv\(band\[1\]\)/.test(H));
   t('...the overview headline is the production gap, never "still to collect"',
     /short\+=SET\.goals\.col\[0\]\/100\*x\.v\.gc-x\.v\.gp/.test(H) && /more production needed to reach the/.test(H) && !/still to collect/.test(H) && !/Collected ÷ produced/.test(H)); }
+/* RESULTS (01/12/2026, the practice's notes via Cory: "Gross Production % to goal (small below it)" / "Year or Monthly,
+   you should be able to select a month" / "Monthly Quarterly Annually Filters as well" / rename the Year sheet - "Results is fine") */
+{ const H=require('fs').readFileSync(require('path').join(__dirname,'..','v1','monthly.html'),'utf8');
+  t('Results: the Year sheet is called Results; Month / Quarter / Year buttons (remembered on this device); ‹ › step by the period picked',
+    /t\.push\(\['year','Results'\]\)/.test(H) && !/'Year sheet'\]/.test(H) && /const RPS=\[\['month','Month'\],\['quarter','Quarter'\],\['year','Year'\]\];/.test(H) &&
+    /localStorage\.setItem\('ph_monthly_rp', k\)/.test(H) && /else if\(TAB==='year' && RP==='quarter'\)\{ const p=step\(Y, qOf\(MO\)\*3-2, 3\*n\);/.test(H) &&
+    /const big=rp==='year' \? Y : rp==='quarter' \? 'Q'\+qOf\(MO\)\+' '\+Y : M\.MONTHS\[MO-1\]\+' '\+Y;/.test(H));
+  t('...the tiles add up / average / take the latest inside the period; last year is the same months; the charts show the year with the period picked out',
+    /const tot=\(k,last\)=>\{ const xs=rows\.slice\(A-1, Math\.min\(B, last\|\|12\)\)/.test(H) && /const latest=k=>\{ for\(let i=B-1;i>=A-1;i--\)/.test(H) &&
+    /prevRows\.slice\(A-1,done\)/.test(H) && /focusBand\(opt\.focus, L, cw, T, H-B\+20\)/.test(H) && /\{focus, label:'Gross production and collections by month'/.test(H));
+  t('...% of production goal under Gross production: the Production Dashboard goal, finished months only, offices with both; nothing read = no line',
+    /tile\('Gross production', fmt\('\$',gp,true\), \[goalLine\(y, all \? offs : \[OFF\], A, B\)/.test(H) && /if\(isOpen\(y,m\) \|\| isFuture\(y,m\)\) continue;/.test(H) &&
+    /if\(g>0 && v && v\.gp!=null\)\{ goal\+=g; made\+=v\.gp; \}/.test(H) && /if\(md && md\.source==='homebrace'\) return PH_PROD\.dashboardData\(y\)/.test(H) && /if\(!goal\) return '';/.test(H) && /of production goal<\/span>/.test(H)); }
 if(bad.length) console.log(bad.map(s=>'  FAIL  '+s).join('\n'));
 console.log('\n'+ok.length+' passed, '+bad.length+' failed');
 process.exit(bad.length?1:0);

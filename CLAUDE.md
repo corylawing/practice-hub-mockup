@@ -319,7 +319,17 @@ that Heather sent"; "use her excels for the backfill as much as we can and ortho
    reads their own ph_use_<email> - never opened (p.chat) or sent (w.chat) in chat and no hint.chat -> after 1.2 s (waits
    for #ph-party) a modal (phone: bottom sheet): "<First>, chat is here" + 2 ticks (one person or a group; photos, videos, PDFs, Excel - no Teams line, Cory: "thats useless") + Open chat / Not now. Shown = hint.chat
    saved in their record (only if it exists and isn't off) + localStorage ph_chathint_<email>. CHAT_HINT=false = off.
-   test/chathint (7). Microsoft itself not changed (Cory asked if it
+   test/chathint (7).
+   hc318 (sandbox, waits for "deploy"): RESULTS (was "Year sheet") - the practice's notes via Cory: "Gross Production % to
+   goal (small below it)", "Year or Monthly, you should be able to select a month", "Monthly Quarterly Annually Filters as
+   well", rename ("Results is fine"). monthly.html: RP month|quarter|year (localStorage ph_monthly_rp, default year), win()
+   = months [A..B] from MO (shared with One office); tab key stays 'year' (#year and #results both open it); renderBar
+   label "Q4 2026 / Oct – Dec · so far", ‹ › step by RP; yearHTML tot/avg/latest/ptot inside [A..B], charts keep the year
+   with focusBand + faint bars outside; "Show the months" stays the whole year. goalLine(): PH_PROD.dashboardData(y).offices
+   [o].goal (prodstore.js + workbook.js loaded on demand; Excel via PH_WB.load if ph_prod_mode is still excel; sandbox =
+   PH_WB.demo, whose made-up goals don't match the made-up Monthly numbers -> ~230%), finished months, offices with goal AND
+   gp: sum gp ÷ sum goal, "N% of production goal" (green >=100). Checked 01/12 live: goal and gross production on the same
+   scale (most office-months 70-160%; Cruces FFO 194-324% since Sep - its goal looks low, Heather to check). Microsoft itself not changed (Cory asked if it
    could be: needs User.ReadWrite.All granted AND the person saving to hold an Entra admin role - asked, not built).
    WAITING ON HEATHER (30/11, Cory sent/sending): does she have Jan-Oct Active patients, comprehensive + Phase I debonds, OECD,
    kept clinical + comfort appointments for any office? If a spreadsheet comes: import like her monitor reports (empty boxes
