@@ -283,7 +283,7 @@ that Heather sent"; "use her excels for the backfill as much as we can and ortho
    hc312 (LIVE 01/12/2026, prodpatch28): PAYROLL SHEET HEADER (Cory: "The ux is off here" - #25 "as sent"): the holiday
    column's heading had th.wr's 78px cap, so "THANKSGIVING" (one word) ran into "ON CALL" -> th.hol, nowrap, its own
    width; an empty read-only select ("To") is .ro.dim like every other empty cell.
-   hc313 (sandbox, waits for "deploy"): COLLECTION % = PRODUCTION ÷ COLLECTIONS, TARGET 110% OR OVER (01/12/2026, Heather via
+   hc313 (LIVE 01/12/2026, prodpatch29): COLLECTION % = PRODUCTION ÷ COLLECTIONS, TARGET 110% OR OVER (01/12/2026, Heather via
    Cory: "This collections % calculation is backwards. It should be production over collections. The target should be 110%
    or over."). monthly.js colpct = gp/gc; DEF_GOALS.col [110,110] + OR_OVER.col (one number, "or over"; kept as [n,n] so
    n = On target, above = Better than target); cleanSettings drops a saved col target under 100 (the old 91-93% collected ÷
