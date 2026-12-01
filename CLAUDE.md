@@ -255,6 +255,17 @@ that Heather sent"; "use her excels for the backfill as much as we can and ortho
    "$ 90+ days past due" stays typed: OrthoFi's 91+ bucket doesn't match what offices typed (Mansfield Oct 3,953 vs 29,594).
    hc308 (LIVE 01/12/2026, prodpatch25): NO 🎤 ON NUMBER BOXES (Cory: "turn off microphone for the fields on monthly
    report"): user.js micOK skips inputmode decimal/numeric/tel; Monthly's boxes also data-nomic. Notes box keeps it.
+   01/12/2026 A/R FILLED for Carlsbad/Clovis/Hobbs November (Cory: "why not Carlsbad"): the device fill runs at most every
+   3 h, so the fill was run once from the live OrthoFi tab (fresh monthly.js/orthofi.js, autoMonth for the 3 offices,
+   dry run -> one PH_STORE.update via mergeOrthofi/putMonth -> read back): Carlsbad 1,589,147.18, Clovis 1,493,688.74,
+   Hobbs 1,975,221.33 (src orthofi).
+   hc309 (sandbox, waits for "deploy"): $ 90+ DAYS PAST DUE + TOTAL DISCOUNTS FROM ORTHOFI (Cory: "90$ past due why don't we
+   get this", "its not the total past due its the (Past Due Amount)", "Total Discounts as well should pull", "Total
+   discounts is on the starts report"): AUTO.ar90 way 'age.91' = patient pastDueOver90Day + insurance dollarsAgedOver_90_Days
+   (= A/R by age's 91+; the past-due AMOUNT, not the accounts' balance) + new typed part os90 "Old system $ 90+ days past
+   due" (oldsys offices, PARTS ar90:['os90']); AUTO.disc way 'trm.discounts' (treatments by contract-signed date = the starts
+   report, discounts summed). Both Cory's rule, not proven to a sheet. ON DEPLOY: tick ar90 + disc for all 8 in
+   ph_orthofi.auto (dry run, one guarded save, read back) and run the November fill.
    WAITING ON HEATHER (30/11, Cory sent/sending): does she have Jan-Oct Active patients, comprehensive + Phase I debonds, OECD,
    kept clinical + comfort appointments for any office? If a spreadsheet comes: import like her monitor reports (empty boxes
    only, dry run -> one save -> read back). If not: office managers look them up in Ortho2 (past months are still editable).

@@ -166,7 +166,8 @@
             /* nobody on the delinquent list for an office = 0 late accounts, not "unknown" (Cruces FFO, 21/11/2026) */
             {way:'del.d30', label:'Delinquent list (today) — plans 30+ days', v:z('del','cnt','d30')}, {way:'del.pat30', label:'Delinquent list (today) — patients 30+ days', v:z('del','patc','d30')},
             {way:'del.d1', label:'Delinquent list (today) — plans past due', v:z('del','cnt','d1')}],
-      ar90:[{way:'par.over90', label:'Patient A/R over 90 days', v:s('par','sum','pastDueOver90Day')},
+      ar90:[{way:'age.91', label:'Patient + insurance A/R over 90 days (OrthoFi’s own ages)', v:plus(s('par','sum','pastDueOver90Day'), s('iar','csum','rep.dollarsAgedOver_90_Days'))},
+            {way:'par.over90', label:'Patient A/R over 90 days', v:s('par','sum','pastDueOver90Day')},
             {way:'par.90+over90', label:'Patient A/R 90 days + over 90', v:plus(s('par','sum','pastDue90Day'), s('par','sum','pastDueOver90Day'))}],
       npe: [{way:'bh.scheduled', label:'Business health — scheduled new patient exams', v:s('bh','sum','scheduledNewPatientExam')},
             {way:'pex.kept', label:'Kept NPE report — kept', v:groupCount(A.pex, ids, KEPT)}, {way:'pex.rows', label:'Kept NPE report — every exam', v:s('pex','n')},
@@ -220,12 +221,20 @@
   /* starts (30/11/2026): HEATHER'S OWN RULE (her email, via Cory) rather than proven to her sheets - the offices typed their own
      ways (Carlsbad put every start in Comprehensive). Checked Sep + Oct: Phase 1 = her sheets in all 16 office-months; the
      whole count = her sheets in 9 of 16 - the other 7 are offices that didn't count by her rule. From November 2026 only. */
-  const PROVEN={gp:'bh.production', gc:'cd.collection', adj:'bs.adj', np:'bs.np', ar:'par+iar.rep', deln:'del.d30', starts:'stt.heather'};
+  /* ar90 (01/12/2026): CORY'S RULE, not proven to a sheet - Heather's sheets have no 90+ column and what offices typed for
+     October came from their own software (Hobbs 40,615 vs OrthoFi 27,524; Clovis 3,629 vs 3,656). Cory: OrthoFi fills what it
+     has, an office on its old software adds that system's part (os90), nobody changes OrthoFi's number. = A/R by age's 91+
+     (patient pastDueOver90Day + insurance dollarsAgedOver_90_Days). */
+  /* disc (01/12/2026, Cory: "Total Discounts as well should pull" / "Total discounts is on the starts report"): OrthoFi's starts
+     report = the treatments whose contract was signed in the month; its Total discounts = their discounts added up. */
+  const PROVEN={gp:'bh.production', gc:'cd.collection', adj:'bs.adj', np:'bs.np', ar:'par+iar.rep', ar90:'age.91', disc:'trm.discounts', deln:'del.d30', starts:'stt.heather'};
   const AUTO={gp:{way:'bh.production', check:'bh.production+mdp', lists:['bh'], label:'Gross production', plus:'+ Medicaid + old system, as typed'},
               gc:{way:'cd.collection', check:'cd.collection+mdc', lists:['cd'], label:'Gross collections', plus:'+ Medicaid + old system, as typed'},
               adj:{way:'bs.adj', check:'bs.adj', lists:['adjr','misc','disc','fee','int'], label:'Net production adjustments', plus:'— the Monthly Balance Sheet’s Adjustments Total'},
               np:{way:'bs.np', check:'bs.np+mdp', lists:['bh','adjr','misc','disc','fee','int'], label:'Net production', plus:'(the balance sheet’s Adjusted Production) + Medicaid + old system, as typed'},
               ar:{way:'par+iar.rep', check:'par+iar.rep', lists:['par','iar'], label:'Accounts receivable', plus:'+ old system, as typed'},
+              ar90:{way:'age.91', check:'age.91', lists:['par','iar'], label:'$ 90+ days past due', plus:'— OrthoFi’s patient + insurance A/R over 90 days, + old system, as typed'},
+              disc:{way:'trm.discounts', check:'trm.discounts', lists:['trm'], label:'Total discounts', plus:'— OrthoFi’s starts report: discounts on the contracts signed that month'},
               deln:{way:'del.d30', check:'del.d30', lists:['del'], label:'Delinquent accounts past 30 days', plus:'Delinquent report, everyone 30+ days past due — counted on the day it fills in', snapshot:true},
               arage:{way:'age', check:'age', lists:['par','iar'], label:'A/R by age (patient and insurance)', plus:'— OrthoFi’s own age buckets; they add up to the A/R total', fields:['pa_tot','pa_cur','pa_31','pa_61','pa_91','ia_tot','ia_cur','ia_31','ia_61','ia_91']},
               starts:{way:'stt.heather', check:'stt.heather', lists:['stt'], label:'New starts', plus:'— comprehensive, Phase 2, re-treatments and limited over $4,500, and Phase 1 (Heather’s rule), from November 2026', since:[2026,11]}};

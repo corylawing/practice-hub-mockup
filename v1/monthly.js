@@ -57,6 +57,9 @@
     {k:'osp',  n:'Old system production',              t:'$', from:'pms', flow:true, oldsys:true, help:'From your old practice software — added to OrthoFi’s production'},
     {k:'osc',  n:'Old system collections',             t:'$', from:'pms', flow:true, oldsys:true, help:'From your old practice software — added to OrthoFi’s collections'},
     {k:'osar', n:'Old system A/R',                     t:'$', from:'pms', oldsys:true, help:'From your old practice software — added to OrthoFi’s A/R'},
+    /* 01/12/2026, Cory: "90$ past due why don't we get this" - OrthoFi fills its own (patient + insurance A/R over 90 days),
+       an office still on its old software adds that system's 90+ here, like A/R */
+    {k:'os90', n:'Old system $ 90+ days past due',     t:'$', from:'pms', oldsys:true, help:'From your old practice software — added to OrthoFi’s 90+ days past due'},
     /* JESSICA'S YEAR SHEET (24/11/2026: Production/Collections, Accounts Receivable, Practice Health). New starts (typed
        until OrthoFi's way is proven, like active patients) and the two kinds of debond, typed from the practice software. */
     /* NEW STARTS = Comprehensive + Phase 1 starts, as Heather's sheets count case starts (their Avg. Case Fee divides by those two).
@@ -87,7 +90,7 @@
      A/R + old system A/R (Heather: Medicaid is paid in full, so no Medicaid A/R). OrthoFi's own part is kept in ofp; the
      box is worked out from it every time the month is read or saved - so typing the Medicaid or old-system number later
      updates the total by itself. An office without Medicaid or an old system adds 0. */
-  const PARTS={gp:['mdp','osp'], gc:['mdc','osc'], np:['mdp','osp'], ar:['osar']};
+  const PARTS={gp:['mdp','osp'], gc:['mdc','osc'], np:['mdp','osp'], ar:['osar'], ar90:['os90']};
   /* worked out, never typed - the old sheet's ratios, against Heather's goals */
   const CALC=[
     {k:'colpct', n:'Collection %',  t:'%', of:v=>v.gp ? v.gc/v.gp*100 : null, goal:'col'},

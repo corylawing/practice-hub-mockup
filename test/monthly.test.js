@@ -15,8 +15,8 @@ const HEATHER=['Gross production','Gross collections','Net production adjustment
   'Delinquent accounts past 30 days','$ 90+ days past due','New patient exams','Active patients','Total discounts','RIP sold (Retainer Insurance Program)','Over estimated completion date','Kept clinical appointments','Comfort appointments',
   'Medicaid submissions','Medicaid denials','Medicaid approvals','Medicaid bandings','Medicaid production','Medicaid collections'];
 t('the report asks for Heather’s email 2 plus Jessica’s year sheet (24/11: new starts, comprehensive + Phase I debonds, A/R by age for patient and insurance) - comfort % as its two counts, no case acceptance',
-  M.FIELDS.length===37 && HEATHER.every(n=>M.FIELDS.some(f=>f.n===n)) &&
-  M.FIELDS.filter(f=>HEATHER.indexOf(f.n)<0).map(f=>f.k).join()==='osp,osc,osar,starts,dbc,dbp,pa_tot,pa_cur,pa_31,pa_61,pa_91,ia_tot,ia_cur,ia_31,ia_61,ia_91' && !M.FIELDS.some(f=>/accept/i.test(f.n)));
+  M.FIELDS.length===38 && HEATHER.every(n=>M.FIELDS.some(f=>f.n===n)) &&
+  M.FIELDS.filter(f=>HEATHER.indexOf(f.n)<0).map(f=>f.k).join()==='osp,osc,osar,os90,starts,dbc,dbp,pa_tot,pa_cur,pa_31,pa_61,pa_91,ia_tot,ia_cur,ia_31,ia_61,ia_91' && !M.FIELDS.some(f=>/accept/i.test(f.n)));
 t('the A/R ages are OrthoFi only: never in an office’s form, never asked for when a report is sent',
   M.FIELDS.filter(f=>/^(pa|ia)_/.test(f.k)).every(f=>f.auto && f.from==='orthofi' && !f.flow) && !M.fieldsFor('Hobbs', M.cleanSettings(null)).some(f=>f.auto));
 t('debonds are typed from the practice software; new starts typed until OrthoFi’s way is proven; discount % worked out from gross production',
@@ -30,7 +30,7 @@ t('nobody types a percentage that can be worked out: the delinquent COUNT is kep
   M.BY.deln.t==='#' && !M.BY.del && M.calc({arn:200, deln:12}).delpct===6);
 t('…the 6 Medicaid numbers only for the Medicaid offices (Heather can change which in Settings)',
   M.fieldsFor('Clovis', M.cleanSettings(null)).length===24 && M.fieldsFor('San Angelo', M.cleanSettings(null)).length===18 &&
-  M.fieldsFor('San Angelo', M.cleanSettings({medicaid:['San Angelo']})).length===24 && M.fieldsFor('Cruces LCO', M.cleanSettings(null)).length===27);
+  M.fieldsFor('San Angelo', M.cleanSettings({medicaid:['San Angelo']})).length===24 && M.fieldsFor('Cruces LCO', M.cleanSettings(null)).length===28);
 /* 20/11/2026 - the old system (Heather: Mansfield, FOLC and LCO; "The OMs should type that in") */
 t('the 2 old-system boxes only for offices still on an old system: Mansfield, Cruces FFO, Cruces LCO (Heather can change which in Settings)',
   M.fieldsFor('Mansfield', M.cleanSettings(null)).some(f=>f.k==='osp') && M.fieldsFor('Cruces FFO', M.cleanSettings(null)).some(f=>f.k==='osar') &&
@@ -209,6 +209,13 @@ t('no real figures in the files (the sandbox makes its own)', !/\b(483|1206|1181
   t('a weekday stays where it is (January 2027: Friday 5 February; December 2026: Tuesday 5 January)', dd(2027,1,5)==='2027-02-05 5' && dd(2026,12,5)==='2027-01-05 2');
   t('…and "late" only after that Monday is over', M.status(null,2026,11,{due:5},new Date(2026,11,6,12),null)!=='late' && M.status(null,2026,11,{due:5},new Date(2026,11,7,20),null)!=='late' &&
     M.status(null,2026,11,{due:5},new Date(2026,11,8,9),null)==='late'); }
+/* 90+ DAYS PAST DUE (01/12/2026, Cory: "90$ past due why don't we get this" + "its not the total past due its the (Past Due
+   Amount)"): OrthoFi's part + an old-system office's typed part, like A/R */
+t('90+ past due = OrthoFi’s part + the old system’s 90+ (typed by Mansfield / both Cruces), never changed by hand',
+  JSON.stringify(M.PARTS.ar90)==='["os90"]' && M.BY.os90.from==='pms' && M.BY.os90.oldsys===true && M.BY.ar90.from==='orthofi' &&
+  M.fieldsFor('Cruces LCO', M.cleanSettings(null)).some(f=>f.k==='os90') && !M.fieldsFor('Carlsbad', M.cleanSettings(null)).some(f=>f.k==='os90'));
+{ let x=M.mergeOrthofi({v:1, o:{}}, 'Cruces LCO', 11, {ar90:4113.26}, '2026-12-01T06:00:00Z'); const r=x.rec.o['Cruces LCO']['11'];
+  t('…OrthoFi’s 90+ lands as its part; the box shows it until the office adds its old system’s', r.ofp.ar90===4113.26 && r.v.ar90===4113.26 && r.src.ar90==='orthofi'); }
 console.log(ok.map(s=>'  PASS  '+s).join('\n'));
 
 /* OFFICE MANAGERS (30/11/2026, Cory: "extremely good ux ... easy to use for the OMs") */

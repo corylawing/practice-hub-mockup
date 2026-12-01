@@ -194,7 +194,7 @@ const call=async (body, origin)=>{ const ctx={}; await F(ctx, {method:'POST', he
     const s=T.summarize(rows, 'treatmentCoordinatorName', [{name:'kept', any:[], min:{}, is:{}, eq:{keptExamFlag:['kept exam']}, on:null}]);
     t('per TC: the counts are kept inside each TC’s group too (a TC is staff, never a patient; no patient name comes back)', s.by['11'].groups['Tess Front'].n===2 && s.by['11'].groups['Tess Front'].cnt.kept===1 && s.by['11'].groups['Rae Desk'].cnt.kept===1 && !/Zelda/.test(JSON.stringify(s))); }
   /* 20/11/2026: proven to the dollar (Sept + Oct) - and still nothing fills itself in for an office until it is ticked */
-  t('proven: gross production = business health production, collections = collection details (successful payments), A/R = patient + insurance (report claim statuses) - nothing else', JSON.stringify(O.PROVEN)==='{"gp":"bh.production","gc":"cd.collection","adj":"bs.adj","np":"bs.np","ar":"par+iar.rep","deln":"del.d30","starts":"stt.heather"}');
+  t('proven: gross production = business health production, collections = collection details (successful payments), A/R = patient + insurance (report claim statuses) - nothing else', JSON.stringify(O.PROVEN)==='{"gp":"bh.production","gc":"cd.collection","adj":"bs.adj","np":"bs.np","ar":"par+iar.rep","ar90":"age.91","disc":"trm.discounts","deln":"del.d30","starts":"stt.heather"}');
   /* NEW STARTS (30/11/2026, Heather): comprehensive + all Phase 2 + re-treatments and limited over $4,500, + Phase 1 */
   { const G=(n,c)=>({n, sum:{}, nz:{}, cnt:c?{over4500:c}:{}});
     const W=O.ways({stt:{rows:12, by:{'11':{n:12, sum:{}, nz:{}, cnt:{}, groups:{'Comprehensive':G(5,5), 'Phase 2':G(2,1), 'Re-Treatment':G(3,1), 'Limited':G(2,0), 'Phase 1':G(4,0)}}}}}, [11], {});
@@ -259,7 +259,13 @@ const call=async (body, origin)=>{ const ctx={}; await F(ctx, {method:'POST', he
       const S=T.summarize(rows, 'treatmentTypeName', c.count), G=S.by['1'].groups;
       t('braces on / off dates may be counted by month (debonds, active patients) - totals only', c.count.length===2 && G.Comprehensive.cnt.off10===1 && G.Comprehensive.cnt.on10===2 && !(G['Phase 1'].cnt||{}).on10); }
     t('...a rule on a patient field is still dropped', (r=>!r.count.length || r.count[0].min.patientResponsibility===undefined)(T.cleanAsk({ask:'sum', path:'/v1/practice-locations/treatments', locs:[1], count:[{name:'x', min:{patientResponsibility:1}}]}))); }
-  console.log(ok.map(s=>'  PASS  '+s).join('\n'));
+  { const W=O.ways({par:{rows:2, by:{'11':{n:2, sum:{pastDueOver90Day:1200.5, pastDue90Day:300}, nz:{}, cnt:{}}}}, iar:{rows:1, by:{'11':{n:1, sum:{}, nz:{}, cnt:{}, csum:{'rep.dollarsAgedOver_90_Days':800}}}}}, [11], {});
+  const w=(W.ar90||[]).find(x=>x.way==='age.91');
+  t('90+ past due (Cory 01/12): the PAST DUE AMOUNT over 90 days - patient + insurance from OrthoFi’s own ages, not the accounts’ whole balance',
+    !!w && w.v===Math.round(((W.pa_91||[{v:0}])[0].v+(W.ia_91||[{v:0}])[0].v)*100)/100 && w.v>=1200.5 && !!O.AUTO.ar90 && O.AUTO.ar90.way==='age.91' && O.PROVEN.ar90==='age.91'); }
+t('Total discounts (Cory 01/12: "is on the starts report") = discounts on the contracts signed that month', O.AUTO.disc && O.AUTO.disc.way==='trm.discounts' &&
+  JSON.stringify(O.AUTO.disc.lists)==='["trm"]' && O.PROVEN.disc==='trm.discounts');
+console.log(ok.map(s=>'  PASS  '+s).join('\n'));
   if(bad.length) console.log(bad.map(s=>'  FAIL  '+s).join('\n'));
   console.log('\n'+ok.length+' passed, '+bad.length+' failed');
   process.exit(bad.length?1:0);
