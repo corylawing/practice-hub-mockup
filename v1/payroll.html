@@ -275,6 +275,7 @@
   .bxopt.on .dot::after{content:"";position:absolute;inset:2px;border-radius:50%;background:var(--teal)}
   .bxopt:not(.on):not(:disabled):hover{border-color:#b8c2cf}
   .nobox{cursor:help}
+  .rmbl{white-space:normal;width:200px;margin-left:auto;line-height:1.35}   /* what the office reimbursed, under Reimburse - wraps, never runs off */
   .bxsum{margin:2px 0 14px;padding-left:18px;display:grid;gap:2px;font-size:14px}
   table.bxt th:nth-child(1),table.bxt td:nth-child(1){width:170px} table.bxt th:nth-child(2),table.bxt td:nth-child(2){width:120px}
   table.bxt td{vertical-align:middle} table.bxt td:nth-child(3){line-height:2.1;white-space:normal}
@@ -298,15 +299,15 @@
     .perhead .when{font-size:17px}
   }
 </style>
-<script src="user.js?v=hc300"></script>
+<script src="user.js?v=hc301"></script>
   <script src="https://cdn.jsdelivr.net/npm/@azure/msal-browser@3.30.0/lib/msal-browser.min.js"></script>
-  <script src="store.js?v=hc300"></script>
-  <script src="gate.js?v=hc300"></script>
-  <script src="alerts.js?v=hc300"></script>
-  <script src="_staff.js?v=hc300"></script>
-  <script src="payrules.js?v=hc300"></script>
-  <script src="paystore.js?v=hc300"></script>
-  <script src="docs.js?v=hc300"></script>
+  <script src="store.js?v=hc301"></script>
+  <script src="gate.js?v=hc301"></script>
+  <script src="alerts.js?v=hc301"></script>
+  <script src="_staff.js?v=hc301"></script>
+  <script src="payrules.js?v=hc301"></script>
+  <script src="paystore.js?v=hc301"></script>
+  <script src="docs.js?v=hc301"></script>
 </head>
 <body>
 <div class="ribbon">MOCK-UP for Heather — made-up people and amounts. Try it as the Carlsbad TC first, then as Heather.</div>
@@ -611,6 +612,7 @@
       else { x.cut=25; x.cutBy='usd'; say('Left 2 hours early for an appointment. Take $25 off the bonus.'); } }
     if(r('ex')>.975){ x.exc=75; say('The doctor asked her to help train at another office and to add $75.'); }
     if(r('oth')>.96){ x.oth=30; say('30 other miles: picked the doctor up from the airport.'); }
+    if(r('rmb')>.94){ x.rmb=r('r2')>.5 ? 38.5 : 64.2; x.rmbWhy=x.rmb<50 ? 'Paper towels and hand soap for the office' : 'Lunch for the team meeting'; }
     /* The office's own bonuses, typed by the office */
     if(o==='lubbock' && r('ph')>.6) x.phone=25;
     if(o==='sanangelo'){ if(r('di')>.7) x.dibs=4; if(r('po')>.75) x.pog=25; }
@@ -774,7 +776,7 @@
     const holN=PR.holDates(pr.hol).filter(d=>eligible(p,d)).length, hol=!p.holHrs?holN*RT.holiday:0, holH=p.holHrs?holN*RT.holidayHrs:0;   // two in one pay period: both paid
     const oc=num(x.oncall)*RT.onCall, own=r2(num(x.phone)+num(x.dibs)*num(RT.dibs)+num(x.pog)), extra=r2(num(x.extra)+num(x.exc)+num(x.spb)), spec=r2(specUsd(x));   // spb: the office's special bonus
     return {hours:w1+w2, reg:r2(w1+w2-ot1-ot2), ot1:r2(ot1), ot2:r2(ot2), ppb, pto:num(x.pto), sick:num(x.sick), hol, holH, oc,
-            goal:num(x.goal), tcom:num(x.tcom), own, extra, exc:num(x.exc), spb:num(x.spb), ers:num(x.ers), spec, reimb:r2((num(x.mkt)+num(x.oth))*RT.mile+num(x.radd)),   // + reimbursements from Add to payroll, out of Total (23/11/2026, Heather: reimbursements in Add to payroll)
+            goal:num(x.goal), tcom:num(x.tcom), own, extra, exc:num(x.exc), spb:num(x.spb), ers:num(x.ers), spec, reimb:r2((num(x.mkt)+num(x.oth))*RT.mile+num(x.radd)+num(x.rmb)),   // + reimbursements from Add to payroll (23/11/2026) and the office's own (rmb, 01/12/2026), out of Total
             total:r2(ppb+num(x.goal)+num(x.tcom)+hol+oc+own+extra+spec)};
   }
   const daySet=v=>v!==undefined && v!==null && v!=='';
@@ -794,6 +796,7 @@
       if(num(x.exc)>0 && !x.notes) out.push({p, t:'<b>'+nm+'</b>: exception commuter pay — note which doctor asked for it.'});
       if(num(x.com)>0 && !x.comTo) out.push({p, t:'<b>'+nm+'</b>: commutes — which office did they go to?'});
       if(spbHas(x) && !String(x.spbWhy||'').trim()) out.push({p, t:'<b>'+nm+'</b>: special bonus of '+money(num(x.spb))+' — say what it’s for.'});
+      if(num(x.rmb)>0 && !String(x.rmbWhy||'').trim()) out.push({p, t:'<b>'+nm+'</b>: reimbursement of '+money(num(x.rmb))+' — say what they bought.'});
       if(spbHas(x) && spbTypes().length && !x.spbType) out.push({p, t:'<b>'+nm+'</b>: special bonus — pick its category.'});
     });
     if(n===CUR) docRows(n,o).forEach(d=>{ const v=(s.docs||{})[d.id]||{};
@@ -898,6 +901,12 @@
           ks.map(k=>'<option value="'+esc(k)+'"'+(k===x.spbType?' selected':'')+'>'+esc(k)+'</option>').join('')+'</select>' : '')+
         '<input class="in" style="width:170px" type="text" maxlength="200" data-p="'+p.id+'" data-f="spbWhy" value="'+esc(x.spbWhy||'')+'" placeholder="What it’s for" aria-label="What the special bonus is for: '+esc(disp(p))+'" title="'+esc(x.spbWhy||'')+'">';
     };
+    /* REIMBURSED (01/12/2026, Heather: "sometimes they will need to be able to put in a reimbursement like if they bought
+       something for the office with their own money ... I know we have mileage reimbursement but not anything else"):
+       the amount (rmb) and what for (rmbWhy) - it lands in Heather's Reimburse column, never in Total. */
+    const rmbWhy=(p,x)=>edit
+      ? '<input class="in" style="width:170px" type="text" maxlength="200" data-p="'+p.id+'" data-f="rmbWhy" value="'+esc(x.rmbWhy||'')+'" placeholder="What they bought" aria-label="'+esc('What the reimbursement is for: '+disp(p))+'" title="'+esc(x.rmbWhy||'')+'">'
+      : '<span class="ro" style="white-space:normal;display:inline-block;min-width:140px">'+(num(x.rmb)>0 && String(x.rmbWhy||'').trim() ? esc(x.rmbWhy) : '—')+'</span>';
     const cell=(p,f,w,val)=>edit
       ? '<input class="in" style="width:'+w+'px" type="number" step="0.01" min="0" inputmode="decimal" data-p="'+p.id+'" data-f="'+f+'" value="'+(val===''||val==null||(val===0&&f!=='w1'&&f!=='w2')?'':esc(val))+'">'
       : '<span class="ro'+(num(val)?'':' dim')+'">'+(num(val)?esc(val):'—')+'</span>';
@@ -911,7 +920,7 @@
           sel(p,'cutBy',cutBy(x),[['pct','%'],['usd','$']],48)+'</div>' : '');
     };
     let h='<div class="tblwrap"><table class="t sheet"><thead><tr>'+
-      '<th class="grp nm"></th><th class="grp" colspan="5">Hours</th><th class="grp" colspan="'+(1+(sickCol?1:0)+(hol?1:0))+'">Time off</th><th class="grp" colspan="7">On call, travel &amp; extras</th>'+(ownM.length?'<th class="grp" colspan="'+ownM.length+'">'+esc(OFF[o].n)+' bonuses</th>':'')+(sp.length?'<th class="grp" colspan="'+sp.length+'">Extra columns</th>':'')+(spbCol?'<th class="grp" colspan="2">Special bonus</th>':'')+'<th class="grp" colspan="2">Pay-period bonus</th><th class="grp">Notes</th></tr><tr>'+
+      '<th class="grp nm"></th><th class="grp" colspan="5">Hours</th><th class="grp" colspan="'+(1+(sickCol?1:0)+(hol?1:0))+'">Time off</th><th class="grp" colspan="7">On call, travel &amp; extras</th><th class="grp" colspan="2">Reimbursed</th>'+(ownM.length?'<th class="grp" colspan="'+ownM.length+'">'+esc(OFF[o].n)+' bonuses</th>':'')+(sp.length?'<th class="grp" colspan="'+sp.length+'">Extra columns</th>':'')+(spbCol?'<th class="grp" colspan="2">Special bonus</th>':'')+'<th class="grp" colspan="2">Pay-period bonus</th><th class="grp">Notes</th></tr><tr>'+
       '<th class="nm">Employee</th>'+
       '<th class="n gl">'+info('Wk 1','Hours worked, '+span(pr.start,pr.w1end))+'</th><th class="n">'+info('Wk 2','Hours worked, '+span(pr.w2start,pr.end))+'</th>'+
       '<th class="n">'+info('Regular','Regular hours: up to 40 in each week')+'</th>'+
@@ -924,6 +933,8 @@
       '<th class="n wr">'+info('Com&shy;mutes','Round trips to another office (a round trip = 1). Don’t add commuter miles or road time - commuter pay is worked out from the federal rate.')+'</th><th>'+info('To','Which office they commuted to')+'</th>'+
       '<th class="n wr">'+info('Exception commuter $','Rarely used: only when a doctor asks for an amount. Say which doctor in Notes.')+'</th>'+
       '<th class="n wr">'+info('Marketing mi','Miles driven for marketing')+'</th><th class="n wr">'+info('Other mi','Special events only, not office-to-office or marketing. Say what for in Notes.')+'</th>'+
+      '<th class="n gl wr">'+info('Reimburse $','Money this person spent for the office out of their own pocket - supplies, a lunch order: the amount. Paid back with their pay; not a bonus, so it isn’t in Total. Mileage goes in the miles columns.')+'</th>'+
+      '<th class="wr">'+info('What for','What they bought - required when there’s an amount.')+'</th>'+
       ownM.map((c,i)=>'<th class="n wr'+(i?'':' gl')+'">'+(ownEach(c)
         ? info(esc(c.n)+' #','How many '+esc(c.n)+' this person did this pay period - each one is '+money(RATE[c.each])+'. Home-Brace works out the dollars.')
         : info(esc(c.n)+' $','A bonus only '+OFF[o].n+' has: the amount for this person, this pay period'))+'</th>').join('')+
@@ -947,6 +958,7 @@
         '<td class="n gl">'+cell(p,'oncall',52,x.oncall)+'</td><td class="n">'+cell(p,'ers',52,x.ers)+'</td><td class="n">'+cell(p,'com',52,x.com)+'</td>'+
         '<td>'+sel(p,'comTo',x.comTo,[['','—']].concat(other.map(q=>[q.n,q.n])),100)+'</td>'+
         '<td class="n">'+cell(p,'exc',66,x.exc)+'</td><td class="n">'+cell(p,'mkt',58,x.mkt)+'</td><td class="n">'+cell(p,'oth',58,x.oth)+'</td>'+
+        '<td class="n gl">'+cell(p,'rmb',66,x.rmb)+'</td><td>'+rmbWhy(p,x)+'</td>'+
         ownM.map((c,i)=>'<td class="n'+(i?'':' gl')+'">'+cell(p,c.k,ownEach(c)?52:66,x[c.k])+(ownEach(c) && num(x[c.k]) ? '<div class="small muted">= '+money(ownUsd(c,x,RATE))+'</div>' : '')+'</td>').join('')+
         sp.map((c,i)=>'<td class="n'+(i?'':' gl')+'">'+cell(p,'sc_'+c.id,66,x['sc_'+c.id])+'</td>').join('')+
         (spbCol ? '<td class="n gl">'+cell(p,'spb',66,x.spb)+'</td><td>'+spbWhy(p,x)+'</td>' : '')+
@@ -1015,6 +1027,7 @@
         specCols(n,o).filter(c=>!c.to).map(c=>'<li><b>'+esc(c.n)+':</b> '+(c.tip?esc(c.tip)+' ':'')+'('+KSHORT[c.kind]+')</li>').join('')+
         (SPBON() ? '<li><b>Special bonus:</b> a one-off amount for someone this pay period - '+(spbTypes().length?'pick the category and ':'')+'say what it’s for (required). It goes to Heather with the sheet.</li>' : '')+
         '<li><b>Exception commuter pay</b> only when a doctor asks. <b>Other miles</b> are for special events — say what for in Notes.</li>'+
+        '<li><b>Reimbursed:</b> money someone spent for the office out of their own pocket — the amount and what they bought. It’s paid back with their pay, not as a bonus.</li>'+
         '<li><b>Missed a green day = no bonus.</b> Your exceptions: time off asked 3+ months ahead (full bonus is OK), or out a few hours for a funeral, school or appointment — take off a % or a $ amount.</li>'+
         '</ul></details>';
     }
@@ -1050,7 +1063,7 @@
 
   /* ---------- Heather: this pay period ---------- */
   function flags(n){
-    const pr=P(n), RATE=rt(pr.start), F={ot:[], er:[], two:[], green:[], pay:[], spb:[], miles:[], add:[], doc:[]};
+    const pr=P(n), RATE=rt(pr.start), F={ot:[], er:[], two:[], green:[], pay:[], spb:[], miles:[], rmb:[], add:[], doc:[]};
     OFFICES.forEach(o=>{ const s=get(n,o.k); if(s.status!=='sent') return;
       rowPeople(n,o.k).forEach(p=>{ const x=s.rows[p.id]; if(!x) return;
         [1,2].forEach(w=>{ const hh=num(x['w'+w]); if(hh>40) F.ot.push({p,o,t:r2(hh-40)+' h of overtime in week '+w+(otOK(x,w)?' — marked approved':' — <b>not</b> marked approved'), bad:!otOK(x,w),
@@ -1061,6 +1074,7 @@
           w:num(x.ers)+' ER'+(num(x.ers)>1?'s':'')+' taken', g:'+'+num(x.ers)+' h pay', k:'info', nt:num(x.oncall)?'':'Not marked on call'});
         if(spbHas(x)) F.spb.push({p,o,t:'Special bonus '+spbLine(x), w:'Special bonus'+(x.spbType?' · '+x.spbType:''), g:money(num(x.spb)), k:'info', nt:String(x.spbWhy||'').trim()});
         if(num(x.exc)>0) F.pay.push({p,o,t:'Exception commuter pay '+money(num(x.exc))+(x.notes?' · “'+esc(x.notes)+'”':''), w:'Exception commuter pay', g:money(num(x.exc)), k:'info', nt:x.notes||''});
+        if(num(x.rmb)>0) F.rmb.push({p,o,t:'Reimbursed '+money(num(x.rmb))+(String(x.rmbWhy||'').trim()?' · “'+esc(String(x.rmbWhy).trim())+'”':''), w:'Reimbursed', g:money(num(x.rmb)), k:'info', nt:String(x.rmbWhy||'').trim()});
         if(num(x.mkt)+num(x.oth)>0) F.miles.push({p,o,t:(num(x.mkt)?num(x.mkt)+' marketing mi':'')+(num(x.mkt)&&num(x.oth)?' + ':'')+(num(x.oth)?num(x.oth)+' other mi':'')+' → '+money(r2((num(x.mkt)+num(x.oth))*RATE.mile))+' reimbursement'+(num(x.oth)&&x.notes?' · “'+esc(x.notes)+'”':''),
           w:(num(x.mkt)?num(x.mkt)+' marketing mi':'')+(num(x.mkt)&&num(x.oth)?' + ':'')+(num(x.oth)?num(x.oth)+' other mi':''), g:money(r2((num(x.mkt)+num(x.oth))*RATE.mile)), k:'info', nt:num(x.oth)&&x.notes?x.notes:''});
       }); });
@@ -1107,7 +1121,7 @@
     (own||ownCols(o)).map(c=>'<th class="n">'+(c?info(esc(c.n),ownTip(ks ? ownerOf(ks,c) : o,c,RATE)):'')+'</th>').join('')+
     '<th class="n">'+info('Extra','A special bonus. You type it in - the offices don’t see it. Any exception commuter pay'+(SPBON()?' or special bonus':'')+' the office entered is added here too.')+'</th>'+
     '<th class="n">'+info('Total','PP bonus + Goal + TC/OM + Holiday + On call + the office’s own bonuses + Extra + any extra $ column added to Total. Reimburse isn’t in it.')+'</th>'+
-    '<th class="n">'+info('Reimburse','Mileage: marketing and other miles × '+money(RATE.mile)+' a mile (the IRS rate), plus reimbursements added in Add to payroll. Kept out of Total.')+'</th>'+   // 23/11/2026, Heather: reimbursements in Add to payroll
+    '<th class="n">'+info('Reimburse','Mileage: marketing and other miles × '+money(RATE.mile)+' a mile (the IRS rate), plus what the office reimbursed (the line under it says what for) and reimbursements added in Add to payroll. Kept out of Total.')+'</th>'+   // 23/11/2026, Heather: reimbursements in Add to payroll
     (sp?'<th>'+info('Extra columns','The columns you added in Settings, as the office typed them. A $ column added to Total is in Total.')+'</th>':'')+'<th>Notes</th></tr>';
   let tipEl=null, tipFor=null;
   function showTip(b){
@@ -1173,7 +1187,7 @@
     if(ks.length>1) list.sort((a,b)=>byLast(a.p,b.p));
     return list;
   }
-  const MERGE_KEEP=['ot','ot1','ot2','mg','bonus','cut','pct','cutBy','notes','comTo','spbWhy','spbType'];
+  const MERGE_KEEP=['ot','ot1','ot2','mg','bonus','cut','pct','cutBy','notes','comTo','spbWhy','spbType','rmbWhy'];
   /* One row from several offices' rows: every number added (hours too, so overtime is on the combined week). */
   function mergeX(parts, p, pr){
     if(parts.length===1) return parts[0].x;
@@ -1186,7 +1200,7 @@
     const strict=parts.map(q=>({x:q.x, b:calc(p,q.x,pr).ppb})).sort((a,b)=>a.b-b.b)[0].x;   // None > Partial > Full
     m.bonus=strict.bonus||'full'; m.cut=cutVal(strict); m.cutBy=cutBy(strict);
     const said=f=>parts.filter(q=>String(q.x[f]||'').trim()).map(q=>OFF[q.k].n+': '+String(q.x[f]).trim()).join(' | ');
-    m.notes=said('notes'); m.spbWhy=said('spbWhy');
+    m.notes=said('notes'); m.spbWhy=said('spbWhy'); m.rmbWhy=said('rmbWhy');
     m.comTo=[...new Set(parts.map(q=>q.x.comTo).filter(Boolean))].join(', ');
     m.spbType=(parts.find(q=>q.x.spbType)||{x:{}}).x.spbType||'';
     return m;
@@ -1244,7 +1258,7 @@
           '<td class="n">'+(c.holH?hrs(c.holH)+' h':money(c.hol))+(!r.here && PR.holDates(pr.hol).some(d=>eligible(p,d)) ? '<div class="small muted">on '+esc(poss(OFF[r.ob.home].n))+' row</div>' : '')+'</td><td class="n">'+money(c.oc)+'</td><td class="n">'+(c.ers?c.ers:'—')+'</td>'+
           own.map(col=>'<td class="n">'+(!col?'':col.hrs?hrs(c.sick):money(ownUsd(col,x,RATE))+(ownEach(col) && num(x[col.k]) ? '<div class="small muted">'+esc(num(x[col.k]))+' × '+money(RATE[col.each])+'</div>' : ''))+'</td>').join('')+     // typed by the office
           '<td class="n">'+typed('extra')+(c.exc?'<div class="small muted">+ '+money(c.exc)+' commuter</div>':'')+(c.spb?'<div class="small muted" title="'+esc('Special bonus: '+(x.spbType?x.spbType+' - ':'')+String(x.spbWhy||''))+'">+ '+money(c.spb)+' special'+(x.spbType?' · '+esc(x.spbType):'')+'</div>':'')+'</td>'+
-          '<td class="n"><b id="ct-'+gid+'-'+p.id+'">'+money(c.total)+'</b></td><td class="n">'+money(c.reimb)+en.parts.map(q=>addLines(n,q.k,p,'radd')).join('')+'</td>'+   // its reimbursements under it (23/11/2026, Heather: reimbursements in Add to payroll)
+          '<td class="n"><b id="ct-'+gid+'-'+p.id+'">'+money(c.total)+'</b></td><td class="n">'+money(c.reimb)+(num(x.rmb)>0 ? '<div class="small muted rmbl" title="'+esc('Reimbursed by the office: '+String(x.rmbWhy||'').trim())+'">incl. '+money(num(x.rmb))+(String(x.rmbWhy||'').trim() ? ' · '+esc(String(x.rmbWhy).trim()) : '')+'</div>' : '')+en.parts.map(q=>addLines(n,q.k,p,'radd')).join('')+'</td>'+   // its reimbursements under it (23/11/2026, Heather: reimbursements in Add to payroll)
           (anySp?'<td class="small">'+sp.filter(cc=>num(x['sc_'+cc.id])).map(cc=>esc(cc.n)+': <b>'+specShow(cc,x['sc_'+cc.id])+'</b>').join('<br>')+'</td>':'')+
           '<td>'+(x.notes?'<span class="nt" title="'+esc(x.notes)+'">📝 note</span>':'')+'</td></tr>'; });
       ['reg','ot1','ot2','total','reimb'].forEach(k=>{ grand[k]+=sub[k]; });
@@ -1259,7 +1273,7 @@
     });
     h+='<tr class="grand"><td class="nm">All offices</td><td class="n">'+hrs(grand.reg)+'</td><td class="n">'+hrs(grand.ot1)+'</td><td class="n">'+hrs(grand.ot2)+'</td><td colspan="10"></td><td class="n" id="cgt">'+money(grand.total)+'</td><td class="n">'+money(grand.reimb)+'</td>'+(anySp?'<td></td>':'')+'<td></td></tr>';
     return h+'</tbody></table></div><p class="small muted" style="margin:8px 2px 0">Total = PP bonus + Goal + TC/OM + holiday ('+money(RATE.holiday)+') + on call ('+money(RATE.onCall)+' a weekend) + Phone, DIBS, POG + Extra'+(anySp?' + any extra $ column added to Total':'')+'. A line under Goal, TC/OM or Extra (“+ $100 · Team hit goal”) is from <b>Add to payroll</b> - it’s in Total. ER hrs: 1 hour of pay for each patient seen on an ER - hours, kept out of Total. '+
-      'Reimburse is mileage at '+money(RATE.mile)+' a mile (the IRS rate) plus any reimbursement from Add to payroll (the line under it), and stays out of Total. <b>Goal, TC/OM and Extra are yours to fill in</b> — the offices don’t see them. Phone, DIBS and POG come from the offices’ own sheets.</p>';
+      'Reimburse is mileage at '+money(RATE.mile)+' a mile (the IRS rate) plus what the office reimbursed and any reimbursement from Add to payroll (the lines under it), and stays out of Total. <b>Goal, TC/OM and Extra are yours to fill in</b> — the offices don’t see them. Phone, DIBS and POG come from the offices’ own sheets.</p>';
   }
   /* Totals follow as Heather types, without redrawing the box she is typing in. */
   function combTotals(n){
@@ -1285,7 +1299,7 @@
         ? '⏰ Each office’s sender gets a reminder in their bell from the workday before it’s due, until it’s sent. At 2 pm on the due day your bell lists any still to come.'+(PHONE()?' Senders who turn alerts on (the bell → Turn on) get them on their phone too: the workday before at 9 am, the due day at 9 am and 1 pm.':' Reminders on phones come with Chat.')
         : '⏰ Reminders go out on their own to whoever sends each sheet: the workday before, the morning it’s due, and at 1 pm if it isn’t sent yet - in Home-Brace, and on their phone once alerts are on. <b>Send a reminder</b> sends one right now.')+'</div>':'')+'</div>';
     h+=addsCard(n);
-    const groups=[['doc','🩺 Doctors to pay (paid by the day)'],['add','🆕 New people'],['ot','⏱ Overtime'],['er','🚑 ERs taken'],['two','🏢 Working two offices — hours combined'],['green','🟢 Missed green days'],['pay','💵 Exception commuter pay'],['spb','🎁 Special bonuses'],['miles','🚗 Mileage']];
+    const groups=[['doc','🩺 Doctors to pay (paid by the day)'],['add','🆕 New people'],['ot','⏱ Overtime'],['er','🚑 ERs taken'],['two','🏢 Working two offices — hours combined'],['green','🟢 Missed green days'],['pay','💵 Exception commuter pay'],['spb','🎁 Special bonuses'],['miles','🚗 Mileage'],['rmb','🧾 Reimbursements']];
     const count=groups.reduce((a,g)=>a+F[g[0]].length,0);
     /* EASIER TO READ (Cory 18/11: "I don't like the layout its not userfriendly" -> the mock-up -> "build it"): chips at
        the top show one kind at a time; each row is who + office | what happened (a note in grey under it) | the pay
@@ -1773,6 +1787,7 @@
       combEntries(n, sentKs).forEach(en=>{ const p=en.p, r=entryCalc(n,pr,en), c=r.c, x=r.x, an=en.parts.map(q=>addsNote(n,q.k,p)).filter(Boolean).join('; ');
         lines.push([disp(p), c.reg, c.ot1||'', c.ot2||'', c.ppb||'', c.pto||'', c.goal||'', c.tcom||'', c.holH?c.holH+' hrs':(c.hol||''), c.reimb||'', c.oc||'', c.ers||'']
           .concat(own.map(col=>col.hrs?(c.sick||''):(ownUsd(col,x,RATE)||'')), sp.map(col=>num(x['sc_'+col.id])||''), [c.extra||'', c.total, [x.notes||'', an ? '[Added to payroll: '+an+']' : '', spbHas(x) ? '[Special bonus '+money(num(x.spb))+(x.spbType?' - '+x.spbType:'')+': '+String(x.spbWhy||'').trim()+']' : '',
+            num(x.rmb)>0 ? '[Reimbursed '+money(num(x.rmb))+': '+String(x.rmbWhy||'').trim()+']' : '',
             en.parts.length>1 ? '[Hours added: '+en.parts.map(q=>OFF[q.k].n+' '+hrs(num(q.raw.w1)+num(q.raw.w2))+' h').join(' + ')+']' : '', r.ob && !r.here ? '[PP bonus on '+poss(OFF[r.ob.home].n)+' row]' : '',
             !r.here && PR.holDates(pr.hol).some(d=>eligible(p,d)) ? '[Holiday on '+poss(OFF[r.ob.home].n)+' row]' : ''].filter(Boolean).join(' ')])); });
       sentKs.forEach(k=>{ const s=get(n,k), ds=docRows(n,k);
@@ -1790,7 +1805,7 @@
   function onField(t, redraw){
     const o=R().office, n=per, s=mine(n,o), pid=t.dataset.p, f=t.dataset.f, x=s.rows[pid]=s.rows[pid]||blank();
     if(f==='ot1'||f==='ot2') x[f]=t.checked;
-    else if(['notes','comTo','mg','bonus','cutBy','spbWhy','spbType'].indexOf(f)>=0) x[f]=f==='spbWhy' ? String(t.value).slice(0,200) : t.value;
+    else if(['notes','comTo','mg','bonus','cutBy','spbWhy','spbType','rmbWhy'].indexOf(f)>=0) x[f]=(f==='spbWhy' || f==='rmbWhy') ? String(t.value).slice(0,200) : t.value;
     else x[f]=t.value===''?'':num(t.value);
     if(f==='mg' && t.value==='Y' && x.bonus==='full'){ x.bonus='none'; toast('Missed a green day — bonus set to None. Change it if one of your exceptions applies.'); if(LIVEPAY) liveSheet(n,o,{row:pid, f:'bonus', v:'none'}); }
     if(s.status==='sent') s.changed=true;
@@ -2566,7 +2581,7 @@
 })();
 </script>
 <script>PH.nav('payroll');PH.dechrome();document.addEventListener('ph-signed-in',function(){PH.mount();PH.dechrome();if(PH.reloadPeople)PH.reloadPeople();if(PH.reloadAccess)PH.reloadAccess();});</script>
-<script src="tour.js?v=hc300"></script>
+<script src="tour.js?v=hc301"></script>
 <script>
 Tour.init([
   ...((window.PH && PH.isLive && PH.isLive()) || (()=>{ try{ return localStorage.getItem('ph_pay_real')==='1'; }catch(_){ return false; } })() ? [] : [{sel:'#persona', title:'A mock-up', body:'Made-up people and amounts. Start as the <b>Carlsbad TC</b>, who sends Carlsbad’s sheet, then switch to <b>Heather</b>.'}]),

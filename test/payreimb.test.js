@@ -161,10 +161,10 @@ const RATE=PR.RATES.mile;
   t('a bonus reads as before ("gets $45 in Goal on #25.", the usual e.g.)', G.aprev.innerHTML==='Avery Example · Carlsbad gets <b>$45</b> in Goal on #25.' && G.awhat.placeholder==='e.g. Team hit goal, pilot bonus');
 }
 t('Reimburse’s info tip names it, and the note under the sheet too',
-  /info\('Reimburse','Mileage: marketing and other miles × '\+money\(RATE\.mile\)\+' a mile \(the IRS rate\), plus reimbursements added in Add to payroll\. Kept out of Total\.'\)/.test(H) &&
-  /Reimburse is mileage at '\+money\(RATE\.mile\)\+' a mile \(the IRS rate\) plus any reimbursement from Add to payroll/.test(fn('combined')));
+  /info\('Reimburse','Mileage: marketing and other miles × '\+money\(RATE\.mile\)\+' a mile \(the IRS rate\), plus what the office reimbursed \(the line under it says what for\) and reimbursements added in Add to payroll\. Kept out of Total\.'\)/.test(H) &&
+  /Reimburse is mileage at '\+money\(RATE\.mile\)\+' a mile \(the IRS rate\) plus what the office reimbursed and any reimbursement from Add to payroll/.test(fn('combined')));
 t('the Reimburse cell shows the reimbursement lines (addLines for radd), like Goal / TC/OM / Extra show theirs',
-  /money\(c\.reimb\)\+en\.parts\.map\(q=>addLines\(n,q\.k,p,'radd'\)\)\.join\(''\)/.test(fn('combined')));
+  /money\(c\.reimb\)\+\(num\(x\.rmb\)>0 \? [^\n]*?: ''\)\+en\.parts\.map\(q=>addLines\(n,q\.k,p,'radd'\)\)\.join\(''\)/.test(fn('combined')));
 t('the dialog: picking Reimbursement asks "e.g. Scrubs, CE course, supplies", says it goes in Reimburse and stays out of Total',
   /wf\.placeholder=r\.col==='radd' \? 'e\.g\. Scrubs, CE course, supplies' : 'e\.g\. Team hit goal, pilot bonus'/.test(fn('paintAddPrev')) &&
   /placeholder="e\.g\. Team hit goal, pilot bonus"/.test(fn('addDlg')) && (fn('paintAddPrev').match(/esc\(addInto\(r\.col\)\)/g)||[]).length===3 &&

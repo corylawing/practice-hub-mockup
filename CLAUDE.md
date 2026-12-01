@@ -205,6 +205,12 @@ that Heather sent"; "use her excels for the backfill as much as we can and ortho
    offices are open. Most of them are always open Mon-Thurs." + Cory 01/12: "she means which doctor as well"): the all-offices
    (lead) 'where' box is now a strip across the card - "Doctors today · 5 of 8 offices", a chip per office with its doctor(s)
    from the Schedule, then "No doctor: ...". yourday.js doctorsToday(); a Yellow Dot day / closed office = no doctor.
+   PAYROLL: OFFICES ENTER REIMBURSEMENTS (sandbox hc301, waits for "deploy"; Heather 30/11 22:36: "sometimes they will need
+   to be able to put in a reimbursement like if they bought something for the office with their own money"): the office
+   sheet has a "Reimbursed" group - Reimburse $ (rmb) + What for (rmbWhy, required: checked before sending). calc() adds
+   it to Reimburse (never Total); Heather's combined sheet shows "incl. $38.50 · what" under Reimburse; review group
+   "Reimbursements"; download Reimburse + "[Reimbursed $..: what]" in Notes; two offices merge (amounts added, what-for
+   with office names); rules box line. test/payrmb.
    WAITING ON HEATHER (30/11, Cory sent/sending): does she have Jan-Oct Active patients, comprehensive + Phase I debonds, OECD,
    kept clinical + comfort appointments for any office? If a spreadsheet comes: import like her monitor reports (empty boxes
    only, dry run -> one save -> read back). If not: office managers look them up in Ortho2 (past months are still editable).
