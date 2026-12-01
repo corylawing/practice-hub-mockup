@@ -57,8 +57,28 @@
   .mnav button{border:0;background:none;width:34px;height:34px;border-radius:9px;font-size:18px;color:var(--navy);cursor:pointer}
   .mnav button:hover:not(:disabled){background:var(--teal-soft)}
   .mnav button:disabled{opacity:.3;cursor:default}
-  .mnav b{min-width:148px;text-align:center;font-size:15px;color:var(--navy)}
-  .mnav b small{display:block;font-size:11px;font-weight:600;color:var(--soft);line-height:1.1}
+  .mnav .lab{min-width:148px;width:auto;height:auto;text-align:center;font:inherit;font-size:15px;font-weight:800;color:var(--navy);padding:4px 10px;border-radius:9px}
+  .mnav .lab small{display:block;font-size:11px;font-weight:600;color:var(--soft);line-height:1.1}
+  /* JUMP TO A MONTH - the Schedule's own "Go to" pop-up (01/12/2026, Cory: "it shouldn't be different at all") */
+  .ov{position:fixed;inset:0;background:rgba(15,42,74,.5);z-index:120;display:none;align-items:flex-start;justify-content:center;padding:22px 14px;overflow:auto}
+  .ov.open{display:flex}
+  .modal{background:#fff;width:100%;max-width:440px;border-radius:16px;box-shadow:0 24px 60px rgba(15,42,74,.25);margin:auto;overflow:hidden}
+  .m-top{display:flex;align-items:center;gap:11px;padding:16px 20px;border-bottom:1px solid var(--line)}
+  .m-top h3{margin:0;font-size:17px;color:var(--navy)}
+  .m-top .x{margin-left:auto;border:none;background:none;font-size:24px;color:var(--soft);cursor:pointer}
+  .m-body{padding:18px 20px}
+  .m-foot{display:flex;gap:10px;align-items:center;padding:14px 20px;border-top:1px solid var(--line);background:#fafbfc;flex-wrap:wrap}
+  .yrow{display:flex;align-items:center;justify-content:center;gap:16px;font-size:18px;margin:4px 0 14px;color:var(--navy)}
+  .yrow button{width:38px;height:38px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--navy);font-size:18px;cursor:pointer}
+  .yrow button:disabled{opacity:.3;cursor:default}
+  .pmgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+  .pm{font:inherit;font-weight:700;padding:12px 0;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--navy);cursor:pointer;line-height:1.2}
+  .pm small{display:block;font-size:11px;font-weight:600;color:var(--soft)}
+  .pm:hover:not(:disabled){border-color:var(--teal)}
+  .pm.now{border-color:var(--teal)}
+  .pm.on{background:var(--navy);color:#fff;border-color:var(--navy)} .pm.on small{color:#cfd8e3}
+  .pm:disabled{opacity:.35;cursor:default}
+  .m-foot .btn{padding:9px 15px;font-size:13.5px}
 
   .card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px}
   .card h2{margin:0 0 3px;font-size:16px;color:var(--navy)}
@@ -351,13 +371,13 @@
   }
   @media (prefers-reduced-motion: reduce){ *,*::before,*::after{animation-duration:.01ms !important;transition-duration:.01ms !important} }
 </style>
-<script src="user.js?v=hc318"></script>
+<script src="user.js?v=hc319"></script>
   <script src="https://cdn.jsdelivr.net/npm/@azure/msal-browser@3.30.0/lib/msal-browser.min.js"></script>
-  <script src="store.js?v=hc318"></script>
-  <script src="gate.js?v=hc318"></script>
-  <script src="prodbook.js?v=hc318"></script>
-  <script src="monthly.js?v=hc318"></script>
-  <script src="orthofi.js?v=hc318"></script>
+  <script src="store.js?v=hc319"></script>
+  <script src="gate.js?v=hc319"></script>
+  <script src="prodbook.js?v=hc319"></script>
+  <script src="monthly.js?v=hc319"></script>
+  <script src="orthofi.js?v=hc319"></script>
 </head>
 <body>
 <div class="ribbon">MOCK-UP for Heather — made-up numbers. Try it as an office manager first, then as Heather.</div>
@@ -392,6 +412,7 @@
   </div>
   <div class="warnbox" id="pagewarn" role="alert" hidden style="margin:0 0 14px"></div>
   <div id="view"><div class="empty">Reading the reports…</div></div>
+  <div id="modal" class="ov" onclick="if(event.target===this) MONTHLY.unpick()"><div class="modal" id="modalCard" role="dialog" aria-modal="true" aria-label="Go to"></div></div>
 </div>
 
 <script>
@@ -605,10 +626,44 @@
       : isOpen(Y,MO) ? 'so far — still going' : (Y===LM.y && MO===LM.m ? 'last month' : '');
     const unit=rp==='year' ? 'year' : rp==='quarter' ? 'quarter' : 'month';
     el('mnav').hidden=TAB==='settings';
-    el('mnav').innerHTML='<button aria-label="Earlier '+unit+'" onclick="MONTHLY.move(-1)">‹</button><b>'+big+
-      '<small>'+small+'</small></b>'+
+    el('mnav').innerHTML='<button aria-label="Earlier '+unit+'" onclick="MONTHLY.move(-1)">‹</button><button class="lab" type="button" onclick="MONTHLY.pick()" title="Jump to a '+unit+'">'+big+
+      '<small>'+small+'</small></button>'+
       '<button aria-label="Later '+unit+'" onclick="MONTHLY.move(1)" '+(canNext?'':'disabled')+'>›</button>';
   }
+  /* JUMP TO A MONTH (01/12/2026, Cory: "yes add the month.. but not sure if its button or you just have a user friendly way
+     here to check? ... it shouldn't be different at all" - than the rest of the app). The Schedule's way: press the month
+     between ‹ and › -> "Go to": the year with ‹ › and the twelve months (on Results: Q1-Q4 for a quarter, the years for a
+     year). A month still to come can't be picked. Esc, × or a click outside closes it. */
+  let PICKY=null;
+  function pick(){
+    if(busy()) return; if(Object.keys(EDIT).length && !confirmLeave()) return;
+    PICKY=Y; drawPick();
+  }
+  function drawPick(){
+    const rp=TAB==='year' ? RP : 'month';
+    const y=PICKY, cur=n=>(rp==='quarter' ? qOf(MO)===n : MO===n) && y===Y;
+    let grid;
+    if(rp==='year'){ const ys=[]; for(let yy=NOW_Y-3; yy<=NOW_Y; yy++) ys.push(yy);
+      grid=ys.map(yy=>'<button class="pm'+(yy===Y?' on':'')+(yy===NOW_Y?' now':'')+'" onclick="MONTHLY.goTo('+yy+',0)">'+yy+'</button>').join(''); }
+    else if(rp==='quarter') grid=[1,2,3,4].map(q=>{ const fut=isFuture(y, q*3-2);
+      return '<button class="pm'+(cur(q)?' on':'')+(y===NOW_Y && qOf(NOW_M)===q?' now':'')+'"'+(fut?' disabled':'')+' onclick="MONTHLY.goTo('+y+','+(q*3-2)+')">Q'+q+'<small>'+MON[q*3-3]+' – '+MON[q*3-1]+'</small></button>'; }).join('');
+    else grid=MON.map((n,i)=>{ const m=i+1, fut=isFuture(y,m);
+      return '<button class="pm'+(cur(m)?' on':'')+(y===NOW_Y && m===NOW_M?' now':'')+'"'+(fut?' disabled':'')+' onclick="MONTHLY.goTo('+y+','+m+')">'+n+'</button>'; }).join('');
+    el('modalCard').innerHTML='<div class="m-top"><h3>Go to</h3><button class="x" onclick="MONTHLY.unpick()" aria-label="Close">×</button></div>'+
+      '<div class="m-body">'+(rp==='year' ? '' : '<div class="yrow"><button onclick="MONTHLY.pickYear(-1)" aria-label="Earlier year">‹</button><b>'+y+'</b><button onclick="MONTHLY.pickYear(1)" aria-label="Later year"'+(y>=NOW_Y?' disabled':'')+'>›</button></div>')+
+      '<div class="pmgrid">'+grid+'</div></div>'+
+      '<div class="m-foot">'+(rp==='month' ? '<button class="btn ghost" onclick="MONTHLY.goTo('+LM.y+','+LM.m+')">Last month</button>' : '')+'<span style="flex:1"></span><button class="btn ghost" onclick="MONTHLY.unpick()">Cancel</button></div>';
+    el('modal').classList.add('open');
+    const on=el('modalCard').querySelector('.pm.on') || el('modalCard').querySelector('.pm:not(:disabled)'); if(on) on.focus();
+  }
+  function unpick(){ PICKY=null; el('modal').classList.remove('open'); }
+  function goTo(y, m){
+    unpick();
+    if(TAB==='year' && RP==='year'){ Y=Math.min(NOW_Y, y); }
+    else { if(isFuture(y,m)) return; Y=y; MO=(TAB==='year' && RP==='quarter') ? Math.min(m+2, y===NOW_Y ? NOW_M : 12) : m; }
+    EDIT={}; CORRECT={}; SENDASK=false; render();
+  }
+  document.addEventListener('keydown', e=>{ if(e.key==='Escape' && el('modal') && el('modal').classList.contains('open')) unpick(); });
   async function render(){
     WHO=WHO||who(); renderBar();
     await Promise.all([loadYear(Y), loadYear(Y-1)]);
@@ -988,7 +1043,7 @@
     const months=(key, cols, goals, label)=>'<details class="ymonths"'+(YOPEN[key]?' open':'')+' ontoggle="MONTHLY.yopen(\''+key+'\', this.open)"><summary>Show the months'+(label?' — '+label:'')+'</summary>'+sheet(cols, vals, y, goals)+'</details>';
 
     let h='<div class="rptop"><div class="seg rpseg" role="group" aria-label="Show">'+RPS.map(x=>'<button class="'+(RP===x[0]?'on':'')+'" aria-pressed="'+(RP===x[0])+'" onclick="MONTHLY.rp(\''+x[0]+'\')">'+x[1]+'</button>').join('')+'</div>'+
-      '<span class="soft">'+(RP==='year' ? 'Pick Month or Quarter, then use ‹ › at the top' : 'Use ‹ › at the top for another '+(RP==='month'?'month':'quarter'))+'</span></div>'+
+      '<span class="soft">Press the '+(RP==='month'?'month':RP==='quarter'?'quarter':'year')+' at the top to pick another</span></div>'+
       '<div class="ochips" style="margin-bottom:14px">'+(offs.length>1?'<button class="ochip '+(all?'on':'')+'" onclick="MONTHLY.office(\'__all\')">All offices together</button>':'')+
       offs.map(x=>'<button class="ochip '+(x===OFF?'on':'')+'" data-o="'+esc(x)+'" onclick="MONTHLY.office(this.dataset.o)"><i style="background:'+esc((PH.colorForOffice(x)||{}).dot||'#94a3b8')+'"></i>'+esc(x)+'</button>').join('')+
       '<button class="btn ghost" style="margin-left:auto" onclick="MONTHLY.csv()">⬇ Download for Excel</button></div>';
@@ -1330,6 +1385,7 @@
       else if(TAB==='year' && RP==='quarter'){ const p=step(Y, qOf(MO)*3-2, 3*n); if(isFuture(p.y,p.m)) return; Y=p.y; MO=Math.min(p.m+2, p.y===NOW_Y ? NOW_M : 12); }
       else { const p=step(Y,MO,n); if(isFuture(p.y,p.m)) return; Y=p.y; MO=p.m; } render(); },
     /* Results: Month / Quarter / Year (the month stays the one picked - a quarter or year is the one it's in) */
+    pick, unpick, goTo, pickYear(n){ PICKY=Math.min(NOW_Y, (PICKY===null ? Y : PICKY)+n); drawPick(); },
     rp(k){ if(!RPS.some(x=>x[0]===k)) return; RP=k; if(Y>NOW_Y || isFuture(Y,MO)){ Y=LM.y; MO=LM.m; } try{ localStorage.setItem('ph_monthly_rp', k); }catch(_){} render(); },
     open(o){ if(busy()) return; OFF=o; TAB='office'; SENDASK=false; EDIT={}; CORRECT={}; render(); window.scrollTo({top:0, behavior:'smooth'}); },
     office(o){ if(busy()) return; if(Object.keys(EDIT).length && !confirmLeave()) return; OFF=o; EDIT={}; CORRECT={}; SENDASK=false; render(); },
@@ -1375,7 +1431,7 @@
 })();
 </script>
 <script>PH.nav('monthly');PH.dechrome();document.addEventListener('ph-signed-in',function(){PH.mount();PH.dechrome();if(PH.reloadPeople)PH.reloadPeople();if(PH.reloadAccess)PH.reloadAccess();});</script>
-<script src="tour.js?v=hc318"></script>
+<script src="tour.js?v=hc319"></script>
 <script>
 Tour.init([
   {sel:'.statusline, .openbanner', title:'Who has sent it', body:'Every office’s report for the month, in one line: final, waiting for you, or late. No chasing eight Excel files.'},

@@ -265,6 +265,12 @@ console.log(ok.map(s=>'  PASS  '+s).join('\n'));
   t('...% of production goal under Gross production: the Production Dashboard goal, finished months only, offices with both; nothing read = no line',
     /tile\('Gross production', fmt\('\$',gp,true\), \[goalLine\(y, all \? offs : \[OFF\], A, B\)/.test(H) && /if\(isOpen\(y,m\) \|\| isFuture\(y,m\)\) continue;/.test(H) &&
     /if\(g>0 && v && v\.gp!=null\)\{ goal\+=g; made\+=v\.gp; \}/.test(H) && /if\(md && md\.source==='homebrace'\) return PH_PROD\.dashboardData\(y\)/.test(H) && /if\(!goal\) return '';/.test(H) && /of production goal<\/span>/.test(H)); }
+{ const H=require('fs').readFileSync(require('path').join(__dirname,'..','v1','monthly.html'),'utf8');
+  t('Jump to a month - the Schedule\u2019s way (Cory: "it shouldn\u2019t be different at all"): press the month between ‹ › -> "Go to", the year with ‹ ›, twelve months (Results: Q1-Q4 / the years); nothing still to come; Esc / × / outside closes',
+    /<button class="lab" type="button" onclick="MONTHLY\.pick\(\)" title="Jump to a '\+unit\+'">/.test(H) && /<h3>Go to<\/h3>/.test(H) && /'<div class="pmgrid">'\+grid\+'<\/div><\/div>'/.test(H) &&
+    /\(fut\?' disabled':''\)\+' onclick="MONTHLY\.goTo\('\+y\+','\+m\+'\)">'\+n\+'<\/button>'/.test(H) && /onclick="MONTHLY\.goTo\('\+y\+','\+\(q\*3-2\)\+'\)">Q'\+q\+'<small>'/.test(H) &&
+    /if\(e\.key==='Escape' && el\('modal'\) && el\('modal'\)\.classList\.contains\('open'\)\) unpick\(\);/.test(H) && /onclick="if\(event\.target===this\) MONTHLY\.unpick\(\)"/.test(H) &&
+    /\.pmgrid\{display:grid;grid-template-columns:repeat\(4,1fr\);gap:8px\}/.test(H) && /function pick\(\)\{\n    if\(busy\(\)\) return; if\(Object\.keys\(EDIT\)\.length && !confirmLeave\(\)\) return;/.test(H)); }
 if(bad.length) console.log(bad.map(s=>'  FAIL  '+s).join('\n'));
 console.log('\n'+ok.length+' passed, '+bad.length+' failed');
 process.exit(bad.length?1:0);
