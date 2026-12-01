@@ -306,7 +306,10 @@ that Heather sent"; "use her excels for the backfill as much as we can and ortho
    _pf/_pl and NEVER rewritten in the payroll records (ownFirst/ownLast when a person is copied to another office's list);
    linked by email, else the staff list's old name with or without nickname; ambiguous = left alone; put back in Admin =
    Payroll's own again. Sheets read names live by id, so past sheets show the current name (numbers unchanged).
-   test/rename (22). Microsoft itself not changed (Cory asked if it
+   test/rename (22).
+   GUSTO (Cory 01/12/2026): the practice's payroll software is GUSTO. A name change must also be made in Gusto (Cory
+   reminds Heather) - "for the future automation": a Home-Brace -> Gusto link is planned but NOT built; when it is, a name
+   changed in Admin should be part of what it sends (and Gusto's name is the one Payroll's own list should match). Microsoft itself not changed (Cory asked if it
    could be: needs User.ReadWrite.All granted AND the person saving to hold an Entra admin role - asked, not built).
    WAITING ON HEATHER (30/11, Cory sent/sending): does she have Jan-Oct Active patients, comprehensive + Phase I debonds, OECD,
    kept clinical + comfort appointments for any office? If a spreadsheet comes: import like her monitor reports (empty boxes
