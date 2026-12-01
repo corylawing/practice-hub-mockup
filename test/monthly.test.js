@@ -276,6 +276,15 @@ console.log(ok.map(s=>'  PASS  '+s).join('\n'));
     /const ofOn=\(k, o\)=>\{ const A=window\.PH_ORTHOFI && PH_ORTHOFI\.AUTO; if\(!OFMAP \|\| !A \|\| !A\[k\]\) return true; return \(\(OFMAP\.auto\|\|\{\}\)\[k\]\|\|\[\]\)\.indexOf\(o\)>=0; \};/.test(H) &&
     /const locked=f=>f\.from==='orthofi' && r\.src\[f\.k\]==='orthofi' && !CORRECT\[f\.k\] && \(f\.auto \|\| ofOn\(f\.k, o\)\);/.test(H) &&
     /lockedAuto=f\.from==='orthofi' && src==='orthofi' && !CORRECT\[f\.k\] && \(f\.auto \|\| ofOn\(f\.k, OFF\)\);/.test(H)); }
+{ const H=require('fs').readFileSync(require('path').join(__dirname,'..','v1','monthly.html'),'utf8'), MJ=require('fs').readFileSync(require('path').join(__dirname,'..','v1','monthly.js'),'utf8');
+  const c=M.cleanMonth({v:{rip:8}, src:{rip:'orthofi'}, ask:{rip:{v:'14', why:' Ledger ', by:'Gabriela Ruiz', at:'2026-12-01T10:00:00Z'}, npe:{v:3}, pa_tot:{v:1}, gp:{v:'abc'}}});
+  t('"Looks wrong?" (Cory 01/12: "just add looks wrong even to RIP"): kept on the month only for OrthoFi numbers an office can\u2019t type, with a real number; the field list knows it (an older page keeps it)',
+    c.ask && Object.keys(c.ask).join()==='rip' && c.ask.rip.v===14 && c.ask.rip.why==='Ledger' && /'notes','ask'\]/.test(MJ));
+  t('...an office manager gets "Looks wrong?" under each OrthoFi number: what it should be + where they saw it -> waiting (Take back); a note on the report; admins told in the bell',
+    /'<button class="lw" onclick="MONTHLY\.askOpen\(/.test(H) && /You said <b>'\+fmt\(f\.t,a\.v\)\+'<\/b> — waiting for Heather/.test(H) && /'Looks wrong — '\+f\.n\+': OrthoFi says '/.test(H) &&
+    /PH\.logActivity\(\{kind:'monthly', sec:'monthly', ic:'🔎', scope:'admins'/.test(H));
+  t('...Heather sees it on the number (Use it -> typed from then on / Keep OrthoFi\u2019s, both noted) and on the Overview until settled',
+    /onclick="MONTHLY\.askUse\(/.test(H) && /x\.v\[k\]=a\.v; x\.src\[k\]='typed';/.test(H) && /kept OrthoFi’s '/.test(H) && /an office says '\+\(asks\.length===1\?'looks':'look'\)\+' wrong<\/b>'/.test(H)); }
 if(bad.length) console.log(bad.map(s=>'  FAIL  '+s).join('\n'));
 console.log('\n'+ok.length+' passed, '+bad.length+' failed');
 process.exit(bad.length?1:0);

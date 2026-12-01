@@ -266,6 +266,29 @@
   .oft .v{font-size:15.5px;font-weight:800;color:var(--navy);font-variant-numeric:tabular-nums}
   .oft .lnk{align-self:flex-start;padding:0;font-size:12px}
   .oft.warn{background:var(--amber-soft)}
+  /* "LOOKS WRONG?" (01/12/2026) */
+  .oft .lw{align-self:flex-start;border:0;background:none;padding:0;margin-top:3px;font:inherit;font-size:12px;font-weight:700;color:var(--soft);cursor:pointer;text-decoration:underline;text-decoration-color:#c6d0dc;text-underline-offset:2px}
+  .oft .lw:hover{color:var(--teal-600);text-decoration-color:currentColor}
+  .oft.asked{background:#FFF7E8;box-shadow:inset 0 0 0 1px #f3d7a6}
+  .oft .ask{font-size:12px;color:#7a4b00;line-height:1.35;margin-top:4px}
+  .oft .ask b{color:#5c3800}
+  .oft .ask .why{display:block;font-style:italic;color:#8a5a12;margin-top:1px;overflow-wrap:anywhere}
+  .oft .acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+  .oft .acts button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:4px 9px;font:inherit;font-size:12px;font-weight:700;color:var(--navy);cursor:pointer}
+  .oft .acts button.go{background:var(--teal);border-color:var(--teal);color:#fff}
+  .oft .acts button:hover{border-color:var(--teal)}
+  .lwf label{display:block;font-size:13px;font-weight:700;color:var(--navy);margin:12px 0 5px}
+  .lwf label small{font-weight:500;color:var(--soft)}
+  .lwf .now{font-size:14px;color:var(--soft);margin:0 0 4px}
+  .lwf .now b{color:var(--navy);font-size:16px}
+  .lwf .inp{max-width:220px}
+  .lwf textarea{width:100%;min-height:64px;border:1px solid var(--line);border-radius:10px;padding:9px 11px;font:inherit;font-size:14px;resize:vertical}
+  .lwf textarea:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 3px var(--teal-soft)}
+  .lwf .err{color:#a63a27;font-size:13px;font-weight:600;margin-top:8px}
+  .asks{background:#FFF7E8;border:1px solid #f3d7a6;border-radius:14px;padding:12px 16px;display:flex;flex-direction:column;gap:6px}
+  .asks b.t{color:#5c3800;font-size:14.5px}
+  .asks .al{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:13.5px;color:#7a4b00}
+  .asks .al button{margin-left:auto}
   .savebar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
   .btn{background:var(--teal);color:#fff;border:none;border-radius:10px;padding:11px 18px;font-weight:700;font-size:14.5px;font-family:inherit;cursor:pointer}
   .btn:hover{background:var(--teal-600)}
@@ -371,13 +394,13 @@
   }
   @media (prefers-reduced-motion: reduce){ *,*::before,*::after{animation-duration:.01ms !important;transition-duration:.01ms !important} }
 </style>
-<script src="user.js?v=hc322"></script>
+<script src="user.js?v=hc323"></script>
   <script src="https://cdn.jsdelivr.net/npm/@azure/msal-browser@3.30.0/lib/msal-browser.min.js"></script>
-  <script src="store.js?v=hc322"></script>
-  <script src="gate.js?v=hc322"></script>
-  <script src="prodbook.js?v=hc322"></script>
-  <script src="monthly.js?v=hc322"></script>
-  <script src="orthofi.js?v=hc322"></script>
+  <script src="store.js?v=hc323"></script>
+  <script src="gate.js?v=hc323"></script>
+  <script src="prodbook.js?v=hc323"></script>
+  <script src="monthly.js?v=hc323"></script>
+  <script src="orthofi.js?v=hc323"></script>
 </head>
 <body>
 <div class="ribbon">MOCK-UP for Heather — made-up numbers. Try it as an office manager first, then as Heather.</div>
@@ -662,14 +685,15 @@
     el('modal').classList.add('open');
     const on=el('modalCard').querySelector('.pm.on') || el('modalCard').querySelector('.pm:not(:disabled)'); if(on) on.focus();
   }
-  function unpick(){ PICKY=null; el('modal').classList.remove('open'); }
+  function unpick(){ PICKY=null; ASKING=null; el('modal').classList.remove('open'); }
   function goTo(y, m){
     unpick();
     if(TAB==='year' && RP==='year'){ Y=Math.min(NOW_Y, y); }
     else { if(isFuture(y,m)) return; Y=y; MO=(TAB==='year' && RP==='quarter') ? Math.min(m+2, y===NOW_Y ? NOW_M : 12) : m; }
     EDIT={}; CORRECT={}; SENDASK=false; render();
   }
-  document.addEventListener('keydown', e=>{ if(e.key==='Escape' && el('modal') && el('modal').classList.contains('open')) unpick(); });
+  document.addEventListener('keydown', e=>{ if(e.key==='Escape' && el('modal') && el('modal').classList.contains('open')) unpick();
+    if(e.key==='Enter' && e.target && e.target.id==='lw_v'){ e.preventDefault(); askSend(); } });
   async function render(){
     WHO=WHO||who(); renderBar();
     await Promise.all([loadYear(Y), loadYear(Y-1)]);
@@ -692,6 +716,10 @@
     const fin=due_.filter(x=>x.s==='final').length, sent=due_.filter(x=>x.s==='sent').length, late=due_.filter(x=>x.s==='late'), n=Math.max(1, due_.length);
     const due=M.dueDate(y,m,SET);
     let h='<div class="stack">';
+    /* numbers an office says look wrong, still to settle (whoever runs the report) */
+    if(at('manage')){ const asks=[]; rows.forEach(x=>{ const a=(x.r && x.r.ask)||{}; Object.keys(a).forEach(k=>asks.push({o:x.o, k, a:a[k], f:M.BY[k], was:x.r.v[k]})); });
+      if(asks.length) h+='<div class="asks"><b class="t">🔎 '+asks.length+' number'+(asks.length===1?'':'s')+' an office says '+(asks.length===1?'looks':'look')+' wrong</b>'+
+        asks.map(q=>'<div class="al"><span><b>'+esc(q.o)+'</b> · '+esc(q.f.n)+': OrthoFi '+fmt(q.f.t,q.was)+' → '+esc(String(q.a.by).split(' ')[0])+' says <b>'+fmt(q.f.t,q.a.v)+'</b></span><button class="btn ghost" data-o="'+esc(q.o)+'" onclick="MONTHLY.open(this.dataset.o)">Open</button></div>').join('')+'</div>'; }
     if(open) h+='<div class="openbanner"><b>'+M.MONTHS[m-1]+' so far.</b> OrthoFi’s numbers as of this morning, refreshed every night — so a slipping office shows up mid-month, not on the 5th of next month. Offices send the report from 1 '+MON[m%12]+'.</div>';
     else h+='<div class="statusline"><b>'+(fin+sent)+' of '+n+' reports in</b><span class="prog" aria-hidden="true"><span class="f" style="width:'+(fin/n*100)+'%"></span><span class="s" style="width:'+(sent/n*100)+'%"></span></span>'+
       '<span class="soft">'+fin+' final · '+sent+(at('manage')?' waiting for you':' sent, not final yet')+' · due '+due.getDate()+' '+MON[due.getMonth()]+'</span>'+
@@ -793,9 +821,11 @@
       {t:'Old system', s:'From your old practice software — Home-Brace adds these to OrthoFi’s numbers.', f:fields.filter(f=>f.oldsys && !locked(f))}];
     groups.forEach(g=>{ if(!g.f.length) return; h+='<div class="grp"><h3>'+g.t+'</h3><div class="gsub">'+g.s+'</div>'+g.f.map(f=>fieldRow(f,r,typ)).join('')+'</div>'; });
     const ofs=fields.filter(locked);
-    if(ofs.length) h+='<div class="grp"><h3>From OrthoFi</h3><div class="gsub">'+(ORTHOFI_CONNECTED ? 'Filled in from OrthoFi each day'+(r.of?' — last on '+day(r.of):'')+'. Nothing to type.' : 'Filled in from OrthoFi.')+'</div><div class="ofgrid">'+
-      ofs.map(f=>'<div class="oft"><span class="k">'+esc(f.n)+'</span><span class="v">'+fmt(f.t,r.v[f.k])+'</span>'+
-        (r.ofp && r.ofp[f.k]!==undefined && Math.abs(r.v[f.k]-r.ofp[f.k])>=0.005 ? '<span class="soft" style="font-size:11.5px">OrthoFi '+fmt(f.t,r.ofp[f.k])+' + typed '+fmt(f.t,r.v[f.k]-r.ofp[f.k])+'</span>' : '')+(typ && at('manage') ? '<button class="lnk" onclick="MONTHLY.correct(\''+f.k+'\')">Correct it</button>' : '')+'</div>').join('')+'</div></div>';
+    if(ofs.length) h+='<div class="grp"><h3>From OrthoFi</h3><div class="gsub">'+(ORTHOFI_CONNECTED ? 'Filled in from OrthoFi each day'+(r.of?' — last on '+day(r.of):'')+'. Nothing to type.' : 'Filled in from OrthoFi.')+(typ && !at('manage') ? ' One looks wrong? Press “Looks wrong?” under it.' : '')+'</div><div class="ofgrid">'+
+      ofs.map(f=>{ const a=(r.ask||{})[f.k];
+        return '<div class="oft'+(a?' asked':'')+'"><span class="k">'+esc(f.n)+'</span><span class="v">'+fmt(f.t,r.v[f.k])+'</span>'+
+        (r.ofp && r.ofp[f.k]!==undefined && Math.abs(r.v[f.k]-r.ofp[f.k])>=0.005 ? '<span class="soft" style="font-size:11.5px">OrthoFi '+fmt(f.t,r.ofp[f.k])+' + typed '+fmt(f.t,r.v[f.k]-r.ofp[f.k])+'</span>' : '')+askBit(f, r, o, typ)+
+        (typ && at('manage') && !a ? '<button class="lnk" onclick="MONTHLY.correct(\''+f.k+'\')">Correct it</button>' : '')+'</div>'; }).join('')+'</div></div>';
     h+=actionsHTML(o,r,s,typ,fields);
     h+='</div><div class="stack"><div class="card"><h2>At a glance</h2><div class="sub">Worked out from the numbers on the left, against the practice’s targets.</div><div id="glance" class="glance"></div></div>'+notesHTML(o,r)+'</div></div>';
     /* the last 12 months */
@@ -819,6 +849,62 @@
      tidies to that when you leave it. Saving reads past the commas (M.num), so nothing stored changes. */
   function showIn(t, v){ const n=Number(v); if(!isFinite(n)) return String(v);
     return t==='$' ? n.toLocaleString('en-US',{minimumFractionDigits:2, maximumFractionDigits:2}) : t==='#' ? Math.round(n).toLocaleString('en-US') : String(n); }
+  /* "LOOKS WRONG?" (01/12/2026, Cory: "just add looks wrong even to RIP I don't think you need to turn it off" - after
+     Yessenia (Hobbs) couldn't change RIP sold). An office manager can't change an OrthoFi number, but can say it's off:
+     what it should be and where they saw it. It's kept on the month (r.ask), written into the report's notes, and the
+     admins are told in the bell. Whoever runs the report (Everything) sees it on the number - Use it (typed, from then
+     on) or Keep OrthoFi's - and on the Overview until it's settled. */
+  function askBit(f, r, o, typ){
+    const a=(r.ask||{})[f.k];
+    if(a && at('manage')) return '<div class="ask"><b>'+esc(String(a.by).split(' ')[0]||'The office')+' says '+fmt(f.t,a.v)+'</b>'+(a.why ? '<span class="why">“'+esc(a.why)+'”</span>' : '')+'</div>'+
+      (typ || canFix(o) ? '<div class="acts"><button class="go" onclick="MONTHLY.askUse(\''+f.k+'\')">Use '+fmt(f.t,a.v)+'</button><button onclick="MONTHLY.askKeep(\''+f.k+'\')">Keep OrthoFi’s</button></div>' : '');
+    if(a) return '<div class="ask">You said <b>'+fmt(f.t,a.v)+'</b> — waiting for Heather'+(mine(o) && typ ? ' · <button class="lw" style="margin:0;display:inline" onclick="MONTHLY.askCancel(\''+f.k+'\')">Take back</button>' : '')+'</div>';
+    return typ && !at('manage') ? '<button class="lw" onclick="MONTHLY.askOpen(\''+f.k+'\')">Looks wrong?</button>' : '';
+  }
+  const canFix=o=>at('manage') && myOffices().indexOf(o)>=0;
+  let ASKING=null;
+  function askOpen(k){
+    const f=M.BY[k], r=recOf(OFF,Y,MO); if(!f || !r) return; ASKING={k, o:OFF, y:Y, m:MO, err:''};
+    const kind=f.t==='$' ? 'pre' : f.t==='%' ? 'suf' : '';
+    el('modalCard').innerHTML='<div class="m-top"><h3>Looks wrong?</h3><button class="x" onclick="MONTHLY.unpick()" aria-label="Close">×</button></div>'+
+      '<div class="m-body lwf"><p class="now">'+esc(OFF)+' · '+esc(f.n)+' · '+M.MONTHS[MO-1]+'<br>OrthoFi says <b>'+fmt(f.t, r.v[k])+'</b></p>'+
+        '<label for="lw_v">What should it be?</label><div class="inp '+kind+'">'+(kind==='pre'?'<span class="a">$</span>':'')+'<input id="lw_v" inputmode="decimal" data-nomic autocomplete="off" aria-label="What it should be">'+(kind==='suf'?'<span class="a">%</span>':'')+'</div>'+
+        '<label for="lw_why">Where did you see it? <small>(optional — helps Heather check)</small></label><textarea id="lw_why" maxlength="300" placeholder="e.g. Ledger view: 14 contracts with RIP in November"></textarea>'+
+        '<p class="soft" style="font-size:12.5px;margin:10px 0 0">Heather is told in her 🔔, and it goes in this report’s notes. OrthoFi’s number stays until she checks it.</p>'+
+        '<div class="err" id="lw_err" role="alert"></div></div>'+
+      '<div class="m-foot"><span style="flex:1"></span><button class="btn ghost" onclick="MONTHLY.unpick()">Cancel</button><button class="btn" onclick="MONTHLY.askSend()">Send to Heather</button></div>';
+    el('modal').classList.add('open'); setTimeout(()=>{ const i=el('lw_v'); if(i) i.focus(); }, 40);
+  }
+  async function askSend(){
+    if(!ASKING) return; const A=ASKING, f=M.BY[A.k], v=M.cleanVal(A.k, (el('lw_v')||{}).value), why=String((el('lw_why')||{}).value||'').trim().slice(0,300);
+    if(v===null){ const e=el('lw_err'); if(e) e.textContent='Type the number it should be'; return; }
+    const r=recOf(A.o,A.y,A.m); if(r && r.v[A.k]===v){ const e=el('lw_err'); if(e) e.textContent='That’s what OrthoFi already says'; return; }
+    if(A.o!==OFF || A.y!==Y || A.m!==MO) return unpick();
+    unpick(); const now=new Date().toISOString(), was=r ? r.v[A.k] : null;
+    const ok=await write(x=>{ x.ask=Object.assign({}, x.ask, {[A.k]:{v, why, by:by(), at:now}});
+      x.notes.push({t:'Looks wrong — '+f.n+': OrthoFi says '+fmt(f.t,was)+', should be '+fmt(f.t,v)+(why ? ' ('+why+')' : '')+'.', by:by(), at:now}); });
+    if(!ok) return;
+    if(window.PH && PH.logActivity && LIVE) PH.logActivity({kind:'monthly', sec:'monthly', ic:'🔎', scope:'admins', offices:[A.o],
+      title:A.o+' · '+M.MONTHS[A.m-1]+': '+String(by()).split(' ')[0]+' says '+f.n+' should be '+fmt(f.t,v)+' (OrthoFi says '+fmt(f.t,was)+')'});
+    toast('Sent — Heather is told, and it’s in the notes'); render();
+  }
+  async function askUse(k){
+    const f=M.BY[k], r=recOf(OFF,Y,MO), a=r && r.ask && r.ask[k]; if(!f || !a) return; const now=new Date().toISOString(), was=r.v[k];
+    const ok=await write(x=>{ x.v[k]=a.v; x.src[k]='typed'; x.at[k]=now; x.by[k]=by(); if(x.ask){ delete x.ask[k]; if(!Object.keys(x.ask).length) delete x.ask; }
+      x.notes.push({t:f.n+': '+fmt(f.t,a.v)+' used (OrthoFi said '+fmt(f.t,was)+').', by:by(), at:now}); });
+    if(ok){ toast(f.n+' is '+fmt(f.t,a.v)+' now'); render(); }
+  }
+  async function askKeep(k){
+    const f=M.BY[k], r=recOf(OFF,Y,MO), a=r && r.ask && r.ask[k]; if(!f || !a) return; const now=new Date().toISOString();
+    const ok=await write(x=>{ if(x.ask){ delete x.ask[k]; if(!Object.keys(x.ask).length) delete x.ask; }
+      x.notes.push({t:f.n+': kept OrthoFi’s '+fmt(f.t,r.v[k])+' ('+String(a.by).split(' ')[0]+' had said '+fmt(f.t,a.v)+').', by:by(), at:now}); });
+    if(ok){ toast('Kept OrthoFi’s number'); render(); }
+  }
+  async function askCancel(k){
+    const f=M.BY[k], r=recOf(OFF,Y,MO); if(!f || !r || !r.ask || !r.ask[k]) return; const now=new Date().toISOString();
+    const ok=await write(x=>{ if(x.ask){ delete x.ask[k]; if(!Object.keys(x.ask).length) delete x.ask; } x.notes.push({t:f.n+': never mind — OrthoFi’s number is right.', by:by(), at:now}); });
+    if(ok){ toast('Taken back'); render(); }
+  }
   function fieldRow(f,r,typ){
     const v=r.v[f.k], src=r.src[f.k], lockedAuto=f.from==='orthofi' && src==='orthofi' && !CORRECT[f.k] && (f.auto || ofOn(f.k, OFF));
     const label='<label for="f_'+f.k+'">'+esc(f.n)+(f.help?'<small>'+esc(f.help)+'</small>':'')+'</label>';
@@ -1391,7 +1477,7 @@
       else if(TAB==='year' && RP==='quarter'){ const p=step(Y, qOf(MO)*3-2, 3*n); if(isFuture(p.y,p.m)) return; Y=p.y; MO=Math.min(p.m+2, p.y===NOW_Y ? NOW_M : 12); }
       else { const p=step(Y,MO,n); if(isFuture(p.y,p.m)) return; Y=p.y; MO=p.m; } render(); },
     /* Results: Month / Quarter / Year (the month stays the one picked - a quarter or year is the one it's in) */
-    pick, unpick, goTo, pickYear(n){ PICKY=Math.min(NOW_Y, (PICKY===null ? Y : PICKY)+n); drawPick(); },
+    pick, unpick, goTo, askOpen, askSend, askUse, askKeep, askCancel, pickYear(n){ PICKY=Math.min(NOW_Y, (PICKY===null ? Y : PICKY)+n); drawPick(); },
     rp(k){ if(!RPS.some(x=>x[0]===k)) return; RP=k; if(Y>NOW_Y || isFuture(Y,MO)){ Y=LM.y; MO=LM.m; } try{ localStorage.setItem('ph_monthly_rp', k); }catch(_){} render(); },
     open(o){ if(busy()) return; OFF=o; TAB='office'; SENDASK=false; EDIT={}; CORRECT={}; render(); window.scrollTo({top:0, behavior:'smooth'}); },
     office(o){ if(busy()) return; if(Object.keys(EDIT).length && !confirmLeave()) return; OFF=o; EDIT={}; CORRECT={}; SENDASK=false; render(); },
@@ -1437,7 +1523,7 @@
 })();
 </script>
 <script>PH.nav('monthly');PH.dechrome();document.addEventListener('ph-signed-in',function(){PH.mount();PH.dechrome();if(PH.reloadPeople)PH.reloadPeople();if(PH.reloadAccess)PH.reloadAccess();});</script>
-<script src="tour.js?v=hc322"></script>
+<script src="tour.js?v=hc323"></script>
 <script>
 Tour.init([
   {sel:'.statusline, .openbanner', title:'Who has sent it', body:'Every office’s report for the month, in one line: final, waiting for you, or late. No chasing eight Excel files.'},

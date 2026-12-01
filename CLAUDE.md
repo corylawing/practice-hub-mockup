@@ -361,7 +361,16 @@ that Heather sent"; "use her excels for the backfill as much as we can and ortho
    monthly.html ofOn(k,o) - an OrthoFi box is locked only while its OrthoFi switch (ph_orthofi.auto[k]) is on for that
    office, so switching RIP off lets every office type it again (also over Nov's OrthoFi value). Fix 2 (live data, needs
    Cory's yes): ph_orthofi.auto.rip = [] (dry run -> one guarded save -> read back). Then: Heather's Nov RIP per office +
-   how she counts -> find her rule, prove it, only then switch on again. Microsoft itself not changed (Cory asked if it
+   how she counts -> find her rule, prove it, only then switch on again.
+   hc323 (LIVE 01/12/2026, prodpatch35, with hc322): "LOOKS WRONG?" (Cory: "just add looks wrong even to RIP I don't think
+   you need to turn it off" - so the RIP switch stays ON, nothing written to ph_orthofi). monthly.js cleanMonth keeps
+   r.ask {k:{v,why,by,at}} (OrthoFi, non-auto fields, a real number); MONTH_KEYS + 'ask'. monthly.html askBit(): OM (typ,
+   not manage) "Looks wrong?" under each OrthoFi tile -> modal (#modal, reused): what it should be + where they saw it ->
+   write(): ask + a note "Looks wrong — X: OrthoFi says a, should be b (why)"; bell scope admins (kind monthly, 🔎);
+   tile then "You said b — waiting for Heather · Take back". Everything (Heather): amber tile "Gabriela says 14 'why'"
+   + Use 14 (typed from then on, note) / Keep OrthoFi's (note); Overview banner "🔎 N numbers an office says look
+   wrong" with Open. HEATHER 01/12 on RIP: OrthoFi's RIP = ledger > view contract > RIP line item = what Home-Brace counts
+   (correct); ONLY Hobbs also sells RIP to Medicaid patients outside OrthoFi -> next: Hobbs types those, added on top. Microsoft itself not changed (Cory asked if it
    could be: needs User.ReadWrite.All granted AND the person saving to hold an Entra admin role - asked, not built).
    WAITING ON HEATHER (30/11, Cory sent/sending): does she have Jan-Oct Active patients, comprehensive + Phase I debonds, OECD,
    kept clinical + comfort appointments for any office? If a spreadsheet comes: import like her monitor reports (empty boxes

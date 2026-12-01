@@ -137,6 +137,10 @@
     ['sent','final'].forEach(s=>{ const x=r[s]; if(x && typeof x==='object' && typeof x.at==='string') o[s]={at:x.at.slice(0,40), by:str(x.by,120)}; });
     o.notes=(Array.isArray(r.notes) ? r.notes : []).filter(n=>n && typeof n.t==='string' && n.t.trim()).slice(-50)
       .map(n=>({t:n.t.trim().slice(0,1000), by:str(n.by,120), at:str(n.at,40)}));
+    /* "LOOKS WRONG?" (01/12/2026, Cory: "just add looks wrong even to RIP"): an office's word that an OrthoFi number is off -
+       {<field>: {v: what they say it should be, why, by, at}}, one per number, until Heather uses it or keeps OrthoFi's */
+    if(r.ask && typeof r.ask==='object') Object.keys(r.ask).forEach(k=>{ const f=BY[k], x=r.ask[k]; if(!f || f.from!=='orthofi' || f.auto || !x || typeof x!=='object') return;
+      const v=cleanVal(k, x.v); if(v===null) return; (o.ask=o.ask||{})[k]={v, why:str(x.why,300).trim(), by:str(x.by,120), at:str(x.at,40)}; });
     return o;
   }
   function cleanYear(rec){
@@ -148,7 +152,7 @@
   /* ONE office-month laid onto the year AS STORED (21/11/2026, code review): a save used to send cleanYear() of the whole
      year, so a tab running an older Home-Brace stripped every field a newer one had added, in every office. Now only the
      month being saved changes; other offices and months stay as stored, and a field this version doesn't know is kept. */
-  const MONTH_KEYS=['v','src','at','by','ofv','of','ofp','sent','final','notes'];
+  const MONTH_KEYS=['v','src','at','by','ofv','of','ofp','sent','final','notes','ask'];
   function putMonth(stored, office, m, month){
     const base=stored && typeof stored==='object' && !Array.isArray(stored) ? stored : {};
     const out=Object.assign({}, base, {v:base.v || 1, o:Object.assign({}, base.o && typeof base.o==='object' ? base.o : {})});
