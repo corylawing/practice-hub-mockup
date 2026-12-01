@@ -60,7 +60,7 @@ require(path.join(__dirname,'..','v1','monthly.js')); const M=globalThis.PH_MONT
 t('streaks: where a run began (a run that began in January reads the year before, up to 36 months)',
   JSON.stringify(M.runStart(2026,10,22))==='{"y":2025,"m":1}' && JSON.stringify(M.runStart(2026,3,3))==='{"y":2026,"m":1}' && JSON.stringify(M.runStart(2026,10,0))==='{"y":2026,"m":10}' &&
   /s\.m===1 && !DATA\[s\.y-1\]\) want\[s\.y-1\]=1;/.test(P));
-{ const RUN={}; for(let y=2024;y<=2026;y++) for(let m=1;m<=12;m++) if(y<2026 || m<=10) RUN[y+'-'+m]={gp:100, gc:93, adj:-7};
+{ const RUN={}; for(let y=2024;y<=2026;y++) for(let m=1;m<=12;m++) if(y<2026 || m<=10) RUN[y+'-'+m]={gp:100, gc:90, adj:-7};
   t('...so a run since January 2024 counts 34 months through October 2026, not the 22 that two years allowed', M.streak((y,m)=>RUN[y+'-'+m], 2026, 10)===34 && M.streak((y,m)=>y>=2025 ? RUN[y+'-'+m] : null, 2026, 10)===22); }
 { const stored={v:1, meta:{keep:1}, o:{Carlsbad:{'10':{v:{gp:1, zz2:5}, src:{gp:'typed', zz2:'typed'}, zz:'keep', final:{at:'x', by:'H'}}, '09':{v:{gp:9}, odd:1}}, Clovis:{'09':{xtra:1}}}};
   const month=M.cleanMonth({v:{gp:2, npe:40}, src:{gp:'typed', npe:'typed'}});

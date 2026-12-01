@@ -348,13 +348,13 @@
   }
   @media (prefers-reduced-motion: reduce){ *,*::before,*::after{animation-duration:.01ms !important;transition-duration:.01ms !important} }
 </style>
-<script src="user.js?v=hc312"></script>
+<script src="user.js?v=hc313"></script>
   <script src="https://cdn.jsdelivr.net/npm/@azure/msal-browser@3.30.0/lib/msal-browser.min.js"></script>
-  <script src="store.js?v=hc312"></script>
-  <script src="gate.js?v=hc312"></script>
-  <script src="prodbook.js?v=hc312"></script>
-  <script src="monthly.js?v=hc312"></script>
-  <script src="orthofi.js?v=hc312"></script>
+  <script src="store.js?v=hc313"></script>
+  <script src="gate.js?v=hc313"></script>
+  <script src="prodbook.js?v=hc313"></script>
+  <script src="monthly.js?v=hc313"></script>
+  <script src="orthofi.js?v=hc313"></script>
 </head>
 <body>
 <div class="ribbon">MOCK-UP for Heather — made-up numbers. Try it as an office manager first, then as Heather.</div>
@@ -533,7 +533,7 @@
     return Math.round(v).toLocaleString('en-US'); }
   const MON=M.MONTHS.map(x=>x.slice(0,3));
   const day=iso=>{ if(!iso) return ''; const d=new Date(iso); return isNaN(d) ? '' : d.getDate()+' '+MON[d.getMonth()]; };
-  const goalTxt=k=>{ const g=SET.goals[k]; return k==='ratio' ? g[0]+'–'+g[1]+'×' : g[0]+'–'+g[1]+'%'; };
+  const goalTxt=k=>{ const g=SET.goals[k]; return M.OR_OVER[k] ? g[0]+'% or over' : k==='ratio' ? g[0]+'–'+g[1]+'×' : g[0]+'–'+g[1]+'%'; };
   const TONE_TXT={ok:'On target', bad:'Off target', good:'Better than target', watch:'Outside range'};
   const toneChip=(k,v)=>{ const t=M.tone(k,v,SET.goals); return t ? '<span class="tn '+t+'">'+TONE_TXT[t]+'</span>' : ''; };
   const ICON={bad:'!', watch:'△', good:'✓', info:'i'};
@@ -584,7 +584,7 @@
     if(band){ lo=Math.min(lo, band[0]); hi=Math.max(hi, band[1]); } const pad=(hi-lo)*0.12||1; lo-=pad; hi+=pad;
     const X=i=>P+i*(W-2*P)/Math.max(1,series.length-1), Yv=v=>H-P-(v-lo)/(hi-lo)*(H-2*P);
     let s='<svg viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" role="img" aria-label="'+esc(opts.label||'trend')+'">';
-    if(band) s+='<rect x="0" y="'+Yv(band[1]).toFixed(1)+'" width="'+W+'" height="'+Math.max(1,Yv(band[0])-Yv(band[1])).toFixed(1)+'" fill="#d9f1ee"/>';
+    if(band){ const top=opts.over ? 0 : Yv(band[1]); s+='<rect x="0" y="'+top.toFixed(1)+'" width="'+W+'" height="'+Math.max(1,Yv(band[0])-top).toFixed(1)+'" fill="#d9f1ee"/>'; }
     s+='<polyline fill="none" stroke="#0F2A4A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke" points="'+pts.map(p=>X(p.i).toFixed(1)+','+Yv(p.v).toFixed(1)).join(' ')+'"/>';
     const L=pts[pts.length-1]; s+='<circle cx="'+X(L.i).toFixed(1)+'" cy="'+Yv(L.v).toFixed(1)+'" r="3.5" fill="#149B96" stroke="#fff" stroke-width="1.5"/>';
     return s+'</svg>';
@@ -631,16 +631,17 @@
     const T=offTotals(offs,y,m), PT=offTotals(offs,p.y,p.m);
     if(!T){ return h+'<div class="empty">No numbers for '+M.MONTHS[m-1]+' '+y+' yet.</div></div>'; }
     const c=M.calc(T);
-    /* the size of it, said once: what the offices below target would have collected at the target */
+    /* the size of it, said once: the production the offices under target would have needed to reach it (Collection % is
+       production ÷ collections since 01/12/2026) */
     let short=0, shortN=0;
-    rows.forEach(x=>{ if(!x.v) return; const cc=M.calc(x.v); if(cc.colpct!==null && cc.colpct<SET.goals.col[0]){ short+=SET.goals.col[0]/100*x.v.gp-x.v.gc; shortN++; } });
+    rows.forEach(x=>{ if(!x.v) return; const cc=M.calc(x.v); if(cc.colpct!==null && cc.colpct<SET.goals.col[0]){ short+=SET.goals.col[0]/100*x.v.gc-x.v.gp; shortN++; } });
     if(!open){
-      h+= shortN ? '<div class="headline"><div class="big">'+fmt('$',short)+'</div><div><b>still to collect to reach the '+SET.goals.col[0]+'% target</b> at '+shortN+' office'+(shortN>1?'s':'')+' in '+M.MONTHS[m-1]+'.<p>That’s the gap between what these offices produced and what they collected — the first thing to chase.</p></div></div>'
-                 : '<div class="headline ok"><div class="big">✓</div><div><b>Every office collected at least '+SET.goals.col[0]+'% of production in '+M.MONTHS[m-1]+'.</b><p>Nothing to chase on collections this month.</p></div></div>';
+      h+= shortN ? '<div class="headline"><div class="big">'+fmt('$',short)+'</div><div><b>more production needed to reach the '+SET.goals.col[0]+'% Collection % target</b> at '+shortN+' office'+(shortN>1?'s':'')+' in '+M.MONTHS[m-1]+'.<p>These offices produced less than '+SET.goals.col[0]+'% of what they collected.</p></div></div>'
+                 : '<div class="headline ok"><div class="big">✓</div><div><b>Every office produced at least '+SET.goals.col[0]+'% of what it collected in '+M.MONTHS[m-1]+'.</b><p>Collection % is on target everywhere this month.</p></div></div>';
     }
     h+='<div class="tiles">'+
       tile('Produced', fmt('$',T.gp,true), delta(T.gp, PT&&PT.gp))+
-      tile('Collected', fmt('$',T.gc,true), (c.colpct!=null?fmt('%',c.colpct)+' of production ':'')+toneChip('col',c.colpct))+
+      tile('Collected', fmt('$',T.gc,true), (c.colpct!=null?'Collection % '+fmt('%',c.colpct)+' ':'')+toneChip('col',c.colpct))+
       tile('Adjustments', fmt('%',c.adjpct), toneChip('adj',c.adjpct)+' <span class="soft">target '+goalTxt('adj')+'</span>')+
       tile('A/R ratio', fmt('x',c.ratio), fmt('$',T.ar,true)+' owed '+toneChip('ratio',c.ratio))+
       tile('Late over 30 days', fmt('%',c.delpct), toneChip('del',c.delpct)+' <span class="soft">target '+goalTxt('del')+'</span>')+
@@ -673,7 +674,7 @@
       const ser=[]; for(let i=5;i>=0;i--){ const q=step(y,m,-i); const vv=valsOf(x.o,q.y,q.m); ser.push(vv?M.calc(vv).colpct:null); }
       const rn=runAt(x.o,y,m);
       h+='<tr class="click" data-o="'+esc(x.o)+'" onclick="MONTHLY.open(this.dataset.o)"><td>'+opill(x.o)+(rn>=2?'<span class="skmini" title="'+rn+' months in a row on every target">'+flame()+rn+'</span>':'')+'</td><td>'+stChip(r,y,m,false,x.o)+'</td><td>'+fmt('$',v.gp)+'</td><td>'+fmt('$',v.gc)+'</td>'+
-        cell('col',cc.colpct,'%')+cell('adj',cc.adjpct,'%')+cell('ratio',cc.ratio,'x')+cell('del',cc.delpct,'%')+'<td>'+fmt('#',v.npe)+'</td><td style="width:130px">'+spark(ser, SET.goals.col, {w:120,h:26,label:'Collection % for 6 months'})+'</td></tr>'; });
+        cell('col',cc.colpct,'%')+cell('adj',cc.adjpct,'%')+cell('ratio',cc.ratio,'x')+cell('del',cc.delpct,'%')+'<td>'+fmt('#',v.npe)+'</td><td style="width:130px">'+spark(ser, SET.goals.col, {w:120,h:26,label:'Collection % for 6 months', over:true})+'</td></tr>'; });
     h+='<tr class="tot"><td>Whole practice</td><td></td><td>'+fmt('$',T.gp)+'</td><td>'+fmt('$',T.gc)+'</td>'+cell('col',c.colpct,'%')+cell('adj',c.adjpct,'%')+cell('ratio',c.ratio,'x')+cell('del',c.delpct,'%')+'<td>'+fmt('#',T.npe)+'</td><td></td></tr>';
     return h+'</tbody></table></div></div>';
   }
@@ -685,7 +686,7 @@
     const offs=myOffices(), y=Y, m=MO, p=step(y,m,-1), T=offTotals(offs,y,m); if(!T) return '';
     const c=M.calc(T), L=[];
     L.push('Monthly Report — '+M.MONTHS[m-1]+' '+y+' ('+offs.length+' offices)','');
-    L.push('Whole practice: produced '+fmt('$',T.gp)+', collected '+fmt('$',T.gc)+' ('+fmt('%',c.colpct)+'; target '+goalTxt('col')+'). Adjustments '+fmt('%',c.adjpct)+' (target '+goalTxt('adj')+'). A/R '+fmt('x',c.ratio)+' (target '+goalTxt('ratio')+'). Late over 30 days '+fmt('%',c.delpct)+'. New patient exams '+fmt('#',T.npe)+'.');
+    L.push('Whole practice: produced '+fmt('$',T.gp)+', collected '+fmt('$',T.gc)+' (Collection % '+fmt('%',c.colpct)+', production ÷ collections; target '+goalTxt('col')+'). Adjustments '+fmt('%',c.adjpct)+' (target '+goalTxt('adj')+'). A/R '+fmt('x',c.ratio)+' (target '+goalTxt('ratio')+'). Late over 30 days '+fmt('%',c.delpct)+'. New patient exams '+fmt('#',T.npe)+'.');
     const talk=[]; offs.forEach(o=>{ const v=valsOf(o,y,m); if(!v) return; M.insights(v,{goals:SET.goals, prev:valsOf(o,p.y,p.m), hist:histOf(o,y,m,3)}).filter(i=>i.tone==='bad'||i.tone==='watch').forEach(i=>talk.push(Object.assign({o}, i))); });
     talk.sort(M.byWeight);
     if(talk.length){ L.push('','Worth a conversation:'); talk.slice(0,10).forEach(t=>L.push('• '+t.o+' — '+t.text)); }
@@ -733,7 +734,7 @@
     const first=step(y,m,-11);
     const SM=[['Gross production','gp','$',null],['Collection %','colpct','%','col'],['Adjustment %','adjpct','%','adj'],['A/R ratio','ratio','x','ratio'],['Late over 30 days','delpct','%','del'],['New patient exams','npe','#',null]];
     h+='<h2 style="font-size:16px;color:var(--navy);margin:22px 0 10px">The last 12 months <span class="soft" style="font-weight:500;font-size:13px">— the green band is the target</span></h2><div class="smalls">'+
-      SM.map(x=>{ const a=series(x[1]), last=a[a.length-1]; return '<div class="sm"><div class="k">'+x[0]+'</div><div class="v">'+fmt(x[2],last)+'</div>'+spark(a, x[3]?SET.goals[x[3]]:null, {label:x[0]+' for 12 months'})+
+      SM.map(x=>{ const a=series(x[1]), last=a[a.length-1]; return '<div class="sm"><div class="k">'+x[0]+'</div><div class="v">'+fmt(x[2],last)+'</div>'+spark(a, x[3]?SET.goals[x[3]]:null, {label:x[0]+' for 12 months', over:!!M.OR_OVER[x[3]]})+
         '<div class="ax"><span>'+MON[first.m-1]+' '+String(first.y).slice(2)+'</span><span>'+MON[m-1]+' '+String(y).slice(2)+'</span></div></div>'; }).join('')+'</div>';
     return h;
   }
@@ -784,7 +785,7 @@
     const g=el('glance'); if(!g) return; const v=liveVals(), c=M.calc(v), p=step(Y,MO,-1);
     const row=(name,val,t,gk)=>{ const G=SET.goals[gk], w=Math.max(G[1]-G[0], 0.5), lo=Math.max(0, Math.min(G[0]-w*2.5, val==null?G[0]:val-w*0.5)), hi=Math.max(G[1]+w*2.5, val==null?G[1]:val+w*0.5), X=x=>(x-lo)/(hi-lo)*100;
       return '<div class="gl"><span class="k">'+name+'</span><span class="v">'+fmt(t,val)+'</span><span class="g">target '+goalTxt(gk)+' '+toneChip(gk,val)+'</span><span></span>'+
-        '<div class="gbar"><span class="band" style="left:'+X(G[0])+'%;width:'+(X(G[1])-X(G[0]))+'%"></span>'+(val!=null?'<span class="pin" style="left:'+Math.max(0,Math.min(100,X(val)))+'%"></span>':'')+'</div></div>'; };
+        '<div class="gbar"><span class="band" style="left:'+X(G[0])+'%;width:'+((M.OR_OVER[gk] ? 100 : X(G[1]))-X(G[0]))+'%"></span>'+(val!=null?'<span class="pin" style="left:'+Math.max(0,Math.min(100,X(val)))+'%"></span>':'')+'</div></div>'; };
     let h=row('Collection %',c.colpct,'%','col')+row('Adjustment %',c.adjpct,'%','adj')+row('A/R ratio',c.ratio,'x','ratio')+row('Late over 30 days',c.delpct,'%','del');
     const ins=M.insights(v,{goals:SET.goals, prev:valsOf(OFF,p.y,p.m), hist:histOf(OFF,Y,MO,3)}).filter(i=>!(i.k==='col' && i.tone==='good'));
     h+= ins.length ? '<ul class="ins">'+ins.map(i=>'<li class="t-'+i.tone+'"><span class="ico">'+ICON[i.tone]+'</span><span>'+esc(i.text)+'</span></li>').join('')+'</ul>' : '<div class="note">Everything with a target is on target.</div>';
@@ -932,8 +933,8 @@
 
     /* 1. PRODUCTION & COLLECTIONS */
     const gp=tot('gp'), gc=tot('gc'), adj=tot('adj'), np=tot('np'), disc=tot('disc');
-    const colY=pc(gc,gp), adjY=gp && adj!=null ? -adj/gp*100 : null, discY=pc(disc,gp);
-    const gpD=tot('gp',done), gcD=tot('gc',done), npD=tot('np',done), colD=pc(gcD,gpD), colP=pc(ptot('gc'),ptot('gp'));
+    const colY=pc(gp,gc), adjY=gp && adj!=null ? -adj/gp*100 : null, discY=pc(disc,gp);
+    const gpD=tot('gp',done), gcD=tot('gc',done), npD=tot('np',done), colD=pc(gpD,gcD), colP=pc(ptot('gp'),ptot('gc'));
     h+='<section class="ychunk"><div class="yhead"><h2>Production &amp; collections</h2><span class="soft">'+esc(yr)+'</span></div>'+
       '<div class="tiles">'+tile('Gross production', fmt('$',gp,true), yoy(gpD, ptot('gp'), true))+tile('Gross collections', fmt('$',gc,true), yoy(gcD, ptot('gc'), true))+
         tile('Collections %', fmt('%',colY), '<span class="nw">target '+goalTxt('col')+'</span>', tn('col',colY), yoy(colD, colP, true, true))+tile('Net production', fmt('$',np,true), yoy(npD, ptot('np'), true))+
@@ -1036,7 +1037,7 @@
   /* SETTINGS - like the rest of Home-Brace (Cory 18/11: "very ux friendly like the rest of the app"): plain cards, each
      change saves the moment it's made and says so (no Save button to forget), switches instead of tick boxes. */
   const TGT=[
-    {k:'col',   n:'Collection %',      how:'Collected ÷ produced',                unit:'%',  step:0.5, ex:'An office collecting less than the first number is “Off target”.'},
+    {k:'col',   n:'Collection %',      how:'Produced ÷ collected',                unit:'%',  step:0.5, ex:'Under this number is “Off target”.'},
     {k:'adj',   n:'Adjustment %',      how:'Written off ÷ produced',              unit:'%',  step:0.5, ex:'More than the second number is “Off target”.'},
     {k:'ratio', n:'A/R ratio',         how:'Owed ÷ a month’s production',         unit:'×',  step:0.1, ex:'Outside the range is worth a look either way.'},
     {k:'del',   n:'Late over 30 days', how:'Late accounts ÷ accounts receivable', unit:'%',  step:0.5, ex:'More than the second number is “Off target”.'}];
@@ -1070,9 +1071,10 @@
     h+='<div class="card"><h2>Targets</h2><div class="sub">The same for every office. Every colour and every “worth a conversation” line uses these. Changes save as you go.</div><div class="tgts">'+
       TGT.map(t=>{ const g=G[t.k], lo=Math.max(0, g[0]-(g[1]-g[0]||1)*3), hi=g[1]+(g[1]-g[0]||1)*3, X=x=>(x-lo)/(hi-lo)*100;
         return '<div class="tgt"><div class="tl"><b>'+t.n+'</b><span>'+t.how+'</span></div>'+
-          '<div class="tr"><span class="tin"><input type="number" inputmode="decimal" step="'+t.step+'" value="'+g[0]+'" aria-label="'+t.n+' from" onchange="MONTHLY.setTarget(\''+t.k+'\',0,this)"><i>'+t.unit+'</i></span>'+
-          '<span class="soft">to</span><span class="tin"><input type="number" inputmode="decimal" step="'+t.step+'" value="'+g[1]+'" aria-label="'+t.n+' to" onchange="MONTHLY.setTarget(\''+t.k+'\',1,this)"><i>'+t.unit+'</i></span></div>'+
-          '<div class="gbar tb" aria-hidden="true"><span class="band" style="left:'+X(g[0])+'%;width:'+(X(g[1])-X(g[0]))+'%"></span></div><div class="tx">'+t.ex+'</div></div>'; }).join('')+
+          '<div class="tr"><span class="tin"><input type="number" inputmode="decimal" data-nomic step="'+t.step+'" value="'+g[0]+'" aria-label="'+t.n+(M.OR_OVER[t.k]?'':' from')+'" onchange="MONTHLY.setTarget(\''+t.k+'\',0,this)"><i>'+t.unit+'</i></span>'+
+          (M.OR_OVER[t.k] ? '<span class="soft">or over</span></div>' :
+          '<span class="soft">to</span><span class="tin"><input type="number" inputmode="decimal" data-nomic step="'+t.step+'" value="'+g[1]+'" aria-label="'+t.n+' to" onchange="MONTHLY.setTarget(\''+t.k+'\',1,this)"><i>'+t.unit+'</i></span></div>')+
+          '<div class="gbar tb" aria-hidden="true"><span class="band" style="left:'+X(g[0])+'%;width:'+((M.OR_OVER[t.k] ? 100 : X(g[1]))-X(g[0]))+'%"></span></div><div class="tx">'+t.ex+'</div></div>'; }).join('')+
       '</div></div>';
     /* 5. OrthoFi - what fills itself in, as a short list (admins) */
     if(!LIVE || (PH.isAdmin && PH.isAdmin(PH.realMe ? PH.realMe() : PH.me()))){
@@ -1100,8 +1102,9 @@
   }
   function setTarget(k, i, inp){
     const v=+inp.value, g=SET.goals[k].slice(); if(inp.value==='' || !isFinite(v) || v<0){ toast('Type a number'); render(); return; }
-    g[i]=v; if(g[0]>g[1]){ toast('The first number is the lower one'); render(); return; }
-    const goals=Object.assign({}, SET.goals, {[k]:g}); saveSet({goals}, (TGT.find(t=>t.k===k)||{}).n+' target saved: '+g[0]+'–'+g[1]+(k==='ratio'?'×':'%'));
+    g[i]=v; if(M.OR_OVER[k]) g[1]=g[0]=v;   // one number, "or over"
+    if(g[0]>g[1]){ toast('The first number is the lower one'); render(); return; }
+    const goals=Object.assign({}, SET.goals, {[k]:g}); saveSet({goals}, (TGT.find(t=>t.k===k)||{}).n+' target saved: '+(M.OR_OVER[k] ? g[0]+'% or over' : g[0]+'–'+g[1]+(k==='ratio'?'×':'%')));
   }
 
   /* ---------- PAST MONTHS FROM THE OLD EXCEL (Heather: "I would love the past months to be put in") ----------
@@ -1306,7 +1309,7 @@
 })();
 </script>
 <script>PH.nav('monthly');PH.dechrome();document.addEventListener('ph-signed-in',function(){PH.mount();PH.dechrome();if(PH.reloadPeople)PH.reloadPeople();if(PH.reloadAccess)PH.reloadAccess();});</script>
-<script src="tour.js?v=hc312"></script>
+<script src="tour.js?v=hc313"></script>
 <script>
 Tour.init([
   {sel:'.statusline, .openbanner', title:'Who has sent it', body:'Every office’s report for the month, in one line: final, waiting for you, or late. No chasing eight Excel files.'},

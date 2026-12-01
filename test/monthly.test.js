@@ -60,28 +60,31 @@ t('comfort % is worked out: comfort appointments \u00f7 total appointments (Heat
 /* the maths - the old sheet's own formulas (D=C/B, F=E/B, I=H/B) and its goals row */
 const v={gp:300000, gc:270000, adj:-30000, np:270000, ar:1800000, arn:900, deln:72, ar90:120000, npe:60};
 const c=M.calc(v);
-t('Collection % = collections ÷ production, Adjustment % = adjustments ÷ production, A/R ratio = A/R ÷ production (the old sheet’s columns D, F, I)',
-  near(c.colpct,90) && near(c.adjpct,10) && near(c.ratio,6));
-t('…nothing divided by an empty production', M.calc({gc:5}).colpct===null && M.calc({}).ratio===null);
-t('the goals are the old sheet’s goals row: 91–93%, 7–9%, 5.5–6×, 5–7%',
-  JSON.stringify(M.DEF_GOALS)===JSON.stringify({col:[91,93], adj:[7,9], ratio:[5.5,6], del:[5,7]}));
-t('collecting MORE is good, adjusting/late MORE is bad, A/R outside its range is a "watch" either way',
-  M.tone('col',95)==='good' && M.tone('col',88)==='bad' && M.tone('adj',10)==='bad' && M.tone('adj',6)==='good' && M.tone('ratio',7)==='watch' && M.tone('ratio',4)==='watch' && M.tone('del',6)==='ok');
+t('Collection % = PRODUCTION ÷ COLLECTIONS (Heather 01/12/2026: "It should be production over collections"); Adjustment % = adjustments ÷ production, A/R ratio = A/R ÷ production',
+  near(c.colpct,111.11) && near(c.adjpct,10) && near(c.ratio,6));
+t('…nothing divided by empty collections or production', M.calc({gp:5}).colpct===null && M.calc({gc:5}).colpct===null && M.calc({}).ratio===null);
+t('the goals: Collection % 110% or over (Heather 01/12/2026), the rest the old sheet’s goals row: 7–9%, 5.5–6×, 5–7%',
+  JSON.stringify(M.DEF_GOALS)===JSON.stringify({col:[110,110], adj:[7,9], ratio:[5.5,6], del:[5,7]}) && M.OR_OVER.col===true && !M.OR_OVER.adj);
+t('producing MORE than is collected is good (110 on target, over it better), adjusting/late MORE is bad, A/R outside its range is a "watch" either way',
+  M.tone('col',115)==='good' && M.tone('col',110)==='ok' && M.tone('col',105)==='bad' && M.tone('adj',10)==='bad' && M.tone('adj',6)==='good' && M.tone('ratio',7)==='watch' && M.tone('ratio',4)==='watch' && M.tone('del',6)==='ok');
 
 /* what needs a conversation - in dollars */
 const ins=M.insights(v, {goals:M.DEF_GOALS});
 const col=ins.find(i=>i.k==='col'), adj=ins.find(i=>i.k==='adj');
-t('below the collection goal says the gap in dollars: 91% of $300,000 is $273,000, so $3,000 short', col && col.tone==='bad' && near(col.usd,3000) && /\$3,000 short of the 91% target/.test(col.text));
+t('111% is above the 110% target: said as good, not as a gap', col && col.tone==='good' && /Production was 111\.1% of collections/.test(col.text));
+{ const lo=M.insights({gp:300000, gc:280000}, {goals:M.DEF_GOALS}).find(i=>i.k==='col');
+  t('under the target says the production gap in dollars: 110% of $280,000 collected is $308,000, so $8,000 of production short',
+    lo && lo.tone==='bad' && near(lo.usd,8000) && /Production was 107\.1% of collections — about \$8,000 of production short of the 110% target/.test(lo.text)); }
 t('adjustments over goal say how much more than the 9% allows ($30,000 − $27,000 = $3,000)', adj && near(adj.usd,3000));
 t('late accounts say the % and the count (72 of 900 = 8.0%)', ins.some(i=>i.k==='del' && /8\.0% of accounts .*\(72 of 900\)/.test(i.text)));
 t('adjustments keep their sign: written off (minus) is a positive %, a month that ADDS to production is below zero, never a write-off',
   near(M.calc({gp:100, adj:-8}).adjpct, 8) && near(M.calc({gp:100, adj:12}).adjpct, -12) && M.tone('adj', M.calc({gp:100, adj:12}).adjpct)==='good');
 t('the most pressing first: off goal before "watch", the bigger dollar gap first', ins[0].tone==='bad' && ins.findIndex(i=>i.tone==='watch')>ins.findIndex(i=>i.tone==='bad'));
-const mk=p=>({gp:100000, gc:p*1000});
-t('"fallen three months running" only when it is heading somewhere (below the top of the goal, down 2+ points)',
-  M.insights(mk(90), {hist:[mk(94), mk(92)]}).some(i=>i.k==='coltrend') &&
-  !M.insights(mk(95.5), {hist:[mk(97), mk(96)]}).some(i=>i.k==='coltrend') &&
-  !M.insights(mk(91.6), {hist:[mk(92.2), mk(92)]}).some(i=>i.k==='coltrend'));
+const mk=p=>({gp:p*1000, gc:100000});
+t('"fallen three months running" only when it is heading somewhere (under the 110% target now, down 2+ points)',
+  M.insights(mk(108), {hist:[mk(114), mk(112)]}).some(i=>i.k==='coltrend') &&
+  !M.insights(mk(123.5), {hist:[mk(125), mk(124)]}).some(i=>i.k==='coltrend') &&
+  !M.insights(mk(108.6), {hist:[mk(109.2), mk(109)]}).some(i=>i.k==='coltrend'));
 t('a 20%+ swing in new patient exams is said; a small one is not',
   M.insights({npe:40}, {prev:{npe:60}}).some(i=>i.k==='npe' && /down 33%/.test(i.text)) && !M.insights({npe:55}, {prev:{npe:60}}).some(i=>i.k==='npe'));
 
@@ -109,8 +112,11 @@ const cm=M.cleanMonth({v:{gp:'abc', npe:3.6, oecd:5000, mds:-2}, notes:[{t:'  hi
 t('junk is dropped: words in a number box, a 5000% percent, a negative count; counts are whole', cm.v.gp===undefined && cm.v.npe===4 && cm.v.oecd===undefined && cm.v.mds===undefined && cm.extra===undefined);
 t('notes keep only real text (trimmed), at most 50', cm.notes.length===1 && cm.notes[0].t==='hi' && M.cleanMonth({notes:Array.from({length:70},(_, i)=>({t:'n'+i}))}).notes.length===50);
 const s=M.cleanSettings({medicaid:['Hobbs','Hobbs',' '], goals:{col:[95,90], adj:[6,8]}, due:40});
-t('settings: a goal the wrong way round falls back to the sheet’s, the due day stays 1–28, no duplicate offices',
-  JSON.stringify(s.goals.col)==='[91,93]' && JSON.stringify(s.goals.adj)==='[6,8]' && s.due===28 && s.medicaid.length===1);
+t('settings: a goal the wrong way round falls back to the default, the due day stays 1–28, no duplicate offices',
+  JSON.stringify(s.goals.col)==='[110,110]' && JSON.stringify(s.goals.adj)==='[6,8]' && s.due===28 && s.medicaid.length===1);
+t('settings: a saved OLD Collection % target (91–93%, collected ÷ produced) gives way to 110% or over; a new one is one number "or over"',
+  JSON.stringify(M.cleanSettings({goals:{col:[91,93]}}).goals.col)==='[110,110]' && JSON.stringify(M.cleanSettings({goals:{col:[115,120]}}).goals.col)==='[115,115]' &&
+  JSON.stringify(M.cleanSettings({}).goals.col)==='[110,110]');
 
 /* the year sheet */
 const Y=M.yearRows(m=>m<=3 ? {gp:m*100, ar:1000*m, oecd:m} : null, M.FIELDS);
@@ -165,7 +171,7 @@ t('Settings: every change saves the moment it is made and says so - switches, ta
   /class="drop" id="impdrop"/.test(P) && /ondrop="MONTHLY\.impDrop\(event\)"/.test(P) && !/Save settings/.test(P) && /The first number is the lower one/.test(P));
 
 /* STREAKS (Cory 18/11: "Streaks on the Monthly Report ... as long as its animation motion art") */
-const ON={gp:100, gc:93, adj:-7, arn:100, deln:5}, OFFC={gp:100, gc:85, adj:-7}, OFFA={gp:100, gc:93, adj:-12}, OFFD={gp:100, gc:93, adj:-7, arn:100, deln:9};
+const ON={gp:100, gc:90, adj:-7, arn:100, deln:5}, OFFC={gp:100, gc:95, adj:-7}, OFFA={gp:100, gc:90, adj:-12}, OFFD={gp:100, gc:90, adj:-7, arn:100, deln:9};
 t('a month is on target only when collection, adjustments and late accounts all are (A/R ratio is not part of it); no numbers = no answer',
   M.onTarget(ON)===true && M.onTarget(OFFC)===false && M.onTarget(OFFA)===false && M.onTarget(OFFD)===false && M.onTarget(Object.assign({ar:900}, ON))===true && M.onTarget(null)===null && M.onTarget({gc:5})===null);
 const RUN={'2025-12':ON, '2026-1':ON, '2026-2':ON, '2026-3':OFFC, '2026-4':ON}, at=(y,m)=>RUN[y+'-'+m];
@@ -239,6 +245,13 @@ console.log(ok.map(s=>'  PASS  '+s).join('\n'));
   t('the overview counts only offices that were reporting that month', /const due_=rows\.filter\(x=>x\.s!=='before'\)/.test(H) && /before:'Not reporting yet'/.test(H));
   t('a line not tracked yet says so instead of an empty box', /tracked from '\+esc\(M\.sinceTxt\(k\)\)/.test(H) && /it isn’t in the old monthly sheets or in OrthoFi\./.test(H));
 }
+/* COLLECTION % IS PRODUCTION ÷ COLLECTIONS, 110% OR OVER (Heather 01/12/2026, "This collections % calculation is backwards") - every place on the page */
+{ const H=require('fs').readFileSync(require('path').join(__dirname,'..','v1','monthly.html'),'utf8');
+  t('Collection % on the page: the year tile is production ÷ collections, the target reads "110% or over", one box in Settings, its band runs to the top',
+    /const colY=pc\(gp,gc\)/.test(H) && /colD=pc\(gpD,gcD\), colP=pc\(ptot\('gp'\),ptot\('gc'\)\)/.test(H) && /M\.OR_OVER\[k\] \? g\[0\]\+'% or over'/.test(H) &&
+    /how:'Produced ÷ collected'/.test(H) && /'<span class="soft">or over<\/span><\/div>'/.test(H) && /if\(M\.OR_OVER\[k\]\) g\[1\]=g\[0\]=v;/.test(H) && /const top=opts\.over \? 0 : Yv\(band\[1\]\)/.test(H));
+  t('...the overview headline is the production gap, never "still to collect"',
+    /short\+=SET\.goals\.col\[0\]\/100\*x\.v\.gc-x\.v\.gp/.test(H) && /more production needed to reach the/.test(H) && !/still to collect/.test(H) && !/Collected ÷ produced/.test(H)); }
 if(bad.length) console.log(bad.map(s=>'  FAIL  '+s).join('\n'));
 console.log('\n'+ok.length+' passed, '+bad.length+' failed');
 process.exit(bad.length?1:0);

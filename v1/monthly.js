@@ -93,7 +93,10 @@
   const PARTS={gp:['mdp','osp'], gc:['mdc','osc'], np:['mdp','osp'], ar:['osar'], ar90:['os90']};
   /* worked out, never typed - the old sheet's ratios, against Heather's goals */
   const CALC=[
-    {k:'colpct', n:'Collection %',  t:'%', of:v=>v.gp ? v.gc/v.gp*100 : null, goal:'col'},
+    /* COLLECTIONS % = PRODUCTION ÷ COLLECTIONS (01/12/2026, Heather via Cory: "This collections % calculation is backwards.
+       It should be production over collections. The target should be 110% or over.") - it was collected ÷ produced
+       against the old sheet's 91-93%. */
+    {k:'colpct', n:'Collection %',  t:'%', of:v=>v.gc ? v.gp/v.gc*100 : null, goal:'col'},
     /* write-offs as a share of production: adjustments are signed (minus = written off, as in OrthoFi and six of the eight
        sheets), so a month whose adjustments ADD to production shows below zero rather than as a write-off */
     {k:'adjpct', n:'Adjustment %',  t:'%', of:v=>v.gp && v.adj!=null ? -v.adj/v.gp*100 : null, goal:'adj'},
@@ -104,7 +107,9 @@
     {k:'discpct', n:'Discount %',   t:'%', of:v=>v.gp && v.disc!=null ? v.disc/v.gp*100 : null}];
   /* the old sheet's goals row. Heather's email 2 (the list below is exactly hers) narrowed what the report shows -
      case starts and case acceptance (>70%) were on the old sheet and are NOT on her list, so they are not here. */
-  const DEF_GOALS={col:[91,93], adj:[7,9], ratio:[5.5,6], del:[5,7]};
+  const DEF_GOALS={col:[110,110], adj:[7,9], ratio:[5.5,6], del:[5,7]};
+  /* a target that is one number "or over" (kept as [n, n]: n is on target, above it better than target) */
+  const OR_OVER={col:true};
   const GOAL_NAMES={col:'Collection %', adj:'Adjustment %', ratio:'A/R ratio', del:'Delinquent %'};
   const DEF_MEDICAID=['Clovis','Hobbs','Carlsbad','Cruces LCO'];     // Heather 03/11 - she can change it in Settings
   const DEF_OLDSYS=['Mansfield','Cruces FFO','Cruces LCO'];           // Heather 20/11 (FOLC = Cruces FFO) - changed in Settings
@@ -159,7 +164,10 @@
   function cleanSettings(s){
     s=s && typeof s==='object' ? s : {};
     const med=Array.isArray(s.medicaid) ? s.medicaid.filter(x=>typeof x==='string' && x.trim()).map(x=>x.trim().slice(0,80)) : DEF_MEDICAID.slice();
-    const g={}; Object.keys(DEF_GOALS).forEach(k=>{ const a=(s.goals||{})[k]; g[k]=Array.isArray(a) && a.length===2 && a.every(x=>x!=='' && x!==null && isFinite(+x)) && +a[0]<=+a[1] ? [+a[0], +a[1]] : DEF_GOALS[k].slice(); });
+    const g={}; Object.keys(DEF_GOALS).forEach(k=>{ const a=(s.goals||{})[k]; g[k]=Array.isArray(a) && a.length===2 && a.every(x=>x!=='' && x!==null && isFinite(+x)) && +a[0]<=+a[1] ? [+a[0], +a[1]] : DEF_GOALS[k].slice();
+      /* "or over": one number. A saved Collection % target under 100% is the old collected ÷ produced one (91-93%), which
+         means nothing now that it is production ÷ collections - the default (110% or over) takes its place. */
+      if(OR_OVER[k]){ if(k==='col' && g[k][0]<100) g[k]=DEF_GOALS[k].slice(); g[k]=[g[k][0], g[k][0]]; } });
     const due=Math.min(28, Math.max(1, Math.round(+s.due)||5));
     /* WHO READS WHICH OFFICE (30/11/2026, Cory: "it should be like Production numbers and payroll where OMs see their Monthly
        report only unless Admin gives them access to others"): by default each person reads only their own office(s) - the
@@ -174,7 +182,7 @@
   function calc(v){ const out={}; CALC.forEach(c=>{ const x=c.of(v||{}); out[c.k]=x===null || !isFinite(x) ? null : r2(x); }); return out; }
   /* is a value on goal? 'ok' inside the range, 'hi' above, 'lo' below, '' no goal or no value */
   function onGoal(goalKey, value, goals){ const g=(goals||DEF_GOALS)[goalKey]; if(!g || value===null || value===undefined) return ''; return value<g[0] ? 'lo' : value>g[1] ? 'hi' : 'ok'; }
-  /* good or bad depends on the measure: collecting MORE is good; adjusting, owing and being late MORE is not. The A/R
+  /* good or bad depends on the measure: producing more than is collected (Collection %) is good; adjusting, owing and being late MORE is not. The A/R
      ratio is a range to sit in (ortho A/R carries the contracts still to be paid), so outside it either way is a 'watch'. */
   function tone(goalKey, value, goals){ const g=onGoal(goalKey, value, goals); if(!g) return '';
     if(g==='ok') return 'ok';
@@ -211,8 +219,9 @@
     const out=[]; if(!v) return out; const c=calc(v);
     if(c.colpct!==null){
       const g=goals.col, t=tone('col', c.colpct, goals);
-      if(t==='bad'){ const usd=r2(g[0]/100*v.gp - v.gc); out.push({k:'col', tone:'bad', usd, text:'Collected '+c.colpct.toFixed(1)+'% of what it produced — about '+money(usd)+' short of the '+g[0]+'% target.'}); }
-      else if(t==='good') out.push({k:'col', tone:'good', usd:0, text:'Collected '+c.colpct.toFixed(1)+'% of what it produced — above target.'});
+      /* under target = production fell behind collections: the gap is the production it would take to reach the target */
+      if(t==='bad'){ const usd=r2(g[0]/100*v.gc - v.gp); out.push({k:'col', tone:'bad', usd, text:'Production was '+c.colpct.toFixed(1)+'% of collections — about '+money(usd)+' of production short of the '+g[0]+'% target.'}); }
+      else if(t==='good') out.push({k:'col', tone:'good', usd:0, text:'Production was '+c.colpct.toFixed(1)+'% of collections — above target.'});
     }
     if(c.adjpct!==null && tone('adj', c.adjpct, goals)==='bad'){
       const g=goals.adj, usd=r2(-v.adj - g[1]/100*v.gp);
@@ -375,5 +384,5 @@
     }
     return r && Object.keys(r.v||{}).length ? 'started' : '';
   }
-  global.PH_MONTHLY={KEY, SET_KEY, FIELDS, BY, PARTS, CALC, DEF_GOALS, GOAL_NAMES, DEF_MEDICAID, DEF_OLDSYS, MONTHS, mm, num, money, cleanVal, cleanMonth, cleanYear, cleanSettings, fieldsFor, calc, onGoal, tone, yearRows, practiceTotals, insights, byWeight, mergeOrthofi, fromSheet, mergeImport, onTarget, streak, runStart, MILESTONES, mismatches, lastMonth, dueDate, status, putMonth, SINCE, tracked, sinceTxt};
+  global.PH_MONTHLY={KEY, SET_KEY, FIELDS, BY, PARTS, CALC, DEF_GOALS, OR_OVER, GOAL_NAMES, DEF_MEDICAID, DEF_OLDSYS, MONTHS, mm, num, money, cleanVal, cleanMonth, cleanYear, cleanSettings, fieldsFor, calc, onGoal, tone, yearRows, practiceTotals, insights, byWeight, mergeOrthofi, fromSheet, mergeImport, onTarget, streak, runStart, MILESTONES, mismatches, lastMonth, dueDate, status, putMonth, SINCE, tracked, sinceTxt};
 })(typeof window!=='undefined' ? window : globalThis);

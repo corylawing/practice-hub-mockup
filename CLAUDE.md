@@ -283,6 +283,15 @@ that Heather sent"; "use her excels for the backfill as much as we can and ortho
    hc312 (LIVE 01/12/2026, prodpatch28): PAYROLL SHEET HEADER (Cory: "The ux is off here" - #25 "as sent"): the holiday
    column's heading had th.wr's 78px cap, so "THANKSGIVING" (one word) ran into "ON CALL" -> th.hol, nowrap, its own
    width; an empty read-only select ("To") is .ro.dim like every other empty cell.
+   hc313 (sandbox, waits for "deploy"): COLLECTION % = PRODUCTION ÷ COLLECTIONS, TARGET 110% OR OVER (01/12/2026, Heather via
+   Cory: "This collections % calculation is backwards. It should be production over collections. The target should be 110%
+   or over."). monthly.js colpct = gp/gc; DEF_GOALS.col [110,110] + OR_OVER.col (one number, "or over"; kept as [n,n] so
+   n = On target, above = Better than target); cleanSettings drops a saved col target under 100 (the old 91-93% collected ÷
+   produced one) for the default - no live data write needed. Words: "Production was X% of collections — about $Y of
+   production short of the 110% target" (gap = 110% × collected − produced); overview headline = "more production needed";
+   year tile / bars / sparks / glance / Settings (one box + "or over", band to the top) all follow. Streaks (onTarget) use
+   colpct >= col[0], so they follow too. The sandbox's made-up numbers were built round 91-93% so they now read ~103-107%
+   (red); real Carlsbad 85.1% collected ÷ produced = 117.5% (on target).
    WAITING ON HEATHER (30/11, Cory sent/sending): does she have Jan-Oct Active patients, comprehensive + Phase I debonds, OECD,
    kept clinical + comfort appointments for any office? If a spreadsheet comes: import like her monitor reports (empty boxes
    only, dry run -> one save -> read back). If not: office managers look them up in Ortho2 (past months are still editable).
