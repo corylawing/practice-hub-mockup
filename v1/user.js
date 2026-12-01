@@ -3431,7 +3431,7 @@
     ov.innerHTML='<div class="ph-ch-card"><div class="ph-ch-ic" aria-hidden="true">💬</div>'+
       '<h2 id="ph-ch-t">'+(first ? esc(first)+', chat is here' : 'Chat is here')+'</h2>'+
       '<p>Message anyone at the practice right here in Home-Brace.</p>'+
-      '<ul><li>One person or a whole group</li><li>Photos, videos, PDFs and Excel files</li><li>It’s your Microsoft Teams chat, so nothing gets lost</li></ul>'+
+      '<ul><li>One person or a whole group</li><li>Photos, videos, PDFs and Excel files</li></ul>'+
       '<div class="ph-ch-b"><a class="ph-ch-go" href="chat.html">Open chat</a><button type="button" class="ph-ch-no">Not now</button></div></div>';
     const close=function(){ ov.remove(); document.removeEventListener('keydown', key); };
     const key=function(e){ if(e.key==='Escape') close(); };

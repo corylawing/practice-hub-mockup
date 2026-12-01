@@ -317,7 +317,7 @@ that Heather sent"; "use her excels for the backfill as much as we can and ortho
    "Like a banner pop-up next time someone logs in (that hasn't used it)?"; 01/12 live: 5 of 14 signed-in had opened chat).
    user.js chatHint()/showChatHint(): on ph-identity / page load, page has .ph-chat, signed in and settled, not viewing as;
    reads their own ph_use_<email> - never opened (p.chat) or sent (w.chat) in chat and no hint.chat -> after 1.2 s (waits
-   for #ph-party) a modal (phone: bottom sheet): "<First>, chat is here" + 3 ticks + Open chat / Not now. Shown = hint.chat
+   for #ph-party) a modal (phone: bottom sheet): "<First>, chat is here" + 2 ticks (one person or a group; photos, videos, PDFs, Excel - no Teams line, Cory: "thats useless") + Open chat / Not now. Shown = hint.chat
    saved in their record (only if it exists and isn't off) + localStorage ph_chathint_<email>. CHAT_HINT=false = off.
    test/chathint (7). Microsoft itself not changed (Cory asked if it
    could be: needs User.ReadWrite.All granted AND the person saving to hold an Entra admin role - asked, not built).

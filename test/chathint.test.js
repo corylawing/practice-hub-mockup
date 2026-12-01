@@ -15,8 +15,8 @@ t('once: remembered in their record (hint.chat) and on this device as soon as it
   /x\.hint=Object\.assign\(\{\}, \(cur\.hint && typeof cur\.hint==='object'\) \? cur\.hint : \{\}, \{chat:new Date\(\)\.toISOString\(\)\}\)/.test(U) &&
   /if\(!cur \|\| cur\.off\) return undefined;/.test(U) && /function showChatHint\(em, mark, rec, live\)\{\n    if\(document\.getElementById\('ph-chathint'\)\) return;\n    mark\(\);/.test(U));
 t('never over the celebration pop-up (waits for it to close)', /if\(document\.getElementById\('ph-party'\) && waits\+\+<40\) return setTimeout\(go, 1500\);/.test(U));
-t('what it says: their first name, one person or a group, files, it’s their Teams chat; Open chat / Not now; Esc and a click outside close it; a bottom sheet on a phone',
-  /', chat is here' : 'Chat is here'/.test(U) && /<li>Photos, videos, PDFs and Excel files<\/li>/.test(U) && /It’s your Microsoft Teams chat, so nothing gets lost/.test(U) &&
+t('what it says: their first name, one person or a group, files (no Teams line - Cory: "thats useless"); Open chat / Not now; Esc and a click outside close it; a bottom sheet on a phone',
+  /', chat is here' : 'Chat is here'/.test(U) && /<li>Photos, videos, PDFs and Excel files<\/li>/.test(U) && !/Teams chat/.test(U.slice(U.indexOf('function showChatHint'), U.indexOf('function showChatHint')+6000)) &&
   /<a class="ph-ch-go" href="chat\.html">Open chat<\/a><button type="button" class="ph-ch-no">Not now<\/button>/.test(U) && /if\(e\.key==='Escape'\) close\(\);/.test(U) &&
   /@media \(max-width:520px\)\{\.ph-ch-ov\{align-items:flex-end/.test(U) && /@media \(prefers-reduced-motion:reduce\)\{\.ph-ch-ov,\.ph-ch-card\{animation:none\}\}/.test(U));
 if(bad.length) console.log(bad.map(s=>'  FAIL  '+s).join('\n'));
