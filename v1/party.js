@@ -97,6 +97,11 @@
     return it.kind==='bday' ? 'Happy '+late+'birthday, '+it.first+'!' : 'Happy '+late+ordinal(it.years)+' Workiversary, '+it.first+'!'; }
   /* "We celebrated you on Tuesday" - "a week ago" on the 7th day (the same weekday as today would read oddly) */
   function whenWas(it){ return it.in>=-6 ? 'on '+it.day : 'a week ago'; }
+  /* Cory, next: "Same with Monday was it this monday or next Monday" - so every one carries its DATE ("Monday, Dec 7"); the
+     same weekday as today says "(next week)"; tomorrow says "Tomorrow". Never "this" / "next" Monday - people read those
+     differently. */
+  function whenSoon(it){ const d=new Date(String(it.on)+'T12:00:00'), md=isNaN(d) ? '' : MONTHS[d.getMonth()].slice(0,3)+' '+d.getDate();
+    return (it.in===1 ? 'Tomorrow' : it.day)+(md ? ', '+md : '')+(it.in>=7 ? ' (next week)' : ''); }
   function ordinal(n){ const s=n%100>=11 && n%100<=13 ? 'th' : ({1:'st',2:'nd',3:'rd'})[n%10]||'th'; return n+s; }
   function wishText(it){ return it.kind==='bday' ? 'Happy birthday, '+it.first+'! 🎂🎉' : 'Happy '+ordinal(it.years)+' Workiversary, '+it.first+'! Thank you for everything 🎉'; }
   /* THE SANDBOX'S STORY for Heather (made-up people, dates around today so there is always something to see) */
@@ -166,7 +171,7 @@
     const hits=(roster||[]).filter(p=>p && (p.email || p.key || keyOf(p)) && nameKeys(p.name).some(k=>want.indexOf(k)>=0));
     const ids=[...new Set(hits.map(p=>String(p.email || p.key || keyOf(p)).toLowerCase()))]; return ids.length===1 ? ids[0] : '';
   }
-  const RULES={fullName, keyOf, altKeys, okKey, cleanBday, cleanStart, dayIn, celebrations, cleanRecord, peopleFrom, demo, headline, whenWas, ordinal, wishText, yearsWord, parseBday, parseStart, fromHireSheet, matchPerson, KEY:'ph_celebrate'};
+  const RULES={whenSoon, fullName, keyOf, altKeys, okKey, cleanBday, cleanStart, dayIn, celebrations, cleanRecord, peopleFrom, demo, headline, whenWas, ordinal, wishText, yearsWord, parseBday, parseStart, fromHireSheet, matchPerson, KEY:'ph_celebrate'};
   if(typeof window==='undefined'){ global.PH_PARTY=RULES; return; }
 
 
@@ -510,7 +515,10 @@
     host.hidden=false;
     const others=c.today.filter(it=>!it.mine), onlyAnniv=shown.length && shown.every(it=>it.kind==='anniv');
     const bok=RM ? '' : '<div class="bok" aria-hidden="true">'+Array.from({length:14},(_,i)=>{ const s=3+(i*7)%9; return '<i style="left:'+((i*37)%100)+'%;width:'+s+'px;height:'+s+'px;animation-duration:'+(9+(i*5)%9)+'s;animation-delay:-'+((i*1.7)%9).toFixed(1)+'s"></i>'; }).join('')+'</div>';
-    const soonTxt=it=>'<span><b>'+esc(it.day)+'</b> · '+esc(fullName(it))+'’s '+(it.kind==='bday' ? 'birthday 🎂' : ordinal(it.years)+' Workiversary 🏆')+'</span>';
+    /* WHEN, SO IT CAN'T BE READ AS TODAY (02/12/2026, Cory, on a Wednesday: "Wednesday ... could be seen as today ... I
+       think you mean next wednesday. It should be more clear"): Tomorrow / the weekday / "Next Wednesday" a week out - and
+       the date on every one. */
+    const soonTxt=it=>'<span><b>'+esc(whenSoon(it))+'</b> · '+esc(fullName(it))+'’s '+(it.kind==='bday' ? 'birthday 🎂' : ordinal(it.years)+' Workiversary 🏆')+'</span>';
     const item=(it,i)=>'<div class="pp-it"><span class="mini">'+faceHTML(it)+'</span>'+
         '<div class="tx"><b>'+(it.mine ? esc(headline(it))+(it.kind==='bday' ? ' 🥳' : ' 🏆')
                          : esc(it.kind==='bday' ? fullName(it)+'’s birthday 🎂' : fullName(it)+' · '+yearsWord(it.years)+' with us 🏆'))+'</b>'+
@@ -521,7 +529,7 @@
     const demoLinks=opts.demo && (others.length || pastOther) ? '<div class="pp-demo">Sandbox: see what '+others.map((it,i)=>'<button data-as="'+i+'">'+esc(it.first)+'</button>').join(' or ')+' sees today (it’s their day)'+
       (pastOther ? ' · or a belated one: <button data-late="1">'+esc(pastOther.first)+'</button> was off '+esc(whenWas(pastOther).replace(/^on /,''))+' and opens Home-Brace today' : '')+'</div>' : '';
     host.innerHTML='<div class="pp-home'+(mineAll.length?' mine':'')+(onlyAnniv?' anniv':'')+'"><div class="aur" aria-hidden="true"></div>'+bok+
-      '<h2><span class="spark">✨</span>'+(late.length && !c.today.some(it=>it.mine) ? 'We missed you on your day!' : mineAll.length ? 'It’s your day!' : c.today.length ? 'Celebrating today' : 'Coming up this week')+'</h2>'+
+      '<h2><span class="spark">✨</span>'+(late.length && !c.today.some(it=>it.mine) ? 'We missed you on your day!' : mineAll.length ? 'It’s your day!' : c.today.length ? 'Celebrating today' : 'Coming up')+'</h2>'+
       (shown.length ? '<div class="pp-today">'+shown.map(item).join('')+'</div>' : '')+
       (c.soon.length ? '<div class="pp-soon">'+(shown.length?'<span><b>Coming up</b></span>':'')+c.soon.map(soonTxt).join('')+'</div>' : '')+
       demoLinks+'</div>';

@@ -408,6 +408,10 @@ that Heather sent"; "use her excels for the backfill as much as we can and ortho
    outside OrthoFi). Guess (unproven): she counts RIP on contracts signed that month that are STARTS by her rule (a signed
    contract not counted as a start drops out). Misc-charge rows have contractId but no treatment type - no join possible
    server-side today. Asked Heather; RIP stays switched on per Cory, offices use Looks wrong?.
+   hc331 (sandbox, waits for "deploy"): COMING UP SAYS WHEN PLAINLY (Cory 02/12, a Wednesday: "Wednesday ... could be seen as
+   today ... I think you mean next wednesday. It should be more clear" + "Same with Monday was it this monday or next Monday").
+   party.js whenSoon(): "Tomorrow, Dec 3" / "Monday, Dec 7" / "Wednesday, Dec 9 (next week)" - the date on every chip, never
+   "this/next Monday"; the card heading is "Coming up" (it looks 7 days ahead, not "this week"). test/party (+1).
    PAYROLL "📝 MY NOTES" (LIVE 02/12/2026, prodpatch36 with the no-names sweep hc324; a payroll user - not Heather: "future payroll notes ... a subsection to payroll with a
    'notes for self' ... that whole January paycheck date thing"): payroll.html tab 'notes' for every Payroll user;
    viewMyNotes() add (text + Show it on: any time / pay period CUR..CUR+26), groups Earlier / Coming up / Any time / Done
