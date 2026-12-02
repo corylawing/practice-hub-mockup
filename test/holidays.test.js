@@ -82,6 +82,11 @@ t('plain questions with the answer showing', /Does Home-Brace dress up for holid
 t('no typed date boxes (a computer set to another region shows them day-first): arrows and day lists', !/type="date"|type=date|type="month"/.test(J) && /data-act="pvstep" data-n="-1"/.test(J) && /<select data-f>/.test(J) && /<select data-l>/.test(J));
 t('no one’s name on screen (the "changed by" is whoever saved it)', !/Cory|Heather|Lawing/.test(J.replace(/\/\*[\s\S]*?\*\//g,'')));
 
+/* Cory 02/12 after the first look: "The hat is off of the logo to the wrong side"; "the house can be a bit bolder" */
+t('the hat sits on the logo’s top-right, tipped right (menu and phone header)', /\.hol-hat\{position:absolute;width:26px;height:21px;z-index:2;transform:rotate\(16deg\)\}/.test(J) &&
+  /\.ph-sb-brand>\.hol-hat\{left:2\dpx;/.test(J) && /\.hdr \.mark>\.hol-hat\{left:1\dpx;/.test(J));
+t('the house is outlined, its roof has a darker rim, the braces wire is dark enough to read', (()=>{ const h=P.sceneSVG('labor',2027,{}); return /stroke="#1E3F5E" stroke-opacity="\.5" stroke-width="1\.1"/.test(h) && /fill="#0B6F6A" stroke="#0B6F6A" stroke-width="7\.6"/.test(h) && /stroke="#A9B8C0" stroke-width="1\.5"/.test(h); })());
+t('Home’s round initial stays round on a phone (it was squeezed into an oval)', /\.whoami \.av\{flex:none;/.test(read('home.html')));
 console.log(ok.map(s=>'  PASS  '+s).join('\n'));
 if(bad.length) console.log(bad.map(s=>'  FAIL  '+s).join('\n'));
 console.log('\n'+ok.length+' passed, '+bad.length+' failed');

@@ -149,32 +149,50 @@
   /* layers shared by every scene */
   const GLOW=(c,o)=>'<radialGradient id="'+G+'sg"><stop offset="0" stop-color="'+c+'" stop-opacity="'+o+'"/><stop offset=".6" stop-color="'+c+'" stop-opacity="'+f1(o*.35)+'"/><stop offset="1" stop-color="'+c+'" stop-opacity="0"/></radialGradient><ellipse cx="120" cy="66" rx="118" ry="66" fill="url(#'+G+'sg)"/>';
   const GROUND=(c1,c2)=>'<radialGradient id="'+G+'gd"><stop offset="0" stop-color="'+c1+'"/><stop offset=".72" stop-color="'+c2+'"/><stop offset="1" stop-color="'+c2+'" stop-opacity="0"/></radialGradient><ellipse cx="120" cy="107" rx="108" ry="13" fill="url(#'+G+'gd)"/>';
-  const SHADOW='<ellipse cx="120" cy="104.6" rx="42" ry="3.2" fill="#0B2230" opacity=".16"/>';
+  const SHADOW='<ellipse cx="120" cy="105" rx="44" ry="3.4" fill="#0B2230" opacity=".22"/>';
   /* where a bulb hangs: along the wire M84 66 Q120 73.5 156 66 */
   const wireAt=t=>[ (1-t)*(1-t)*84+2*(1-t)*t*120+t*t*156, (1-t)*(1-t)*66+2*(1-t)*t*73.5+t*t*66 ];
   const BRK=[.06,.27,.5,.73,.94], HANG=[.165,.385,.615,.835];
+  /* The house, drawn bolder (Cory 02/12: "the house can be a bit bolder" / "up the house to a better level"): a navy
+     outline all round, a darker rim on the roof with shingle rows, a shaded eave, window sills, a panelled door, a
+     foundation, and a darker braces wire so the brackets read. Same spots as before, so every holiday's extras still fit. */
+  const OUT='#1E3F5E';
   function house(o){
     o=o||{};
-    const win=o.win||['#FFE9A8','#FFD27A'];
+    const win=o.win||['#FFE38F','#FFC44F'];
     let s='<linearGradient id="'+G+'rf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+K.teal2+'"/><stop offset="1" stop-color="'+K.teal+'"/></linearGradient>'+
-      '<linearGradient id="'+G+'wl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#E2F0EF"/></linearGradient>'+
-      '<linearGradient id="'+G+'wn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+win[0]+'"/><stop offset="1" stop-color="'+win[1]+'"/></linearGradient>';
+      '<linearGradient id="'+G+'wl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#DCEDEB"/></linearGradient>'+
+      '<linearGradient id="'+G+'wn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+win[0]+'"/><stop offset="1" stop-color="'+win[1]+'"/></linearGradient>'+
+      '<linearGradient id="'+G+'dr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2E5784"/><stop offset="1" stop-color="'+K.navy+'"/></linearGradient>';
     s+=(o.behind||'');
-    s+='<rect x="140" y="33" width="10" height="21" fill="'+K.navy2+'"/><rect x="138.4" y="30.6" width="13.2" height="4.2" rx="1.2" fill="'+K.navy+'"/>'+(o.chimney||'');
-    s+='<path d="M80 63L120 30L160 63Z" fill="url(#'+G+'rf)" stroke="url(#'+G+'rf)" stroke-width="5" stroke-linejoin="round"/>'+
-      '<path d="M86 59.5L120 31.6" stroke="#fff" stroke-opacity=".38" stroke-width="1.3" stroke-linecap="round"/>'+(o.roof||'');
-    s+='<rect x="87" y="60" width="66" height="44.5" rx="2.4" fill="url(#'+G+'wl)" stroke="#C6E0DE" stroke-width=".8"/><rect x="87.4" y="60" width="65.2" height="3.6" fill="'+K.teal+'" opacity=".13"/>';
+    /* chimney: brick lines and an outline */
+    s+='<rect x="140" y="33" width="10" height="21" fill="'+K.navy2+'" stroke="'+OUT+'" stroke-opacity=".6" stroke-width=".8"/><path d="M140 39.5H150M140 46H150M145 33V39.5M142.5 39.5V46M147.5 39.5V46" stroke="#fff" stroke-opacity=".13" stroke-width=".7"/>'+
+      '<rect x="138.4" y="30.6" width="13.2" height="4.2" rx="1.2" fill="'+K.navy+'"/>'+(o.chimney||'');
+    /* roof: a darker rim under the teal, two rows of shingles, the ridge catching the light */
+    s+='<path d="M80 63L120 30L160 63Z" fill="#0B6F6A" stroke="#0B6F6A" stroke-width="7.6" stroke-linejoin="round"/>'+
+      '<path d="M80 63L120 30L160 63Z" fill="url(#'+G+'rf)" stroke="url(#'+G+'rf)" stroke-width="5" stroke-linejoin="round"/>'+
+      '<path d="M106.5 42H133.5M94.5 52H145.5" stroke="#0B6F6A" stroke-opacity=".28" stroke-width="1" stroke-linecap="round"/>'+
+      '<path d="M86 59.5L120 31.6" stroke="#fff" stroke-opacity=".45" stroke-width="1.4" stroke-linecap="round"/>'+(o.roof||'');
+    /* walls: outlined, the eave's shadow along the top, a foundation along the bottom */
+    s+='<rect x="87" y="60" width="66" height="44.5" rx="2.4" fill="url(#'+G+'wl)" stroke="'+OUT+'" stroke-opacity=".5" stroke-width="1.1"/>'+
+      '<rect x="87.6" y="60.6" width="64.8" height="4.4" fill="'+K.navy+'" opacity=".12"/>'+
+      '<rect x="87.6" y="100.6" width="64.8" height="3.4" fill="#C4D3DA"/>';
     const glow=' class="a-glow"';
-    s+='<circle cx="120" cy="48.6" r="5.2" fill="url(#'+G+'wn)" stroke="#fff" stroke-width="1.6"/>';
-    [94,130].forEach(x=>{ s+='<rect x="'+x+'" y="73" width="16" height="13" rx="1.8" fill="#fff"/><g'+glow+'><rect x="'+(x+1.4)+'" y="74.4" width="13.2" height="10.2" rx="1" fill="url(#'+G+'wn)"/></g><path d="M'+(x+8)+' 74V86M'+(x+1)+' 79.5H'+(x+15)+'" stroke="#fff" stroke-width="1.3"/>'; });
+    s+='<circle cx="120" cy="48.6" r="5.6" fill="url(#'+G+'wn)" stroke="#fff" stroke-width="1.8"/><circle cx="120" cy="48.6" r="6.5" fill="none" stroke="'+OUT+'" stroke-opacity=".35" stroke-width=".7"/>';
+    [94,130].forEach(x=>{ s+='<rect x="'+x+'" y="73" width="16" height="13" rx="1.8" fill="#fff" stroke="'+OUT+'" stroke-opacity=".4" stroke-width=".8"/><g'+glow+'><rect x="'+(x+1.4)+'" y="74.4" width="13.2" height="10.2" rx="1" fill="url(#'+G+'wn)"/></g>'+
+      '<path d="M'+(x+1.4)+' 74.4H'+(x+14.6)+'V77Q'+(x+8)+' 75.6 '+(x+1.4)+' 77Z" fill="#fff" opacity=".35"/><path d="M'+(x+8)+' 74V86M'+(x+1)+' 79.5H'+(x+15)+'" stroke="#fff" stroke-width="1.3"/>'+
+      '<rect x="'+(x-1.4)+'" y="85.6" width="18.8" height="2.2" rx=".9" fill="#fff" stroke="'+OUT+'" stroke-opacity=".35" stroke-width=".6"/>'; });
     s+=(o.sill||'');
-    s+='<path d="M113 104.2V91.5A7 7 0 0 1 127 91.5V104.2Z" fill="'+K.navy2+'"/><path d="M115.4 104V92A4.6 4.6 0 0 1 120 87.4" fill="none" stroke="#fff" stroke-opacity=".16" stroke-width="1.2"/><circle cx="124" cy="97.8" r="1.1" fill="'+K.amber+'"/>'+
-      '<rect x="109.5" y="103.6" width="21" height="2.6" rx="1.1" fill="#C9D6DC"/>'+(o.door||'');
+    /* the door: panelled, outlined, on a step */
+    s+='<path d="M113 104.2V91.5A7 7 0 0 1 127 91.5V104.2Z" fill="url(#'+G+'dr)" stroke="'+OUT+'" stroke-width=".9"/>'+
+      '<path d="M115.6 102.6V96H124.4V102.6Z" fill="#fff" fill-opacity=".09"/><path d="M115.6 94.2V91.8A4.4 4.4 0 0 1 124.4 91.8V94.2Z" fill="#fff" fill-opacity=".09"/>'+
+      '<circle cx="124.6" cy="98.4" r="1.15" fill="'+K.amber+'"/>'+
+      '<rect x="109.5" y="103.6" width="21" height="2.8" rx="1.1" fill="#B7C6CD" stroke="'+OUT+'" stroke-opacity=".3" stroke-width=".5"/>'+(o.door||'');
     /* the braces wire with its brackets (the logo's) - and whatever the holiday hangs from it */
-    s+='<path d="M83 65.6Q120 74 157 65.6" fill="none" stroke="#DDE6EA" stroke-width="1.3"/>';
+    s+='<path d="M83 65.6Q120 74 157 65.6" fill="none" stroke="#A9B8C0" stroke-width="1.5"/>';
     s+=(o.hang ? HANG.map((t,i)=>{ const p=wireAt(t); return at(p[0],p[1],o.hang(i),'a-chase','--w:'+f1(-i*.35)+'s'); }).join('') : '');
     s+=BRK.map((t,i)=>{ const p=wireAt(t); return at(p[0],p[1],(o.tie ? '<rect x="-3.4" y="-3.2" width="6.8" height="6.4" rx="2.4" fill="none" stroke="'+o.tie(i)+'" stroke-width="1.6"/>' : '')+
-      '<rect x="-2.3" y="-2.1" width="4.6" height="4.2" rx="1" fill="#F7FBFC" stroke="#9FB0B8" stroke-width=".6"/><path d="M-2.3 0H2.3" stroke="#9FB0B8" stroke-width=".5"/>'); }).join('');
+      '<rect x="-2.4" y="-2.2" width="4.8" height="4.4" rx="1" fill="#fff" stroke="#7A8F99" stroke-width=".75"/><path d="M-2.4 0H2.4" stroke="#7A8F99" stroke-width=".6"/>'); }).join('');
     s+=(o.front||'');
     return s;
   }
@@ -356,15 +374,15 @@
 .hol-garland .hol-pv{flex:none;pointer-events:auto;display:inline-flex;align-items:center;gap:6px;height:22px;padding:0 4px 0 10px;border-radius:99px;background:var(--navy,#0F2A4A);color:#fff;font:700 12px/1 Inter,system-ui,sans-serif;white-space:nowrap}
 .hol-garland .hol-pv button{pointer-events:auto;border:none;border-radius:99px;background:rgba(255,255,255,.16);color:#fff;font:inherit;padding:4px 8px;cursor:pointer}
 .hol-garland:has(.hol-pv){-webkit-mask-image:none;mask-image:none}
-/* the hat on the logo: sits on the mark's top-left corner, the mark itself untouched */
+/* the hat on the logo: on the mark's top-right, tipped right like a real hat (Cory 02/12: it was "off of the logo to the wrong side"); the mark itself untouched */
 .hol-at{position:relative}
-.hol-hat{position:absolute;width:26px;height:21px;z-index:2;transform:rotate(-14deg)}
+.hol-hat{position:absolute;width:26px;height:21px;z-index:2;transform:rotate(16deg)}
 .hol-hat svg{display:block;width:100%;height:100%;overflow:visible}
 .hol-hat.st{width:17px;height:14px;transform:rotate(10deg)}
-.ph-sb-brand>.hol-hat{left:7px;top:2px}.ph-sb-brand>.hol-hat.st{left:42px;top:9px}
-.hdr .mark>.hol-hat{left:-8px;top:-12px}.hdr .mark>.hol-hat.st{left:22px;top:-4px}
+.ph-sb-brand>.hol-hat{left:29px;top:2px}.ph-sb-brand>.hol-hat.st{left:42px;top:9px}
+.hdr .mark>.hol-hat{left:11px;top:-11px}.hdr .mark>.hol-hat.st{left:22px;top:-4px}
 /* Home: the little house beside the greeting, in room of its own; Home's glow takes the holiday's colours */
-.whoami>.hol-scene{flex:none;margin:-30px 0 -6px auto;width:256px;height:124px;position:relative;
+.whoami>.hol-scene{flex:none;margin:-30px 0 -8px auto;width:290px;height:140px;position:relative;
   -webkit-mask-image:radial-gradient(ellipse 52% 56% at 50% 52%,#000 66%,transparent 100%);mask-image:radial-gradient(ellipse 52% 56% at 50% 52%,#000 66%,transparent 100%)}
 .hol-scene .narrow{display:none}
 .hol-scene .narrow .side{display:none}   /* the phone's crop leaves out what would only peek in at its edge (the tree) */
@@ -453,7 +471,7 @@ html.hol-lite .hol-deco .x2{display:none}
 .hol-admin .shead{display:flex;align-items:center;gap:10px;height:52px;padding:0 16px;background:var(--navy,#0F2A4A)}
 .hol-admin .slogo{position:relative;flex:none;width:30px;height:30px}
 .hol-admin .slogo img{width:30px;height:30px;border-radius:50%;display:block}
-.hol-admin .slogo .hol-hat{left:-7px;top:-11px;width:24px;height:20px}.hol-admin .slogo .hol-hat.st{left:20px;top:-5px;width:15px;height:13px}
+.hol-admin .slogo .hol-hat{left:11px;top:-12px;width:24px;height:20px}.hol-admin .slogo .hol-hat.st{left:20px;top:-5px;width:15px;height:13px}
 .hol-admin .sbrand{color:#fff;font-weight:800;font-size:16px}.hol-admin .sbrand i{font-style:normal;color:var(--teal2,#2BC0B8)}
 .hol-admin .scanvas{position:relative;padding:8px 14px 4px;overflow:hidden;--g1:transparent;--g2:transparent}
 .hol-admin .scanvas::before{content:"";position:absolute;left:-120px;top:-40px;width:560px;height:300px;background:radial-gradient(closest-side,var(--g1),transparent);pointer-events:none}
