@@ -41,6 +41,7 @@ function library(opts){
     let mm;
     if((mm=/^\/drives\/D1\/root:\/(.+)\?\$select=id,folder$/.exec(p))){
       const parts=mm[1].split('/').map(decodeURIComponent), it=findPath(parts);
+      if(it && opts.staleNew>0 && parts[1]==='Payroll managers'){ opts.staleNew--; return R(404,{error:{message:'itemNotFound'}}); }
       if(!it) return R(sp.who==='none'?403:404,{error:{message:'itemNotFound'}});
       if(!canSee(it)) return R(sp.who==='none'?403:(parts.length===1?404:403),{error:{message:'accessDenied'}});
       return R(200,{id:it.id, folder:it.folder?{}:undefined});
@@ -72,13 +73,6 @@ function library(opts){
       if(im && im!==f.eTag) return R(412,{error:{message:'changed since you read it'}});
       f.text=await o.body.text(); f.eTag='"e'+(sp.etagN++)+'"';
       return R(200, view(f));
-    }
-    if(m==='PATCH' && (mm=/^\/drives\/D1\/items\/(F\d+)$/.exec(p))){       // a rename (the managers' folder, 02/12/2026)
-      const F=sp.items[mm[1]]; if(!F) return R(404,{error:{message:'itemNotFound'}});
-      if(sp.who!=='manager' || opts.noRename) return R(403,{error:{message:'accessDenied'}});
-      const b=JSON.parse(o.body); if(Object.keys(b).join()!=='name') return R(400,{error:{message:'only a rename expected'}});
-      if(Object.values(sp.items).some(x=>x.parent===F.parent && x.name===b.name && x.id!==F.id)) return R(409,{error:{message:'nameAlreadyExists'}});
-      F.name=b.name; return R(200,{id:F.id, name:F.name, folder:{}});
     }
     return R(400,{error:{message:'unexpected '+m+' '+p}});
   };
@@ -113,48 +107,56 @@ const addRow=(id, w1)=>cur=>{ const v=cur?JSON.parse(JSON.stringify(cur)):{v:1, 
     t('the managers’ folder is just another folder for the manager', (await P.at(P.PRIVATE, true).update('settings', ()=>({bonus:{p1:150}}))).value.bonus.p1===150);
     t('nothing was ever deleted', !sp.calls.some(c=>/^DELETE/.test(c)));
   }
-  /* ---- 1b. RENAMED IN PLACE (02/12/2026, Cory: "rename the Heather payroll folder too"): the live folder is still called
-     "Heather" until a manager opens Payroll; then it is renamed - the same folder, its files, versions and access - and
-     never replaced by a new, empty one. ---- */
-  {
-    const sp=library({who:'manager'});
+  /* ---- 1b. THE MANAGERS' FOLDER, IN TWO STEPS (02/12/2026, Cory: "rename the Heather payroll folder too" ... "you have
+     to be sure it won't mess anything up"). The live folder is "Heather" until it is renamed ONCE BY HAND; this code
+     reads either name and renames nothing - so a Payroll page still on the old code never ends up with a second,
+     empty "Heather" beside the real one. ---- */
+  const oldSetup=(o)=>{ const sp=library(Object.assign({who:'manager'}, o||{}));
     const root=sp.add(null,'Home-Brace Payroll',true), old=sp.add(root.id,'Heather',true); sp.add(root.id,'Carlsbad',true);
     sp.add(old.id,'settings.json',false,JSON.stringify({bonus:{p1:175}})); sp.add(old.id,'cols_2026-24.json',false,JSON.stringify({carlsbad:{p1:{goal:50}}}));
-    const before=Object.values(sp.items).filter(x=>!x.folder).map(x=>x.id+x.text).join();
-    let {P}=fresh(true, sp);
-    await P.ensure(['Carlsbad']);
-    t('renamed: the old “Heather” folder is now “Payroll managers” - the same folder (same id), no second one made',
-      sp.items[old.id].name==='Payroll managers' && !sp.folderAt(['Home-Brace Payroll','Heather']) && Object.values(sp.items).filter(x=>x.folder).length===3 &&
-      !sp.calls.some(c=>/^POST/.test(c)));
-    t('...its files are all still there, unchanged (bonus amounts, columns)', Object.values(sp.items).filter(x=>!x.folder).map(x=>x.id+x.text).join()===before &&
-      (await P.at(P.PRIVATE, true).get('settings')).bonus.p1===175 && (await P.at(P.PRIVATE, true).getAll('cols_'))['cols_2026-24'].carlsbad.p1.goal===50);
-    t('...done with one rename, nothing deleted', sp.calls.filter(c=>/^PATCH/.test(c)).length===1 && !sp.calls.some(c=>/^DELETE/.test(c)));
+    return {sp, root, old}; };
+  {
+    const {sp, old}=oldSetup(); const before=JSON.stringify(Object.values(sp.items).map(x=>[x.id, x.name, x.parent, x.text]));
+    const {P}=fresh(true, sp); await P.ensure(['Carlsbad']);
+    t('step 1 (the deploy): a manager opens Payroll - the “Heather” folder is used WHERE IT IS: nothing renamed, nothing made, nothing written',
+      JSON.stringify(Object.values(sp.items).map(x=>[x.id, x.name, x.parent, x.text]))===before && !sp.calls.some(c=>/^(PATCH|POST|PUT|DELETE)/.test(c)));
+    t('...its bonus amounts and columns read as before', (await P.at(P.PRIVATE, true).get('settings')).bonus.p1===175 &&
+      (await P.at(P.PRIVATE, true).getAll('cols_'))['cols_2026-24'].carlsbad.p1.goal===50);
+    await P.at(P.PRIVATE, true).update('settings', cur=>Object.assign({}, cur, {bonus:{p1:180}}));
+    t('...and a save lands in that same folder', JSON.parse(Object.values(sp.items).find(x=>x.parent===old.id && x.name==='settings.json').text).bonus.p1===180 &&
+      Object.values(sp.items).filter(x=>x.folder).length===3);
+  }
+  {
+    const {sp, old}=oldSetup(); let {P}=fresh(true, sp);
+    await P.ensure(['Carlsbad']); await P.at(P.PRIVATE, true).get('settings');            // a page open since before the rename
+    sp.items[old.id].name='Payroll managers';                                               // step 2: renamed once, by hand
+    await P.at(P.PRIVATE, true).update('settings', cur=>Object.assign({}, cur, {bonus:{p1:190}}));
+    t('step 2 (the rename by hand): a page that was already open keeps saving into the same folder (same id) - no second folder',
+      JSON.parse(Object.values(sp.items).find(x=>x.parent===old.id && x.name==='settings.json').text).bonus.p1===190 &&
+      Object.values(sp.items).filter(x=>x.folder).length===3 && !sp.folderAt(['Home-Brace Payroll','Heather']));
     sp.calls=[]; ({P}=fresh(true, sp)); await P.ensure(['Carlsbad']);
-    t('...opening Payroll again: no rename, no old-name look-up', !sp.calls.some(c=>/^PATCH/.test(c) || /Heather/.test(c)));
+    t('...a page opened after it finds “Payroll managers” straight away - one look-up, no old-name look-up, nothing made',
+      (await P.at(P.PRIVATE, true).get('settings')).bonus.p1===190 && !sp.calls.some(c=>/Heather/.test(c) || /^(POST|PATCH)/.test(c)));
   }
   {
-    const sp=library({who:'manager', noRename:true});
-    const root=sp.add(null,'Home-Brace Payroll',true), old=sp.add(root.id,'Heather',true);
-    sp.add(old.id,'settings.json',false,JSON.stringify({bonus:{p1:175}}));
-    const {P}=fresh(true, sp); await P.ensure([]);
-    t('a rename that is refused: the old folder is used where it is - never a new, empty one',
-      sp.items[old.id].name==='Heather' && !sp.folderAt(['Home-Brace Payroll','Payroll managers']) && (await P.at(P.PRIVATE, true).get('settings')).bonus.p1===175);
-  }
-  {
-    const sp=library({who:'manager'});
-    const root=sp.add(null,'Home-Brace Payroll',true), old=sp.add(root.id,'Heather',true);
-    sp.add(old.id,'settings.json',false,JSON.stringify({bonus:{p1:175}}));
-    const {P}=fresh(true, sp);
-    t('someone who may read but not make folders reads the old folder as it is - and renames nothing',
-      (await P.at(P.PRIVATE).get('settings')).bonus.p1===175 && sp.items[old.id].name==='Heather' && !sp.calls.some(c=>/^(PATCH|POST)/.test(c)));
+    const {sp, old}=oldSetup({staleNew:1});        // the new name answers "not found" once - renamed a moment later
+    sp.items[old.id].name='Payroll managers';
+    const {P}=fresh(true, sp); await P.ensure(['Carlsbad']);
+    t('two at once (renamed between this page’s look-ups): the make finds it is there and uses it - no error, no second folder',
+      (await P.at(P.PRIVATE, true).get('settings')).bonus.p1===175 && Object.values(sp.items).filter(x=>x.folder).length===3);
   }
   {
     const sp=library({who:'manager'});
     const root=sp.add(null,'Home-Brace Payroll',true), now=sp.add(root.id,'Payroll managers',true), stray=sp.add(root.id,'Heather',true);
     sp.add(now.id,'settings.json',false,JSON.stringify({bonus:{p1:200}})); sp.add(stray.id,'settings.json',false,JSON.stringify({bonus:{p1:1}}));
     const {P}=fresh(true, sp);
-    t('already renamed: the new folder is used; a stray old-name folder is left alone (not read, not renamed, not deleted)',
+    t('after the rename, a stray old-name folder is left alone (not read, not renamed, not deleted)',
       (await P.at(P.PRIVATE, true).get('settings')).bonus.p1===200 && sp.items[stray.id].name==='Heather' && !sp.calls.some(c=>/^(PATCH|DELETE)/.test(c) || /Heather/.test(c)));
+  }
+  {
+    const {sp, old}=oldSetup(); sp.who='sender:Carlsbad'; const {P}=fresh(true, sp);
+    let e=null; try{ await P.at(P.PRIVATE).get('settings'); }catch(x){ e=x; }
+    t('a sender still can’t open it, by either name', e && e.status===403 && sp.items[old.id].name==='Heather');
   }
   {
     const sb=fresh(false, null);

@@ -29,9 +29,12 @@
   var HOST = 'omegaorthodontics.sharepoint.com', SITE_PATH = '/sites/Home-Brace';
   /* THE MANAGERS' OWN FOLDER (02/12/2026, Cory: "rename the Heather payroll folder too", after "It shouldn't always be
      send to heather what if the COO ever changes ... thats not scalable"). It was named after a person; it is named for
-     the role now. The live folder is RENAMED IN PLACE the first time someone who manages payroll opens Payroll - the same
-     folder, so the same files, versions and access: nothing copied, nothing deleted. Until then (or if the rename is
-     refused) the old folder is used where it is - NEVER a new, empty one. OLD_PRIVATE = the names it has had. */
+     the role now. TWO STEPS, so a Payroll page still on the old code can never make a second, empty "Heather" (02/12,
+     review): (1) this code reads "Payroll managers" if it is there, else the old folder WHERE IT IS - it renames
+     nothing and never makes a new, empty one while the old one exists; (2) once no page runs the old code, the folder
+     is renamed ONCE BY HAND (Graph PATCH name: the same item id, so the same files, versions and access; dry run ->
+     one rename -> read back). A page that already found the folder keeps its id, so it carries on after the rename.
+     OLD_PRIVATE = the names it has had. */
   var ROOT = 'Home-Brace Payroll', PRIVATE = 'Payroll managers', OLD_PRIVATE = ['Heather'];
   var RETRY_WAITS = [800, 2500, 6000];
 
@@ -120,7 +123,7 @@
         .then(function(f){ return { drive: d, id: isFolder(f, sub) }; }, function(e){
           if(e.status === 403) throw fail(403, NO_ACCESS);
           if(e.status !== 404) throw e;
-          return (sub === PRIVATE ? oldPrivate(d, canMake) : Promise.resolve(null)).then(function(old){
+          return (sub === PRIVATE ? oldPrivate(d) : Promise.resolve(null)).then(function(old){
             if(old) return { drive: d, id: old };
             if(!canMake) throw fail(404, NOT_SET_UP(sub));
             return root(true).then(function(rid){ return make(d, ROOT, rid, sub); }).then(function(id){ return { drive: d, id: id }; });
@@ -129,10 +132,10 @@
     }).catch(function(e){ delete subs[sub]; throw e; });
     return subs[sub];
   }
-  /* The managers' folder under an old name (OLD_PRIVATE). Someone who manages payroll renames it to PRIVATE (PATCH name:
-     the same item, so its files, versions and access stay); anyone else, or a rename that is refused, uses it where it
-     is. Two managers at once: the second finds it already renamed. null = there is no old one. */
-  function oldPrivate(d, canMake){
+  /* The managers' folder under an old name (OLD_PRIVATE), used where it is - never renamed here (see PRIVATE: that is
+     done once by hand). null = there is no old one, so the caller may make "Payroll managers" (make() looks again if
+     it is there by then - renamed a moment ago - and uses it). */
+  function oldPrivate(d){
     return OLD_PRIVATE.reduce(function(p, name){
       return p.then(function(found){
         if(found) return found;
@@ -143,14 +146,7 @@
             throw e;
           });
       });
-    }, Promise.resolve(null)).then(function(id){
-      if(!id || !canMake) return id;
-      return withRetry(function(){ return send('PATCH', '/drives/' + d + '/items/' + id, { name: PRIVATE }); })
-        .then(function(){ return id; }, function(){
-          return send('GET', '/drives/' + d + '/root:/' + enc(ROOT + '/' + PRIVATE) + '?$select=id,folder')
-            .then(function(f){ return isFolder(f, PRIVATE); }, function(){ return id; });
-        });
-    });
+    }, Promise.resolve(null));
   }
 
   /* ---------- files in one folder ---------- */

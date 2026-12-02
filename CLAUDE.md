@@ -407,17 +407,20 @@ that Heather sent"; "use her excels for the backfill as much as we can and ortho
    ribbons, made-up sample records (by:'Heather', user.js DRIVE, marketing owner), code comments, review.js WORK past facts
    (who asked, what she did before), "the bug Heather found/reported" (connect/workbook.js). test/noname.test.js guards it.
    NEW TEXT = A ROLE, NEVER A NAME.
-   PAYROLL MANAGERS' FOLDER RENAMED (sandbox hc325, 02/12/2026, Cory: "rename the Heather payroll folder too"; waits for
-   "deploy"): Documents/Home-Brace Payroll/Heather -> "Payroll managers" (paystore.js PRIVATE, docs.js PAY_PRIVATE; the old
-   name kept in OLD_PRIVATE / PAY_OLD_PRIVATE). NO MIGRATION SCRIPT: folder() on a 404 for the new name looks for the old
-   one; someone who manages payroll (canMake - PAYSTORE.ensure on every manager open) RENAMES IT IN PLACE (Graph PATCH
-   {name} = same item id, so files, versions and access stay); anyone else, or a refused rename, uses the old folder where
-   it is - NEVER a new empty one (that would hide bonuses/columns/entered). Already renamed = one GET, no old-name look-up.
-   Admin's access sync fences BOTH names (never shared). Sandbox: localStorage ph_pay__Heather__* copied once to
-   ph_pay__Payroll managers__* where empty (old kept). AFTER DEPLOY: check read-only that the live folder is called
-   "Payroll managers", has its settings.json/cols_*.json, and Payroll's Settings still show the bonus amounts. A device
-   still on old code that opens Payroll fresh could re-make an empty "Heather" (ignored + fenced; leave it, never delete).
-   test/paystore (+8), noname (+2). NEXT STAMP >= hc326.
+   PAYROLL MANAGERS' FOLDER, IN TWO STEPS (sandbox hc325, 02/12/2026, Cory: "rename the Heather payroll folder too" ...
+   "you have to be sure it won't mess anything up"): Documents/Home-Brace Payroll/Heather -> "Payroll managers"
+   (paystore.js PRIVATE, docs.js PAY_PRIVATE; old name in OLD_PRIVATE / PAY_OLD_PRIVATE). STEP 1 = the deploy: on a 404
+   for the new name paystore reads the old folder WHERE IT IS - renames nothing, writes nothing, never makes an empty
+   one while the old one exists. STEP 2 = ONE RENAME BY HAND, only once no page can still load the old code (HTML is
+   max-age 30 s; do it hours later, when nobody is in Payroll): dry run (Heather = 4 files, new name 404) -> one Graph
+   PATCH {name} -> read back same id + same files. WHY TWO STEPS (main session's review, proved with the hc324 code): a
+   page on the OLD code that is already open keeps the folder's id and saves into it after a rename, but an old-code page
+   OPENED AFTER a rename gets 404 for "Heather" and make()s a second, EMPTY "Heather" (split brain). An auto-rename in
+   the code (first try) could hit that in the 30 s after deploy - dropped. Two managers at once: make() gets 409 and
+   looks again - fine. Admin's access sync fences BOTH names. Sandbox: localStorage ph_pay__Heather__* copied once to the
+   new name where empty (old kept). Live 02/12 before: Heather = settings, adds, 2 cols (id 015QHBSFAOGG3OGKZJUFBIQ2AAOFJA5A4X);
+   "Payroll managers" 404. Production copy: scratchpad prodpatch37 (= live hc324 + paystore.js/docs.js + tests).
+   test/paystore (+9), noname (+2). NEXT STAMP >= hc326.
    WAITING ON HEATHER (30/11, Cory sent/sending): does she have Jan-Oct Active patients, comprehensive + Phase I debonds, OECD,
    kept clinical + comfort appointments for any office? If a spreadsheet comes: import like her monitor reports (empty boxes
    only, dry run -> one save -> read back). If not: office managers look them up in Ortho2 (past months are still editable).
