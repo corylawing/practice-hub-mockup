@@ -240,10 +240,24 @@
     return call('POST', '/chats/'+encodeURIComponent(chatId)+'/markChatReadForUser', {user:{id:meId, tenantId:TENANT}});
   }
   /* New chat: one person -> their 1:1 (Teams hands back the existing one); several -> a group chat named `topic`. */
-  function createChat(meId, otherIds, topic){
+  /* GUESTS GET THE GUEST ROLE (02/12/2026, Cory: "One or two of the OMs are sending messages in the chat and it's not working.
+     Will it not work for the Las Cruces ladies"). Microsoft, for making a chat or adding someone: "In-tenant guest users
+     must be assigned the guest role" - every member was made 'owner', so any NEW chat with a guest in it (Las Cruces'
+     lascrucessmiles.com / fortholascruces.com accounts, personal emails), or started BY a guest, was refused; adding a
+     guest to a group too. A guest = a sign-in name with #EXT#. Looked up one person at a time - a guest may look someone
+     up by id but not list the directory. A lookup that fails counts as not a guest (as before). */
+  async function guestIds(ids){
+    const out={}, me=meP();
+    if(me && me.id && /#ext#/i.test(String(me.userPrincipalName||''))) out[me.id]=1;
+    await Promise.all((ids||[]).filter(id=>id && !(me && id===me.id)).map(id=>
+      call('GET', '/users/'+encodeURIComponent(String(id))+'?$select=id,userPrincipalName').then(u=>{ if(u && /#ext#/i.test(String(u.userPrincipalName||''))) out[id]=1; }, ()=>{})));
+    return out;
+  }
+  const rolesFor=(id, g)=>g[id] ? ['guest'] : ['owner'];
+  async function createChat(meId, otherIds, topic){
     const ids=[meId].concat((otherIds||[]).filter(x=>x && x!==meId));
-    const uniq=ids.filter((x,i)=>ids.indexOf(x)===i);
-    const member=id=>({'@odata.type':'#microsoft.graph.aadUserConversationMember', roles:['owner'], 'user@odata.bind':G+"/users('"+id+"')"});
+    const uniq=ids.filter((x,i)=>ids.indexOf(x)===i), g=await guestIds(uniq);
+    const member=id=>({'@odata.type':'#microsoft.graph.aadUserConversationMember', roles:rolesFor(id, g), 'user@odata.bind':G+"/users('"+id+"')"});
     const body={chatType:uniq.length===2?'oneOnOne':'group', members:uniq.map(member)};
     if(body.chatType==='group' && topic) body.topic=String(topic).slice(0,250);
     return call('POST', '/chats', body);
@@ -279,8 +293,9 @@
     const have={}; (chat.people||[]).forEach(p=>{ have[p.id]=1; });
     const list=(users||[]).filter(u=>u && u.id && !have[u.id]); if(!list.length) throw new Error('They’re already in the group.');
     testersOnly(list);
+    const g=await guestIds(list.map(u=>u.id));
     for(const u of list) await call('POST', '/chats/'+encodeURIComponent(chat.id)+'/members', {'@odata.type':'#microsoft.graph.aadUserConversationMember',
-      'user@odata.bind':G+"/users('"+u.id+"')", roles:['owner'], visibleHistoryStartDateTime:HISTORY_ALL});   // they see the whole conversation, like Slack
+      'user@odata.bind':G+"/users('"+u.id+"')", roles:rolesFor(u.id, g), visibleHistoryStartDateTime:HISTORY_ALL});   // they see the whole conversation, like Slack
     return list.length;
   }
   /* Does Microsoft let Home-Brace take people out of groups? (ChatMember.ReadWrite in the token's granted list.) */
@@ -323,8 +338,21 @@
   async function searchPeople(q){
     const s=String(q||'').trim().replace(/'/g, "''"); if(s.length<2) return [];
     const f="startswith(displayName,'"+s+"') or startswith(givenName,'"+s+"') or startswith(surname,'"+s+"') or startswith(mail,'"+s+"')";
-    const j=await call('GET', '/users?$top=15&$select=id,displayName,mail,userPrincipalName,jobTitle&$filter='+encodeURIComponent(f));
+    let j;
+    try{ j=await call('GET', '/users?$top=15&$select=id,displayName,mail,userPrincipalName,jobTitle&$filter='+encodeURIComponent(f)); }
+    catch(e){ if(e && (e.status===403 || /Authorization_RequestDenied|privileges/i.test(String(e.code||'')+' '+e.message))) return searchTeamList(q); throw e; }
     return (j.value||[]).filter(u=>u && (CHAT_GUESTS || !/#EXT#/i.test(u.userPrincipalName||''))).map(u=>({id:u.id, name:u.displayName||'', email:lc(u.mail||u.userPrincipalName), title:u.jobTitle||''}));
+  }
+  /* A GUEST CAN'T LIST THE DIRECTORY (02/12/2026, the Las Cruces guests: Microsoft lets a guest look someone up by email
+     but not search names) - so for them the search runs on Home-Brace's own team list (names + work emails) and each
+     match is looked up by email. Up to 8. */
+  async function searchTeamList(q){
+    const w=String(q||'').trim().toLowerCase(); let rows=[];
+    try{ rows=(P().rosterView && P().rosterView()) || []; }catch(_){}
+    const hits=rows.filter(r=>r && r.email && /@/.test(r.email) && (String(r.name||'').toLowerCase().split(/\s+/).some(x=>x.indexOf(w)===0) ||
+      String(r.name||'').toLowerCase().indexOf(w)===0 || lc(r.email).indexOf(w)===0)).slice(0, 8);
+    const found=await Promise.all(hits.map(r=>userByEmail(r.email).then(u=>Object.assign(u, {name:u.name||r.name||'', title:''}), ()=>null)));
+    return found.filter(u=>u && u.id);
   }
   async function userById(id){
     const u=await call('GET', '/users/'+encodeURIComponent(String(id||''))+'?$select=id,displayName');

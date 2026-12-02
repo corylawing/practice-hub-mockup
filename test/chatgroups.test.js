@@ -37,8 +37,8 @@ const fails=async f=>{ try{ await f(); return ''; }catch(e){ return e.message; }
     /name/.test(await fails(()=>C.createGroup('u-me', [Q,J], '  '))) && /at least 2/.test(await fails(()=>C.createGroup('u-me', [Q], 'X'))) &&
     /only your testers/.test(await fails(()=>C.createGroup('u-me', [Q,A], 'X'))) && calls.length===0);
   await C.createGroup('u-me', [Q,J], 'Front desk leads');
-  const b=calls[0].body;
-  t('making one: a Teams GROUP chat with that name, me + the 2 picked, everyone an owner', calls[0].method==='POST' && /\/chats$/.test(calls[0].url) && b.chatType==='group' && b.topic==='Front desk leads' &&
+  const mk=calls.filter(c=>c.method==='POST')[0], b=mk.body;
+  t('making one: a Teams GROUP chat with that name, me + the 2 picked, everyone an owner (no guests here)', /\/chats$/.test(mk.url) && b.chatType==='group' && b.topic==='Front desk leads' &&
     b.members.length===3 && b.members.every(m=>m.roles[0]==='owner') && /users\('u-me'\)/.test(b.members[0]['user@odata.bind']));
   calls.length=0;
   const g=grp([PME, Object.assign({mid:'m-q'}, Q), Object.assign({mid:'m-j'}, J)]);
@@ -49,8 +49,9 @@ const fails=async f=>{ try{ await f(); return ''; }catch(e){ return e.message; }
   calls.length=0;
   const g2=grp([PME, Object.assign({mid:'m-q'}, Q)]);
   await C.addPeople(g2, 'u-me', [J, Q]);
-  t('adding: one POST per new person (someone already in is skipped), they see the whole conversation, like Slack', calls.length===1 && calls[0].method==='POST' &&
-    /\/chats\/19%3Ag1%40thread\.v2\/members$/.test(calls[0].url) && /users\('u-j'\)/.test(calls[0].body['user@odata.bind']) && calls[0].body.visibleHistoryStartDateTime==='0001-01-01T00:00:00Z');
+  const adds=calls.filter(c=>c.method==='POST');
+  t('adding: one POST per new person (someone already in is skipped), they see the whole conversation, like Slack', adds.length===1 &&
+    /\/chats\/19%3Ag1%40thread\.v2\/members$/.test(adds[0].url) && /users\('u-j'\)/.test(adds[0].body['user@odata.bind']) && adds[0].body.visibleHistoryStartDateTime==='0001-01-01T00:00:00Z');
   t('…only testers while testing; nobody new = says so', /only your testers/.test(await fails(()=>C.addPeople(g2, 'u-me', [A]))) && /already/.test(await fails(()=>C.addPeople(g2, 'u-me', [Q]))));
   t('taking out / leaving is offered only when Microsoft’s token says ChatMember.ReadWrite is granted', (await C.canManageMembers())===false && (await load('Chat.ReadWrite ChatMember.ReadWrite').C.canManageMembers())===true &&
     (await load('Chat.ReadWrite ChatMember.ReadWriteX').C.canManageMembers())===false);

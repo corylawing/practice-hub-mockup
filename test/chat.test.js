@@ -300,9 +300,31 @@ const chatWith=(...people)=>({id:'19:abc@thread.v2', type:people.length>2?'group
     t('people search: guests left out (this tenant only)', ppl.length===1 && ppl[0].email==='sam.obrien@'+D);
     t('people search: nothing for one letter', (await sp.C.searchPeople('a')).length===0);
     const cc=load({}); await cc.C.createChat(ME.id, [QUINN.id]); await cc.C.createChat(ME.id, [QUINN.id, AVERY.id], 'Home-Brace test');
-    const one=json(cc.calls[0].body), grp=json(cc.calls[1].body);
+    const posts=cc.calls.filter(c=>c.method==='POST'), one=json(posts[0].body), grp=json(posts[1].body);
     t('new chat with one person: a 1:1 (Teams hands back the existing one)', one.chatType==='oneOnOne' && one.members.length===2 && one.members[1]['user@odata.bind']==="https://graph.microsoft.com/v1.0/users('u-q')" && !one.topic);
     t('new chat with several: a named group', grp.chatType==='group' && grp.members.length===3 && grp.topic==='Home-Brace test');
+    /* GUESTS (02/12/2026, Cory: the Las Cruces OMs' chats "not working") - Microsoft: an in-tenant guest must get the 'guest' role */
+    const GU='g_lc.example#EXT#@practice.onmicrosoft.com', roleOf=(b, id)=>(b.members.find(m=>m['user@odata.bind'].indexOf("'"+id+"'")>0)||{}).roles.join();
+    const gc=load({replies:[{match:c=>/\/users\/u-g\?/.test(c.url), body:{id:'u-g', userPrincipalName:GU}}, {match:c=>/\/users\/u-q\?/.test(c.url), body:{id:'u-q', userPrincipalName:QUINN.email}}]});
+    await gc.C.createChat(ME.id, ['u-g']); await gc.C.createChat(ME.id, ['u-g', QUINN.id], 'Front desk');
+    const gp=gc.calls.filter(c=>c.method==='POST').map(c=>json(c.body));
+    t('a new chat with a guest: the guest gets the guest role, everyone else owner (1:1 and group)', roleOf(gp[0], 'u-g')==='guest' && roleOf(gp[0], 'u-me')==='owner' &&
+      roleOf(gp[1], 'u-g')==='guest' && roleOf(gp[1], 'u-q')==='owner' && roleOf(gp[1], 'u-me')==='owner');
+    t('...each person looked up one at a time by id (a guest may do that), never me', gc.calls.filter(c=>c.method==='GET').every(c=>/\/users\/u-[gq]\?\$select=id,userPrincipalName$/.test(c.url)));
+    const gme=load({profile:{id:'u-me', displayName:'Gina Guest', userPrincipalName:GU}}); await gme.C.createChat('u-me', [QUINN.id]);
+    const gb=json(gme.calls.filter(c=>c.method==='POST')[0].body);
+    t('a guest starting a chat: their own role is guest; a person whose lookup fails stays owner (as before)', roleOf(gb, 'u-me')==='guest' && roleOf(gb, 'u-q')==='owner');
+    const ga=load({everyone:true, live:true, profile:{id:'u-me', displayName:'Priya Tatum', userPrincipalName:ME.email}, replies:[{match:c=>/\/users\/u-g\?/.test(c.url), body:{id:'u-g', userPrincipalName:GU}}]});
+    await ga.C.addPeople({id:'19:g1@thread.v2', type:'group', name:'Front desk', people:[{id:'u-me', name:'Priya Tatum', email:ME.email}, QUINN]}, 'u-me', [{id:'u-g', name:'Gina Guest', email:'gina@lc.example'}, AVERY]);
+    const ap=ga.calls.filter(c=>c.method==='POST').map(c=>json(c.body));
+    t('adding a guest to a group: guest role; others owner', ap.length===2 && ap[0].roles.join()==='guest' && ap[1].roles.join()==='owner');
+    const gs=load({everyone:true, replies:[{match:c=>/\/users\?/.test(c.url), status:403, body:{error:{code:'Authorization_RequestDenied', message:'Insufficient privileges to complete the operation.'}}},
+      {match:c=>/\/users\/olivia\.om%40/.test(c.url), body:{id:'u-o', displayName:'Olivia Om', mail:'olivia.om@'+D}}, {match:c=>/\/users\/oscar/.test(c.url), status:404, body:{}}]});
+    gs.w.PH.rosterView=()=>[{name:'Olivia Om', email:'olivia.om@'+D}, {name:'Oscar Ortiz', email:'oscar@'+D}, {name:'Sam Lee', email:'sam@'+D}, {name:'Nobody Email'}];
+    const found=await gs.C.searchPeople('oli'), found2=await gs.C.searchPeople('om');
+    t('a guest can’t search the directory: the search runs on Home-Brace’s team list and looks each match up by email', found.length===1 && found[0].id==='u-o' && found[0].email==='olivia.om@'+D && found2.length===1 && found2[0].name==='Olivia Om');
+    t('...someone Microsoft can’t find is left out; other errors still say so', (await gs.C.searchPeople('osc')).length===0 &&
+      /boom/.test(await (async()=>{ try{ await load({replies:[{match:c=>/\/users\?/.test(c.url), status:500, body:{error:{message:'boom'}}}]}).C.searchPeople('ab'); return ''; }catch(e){ return e.message; } })()));
   }
   /* ---- 7. Odds and ends ---- */
   {
