@@ -2222,6 +2222,28 @@
       const no=Object.assign({}, x.no||{}); no[kind]=!on; x.no=no; rec.p[e]=x; return rec; });
     const ok=document.getElementById('ph-ok'); if(ok){ ok.classList.add('on'); setTimeout(()=>ok.classList.remove('on'),1800); }
   }
+  /* HOLIDAY DECORATIONS (02/12/2026, holidays.js; Cory: "look at the holiday animation ... I added to TW Ops. Can we mockup
+     a way to do that for Home Brace? Plus holiday section just like TW Ops to control it"). On every page (not the sign-in
+     / setup pages), once we know who this is: holidays.js reads Admin -> Holidays' record and, on a holiday, dresses up
+     Home's little house, the garland across the top and the logo's hat. SANDBOX ONLY until Cory says "deploy": false
+     keeps the live site bare and Admin's Holidays tab away. */
+  const HOL_LIVE=false;
+  function holOn(){ return env()!=='live' || HOL_LIVE; }
+  const HOL_SRC=(function(){ try{ const me=document.currentScript && document.currentScript.src; return me ? new URL('holidays.js'+((/\?v=[^&#]+/.exec(me)||[''])[0]), me).href : 'holidays.js'; }catch(_){ return 'holidays.js'; } })();
+  let HOL_TRIED=false;
+  function holStart(){
+    if(HOL_TRIED || !holOn() || !window.PH_STORE) return;
+    const file=(location.pathname.split('/').pop()||'home.html');
+    if(/^(auth|connect|restore|alerts-test|start|datepick-demo)\.html$/i.test(file)) return;
+    if(env()==='live' && (!window.PH_AUTH || !PROFILE)) return;          // live: signed in and known
+    HOL_TRIED=true;
+    const run=()=>{ try{ window.PH_HOL.start(); }catch(_){} };
+    if(window.PH_HOL && window.PH_HOL.start) return run();
+    const sc=document.createElement('script'); sc.src=HOL_SRC; sc.onload=run; sc.onerror=()=>{ HOL_TRIED=false; }; document.head.appendChild(sc);
+  }
+  document.addEventListener('ph-identity', ()=>setTimeout(holStart, 300));
+  document.addEventListener('ph-signed-in', ()=>setTimeout(holStart, 800));
+  try{ if(env()!=='live') document.addEventListener('DOMContentLoaded', ()=>setTimeout(holStart, 400)); }catch(_){}
   /* TASKS (19/11/2026, tasks.js): give a task to people; they tick it off; the giver follows who has and hasn't. Sandbox
      first - false keeps the tab, the Home card and the Teams & Access column off the live site until Cory says "tasks
      live". An admin can try it there first with tasks.html?taskspreview (this tab only). */
@@ -4334,7 +4356,7 @@
     if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', start, {once:true}); else setTimeout(start, 0);
   })();
 
-  window.PH={PEOPLE,newHiresOn,pickOn,chatPilotMe,chatEveryone:()=>CHAT_EVERYONE,chatPilotKnown:()=>CHATPILOT!==null,chatGuest,reloadChatPilot,cleanChatPilot,CHAT_PILOT_KEY,me,name,initials,email,face,faceStyle,can,atLeast,offices,locations,saveLocations,officeNames,teamNames,drivePicker,DRIVE,setMe,mount,nav,NAV,guard,profile,pickPhoto,clearPhoto,saveProfile,setColor,closeProfile,readOnlyBanner,palette:()=>PALETTE.slice(), colorOf, colorForOffice, env, isLive, setProfile, profileOf:()=>PROFILE, dechrome, realMe, isAdmin, viewAs, stopViewAs, impersonating, personFromStaff, DEPT_CAN, logActivity, activity, loadActivity, ago, reloadAccess, reloadPeople, reloadLocations, personKey, asPersona, rosterRows, rosterView, removedRows, saveRosterExtra, reloadRosterExtra, notifications, unreadCount, markSeen, markAllSeen, loadSeen, refreshBell:bellBadge, chatBadge, identityChanged, photoFor, loadPhotos, rosterReady, WORKBOOK, notesHTML, searchHTML, searchDocs, searchDocsHTML, levelForTeams, teamsSeeAll, switches:()=>({tc:TC_LIVE, payroll:PAY_LIVE, tasks:TASKS_LIVE, monthly:MONTHLY_LIVE, chat:CHAT_EVERYONE /* chat for everyone since 30/11/2026 (guests excepted) */}), tcOn, tcRoleFor, payOn, monthlyOn, tasksOn, partyOn, partyPref, partySeen, PARTY_KEY, payRoleFor, paySenders, reloadPaySenders, paySenderOffices, payLevel, payReminders, payMark, reloadPayStatus, payRulesReady, payAlertPlan, payAlertsTick, signOut, centralNow, alertsReady, saveFace, faceOf, avatar, viewLink, isWordName, wordAttrs, wordPdfInto,
+  window.PH={PEOPLE,newHiresOn,pickOn,chatPilotMe,chatEveryone:()=>CHAT_EVERYONE,chatPilotKnown:()=>CHATPILOT!==null,chatGuest,reloadChatPilot,cleanChatPilot,CHAT_PILOT_KEY,me,name,initials,email,face,faceStyle,can,atLeast,offices,locations,saveLocations,officeNames,teamNames,drivePicker,DRIVE,setMe,mount,nav,NAV,guard,profile,pickPhoto,clearPhoto,saveProfile,setColor,closeProfile,readOnlyBanner,palette:()=>PALETTE.slice(), colorOf, colorForOffice, env, isLive, setProfile, profileOf:()=>PROFILE, dechrome, realMe, isAdmin, viewAs, stopViewAs, impersonating, personFromStaff, DEPT_CAN, logActivity, activity, loadActivity, ago, reloadAccess, reloadPeople, reloadLocations, personKey, asPersona, rosterRows, rosterView, removedRows, saveRosterExtra, reloadRosterExtra, notifications, unreadCount, markSeen, markAllSeen, loadSeen, refreshBell:bellBadge, chatBadge, identityChanged, photoFor, loadPhotos, rosterReady, WORKBOOK, notesHTML, searchHTML, searchDocs, searchDocsHTML, levelForTeams, teamsSeeAll, switches:()=>({tc:TC_LIVE, payroll:PAY_LIVE, tasks:TASKS_LIVE, monthly:MONTHLY_LIVE, chat:CHAT_EVERYONE /* chat for everyone since 30/11/2026 (guests excepted) */}), tcOn, tcRoleFor, payOn, monthlyOn, tasksOn, partyOn, partyPref, partySeen, PARTY_KEY, holOn, payRoleFor, paySenders, reloadPaySenders, paySenderOffices, payLevel, payReminders, payMark, reloadPayStatus, payRulesReady, payAlertPlan, payAlertsTick, signOut, centralNow, alertsReady, saveFace, faceOf, avatar, viewLink, isWordName, wordAttrs, wordPdfInto,
     sensRecord, reloadSensitive, sensLevelFor, sensitiveLevel, sensConfirmOk,
     setTheme, theme:()=>THEME, setLayout, layout:()=>LAYOUT, layouts:()=>LAYOUTS.map(l=>({k:l.k, n:l.n})), themes:()=>THEMES.map(t=>({k:t.k, n:t.n})), schemeTokens:k=>schemeTokens(themeOf(k)), contrast,
     feedback:openFeedback, feedbackText, feedbackContext, learning:stillLearning, fbReady, myFeedback, fbTick, usageReady, did, rosterName, useEmail, useTrackMe, loadHold, loadDone};

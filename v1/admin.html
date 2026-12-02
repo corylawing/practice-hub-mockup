@@ -292,23 +292,24 @@
   }
 
 </style>
-<script src="user.js?v=hc326"></script>
+<script src="user.js?v=hc327"></script>
   <script src="https://cdn.jsdelivr.net/npm/@azure/msal-browser@3.30.0/lib/msal-browser.min.js"></script>
-  <script src="_staff.js?v=hc326"></script>
-  <script src="store.js?v=hc326"></script>
-  <script src="gate.js?v=hc326"></script>
-  <script src="docs.js?v=hc326"></script>
-  <script src="payrules.js?v=hc326"></script>
-  <script src="workbook.js?v=hc326"></script>
-  <script src="prodbook.js?v=hc326"></script>
-  <script src="party.js?v=hc326"></script>
-  <script src="prodfx.js?v=hc326"></script>
-  <script src="prodstore.js?v=hc326"></script>
-<script src="schedrec.js?v=hc326"></script>
-<script src="proddays.js?v=hc326"></script>
-  <script src="prodadmin.js?v=hc326"></script>
-  <script src="yourday.js?v=hc326"></script>
-  <script src="review.js?v=hc326"></script>
+  <script src="_staff.js?v=hc327"></script>
+  <script src="store.js?v=hc327"></script>
+  <script src="gate.js?v=hc327"></script>
+  <script src="docs.js?v=hc327"></script>
+  <script src="payrules.js?v=hc327"></script>
+  <script src="holidays.js?v=hc327"></script>
+  <script src="workbook.js?v=hc327"></script>
+  <script src="prodbook.js?v=hc327"></script>
+  <script src="party.js?v=hc327"></script>
+  <script src="prodfx.js?v=hc327"></script>
+  <script src="prodstore.js?v=hc327"></script>
+<script src="schedrec.js?v=hc327"></script>
+<script src="proddays.js?v=hc327"></script>
+  <script src="prodadmin.js?v=hc327"></script>
+  <script src="yourday.js?v=hc327"></script>
+  <script src="review.js?v=hc327"></script>
 </head>
 <body>
 <div class="ribbon">PROTOTYPE — admin console concept for validation. Real build: people sync from Microsoft 365; access is managed here.</div>
@@ -333,6 +334,7 @@
     <button class="tab active" data-t="users" onclick="AD.tab('users')">People</button>
     <button class="tab" data-t="access" onclick="AD.tab('access')">Teams &amp; Access</button>
     <button class="tab" data-t="day" onclick="AD.tab('day')">Your day</button>
+    <button class="tab" data-t="hol" onclick="AD.tab('hol')">Holidays</button>
     <button class="tab" data-t="files" onclick="AD.tab('files')">Document Sections</button>
     <button class="tab" data-t="locs" onclick="AD.tab('locs')">Locations</button>
     <button class="tab" data-t="prod" onclick="AD.tab('prod')">Production data</button>
@@ -773,12 +775,15 @@
      the tab is taken away rather than left looking like it matters. Switch CHAT_EVERYONE off and it is back as it was. */
   const chatTabGone=()=>!!(window.PH && PH.chatEveryone && PH.chatEveryone());
   if(chatTabGone()){ const b=document.querySelector('.tab[data-t="chat"]'); if(b) b.remove(); }
-  let tab=location.hash==='#feedback'?'fb':location.hash==='#usage'?'use':location.hash==='#review'?'rev':'users', search='',     // the bell's "new feedback" opens straight on Feedback
+  /* HOLIDAYS (02/12/2026): the tab is there only while the decorations are on for this site (user.js HOL_LIVE). */
+  const holTabGone=()=>!(window.PH && PH.holOn && PH.holOn());
+  if(holTabGone()){ const b=document.querySelector('.tab[data-t="hol"]'); if(b) b.remove(); }
+  let tab=location.hash==='#feedback'?'fb':location.hash==='#usage'?'use':location.hash==='#review'?'rev':(location.hash==='#holidays' && !holTabGone())?'hol':'users', search='',     // the bell's "new feedback" opens straight on Feedback
    tmpU=null, openSecs=new Set(['managers','hr']);
 
-  function tabSet(t){ if(t==='chat' && chatTabGone()) t='users'; tab=t; [...document.querySelectorAll('.tab')].forEach(b=>b.classList.toggle('active',b.dataset.t===t)); render();
+  function tabSet(t){ if(t==='chat' && chatTabGone()) t='users'; if(t==='hol' && holTabGone()) t='users'; tab=t; [...document.querySelectorAll('.tab')].forEach(b=>b.classList.toggle('active',b.dataset.t===t)); render();
     // the address follows the tab (no reload, no hashchange), so a reload stays put and the bell's link always means a move
-    try{ const h=t==='fb'?'#feedback':t==='use'?'#usage':t==='rev'?'#review':''; if(location.hash!==h) history.replaceState(null,'',location.pathname+location.search+h); }catch(_){} }
+    try{ const h=t==='fb'?'#feedback':t==='use'?'#usage':t==='rev'?'#review':t==='hol'?'#holidays':''; if(location.hash!==h) history.replaceState(null,'',location.pathname+location.search+h); }catch(_){} }
   /* Repainting a whole tab throws away where the person was. The access matrix is
      wider than the screen, so setting a permission on a right-hand column used to
      snap back to the far left; expanding a document section jumped the page to the
@@ -794,7 +799,7 @@
   }
 
   function render(){ if(tab==='users')renderUsers(); else if(tab==='access')renderAccess();
-    else if(tab==='locs')renderLocs(); else if(tab==='prod')renderProd(); else if(tab==='fb')renderFb(); else if(tab==='use')renderUse(); else if(tab==='rev')renderRev(); else if(tab==='day')renderDay(); else if(tab==='chat')renderChat(); else renderFiles(); }
+    else if(tab==='locs')renderLocs(); else if(tab==='prod')renderProd(); else if(tab==='fb')renderFb(); else if(tab==='use')renderUse(); else if(tab==='rev')renderRev(); else if(tab==='day')renderDay(); else if(tab==='hol')renderHol(); else if(tab==='chat')renderChat(); else renderFiles(); }
   /* CHAT PILOT (17/11/2026). Cory: "start with chat but its important only people in this tenant can use it, and only me
      heather, jessica can use it first until we verify its good". While chat is a pilot, the real Teams chat on the live
      site is only for the people on this list - the shared list 'ph_chat_pilot' {list:[{email,name}], upd, updBy}
@@ -886,6 +891,17 @@
     ydSave(t, PH_DAY.CATALOG.map(c=>c.k).filter(x=>next.indexOf(x)>=0)); }
   function ydReset(t){ ydSave(t, null); }
   function ydPrev(t){ YD_PREV=t; YD_MSG=''; renderDay(); }
+  /* HOLIDAYS (02/12/2026, sandbox; Cory: "holiday section just like TW Ops to control it"). holidays.js draws it: does
+     Home-Brace dress up, where, which holidays on which days, and a preview of any day. Only admins change it (each
+     change = one PH_STORE.update of 'ph_holidays'). "Paid holiday in Payroll" comes from Payroll's own list (payrules.js
+     holidaysFor + the payroll manager's changes in 'ph_pay_holidays'), so the two never disagree. */
+  let HOL_PAY=null;
+  function renderHol(){ const v=el('view');
+    if(!window.PH_HOL){ v.innerHTML='<div class="intro">Holidays could not load.</div>'; return; }
+    if(HOL_PAY===null){ HOL_PAY={ed:null}; if(window.PH_STORE && window.PAYRULES) PH_STORE.get(PAYRULES.HOL_KEY).then(ed=>{ HOL_PAY={ed}; if(tab==='hol') renderHol(); }, ()=>{}); }
+    const paid=y=>{ try{ return window.PAYRULES ? PAYRULES.withEdits(PAYRULES.holidaysFor(y), HOL_PAY.ed).map(h=>h.d) : []; }catch(_){ return []; } };
+    const me=PH.realMe ? PH.realMe() : PH.me();
+    PH_HOL.mountAdmin(v, {canEdit:PH.isAdmin(me), who:PH.name(me), paid}); }
   /* MONTHLY REVIEW (26/11/2026): Jessica's monthly ask / why / built / usage / value, one screen - review.js. */
   function renderRev(){ const v=document.getElementById('view');
     if(!window.PH_REVIEW){ v.innerHTML='<div class="intro">The monthly review could not load.</div>'; return; }
@@ -2518,8 +2534,9 @@
 
   const thenSync=f=>function(){ const r=f.apply(this,arguments); syncEdit(); return r; };
   if(location.hash==='#feedback') setTimeout(()=>tabSet('fb'), 0);
+  if(location.hash==='#holidays' && !holTabGone()) setTimeout(()=>tabSet('hol'), 0);
   /* The bell's "new feedback" while Admin is already open (20/11/2026): the page doesn't reload, so follow the address. */
-  window.addEventListener('hashchange', ()=>{ if(location.hash==='#feedback') tabSet('fb'); else if(location.hash==='#usage') tabSet('use'); else if(location.hash==='#review') tabSet('rev'); });
+  window.addEventListener('hashchange', ()=>{ if(location.hash==='#feedback') tabSet('fb'); else if(location.hash==='#usage') tabSet('use'); else if(location.hash==='#review') tabSet('rev'); else if(location.hash==='#holidays') tabSet('hol'); });
   if(location.hash==='#usage') setTimeout(()=>tabSet('use'), 0);      // the bell's "new feedback" opens here
   window.AD={ydSet,ydReset,ydPrev,chatAdd,chatDel,chatRetry,tabNow:()=>tab,setupSecs,editSyncNow,tcSyncNow,paySyncNow,sensAdd,sensChange,sensRemove,sensClose,sensQ,sensToggle,sensClear,sensLevel,sensTyped,sensBack,sensNext,sensGo,sensSyncNow,tab:tabSet,viewAs:doViewAs,newTeam,editTeam,saveTeam:thenSync(saveTeam),delTeam:thenSync(delTeam),resetTeams,profile,whyNoAdd,
     addPerson,npSet,npLoc,npTeam,saveNewPerson:thenSync(saveNewPerson),accTeam:setAccTeam,removePerson:thenSync(removePerson),restorePerson:thenSync(restorePerson),showRemoved,togTeam,togLoc,setStatus,saveUser:thenSync(saveUser),setName,pickLevel,pickAud,setField,pickPhoto,photoChosen,clearPhoto,pickUserLevel,clearUserLevel,tog,addFile,noop,newSec,editSec,saveSec:thenSync(saveSec),delSec,delSecGo,resetSecs,setSecName,setSecIcon,setSecStruct,setSecLocMode,setSecTeamMode,togSecLoc,togSecTeam,saveFile,cd,useFile,clearFile,uploadFile,setFileTeamMode,setFileLocMode,togFileLoc,togFileTeam,renderLocs,newLoc,editLoc,saveLoc,delLoc,delLocGo,resetLocs,setLocBrand,setLocState,setLocTZ,testAlert,setCeleb,hireOpen,hireRead,hireSet,hireSave,close:closeModal};
@@ -2606,7 +2623,7 @@ function sizeWatch(){
   }).catch(()=>{});
 }
 </script>
-<script src="tour.js?v=hc326"></script>
+<script src="tour.js?v=hc327"></script>
 <script>
 Tour.init([
   {sel:'#tabs', title:'This is your control room', body:'Four tabs and you can run the whole hub: <b>People</b>, <b>Teams &amp; Access</b>, <b>Document Sections</b> and <b>Locations</b>. No developer, no consultant.', pre:()=>AD.tab('users')},
