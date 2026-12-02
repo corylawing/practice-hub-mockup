@@ -377,6 +377,14 @@ that Heather sent"; "use her excels for the backfill as much as we can and ortho
    CREATED in the month) is NOT her number for several offices, not just Hobbs. Her way: ledger > view contract > RIP
    line item. NOT CONFIRMED - needs her Nov per-office numbers to find the difference (date basis? removed charges?).
    The RIP switch stays ON (Cory) - offices use Looks wrong? meanwhile.
+   HEATHER'S NOV RIP (02/12): Carlsbad 19, San Angelo 13, Lubbock 11, Cruces LCO 7, Cruces FFO 14, Mansfield 3 (Clovis,
+   Hobbs not given). OrthoFi misc charges 'Retainer Insurance Program' (read-only, created-on window Aug 1-Dec 2, count with
+   on:): by createdOn in Nov 19/10/12/10/6/3/6/12 (Carl/Clov/Hobbs/SA/Lub/Mans/LCO/FFO); by contractSignedOn in Nov
+   22/10/20/14/7/3/7/16; patients = charges (no doubles). Neither reproduces her: created matches Carlsbad+Mansfield,
+   signed matches LCO+Mansfield; signed is >= hers except Lubbock (11 vs 7 - RIP there must be entered another way or sold
+   outside OrthoFi). Guess (unproven): she counts RIP on contracts signed that month that are STARTS by her rule (a signed
+   contract not counted as a start drops out). Misc-charge rows have contractId but no treatment type - no join possible
+   server-side today. Asked Heather; RIP stays switched on per Cory, offices use Looks wrong?.
    PAYROLL "📝 MY NOTES" (LIVE 02/12/2026, prodpatch36 with the no-names sweep hc324; a payroll user - not Heather: "future payroll notes ... a subsection to payroll with a
    'notes for self' ... that whole January paycheck date thing"): payroll.html tab 'notes' for every Payroll user;
    viewMyNotes() add (text + Show it on: any time / pay period CUR..CUR+26), groups Earlier / Coming up / Any time / Done
