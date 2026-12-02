@@ -452,7 +452,7 @@ that Heather sent"; "use her excels for the backfill as much as we can and ortho
    carry pto; each office's total line and All offices show hrs(pto) in the PTO column (id cpt-<gid>, cgpto), the blank
    cells after it colspan 9 (was 10) so Total and Reimburse stay put. Screen only - the download has no total lines.
    Tests: payreimb 34 (+3); payrates/paystripes source checks updated.
-   hc337 (SANDBOX 02/12/2026, not live yet): HOLIDAY GARLANDS REDONE (Cory: "Its quite light and easily missed"; "I would redo all
+   hc337 (LIVE 02/12/2026, prodpatch46): HOLIDAY GARLANDS REDONE (Cory: "Its quite light and easily missed"; "I would redo all
    the garlands for each holiday"; mock-up approved: "build it in the sandbox"). holidays.js: the old per-holiday gar:
    drawings gone; GAR[k] = {ties (bracket elastic colours), g(i) (the ornament)} built from G2 parts; garlandSVG: wire
    #4A5F6E 2.4px + a light highlight, dips every 64px, a bracket (gBracket) at every dip wearing the tie colour, ornament
