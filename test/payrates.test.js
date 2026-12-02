@@ -53,7 +53,7 @@ t('a save that doesn’t reach SharePoint changes nothing and says so; the list 
 t('Settings: the rates for the pay period running now, Change for whoever manages payroll, a change coming up shown under it',
   /const now=rt\(P\(CUR\)\.start\)/.test(fn('ratesHTML')) && /can && st\.length\?'<button class="link small" data-act="rateedit"/.test(fn('ratesHTML')) && /' from '\+\(m===null\?/.test(fn('ratesHTML')));
 t('a rate list that didn’t read is reported ("Couldn’t read: the rates"), never quietly treated as no changes', /PH_STORE\.readFailed\(PR\.RATE_KEY\) && LIVE\.unread\.indexOf\('the rates'\)<0\) LIVE\.unread\.push\('the rates'\)/.test(fn('loadRates')));
-t('the combined sheet still starts its grand total (a comment once swallowed it - Heather’s board stopped drawing)', /RATE=rt\(pr\.start\); let grand=\{reg:0,ot1:0,ot2:0,total:0,reimb:0\};/.test(fn('combined')));
+t('the combined sheet still starts its grand total (a comment once swallowed it - Heather’s board stopped drawing)', /RATE=rt\(pr\.start\); let grand=\{reg:0,ot1:0,ot2:0,pto:0,total:0,reimb:0\};/.test(fn('combined')));
 t('Heather’s wording is gone: no "Change it here" where nothing can be changed', !/Change it here when the IRS does/.test(H) && /Press Change when the IRS changes it\./.test(H));
 
 console.log(ok.map(s=>'  PASS  '+s).join('\n'));

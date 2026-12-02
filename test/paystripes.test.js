@@ -8,7 +8,7 @@ const ok=[],bad=[]; const t=(n,v)=>{ (v?ok:bad).push(n); };
 t('each office heading’s strip is the office’s own Schedule color, a neutral grey for an office without one (Zihua)',
   /PH\.colorForOffice\(OFF\[o\] \? OFF\[o\]\.n : o\)/.test(H) && /'--obg:'\+\(\(c && c\.bg\) \|\| '#F1F5F9'\)\+';--odot:'\+\(\(c && c\.dot\) \|\| '#94a3b8'\)/.test(H));
 t('Heather’s combined sheet: every second person of each office (counting only people with a row)',
-  /h\+='<tr class="pr'\+\(\(ri\+\+\)%2\?' alt':''\)\+'" style="'\+tint\+'"><td class="nm"><b>'/.test(H) && /let sub=\{reg:0,ot1:0,ot2:0,total:0,reimb:0\}, ri=0; const tint=offTint\(o\.k\);/.test(H));
+  /h\+='<tr class="pr'\+\(\(ri\+\+\)%2\?' alt':''\)\+'" style="'\+tint\+'"><td class="nm"><b>'/.test(H) && /let sub=\{reg:0,ot1:0,ot2:0,pto:0,total:0,reimb:0\}, ri=0; const tint=offTint\(o\.k\);/.test(H));
 t('the office’s own sheet too', /h\+='<tr data-row="'\+p\.id\+'" class="pr'\+\(i%2\?' alt':''\)\+'" style="'\+tint\+'"><td class="nm">'/.test(H));
 t('each office’s heading on the combined sheet gets a strip of its color', /<td class="co" colspan="'\+NC\+'" style="'\+offTint\(o\.k\)\+'">/.test(H) && /table\.comb td\.co \.stick\{border-left:5px solid var\(--odot,transparent\);margin-left:-8px;padding-left:8px\}/.test(H));
 t('white, the office’s color, white, the office’s color - name column included; the row under the pointer stands out',

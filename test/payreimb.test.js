@@ -175,6 +175,16 @@ t('the card says a reimbursement goes in Reimburse, kept out of Total; its list 
 t('the row field is radd - never "reimb" (that one is worked out)', !/\['reimb',/.test(H) && /\['radd','Reimbursement'\]/.test(H));
 t('no pop-ups', !/\b(alert|confirm|prompt)\(/.test(fn('paintAddPrev')+fn('addDlg')+fn('addsCard')));
 
+/* ---------- PTO ADDED UP (02/12/2026, Heather: "the PTO total at the bottom of each location like the hours do") ---------- */
+{
+  const e=page([], {}); e.SH.carlsbad.rows.a.pto=8; e.SH.carlsbad.rows.b.pto=4.5; e.SH.hobbs.rows.c.pto=2;
+  const h=e.combined(25), sub=k=>+((h.match(new RegExp('id="cpt-'+k+'">([\\d.]+)<'))||[])[1]), all=+((h.match(/id="cgpto">([\d.]+)</)||[])[1]);
+  const before=page([], {}).combined(25);
+  t('each location’s total line adds up PTO under the PTO column (Carlsbad 8 + 4.5 = 12.5; Hobbs 2), and All offices (14.5)', sub('carlsbad')===12.5 && sub('hobbs')===2 && all===14.5);
+  t('…in the PTO column: right after OT Wk 2, the empty cells one fewer so Total and Reimburse stay put', (h.match(/<td class="n" id="cpt-[a-z_]+">[^<]*<\/td><td colspan="9"><\/td><td class="n" id="cst-/g)||[]).length===2 &&
+    /id="cgpto">[^<]*<\/td><td colspan="9"><\/td><td class="n" id="cgt">/.test(h) && !/colspan="10"/.test(h));
+  t('…no PTO = 0 shown the hours way; Total and Reimburse unchanged by PTO', /id="cgpto">0</.test(before) && JSON.stringify(grand(h))===JSON.stringify(grand(before)));
+}
 console.log(ok.map(s=>'  PASS  '+s).join('\n'));
 if(bad.length) console.log(bad.map(s=>'  FAIL  '+s).join('\n'));
 console.log('\n'+ok.length+' passed, '+bad.length+' failed');

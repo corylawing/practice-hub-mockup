@@ -319,15 +319,15 @@
     .perhead .when{font-size:17px}
   }
 </style>
-<script src="user.js?v=hc335"></script>
+<script src="user.js?v=hc336"></script>
   <script src="https://cdn.jsdelivr.net/npm/@azure/msal-browser@3.30.0/lib/msal-browser.min.js"></script>
-  <script src="store.js?v=hc335"></script>
-  <script src="gate.js?v=hc335"></script>
-  <script src="alerts.js?v=hc335"></script>
-  <script src="_staff.js?v=hc335"></script>
-  <script src="payrules.js?v=hc335"></script>
-  <script src="paystore.js?v=hc335"></script>
-  <script src="docs.js?v=hc335"></script>
+  <script src="store.js?v=hc336"></script>
+  <script src="gate.js?v=hc336"></script>
+  <script src="alerts.js?v=hc336"></script>
+  <script src="_staff.js?v=hc336"></script>
+  <script src="payrules.js?v=hc336"></script>
+  <script src="paystore.js?v=hc336"></script>
+  <script src="docs.js?v=hc336"></script>
 </head>
 <body>
 <div class="ribbon">MOCK-UP for Heather — made-up people and amounts. Try it as the Carlsbad TC first, then as Heather.</div>
@@ -1323,7 +1323,7 @@
   const ownerOf=(ks,c)=>ks.find(k=>(OFF[k].own||[]).indexOf(c)>=0) || ks[0];
   function specColsG(n, ks){ const out=[], seen={}; ks.forEach(k=>specCols(n,k).forEach(c=>{ if(!seen[c.id]){ seen[c.id]=1; out.push(c); } })); return out; }
   function combined(n){
-    const pr=P(n), e=enteredOf(n), RATE=rt(pr.start); let grand={reg:0,ot1:0,ot2:0,total:0,reimb:0};
+    const pr=P(n), e=enteredOf(n), RATE=rt(pr.start); let grand={reg:0,ot1:0,ot2:0,pto:0,total:0,reimb:0};
     const anySp=OFFICES.some(o=>get(n,o.k).status==='sent' && specCols(n,o.k).length); NC=17+(anySp?1:0);
     let h='<div class="tblwrap cq"><table class="t comb"><tbody>';
     sections().forEach(ks=>{
@@ -1341,11 +1341,11 @@
       const sentKs=ks.filter(k=>get(n,k).status==='sent'); if(!sentKs.length) return;
       const own=ownColsG(sentKs), sp=specColsG(n,sentKs);
       h+=combHead(sentKs[0], anySp, RATE, own, sentKs);
-      let sub={reg:0,ot1:0,ot2:0,total:0,reimb:0}, ri=0; const tint=offTint(o.k);
+      let sub={reg:0,ot1:0,ot2:0,pto:0,total:0,reimb:0}, ri=0; const tint=offTint(o.k);
       const bx=boxes();     // who gets an empty Goal / TC/OM box (Settings)
       combEntries(n, sentKs).forEach(en=>{ const p=en.p, r=entryCalc(n,pr,en), x=r.x, c=r.c, hk=en.parts[0].k, hx=en.parts[0].raw;
         const on=!entOff(n,hk) && !R().ro;    // Heather types Goal / TC/OM / Extra into the first office's row
-        sub.reg+=c.reg; sub.ot1+=c.ot1; sub.ot2+=c.ot2; sub.total+=c.total; sub.reimb+=c.reimb;
+        sub.reg+=c.reg; sub.ot1+=c.ot1; sub.ot2+=c.ot2; sub.pto+=c.pto; sub.total+=c.total; sub.reimb+=c.reimb;
         const typed=f=>(on && !(num(hx[f])>0) && !boxFor(f,p,hk,bx) ? noBox(f) : hin(hk,p,f,hx[f],on))+en.parts.map(q=>addLines(n,q.k,p,f)).join('')+
           en.parts.slice(1).filter(q=>num(q.raw[f])).map(q=>'<div class="small muted">+ '+money(num(q.raw[f]))+' '+esc(OFF[q.k].n)+'</div>').join('');
         const pill=en.parts.length>1
@@ -1362,8 +1362,10 @@
           '<td class="n"><b id="ct-'+gid+'-'+p.id+'">'+money(c.total)+'</b></td><td class="n">'+money(c.reimb)+(num(x.rmb)>0 ? '<div class="small muted rmbl" title="'+esc('Reimbursed by the office: '+String(x.rmbWhy||'').trim())+'">incl. '+money(num(x.rmb))+(String(x.rmbWhy||'').trim() ? ' · '+esc(String(x.rmbWhy).trim()) : '')+'</div>' : '')+en.parts.map(q=>addLines(n,q.k,p,'radd')).join('')+'</td>'+   // its reimbursements under it (23/11/2026, Heather: reimbursements in Add to payroll)
           (anySp?'<td class="small">'+sp.filter(cc=>num(x['sc_'+cc.id])).map(cc=>esc(cc.n)+': <b>'+specShow(cc,x['sc_'+cc.id])+'</b>').join('<br>')+'</td>':'')+
           '<td>'+(x.notes?'<span class="nt" title="'+esc(x.notes)+'">📝 note</span>':'')+'</td></tr>'; });
-      ['reg','ot1','ot2','total','reimb'].forEach(k=>{ grand[k]+=sub[k]; });
-      h+='<tr class="subt"><td class="nm">'+os.map(q=>esc(q.n)).join(' + ')+' total</td><td class="n">'+hrs(sub.reg)+'</td><td class="n">'+hrs(sub.ot1)+'</td><td class="n">'+hrs(sub.ot2)+'</td><td colspan="10"></td><td class="n" id="cst-'+gid+'">'+money(sub.total)+'</td><td class="n">'+money(sub.reimb)+'</td>'+(anySp?'<td></td>':'')+'<td></td></tr>';
+      ['reg','ot1','ot2','pto','total','reimb'].forEach(k=>{ grand[k]+=sub[k]; });
+      /* PTO ADDED UP TOO (02/12/2026, Heather: "can you have the PTO total at the bottom of each location like the hours do.
+         It's a good checks and balances for me when I am submitting") - each office's line and All offices. */
+      h+='<tr class="subt"><td class="nm">'+os.map(q=>esc(q.n)).join(' + ')+' total</td><td class="n">'+hrs(sub.reg)+'</td><td class="n">'+hrs(sub.ot1)+'</td><td class="n">'+hrs(sub.ot2)+'</td><td class="n" id="cpt-'+gid+'">'+hrs(sub.pto)+'</td><td colspan="9"></td><td class="n" id="cst-'+gid+'">'+money(sub.total)+'</td><td class="n">'+money(sub.reimb)+'</td>'+(anySp?'<td></td>':'')+'<td></td></tr>';
       sentKs.forEach(k=>{ const s=get(n,k); docRows(n,k).forEach(d=>{ const v=(s.docs||{})[d.id]||{};
         const dp=DOCPAYON() ? docPay(n,d,v) : null, onD=!entOff(n,k) && !R().ro;
         h+='<tr class="docr'+(dp?' pay':'')+'"><td class="nm">'+(dp?'🩺 ':'')+esc(d.n)+(many?' <span class="small muted">· '+esc(OFF[k].n)+'</span>':'')+(dp?' <span class="pill p-late" style="margin-left:4px">Pay separately</span>':'')+'</td>'+
@@ -1372,7 +1374,7 @@
             ' · Pay this pay period: '+(onD ? '<input class="in dpin" type="number" min="0" step="1" inputmode="decimal" data-df="'+esc(d.id)+'" data-o="'+k+'" placeholder="'+(dp.rate!==null ? esc('$'+r2(dp.days*dp.rate)) : '$')+'" value="'+(dp.over!==null ? esc(dp.over) : '')+'" aria-label="'+esc('Pay this pay period: '+d.n)+'" title="Leave empty to use days × the day rate">'
               : '<b>'+(dp.pay!==null ? (money(dp.pay)||'$0') : '—')+'</b>') : '')+'</td></tr>'; }); });
     });
-    h+='<tr class="grand"><td class="nm">All offices</td><td class="n">'+hrs(grand.reg)+'</td><td class="n">'+hrs(grand.ot1)+'</td><td class="n">'+hrs(grand.ot2)+'</td><td colspan="10"></td><td class="n" id="cgt">'+money(grand.total)+'</td><td class="n">'+money(grand.reimb)+'</td>'+(anySp?'<td></td>':'')+'<td></td></tr>';
+    h+='<tr class="grand"><td class="nm">All offices</td><td class="n">'+hrs(grand.reg)+'</td><td class="n">'+hrs(grand.ot1)+'</td><td class="n">'+hrs(grand.ot2)+'</td><td class="n" id="cgpto">'+hrs(grand.pto)+'</td><td colspan="9"></td><td class="n" id="cgt">'+money(grand.total)+'</td><td class="n">'+money(grand.reimb)+'</td>'+(anySp?'<td></td>':'')+'<td></td></tr>';
     return h+'</tbody></table></div><p class="small muted" style="margin:8px 2px 0">Total = PP bonus + Goal + TC/OM + holiday ('+money(RATE.holiday)+') + on call ('+money(RATE.onCall)+' a weekend) + Phone, DIBS, POG + Extra'+(anySp?' + any extra $ column added to Total':'')+'. A line under Goal, TC/OM or Extra (“+ $100 · Team hit goal”) is from <b>Add to payroll</b> - it’s in Total. ER hrs: 1 hour of pay for each patient seen on an ER - hours, kept out of Total. '+
       'Reimburse is mileage at '+money(RATE.mile)+' a mile (the IRS rate) plus what the office reimbursed and any reimbursement from Add to payroll (the lines under it), and stays out of Total. <b>Goal, TC/OM and Extra are yours to fill in</b> — the offices don’t see them. Phone, DIBS and POG come from the offices’ own sheets.</p>';
   }
@@ -2688,7 +2690,7 @@
 })();
 </script>
 <script>PH.nav('payroll');PH.dechrome();document.addEventListener('ph-signed-in',function(){PH.mount();PH.dechrome();if(PH.reloadPeople)PH.reloadPeople();if(PH.reloadAccess)PH.reloadAccess();});</script>
-<script src="tour.js?v=hc335"></script>
+<script src="tour.js?v=hc336"></script>
 <script>
 Tour.init([
   ...((window.PH && PH.isLive && PH.isLive()) || (()=>{ try{ return localStorage.getItem('ph_pay_real')==='1'; }catch(_){ return false; } })() ? [] : [{sel:'#persona', title:'A mock-up', body:'Made-up people and amounts. Start as the <b>Carlsbad TC</b>, who sends Carlsbad’s sheet, then switch to <b>Heather</b>.'}]),

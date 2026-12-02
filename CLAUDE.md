@@ -447,6 +447,11 @@ that Heather sent"; "use her excels for the backfill as much as we can and ortho
    never affected. Tests: chat 134, chatgroups 28. The "emoji" report was NOT a bug: a ❤️ reaction made in Home-Brace reached
    Teams, Teams alerted her and its app said "couldn't open message" (nothing to open but the reaction). Home-Brace
    alerts on messages only, never on reactions (by design so far).
+   hc336 (SANDBOX 02/12/2026, not live yet): PAYROLL PTO TOTALS (Heather: "can you have the PTO total at the bottom of each location
+   like the hours do. It's a good checks and balances for me when I am submitting"). payroll.html combined(): sub/grand
+   carry pto; each office's total line and All offices show hrs(pto) in the PTO column (id cpt-<gid>, cgpto), the blank
+   cells after it colspan 9 (was 10) so Total and Reimburse stay put. Screen only - the download has no total lines.
+   Tests: payreimb 34 (+3); payrates/paystripes source checks updated.
    PAYROLL "📝 MY NOTES" (LIVE 02/12/2026, prodpatch36 with the no-names sweep hc324; a payroll user - not Heather: "future payroll notes ... a subsection to payroll with a
    'notes for self' ... that whole January paycheck date thing"): payroll.html tab 'notes' for every Payroll user;
    viewMyNotes() add (text + Show it on: any time / pay period CUR..CUR+26), groups Earlier / Coming up / Any time / Done
