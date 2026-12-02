@@ -437,15 +437,16 @@ that Heather sent"; "use her excels for the backfill as much as we can and ortho
    (>760px); not on chat.html; waits for the chat welcome / party / feedback pop-ups. Reply: POST /chats/{id}/messages as
    them, markChatReadForUser (chat.tenantId), members -> PH_ALERTS.sendTo with mid. Sandbox: Maya Chen demo once a visit
    or #chatpop; nothing sent; window.__chatPopShow for screenshots (sandbox only). Tests: chatpop 18.
-   hc335 (SANDBOX 02/12/2026, not live yet): CHAT FOR GUESTS (Cory: OMs' chats "not working ... the Las Cruces ladies" - they sign in
+   hc335 (LIVE 02/12/2026, prodpatch44): CHAT FOR GUESTS (Cory: OMs' chats "not working ... the Las Cruces ladies" - they sign in
    as in-tenant B2B guests, #EXT# UPN). (1) chatgraph.js createChat/addPeople: Microsoft "In-tenant guest users must be
    assigned the guest role" - every member was 'owner', so a NEW chat with a guest (or started by one), or adding a guest
    to a group, was refused. guestIds(): me by my UPN, others GET /users/{id}?$select=id,userPrincipalName one at a time
    (a guest may look up by id) -> roles ['guest'] for #EXT#, else ['owner'] (lookup fails = owner, as before).
    (2) searchPeople: a 403 / Authorization_RequestDenied (guests can't list or filter the directory) -> searchTeamList():
    PH.rosterView() names/emails by word start, up to 8, each userByEmail (not found = left out). Existing chats were
-   never affected. Tests: chat 134, chatgroups 28. Then (same day) "I think it's the emoji response feature" - waiting
-   on what she sees (react code: chatgraph react() setReaction/unsetReaction; chat.html reactToggle).
+   never affected. Tests: chat 134, chatgroups 28. The "emoji" report was NOT a bug: a ❤️ reaction made in Home-Brace reached
+   Teams, Teams alerted her and its app said "couldn't open message" (nothing to open but the reaction). Home-Brace
+   alerts on messages only, never on reactions (by design so far).
    PAYROLL "📝 MY NOTES" (LIVE 02/12/2026, prodpatch36 with the no-names sweep hc324; a payroll user - not Heather: "future payroll notes ... a subsection to payroll with a
    'notes for self' ... that whole January paycheck date thing"): payroll.html tab 'notes' for every Payroll user;
    viewMyNotes() add (text + Show it on: any time / pay period CUR..CUR+26), groups Earlier / Coming up / Any time / Done
