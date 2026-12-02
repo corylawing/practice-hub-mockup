@@ -413,6 +413,21 @@ that Heather sent"; "use her excels for the backfill as much as we can and ortho
    party.js whenSoon(): "Tomorrow, Dec 3" / "Monday, Dec 7" / "Wednesday, Dec 9 (next week)" - the date on every chip, never
    "this/next Monday"; the card heading is "Coming up" (it looks 7 days ahead, not "this week"). test/party (+1).
    hc332 (LIVE 02/12/2026, prodpatch41): no "(next week)" either (Cory: "too much you now have the date").
+   hc333 (sandbox, NOT live; needs a production deploy - api-push changed too): CHAT ALERTS STOPPED "SOMETIMES" (Cory
+   02/12: Heather's chat alerts sometimes don't come; "it should be the same for everyone not just hers"). Cause: a device
+   with Microsoft's instant link (ci) was SKIPPED by Home-Brace's own chat alert, and Microsoft PAUSES a link it wants
+   confirmed with a fresh sign-in (reauthorizationRequired - around when the sign-in it was made with runs out; docs:
+   learn.microsoft.com/graph/change-notifications-lifecycle-events) - chatnote ignores lifecycle notices and the page only
+   renewed every 12 h -> nothing either way. Heather's record (read-only, 02/12): Windows computer + Android phone, both ci
+   to 05/12. FIX: (1) chat.html chatAlert -> every device, no skipInstant (removed from sendTo); each chat alert carries
+   the message id (mid: chat.html got.id / forward sent.id, /api/push passes it, chatnote m.id); sw.js shows ONE alert per
+   mid (in-memory Set + last 50 in the badge cache 'ph-seen-mids'; a repeat re-shows quietly: silent, renotify false, no
+   badge - a push must always show something). (2) alerts.js: chatLink renews every 45 min (AWAKE) instead of 12 h;
+   markInstant writes li (the link id) with ci, only when li changes or ci moves 6 h+; linksAwake() renews ALL the
+   person's OTHER devices' links (li) every 45 min from any open page (localStorage ph_chat_awake), 404 -> li/ci taken off
+   that entry; keepAwake() every 5 min (setInterval, on screen or not) + on visibilitychange, started by chatLink.
+   Left: a Teams-app message while Home-Brace is closed on all their devices for 1h+ can still be missed (Home-Brace
+   messages always alert). Tests: chatinstant 45, alerts 37.
    PAYROLL "📝 MY NOTES" (LIVE 02/12/2026, prodpatch36 with the no-names sweep hc324; a payroll user - not Heather: "future payroll notes ... a subsection to payroll with a
    'notes for self' ... that whole January paycheck date thing"): payroll.html tab 'notes' for every Payroll user;
    viewMyNotes() add (text + Show it on: any time / pay period CUR..CUR+26), groups Earlier / Coming up / Any time / Done

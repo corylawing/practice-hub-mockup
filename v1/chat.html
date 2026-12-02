@@ -384,13 +384,13 @@
   .lb .lbnav.p{left:14px}.lb .lbnav.n{right:14px}
   .lb .lbnav[hidden]{display:none}
 </style>
-<script src="user.js?v=hc332"></script>
+<script src="user.js?v=hc333"></script>
   <script src="https://cdn.jsdelivr.net/npm/@azure/msal-browser@3.30.0/lib/msal-browser.min.js"></script>
-  <script src="store.js?v=hc332"></script>
-  <script src="gate.js?v=hc332"></script>
-  <script src="_staff.js?v=hc332"></script>
-  <script src="alerts.js?v=hc332"></script>
-  <script src="chatgraph.js?v=hc332"></script>
+  <script src="store.js?v=hc333"></script>
+  <script src="gate.js?v=hc333"></script>
+  <script src="_staff.js?v=hc333"></script>
+  <script src="alerts.js?v=hc333"></script>
+  <script src="chatgraph.js?v=hc333"></script>
 </head>
 <body>
 <div class="ribbon" id="ribbon">MOCK-UP for Heather and Dr. Jae — made-up people, messages and videos. Nothing is sent anywhere.</div>
@@ -749,7 +749,7 @@
   function emoLoad(){
     if(window.PH_EMOJI) return Promise.resolve(window.PH_EMOJI);
     if(emoP) return emoP;
-    emoP=new Promise((res, rej)=>{ const sc=document.createElement('script'); sc.src='emoji.js?v=hc332'; sc.async=true;
+    emoP=new Promise((res, rej)=>{ const sc=document.createElement('script'); sc.src='emoji.js?v=hc333'; sc.async=true;
       sc.onload=()=>window.PH_EMOJI ? res(window.PH_EMOJI) : rej(new Error('no emoji')); sc.onerror=()=>{ emoP=null; sc.remove(); rej(new Error('no emoji')); };
       document.head.appendChild(sc); });
     return emoP;
@@ -1368,7 +1368,7 @@
       renderList();
       if(typeof PH!=='undefined' && PH.did) PH.did('chat');                                   // did work: a message sent (review.js)
       if(warn) toast(warn); else if(kind!=='text') toast((kind==='video'?'Video':kind==='file'?'File':'Photo')+' sent ✓');
-      chatAlert(c, kind, kind==='file' ? (m.text ? m.text+' · ' : '')+'📄 '+m.name : (m.text||''));
+      chatAlert(c, kind, kind==='file' ? (m.text ? m.text+' · ' : '')+'📄 '+m.name : (m.text||''), got.id||'');
     }catch(e){
       local.pending=false; local.failed=(e && e.message)||'error';
       replaceEl(c, local.id, local, c.msgs[c.msgs.indexOf(local)-1]);
@@ -1376,14 +1376,18 @@
     }
   }
   /* The phone alert, sent by Home-Brace to the others in the chat (every device they turned on). In the test, only
-     to testers. Messages written in Teams itself don't come through here - the Teams app alerts for those. */
-  function chatAlert(c, kind, text){
+     to testers. Messages written in Teams itself don't come through here - the Teams app alerts for those.
+     EVERY DEVICE, EVERY TIME (02/12/2026, Cory: chat alerts "sometimes" don't come - "it should be the same for
+     everyone"). It used to skip a device with Microsoft's instant link (no double alert) - but Microsoft pauses a link
+     it wants confirmed, and then that device got nothing at all. Now it always goes; it carries the message's id (mid)
+     and the phone shows ONE alert per message whichever of the two arrives first (sw.js). */
+  function chatAlert(c, kind, text, mid){
     const A=window.PH_ALERTS; if(!A || !A.ON || !A.sendTo) return;
     let to=(c.people||[]).filter(p=>p.id!==MEID && p.email).map(p=>p.email);
     if(CG.TEST){ const ok=CG.testers().map(t=>t.email); to=to.filter(e=>ok.indexOf(e)>=0); }
     if(!to.length) return;
     A.sendTo(to, {title:c.type==='person' ? ME : ME+' · '+c.name, body:kind==='video' ? '🎥 Sent a video' : kind==='photo' ? '📷 Sent a photo' : kind==='file' ? String(text).slice(0,140) : String(text).slice(0,140),
-      url:A.here('chat.html')+'#chat='+encodeURIComponent(c.id), tag:'hb-chat'}, {skipInstant:true}).catch(()=>{});   // a phone with instant chat alerts gets this one from Microsoft already (21/11)
+      url:A.here('chat.html')+'#chat='+encodeURIComponent(c.id), tag:'hb-chat', mid:String(mid||'')}).catch(()=>{});
   }
   /* Microsoft said no - in words. Before IT approves Chat.ReadWrite this is what shows. */
   function problem(e){
@@ -1772,12 +1776,12 @@
       if(!REALCHAT){
         t.msgs.push({id:t.id+'-'+Date.now(), from:ME, at:Date.now(), text, richHtml:CG ? CG.cleanRich(html) : '', photo:m.photo||'', w:m.w, h:m.h});
       } else {
-        const img=msgEl(m.id) && msgEl(m.id).querySelector('.media img[src]');
+        const img=msgEl(m.id) && msgEl(m.id).querySelector('.media img[src]'); let sent=null;
         if(img && /^(blob:|data:image)/.test(img.src)){
           const blob=await (await fetch(img.src)).blob(), p=await CG.photo(new File([blob], 'photo.jpg', {type:blob.type||'image/jpeg'}));
-          await CG.sendPhoto(t, MEID, p.b64, p.w, p.h, text, {html, mentions:[]});
-        } else await CG.sendText(t, MEID, text, {html, mentions:[]});
-        chatAlert(t, img && /^(blob:|data:image)/.test(img.src) ? 'photo' : 'text', text);   // a forward alerts like any message (21/11/2026, code review)
+          sent=await CG.sendPhoto(t, MEID, p.b64, p.w, p.h, text, {html, mentions:[]});
+        } else sent=await CG.sendText(t, MEID, text, {html, mentions:[]});
+        chatAlert(t, img && /^(blob:|data:image)/.test(img.src) ? 'photo' : 'text', text, (sent && sent.id)||'');   // a forward alerts like any message (21/11/2026, code review)
       }
       closeDlg(); renderList(); if(open===t.id) renderConv();
       undoToast('Forwarded to '+t.name+' ✓', null);

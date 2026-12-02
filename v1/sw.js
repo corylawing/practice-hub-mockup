@@ -18,17 +18,38 @@ function badgeAdd() {
   })).catch(() => {});
 }
 
+/* ONE ALERT PER CHAT MESSAGE (02/12/2026, Cory: chat alerts "sometimes" don't come - "it should be the same for
+   everyone"). A chat message now reaches a phone two ways - from Home-Brace (whoever sent it) and from Microsoft's
+   instant link - both carrying the message's id (mid). The first one alerts; a second with the same id only quietly
+   re-shows that alert (no sound, no buzz, nothing added to the icon's number) - a phone must show something for every
+   alert it gets, or an iPhone stops delivering them. Ids are remembered here, and the last 50 in the badge store for
+   when the phone has put this worker to sleep in between. */
+const SEEN_KEY = 'ph-seen-mids', SEEN = new Set();
+function seenBefore(mid) {
+  if (!mid) return Promise.resolve(false);
+  if (SEEN.has(mid)) return Promise.resolve(true);
+  SEEN.add(mid);                                                     // at once, so two arriving together can't both alert
+  if (!self.caches) return Promise.resolve(false);
+  return caches.open(BADGE).then(c => c.match(SEEN_KEY).then(r => r ? r.text() : '[]').then(v => {
+    let list = []; try { list = JSON.parse(v); } catch (_) {}
+    if (!Array.isArray(list)) list = [];
+    if (list.indexOf(mid) >= 0) return true;
+    return c.put(SEEN_KEY, new Response(JSON.stringify(list.concat([mid]).slice(-50)))).then(() => false);
+  })).catch(() => false);
+}
+
 self.addEventListener('push', e => {
   let m = {};
   try { m = e.data ? e.data.json() : {}; } catch (_) { m = { body: e.data ? e.data.text() : '' }; }
-  e.waitUntil(Promise.all([
-    badgeAdd(),
+  const mid = typeof m.mid === 'string' ? m.mid.slice(0, 120) : '';
+  e.waitUntil(seenBefore(mid).then(again => Promise.all([
+    again ? null : badgeAdd(),
     self.registration.showNotification(m.title || 'Home-Brace', {
       body: m.body || '', icon: '../assets/icons/icon-192.png',
-      tag: m.tag || undefined, renotify: !!m.tag, data: { url: m.url || '' } }),
-    self.clients.matchAll({ type: 'window', includeUncontrolled: true })
+      tag: m.tag || undefined, renotify: !again && !!m.tag, silent: again, data: { url: m.url || '' } }),
+    again ? null : self.clients.matchAll({ type: 'window', includeUncontrolled: true })
       .then(list => list.forEach(c => c.postMessage({ type: 'ph-alert', message: m })))
-  ]));
+  ])));
 });
 
 self.addEventListener('notificationclick', e => {

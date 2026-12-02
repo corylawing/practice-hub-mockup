@@ -1,8 +1,11 @@
 /* POST /api/chatnote?d=<sealed> - Microsoft calls this when a message arrives in one of the person's Teams chats
    (see ../chatkeys.js). It answers Microsoft's "is this you?" check (validationToken), opens the sealed address, checks
    the value Microsoft repeats (clientState), decrypts the message, SKIPS the person's own, and sends one alert to that
-   device. Lifecycle notices (&l=1: "renew me", "removed", "missed") need nothing here - the page renews the link on
-   the person's next visit. It always answers quickly (Microsoft wants an answer within 3 seconds) and says nothing
+   device. Lifecycle notices (&l=1: "renew me", "removed", "missed") need nothing here - the sender never holds anyone's
+   sign-in, so it can't confirm a link; any open Home-Brace page of that person renews all their links every 45 minutes
+   (alerts.js linksAwake, 02/12/2026), and Home-Brace's own chat alert reaches every device anyway. Each alert carries
+   the message's id (mid) so a phone that gets it both ways shows it once (sw.js).
+   It always answers quickly (Microsoft wants an answer within 3 seconds) and says nothing
    about why something was skipped. */
 'use strict';
 const { send } = require('../webpush');
@@ -32,7 +35,7 @@ module.exports = async function (context, req) {
     if (!from || !from.id || from.id === box.u) return;               // their own message: no alert
     const chatId = m.chatId || ((/chats\('([^']+)'\)/.exec(n.resource || '') || [])[1]) || '';
     jobs.push(send(box.s, { title: clip(from.displayName || 'Home-Brace', 80), body: K_.preview(m),
-      url: '/v1/chat.html' + (chatId ? '#chat=' + encodeURIComponent(chatId) : ''), tag: 'hb-chat' }, K.alert, K.alert.subject || K_.SUBJECT).catch(() => null));
+      url: '/v1/chat.html' + (chatId ? '#chat=' + encodeURIComponent(chatId) : ''), tag: 'hb-chat', mid: clip(m.id, 120) }, K.alert, K.alert.subject || K_.SUBJECT).catch(() => null));
   });
   if (jobs.length) await Promise.race([Promise.all(jobs), sleep(2500)]);
   done();

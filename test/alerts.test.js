@@ -76,8 +76,11 @@ function load(opts){
   {
     const {A, S, posted}=load(), R=A._rec;
     await S.set(R.keyFor('quinn.quill@farnsworthorthodontics.com'), {v:1, d:[{s:sub(1), k:'iPhone', at:'a', ci:new Date(Date.now()+864e5).toISOString()}, {s:sub(2), k:'Mac', at:'b'}]});
-    const out=await A.sendTo(['quinn.quill@farnsworthorthodontics.com'], {title:'Quinn', tag:'hb-chat'}, {skipInstant:true});
-    t('a chat sent from Home-Brace skips the phone that gets it straight from Microsoft (no double chat alert); others still get it', posted.length===1 && posted[0].b.sub.endpoint===sub(2).endpoint && out.devices===1);
+    const out=await A.sendTo(['quinn.quill@farnsworthorthodontics.com'], {title:'Quinn', tag:'hb-chat', mid:'m-1'});
+    /* 02/12/2026 (Cory: chat alerts "sometimes" don't come - "it should be the same for everyone"): it used to skip the phone
+       with Microsoft's instant link - a paused link then left it with nothing. The phone shows one alert per message (sw.js). */
+    t('a chat sent from Home-Brace goes to EVERY device, the instant-link phone too, with the message id (the phone shows it once)',
+      posted.length===2 && out.devices===2 && posted.every(p=>p.b.mid==='m-1'));
     posted.length=0; await A.sendTo(['quinn.quill@farnsworthorthodontics.com'], {title:'Task', tag:'hb-task'});
     t('...every other kind of alert still goes to every device', posted.length===2);
   }

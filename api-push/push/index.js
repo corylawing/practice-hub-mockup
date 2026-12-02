@@ -43,6 +43,7 @@ module.exports = async function (context, req) {
   const message = { title: clip(b.title || 'Home-Brace', 80), body: clip(b.body, 240),
     url: /^\/[^\/]/.test(String(b.url || '')) ? clip(b.url, 300) : '',       // a path on the page's own site, nothing else
     tag: clip(b.tag, 60) };
+  if (b.mid) message.mid = clip(b.mid, 120);                                   // a chat message's id: the phone shows one alert per message (sw.js)
   const delay = Math.max(0, Math.min(10, Number(b.delay) || 0));               // "in a few seconds", so a phone can be put away first
   if (delay) await sleep(delay * 1000);
   try {

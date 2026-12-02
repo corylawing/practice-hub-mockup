@@ -50,9 +50,9 @@ const message=(fromId, name, html, extra)=>Object.assign({id:'1', messageType:'m
   const n=(msg, over)=>Object.assign({subscriptionId:'s1', changeType:'created', clientState:S.clientState, tenantId:K_.TENANT,
     resource:"chats('19:abc@thread.v2')/messages('1')", encryptedContent:graphEncrypt(msg)}, over||{});
   r=await post([n(message('u-q','Quinn Quill','<p>See you at <b>3</b> &amp; bring the forms</p>'))]);
-  t('note: a message from someone else -> ONE alert to that device: who, the words, opens that chat',
+  t('note: a message from someone else -> ONE alert to that device: who, the words, opens that chat, the message id (one alert per message - sw.js)',
     r.status===202 && sent.length===1 && sent[0].sub.endpoint===SUB.endpoint && sent[0].msg.title==='Quinn Quill' && sent[0].msg.body==='See you at 3 & bring the forms' &&
-    sent[0].msg.url==='/v1/chat.html#chat='+encodeURIComponent('19:abc@thread.v2') && sent[0].msg.tag==='hb-chat');
+    sent[0].msg.url==='/v1/chat.html#chat='+encodeURIComponent('19:abc@thread.v2') && sent[0].msg.tag==='hb-chat' && sent[0].msg.mid==='1');
   await post([n(message('u-me','Priya Tatum','my own words'))]);
   t('note: their OWN message -> no alert', sent.length===0);
   await post([n(message('u-q','Quinn Quill','hi'), {clientState:'wrong'})]);
@@ -80,25 +80,31 @@ const message=(fromId, name, html, extra)=>Object.assign({id:'1', messageType:'m
   /* ---------- the page side: v1/alerts.js chatLink against a pretend Microsoft ---------- */
   const SRC=fs.readFileSync(path.join(__dirname,'..','v1','alerts.js'),'utf8');
   function page(opts){
-    const LS=Object.assign({ph_alert_sub:JSON.stringify(SUB)}, opts.ls||{}), calls=[];
+    const LS=Object.assign({ph_alert_sub:JSON.stringify(SUB)}, opts.ls||{}), calls=[], timers=[], heard={};
     const w={console:{warn(){}, log(){}}, Promise, JSON, Date, Math, URL, setTimeout, clearTimeout, encodeURIComponent, decodeURIComponent, atob:s=>Buffer.from(s,'base64').toString('binary'),
+      setInterval:(f,ms)=>{ timers.push(ms); return timers.length; },
       Uint8Array, location:{origin:LIVE, href:LIVE+'/v1/home.html', hostname:'kind-hill-00da87410.3.azurestaticapps.net'},
       localStorage:{getItem:k=>k in LS?LS[k]:null, setItem:(k,v)=>{LS[k]=String(v);}, removeItem:k=>{delete LS[k];}},
       navigator:{userAgent:'Mozilla/5.0 (Macintosh)', maxTouchPoints:0}, Notification:{permission:'granted'},
-      document:{addEventListener(){}},
-      PH:{isLive:()=>true, chatPilotMe:()=>opts.pilot!==false, chatPilotKnown:()=>true, profileOf:()=>({id:'u-me'})},
+      document:{addEventListener(n){ heard[n]=(heard[n]||0)+1; }, visibilityState:'visible'},
+      PH:{isLive:()=>true, chatPilotMe:()=>opts.pilot!==false, chatPilotKnown:()=>true, profileOf:()=>({id:'u-me'}),
+        email:p=>p.mail, realMe:()=>({mail:'priya.tatum@example.com', first:'Priya'})},
       PH_AUTH:{tokenFor:()=>Promise.resolve('TOK'), idToken:()=>Promise.resolve('GOOD')},
       fetch:async (url, o)=>{ o=o||{}; calls.push({url, method:o.method||'GET', body:o.body});
         const R=(st,b)=>({ok:st>=200&&st<300, status:st, json:async()=>b});
         if(/\/api\/chatseal$/.test(url)) return R(200, {ok:true, url:LIVE+'/api/chatnote?d=SEALED', clientState:'CS', cert:'CERT', certId:'hb-chat-test'});
         if(/\/subscriptions$/.test(url)) return R(201, {id:'sub-1', expirationDateTime:new Date(Date.now()+3*864e5-15*60e3).toISOString()});
-        if(/\/subscriptions\//.test(url) && o.method==='PATCH') return opts.gone ? R(404, {error:{message:'gone'}}) : R(200, {expirationDateTime:new Date(Date.now()+3*864e5).toISOString()});
+        if(/\/subscriptions\//.test(url) && o.method==='PATCH') return (opts.gone || (opts.goneIds||[]).indexOf(decodeURIComponent(url.split('/subscriptions/')[1]))>=0) ? R(404, {error:{message:'gone'}}) : R(200, {expirationDateTime:new Date(Date.now()+3*864e5).toISOString()});
         if(/\/subscriptions\//.test(url) && o.method==='DELETE') return R(204, {});
         return R(404, {}); }};
     w.window=w; w.self=w; w.PushManager=function(){}; const reg={pushManager:{getSubscription:async()=>({toJSON:()=>SUB, endpoint:SUB.endpoint, unsubscribe:async()=>true})}};
     w.navigator.serviceWorker={getRegistration:async()=>reg, register:async()=>reg, ready:Promise.resolve(reg)};
+    if(opts.rec){ const db={'ph_alertdev_priya.tatum@example.com':JSON.parse(JSON.stringify(opts.rec))};
+      w.PH_STORE={get:async k=>db[k] ? JSON.parse(JSON.stringify(db[k])) : null, readFailed:()=>false,
+        update:async (k, fn)=>{ const nx=fn(db[k] ? JSON.parse(JSON.stringify(db[k])) : null); if(nx!==undefined) db[k]=nx; return nx; }};
+      w._db=db; }
     vm.createContext(w); vm.runInContext(SRC, w);
-    return {A:w.PH_ALERTS, LS, calls};
+    return {A:w.PH_ALERTS, LS, calls, timers, heard, db:w._db};
   }
   let p=page({});
   let x=await p.A.chatLink();
@@ -126,6 +132,59 @@ const message=(fromId, name, html, extra)=>Object.assign({id:'1', messageType:'m
   t('page: no longer in the pilot (or a guest) -> the link is removed at Microsoft', x==='removed' && p.calls.some(c=>c.method==='DELETE' && /sub-1/.test(c.url)) && !p.LS.ph_chat_link);
   p=page({pilot:false}); x=await p.A.chatLink();
   t('page: not in the pilot -> nothing asked of anyone', x==='off' && p.calls.length===0);
+  /* ---------- KEEP EVERY LINK AWAKE (02/12/2026, Cory: chat alerts "sometimes" don't come - "it should be the same for everyone") ---------- */
+  const MIN=60e3;
+  p=page({ls:{ph_chat_link:JSON.stringify({id:'sub-1', exp:Date.now()+2.9*864e5, ep:SUB.endpoint, chk:Date.now()-30*MIN})}});
+  x=await p.A.chatLink();
+  t('awake: a link renewed under 45 minutes ago is left alone (nothing asked of Microsoft)', x==='fine' && p.calls.length===0 && p.A.AWAKE===45*MIN);
+  p=page({ls:{ph_chat_link:JSON.stringify({id:'sub-1', exp:Date.now()+2.9*864e5, ep:SUB.endpoint, chk:Date.now()-46*MIN})}});
+  x=await p.A.chatLink();
+  t('awake: 45 minutes on, this device’s link is renewed (renewing = confirmed with a fresh sign-in) - it used to wait 12 hours',
+    x==='renewed' && p.calls.some(c=>c.method==='PATCH' && /sub-1/.test(c.url)) && JSON.parse(p.LS.ph_chat_link).chk>Date.now()-MIN);
+  await p.A.chatLink();
+  t('awake: a round every 5 minutes while a page is open - started once, on screen or not - and again on coming back', p.timers.join()===String(5*MIN) && p.heard.visibilitychange===1);
+  const PHONE={endpoint:'https://fcm.googleapis.com/fcm/send/phone', keys:{p256dh:'P', auth:'A'}}, OLDP={endpoint:'https://web.push.apple.com/old', keys:{p256dh:'P', auth:'A'}};
+  p=page({rec:{v:1, d:[{s:SUB, k:'Windows computer', at:'a'}]}});
+  await p.A.chatLink(); await new Promise(r=>setTimeout(r, 5));
+  const me1=p.db['ph_alertdev_priya.tatum@example.com'].d[0];
+  t('awake: a new link is written on this device’s entry - until when (ci) and its id (li) - so their other devices can keep it awake', me1.li==='sub-1' && Date.parse(me1.ci)>Date.now()+2.9*864e5);
+  p=page({goneIds:['sub-old'], ls:{ph_chat_link:JSON.stringify({id:'sub-1', exp:Date.now()+2.9*864e5, ep:SUB.endpoint, chk:Date.now()})},
+    rec:{v:1, d:[{s:SUB, k:'Windows computer', at:'a', li:'sub-1', ci:'x'}, {s:PHONE, k:'Android phone', at:'b', li:'sub-ph', ci:'y'}, {s:OLDP, k:'iPhone', at:'c', li:'sub-old', ci:'z'}]}});
+  x=await p.A.linksAwake();
+  const pat=p.calls.filter(c=>c.method==='PATCH').map(c=>decodeURIComponent(c.url.split('/subscriptions/')[1])).sort().join();
+  const d2=p.db['ph_alertdev_priya.tatum@example.com'].d;
+  t('awake: an open page renews ALL the person’s OTHER devices’ links (their phone stays awake while their work computer has Home-Brace open)', x==='renewed 1' && pat==='sub-old,sub-ph');
+  t('awake: a link Microsoft says is gone is taken off its entry (that device makes a new one when it opens Home-Brace); the rest untouched',
+    !d2[2].li && !d2[2].ci && d2[1].li==='sub-ph' && d2[0].li==='sub-1' && d2.length===3);
+  const n2=p.calls.length; x=await p.A.linksAwake();
+  t('awake: ...then nothing again for 45 minutes', x==='fine' && p.calls.length===n2);
+  t('awake: a device saving itself again keeps its link id', p.A._rec.addDevice({v:1, d:[{s:SUB, k:'Mac', at:'a', ci:'c', li:'sub-9'}]}, SUB, 'Mac', 'b', 'i1').d[0].li==='sub-9');
+  p=page({pilot:false, rec:{v:1, d:[{s:PHONE, k:'Android phone', at:'b', li:'sub-ph'}]}}); x=await p.A.linksAwake();
+  t('awake: someone without chat -> nothing asked of anyone', x==='off' && p.calls.length===0);
+
+  /* ---------- ONE ALERT PER CHAT MESSAGE (the phone's side, v1/sw.js) ---------- */
+  { const SW=fs.readFileSync(path.join(__dirname,'..','v1','sw.js'),'utf8'), store={}, shown=[], badges=[];
+    const caches={ open:()=>Promise.resolve({ match:k=>Promise.resolve(k in store ? {text:()=>Promise.resolve(store[k])} : undefined), put:(k,r)=>r.text().then(v=>{ store[k]=v; }) }) };
+    class Resp{ constructor(b){ this.b=b; } text(){ return Promise.resolve(this.b); } }
+    const worker=()=>{ const L={}; const self={ addEventListener:(n,f)=>{ L[n]=f; }, navigator:{ setAppBadge:n=>{ badges.push(n); return Promise.resolve(); } }, caches,
+      registration:{ showNotification:(title, o)=>{ shown.push(Object.assign({title}, o)); return Promise.resolve(); }, scope:'https://x/v1/' }, clients:{ matchAll:()=>Promise.resolve([]), claim:()=>Promise.resolve() }, skipWaiting:()=>{} };
+      vm.runInNewContext(SW, { self, caches, Response:Resp, Promise, URL, console, Math, String, parseInt, JSON, Set, Array });
+      return async m=>{ let w; L.push({ data:{ json:()=>m }, waitUntil:q=>{ w=q; } }); await w; }; };
+    let push=worker();
+    await Promise.all([push({title:'Quinn', body:'hi', tag:'hb-chat', mid:'m1'}), push({title:'Quinn Quill', body:'hi', tag:'hb-chat', mid:'m1'})]);
+    t('sw: the same message twice (from Home-Brace AND from Microsoft, even arriving together) -> ONE alert: the second only quietly re-shows it',
+      shown.length===2 && shown.filter(x=>x.renotify===true && !x.silent).length===1 && shown.filter(x=>x.silent===true && x.renotify===false).length===1 && badges.join()==='1');
+    push=worker();                                                     // the phone put the worker to sleep in between
+    await push({title:'Quinn', body:'hi', tag:'hb-chat', mid:'m1'});
+    t('sw: ...remembered after the phone has put the worker to sleep', shown[2].silent===true && badges.join()==='1');
+    await push({title:'Quinn', body:'next one', tag:'hb-chat', mid:'m2'}); await push({title:'Payroll', body:'due', tag:'hb-pay'}); await push({title:'Payroll', body:'due', tag:'hb-pay'});
+    t('sw: a new message alerts; alerts without an id (payroll, tasks...) always alert', shown[3].renotify===true && !shown[3].silent && !shown[4].silent && !shown[5].silent && badges.join()==='1,2,3,4');
+    t('sw: the ids it remembers are only chat message ids', JSON.parse(store['ph-seen-mids']).join()==='m1,m2'); }
+  { const PUSH=fs.readFileSync(path.join(API,'push','index.js'),'utf8'), CH=fs.readFileSync(path.join(__dirname,'..','v1','chat.html'),'utf8');
+    t('sender: passes the message id on (capped)', /if \(b\.mid\) message\.mid = clip\(b\.mid, 120\);/.test(PUSH));
+    t('chat page: every message and forward alerts with its id, to every device (no more skipping the instant-link phone)',
+      /tag:'hb-chat', mid:String\(mid\|\|''\)\}\)\.catch/.test(CH) && /\(m\.text\|\|''\), got\.id\|\|''\);/.test(CH) && /text, \(sent && sent\.id\)\|\|''\);/.test(CH) && !/skipInstant/.test(CH+SRC)); }
+
   const AL=SRC, U=fs.readFileSync(path.join(__dirname,'..','v1','user.js'),'utf8');
   t('page: turning alerts off removes the link first; turning them on makes it; every page keeps it up for a pilot member',
     /async function disable\(\)\{\n\s*await chatUnlink\(\);/.test(AL) && /await saveMine\(j\);\n\s*chatLink\(\);/.test(AL) &&

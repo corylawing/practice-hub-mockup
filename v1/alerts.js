@@ -37,7 +37,8 @@
      (and a chat sent from Home-Brace a third time, through the instant chat link too). Now each install keeps its own id
      (did): a new address for the same install replaces the old one; an entry no install has opened Home-Brace on for
      STALE_DAYS is dropped; and the entries from before ids (no id) of this phone's own kind go when this phone saves.
-     seen = the last day this install opened Home-Brace; ci = until when this device has instant chat alerts. */
+     seen = the last day this install opened Home-Brace; ci = until when this device has instant chat alerts; li = that
+     link's id at Microsoft (02/12/2026: so any of the person's open devices can keep it awake - linksAwake). */
   const STALE_DAYS=21, DAYMS=864e5;
   function addDevice(rec, sub, kind, at, did){
     if(!okSub(sub)) return undefined;
@@ -46,6 +47,7 @@
     const e={s:{endpoint:sub.endpoint, keys:{p256dh:sub.keys.p256dh, auth:sub.keys.auth}}, k:kind||'', at:at||''};
     if(did){ e.id=String(did).slice(0,40); e.seen=at||''; }
     if(was && was.ci) e.ci=was.ci;
+    if(was && was.li) e.li=was.li;
     return {v:1, d:[e].concat(rest).slice(0, MAX_DEVICES)};
   }
   /* what this install's save leaves: stale entries out; old no-id leftovers of the same kind out */
@@ -172,8 +174,10 @@
     return j;
   }
   /* One alert to every device of each of these people. Resolves {people, devices, sent, gone, failed:[...]};
-     people with no devices are simply skipped (they haven't turned alerts on anywhere). */
-  async function sendTo(emails, msg, opts){
+     people with no devices are simply skipped (they haven't turned alerts on anywhere). Every device, every time:
+     chat alerts no longer skip a device with Microsoft's instant link (02/12/2026 - a paused link left it with nothing;
+     the phone now shows one alert per chat message itself, sw.js). */
+  async function sendTo(emails, msg){
     const out={people:0, devices:0, sent:0, gone:0, failed:[]}, S=store();
     if(!ON || !S) return out;
     const list=[...new Set((emails||[]).map(lc).filter(Boolean))];
@@ -187,7 +191,6 @@
       if(S.readFailed && S.readFailed(keyFor(em))){ out.failed.push(em+': couldn’t read their devices'); return; }
       const ds=devices(rec); if(ds.length) out.people++;
       await Promise.all(ds.map(async d=>{
-        if(opts && opts.skipInstant && d.ci && Date.parse(d.ci)>Date.now()) return;   // its instant chat link alerts it already
         out.devices++;
         try{
           const j=await post(d.s, msg, idt);
@@ -219,8 +222,9 @@
     if(!r.ok){ const e=new Error((j.error && j.error.message) || ('Microsoft said '+r.status)); e.status=r.status; throw e; }
     return j;
   }
-  let linkBusy=null;
+  let linkBusy=null, marked=false;
   function chatLink(){
+    awakeStart();
     if(linkBusy) return linkBusy;
     linkBusy=(async()=>{
       const cur=linkGet();
@@ -230,9 +234,9 @@
         return 'off';
       }
       const sub=saved(), now=Date.now();
-      /* checked with Microsoft at most every 12 h (21/11/2026, code review): Microsoft can end a link early, and this
-         device's entry would go on telling Home-Brace's own chat alert to skip it - no alert either way for up to 2 days */
-      if(cur && cur.id && cur.ep===sub.endpoint && cur.exp-now>2*DAY && now-(cur.chk||0)<12*3600e3){ markInstant(new Date(cur.exp).toISOString()); return 'fine'; }
+      /* renewed every 45 minutes while Home-Brace is open (02/12/2026; it was every 12 h): Microsoft wants a link
+         confirmed with a fresh sign-in far more often than its 3 days, and pauses it until then - renewing confirms it */
+      if(cur && cur.id && cur.ep===sub.endpoint && cur.exp-now>2*DAY && now-(cur.chk||0)<AWAKE){ if(!marked){ marked=true; markInstant(new Date(cur.exp).toISOString(), cur.id); } return 'fine'; }   // once a page: the 5-minute rounds don't re-read the record
       const A=global.PH_AUTH; if(!A || !A.tokenFor) return 'nosignin';
       const me=(global.PH && PH.profileOf && PH.profileOf()) || {}; if(!me.id) return 'nosignin';
       const tok=await A.tokenFor(['Chat.ReadWrite']);
@@ -240,7 +244,7 @@
       if(cur && cur.id){
         if(cur.ep===sub.endpoint){
           try{ const j=await graph('PATCH', '/subscriptions/'+encodeURIComponent(cur.id), {expirationDateTime:exp}, tok);
-               linkSet({id:cur.id, exp:Date.parse(j.expirationDateTime||exp), ep:sub.endpoint, chk:now}); markInstant(new Date(Date.parse(j.expirationDateTime||exp)).toISOString()); return 'renewed'; }
+               linkSet({id:cur.id, exp:Date.parse(j.expirationDateTime||exp), ep:sub.endpoint, chk:now}); markInstant(new Date(Date.parse(j.expirationDateTime||exp)).toISOString(), cur.id); return 'renewed'; }
           catch(e){ if(e.status!==404) throw e; }                    // it had run out: make a new one below
         } else { try{ await graph('DELETE', '/subscriptions/'+encodeURIComponent(cur.id), null, tok); }catch(_){} }   // this device's address changed
         linkSet(null);
@@ -251,17 +255,62 @@
       const j=await graph('POST', '/subscriptions', {changeType:'created', notificationUrl:s.url, lifecycleNotificationUrl:s.url+'&l=1',
         resource:'/users/'+me.id+'/chats/getAllMessages', includeResourceData:true, encryptionCertificate:s.cert, encryptionCertificateId:s.certId,
         expirationDateTime:exp, clientState:s.clientState}, tok);
-      linkSet({id:j.id, exp:Date.parse(j.expirationDateTime||exp), ep:sub.endpoint, chk:now}); markInstant(new Date(Date.parse(j.expirationDateTime||exp)).toISOString());
+      linkSet({id:j.id, exp:Date.parse(j.expirationDateTime||exp), ep:sub.endpoint, chk:now}); markInstant(new Date(Date.parse(j.expirationDateTime||exp)).toISOString(), j.id);
       return 'made';
     })().catch(e=>{ try{ console.warn('Instant chat alerts:', e && e.message); }catch(_){} return 'failed'; })
       .then(x=>{ linkBusy=null; return x; });
     return linkBusy;
   }
-  /* this device's entry says until when Microsoft alerts it for chats (so Home-Brace's own chat alert skips it) */
-  function markInstant(until){
+  /* this device's entry says until when Microsoft alerts it for chats (ci) and that link's id (li) - so the person's
+     other open devices can keep it awake. Written only when the link changes or the date moves by 6 h or more (a renewal
+     every 45 minutes would otherwise write the shared record each time). */
+  function markInstant(until, li){
     const em=who(), S=store(), sub=saved(); if(!em || !S || !sub) return Promise.resolve(null);
     return S.update(keyFor(em), cur=>{ const list=devices(cur), me=list.find(x=>x.s.endpoint===sub.endpoint); if(!me) return undefined;
-      if((me.ci||'')===(until||'')) return undefined; const d=list.map(x=>x===me ? Object.assign({}, x, until ? {ci:until} : {}) : x); if(!until) delete d[list.indexOf(me)].ci; return {v:1, d}; }).catch(()=>null);
+      const same=until ? (me.li||'')===String(li||'') && Math.abs((Date.parse(me.ci||'')||0)-(Date.parse(until)||0))<6*3600e3 : !me.ci && !me.li;
+      if(same) return undefined;
+      const d=list.map(x=>{ if(x!==me) return x; const y=Object.assign({}, x); delete y.ci; delete y.li; if(until){ y.ci=until; if(li) y.li=String(li).slice(0,100); } return y; });
+      return {v:1, d}; }).catch(()=>null);
+  }
+  /* KEEP EVERY LINK AWAKE (02/12/2026, Cory: chat alerts "sometimes" don't come - "it should be the same for everyone").
+     Microsoft keeps a link up to 3 days but asks for it to be confirmed with a fresh sign-in far more often (around
+     when the sign-in it was made with runs out), and PAUSES it until then. The sender can't confirm it - it never holds
+     anyone's sign-in. So while Home-Brace is open on ANY of a person's devices (their computer at work, say) - on screen
+     or not - every 45 minutes it renews this device's link (chatLink) and all their other devices' links too (each
+     device's entry keeps its link's id, li); renewing confirms. A link Microsoft says is gone (404) is taken off its
+     entry - that device makes a new one the next time it opens Home-Brace. Home-Brace's own chat alert reaches every
+     device anyway (chat.html); this is what keeps a message written in the Teams app itself alerting their phone. */
+  const AWAKE=45*60e3, AWAKE_KEY='ph_chat_awake';
+  let awakeBusy=null, awakeT=null;
+  function linksAwake(){
+    if(awakeBusy) return awakeBusy;
+    awakeBusy=(async()=>{
+      if(!(ON && LIVE && CHAT_INSTANT && global.PH && PH.chatPilotMe && PH.chatPilotMe())) return 'off';
+      const em=who(), S=store(), A=global.PH_AUTH; if(!em || !S || !A || !A.tokenFor) return 'nosignin';
+      const now=Date.now(); let last=0; try{ last=+(localStorage.getItem(AWAKE_KEY)||0); }catch(_){}
+      if(now-last<AWAKE) return 'fine';
+      const mine=(linkGet()||{}).id||'';
+      const ds=devices(await S.get(keyFor(em))).filter(d=>d.li && d.li!==mine);
+      if(S.readFailed && S.readFailed(keyFor(em))) return 'unread';           // try again on the next round
+      const tok=await A.tokenFor(['Chat.ReadWrite']);
+      try{ localStorage.setItem(AWAKE_KEY, String(now)); }catch(_){}
+      if(!ds.length) return 'none';
+      const exp=new Date(now+3*DAY-15*60e3).toISOString(), gone=[];
+      await Promise.all(ds.map(d=>graph('PATCH', '/subscriptions/'+encodeURIComponent(d.li), {expirationDateTime:exp}, tok)
+        .catch(e=>{ if(e && e.status===404) gone.push(d.li); })));
+      if(gone.length) await S.update(keyFor(em), cur=>{ let n=0; const d=devices(cur).map(x=>{ if(!x.li || gone.indexOf(x.li)<0) return x; n++; const y=Object.assign({}, x); delete y.li; delete y.ci; return y; });
+        return n ? {v:1, d} : undefined; }).catch(()=>null);
+      return 'renewed '+(ds.length-gone.length);
+    })().catch(e=>{ try{ console.warn('Keeping chat alerts awake:', e && e.message); }catch(_){} return 'failed'; })
+      .then(x=>{ awakeBusy=null; return x; });
+    return awakeBusy;
+  }
+  function keepAwake(){ return Promise.all([chatLink(), linksAwake()]); }
+  /* every 5 minutes while a page is open (each does something only once 45 minutes have passed), and on coming back */
+  function awakeStart(){
+    if(awakeT || !LIVE || !CHAT_INSTANT) return;
+    awakeT=setInterval(keepAwake, 5*60e3);
+    document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState==='visible') keepAwake(); });
   }
   async function chatUnlink(){
     const cur=linkGet(); linkSet(null); markInstant(null); if(!cur || !cur.id) return;
@@ -271,8 +320,8 @@
   if(supported()){
     refresh();
     document.addEventListener('ph-signed-in', ()=>{ refresh(); });   // the shared copy can only be written once signed in
-    document.addEventListener('ph-identity', ()=>{ if(LIVE) chatLink(); });   // the pilot list has landed: make / renew / remove the instant link
+    document.addEventListener('ph-identity', ()=>{ if(LIVE) keepAwake(); });   // the pilot list has landed: make / renew / remove the instant link; keep all theirs awake
   }
-  global.PH_ALERTS={state, enable, disable, send, sendTo, saved, here, refresh, chatLink, chatUnlink, CHAT_INSTANT, IOS, INSTALLED, KIND, ON, supported,
+  global.PH_ALERTS={state, enable, disable, send, sendTo, saved, here, refresh, chatLink, chatUnlink, linksAwake, keepAwake, AWAKE, CHAT_INSTANT, IOS, INSTALLED, KIND, ON, supported,
     _rec:{keyFor, devices, addDevice, dropDevice, tidyDevices, MAX_DEVICES, STALE_DAYS}};
 })(window);
