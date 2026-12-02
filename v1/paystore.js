@@ -7,11 +7,12 @@
        Documents / Home-Brace Payroll /                     locked once by hand (Members and Visitors removed)
            Carlsbad /   people.json, sheet_2026-23.json ...  that office's sender(s) + whoever manages payroll
            Hobbs / ...                                       one folder per office
-           Heather /    settings.json, cols_2026-23.json     whoever manages payroll ONLY: bonus amounts, her
+           Payroll managers /  settings.json, cols_...    whoever manages payroll ONLY: bonus amounts, their
                                                              own columns (Goal, TC/OM, Extra), what's entered
    Admin gives and takes back each person's access from Teams & Access (docs.js PAY, admin.html runPaySync): the
    managers get the whole folder and every office's; a sender gets their own office's folder, nothing else. The
-   Heather folder is never given to anyone directly - it only inherits the locked folder's managers.
+   Payroll managers folder (called "Heather" until 02/12/2026) is never given to anyone directly - it only inherits
+   the locked folder's managers.
 
    Rules, because this is pay: the same as tcstore.js.
      - Nothing is ever deleted. A file is read, changed and written back; SharePoint keeps every earlier version.
@@ -26,7 +27,12 @@
   'use strict';
   var GRAPH = 'https://graph.microsoft.com/v1.0';
   var HOST = 'omegaorthodontics.sharepoint.com', SITE_PATH = '/sites/Home-Brace';
-  var ROOT = 'Home-Brace Payroll', PRIVATE = 'Heather';
+  /* THE MANAGERS' OWN FOLDER (02/12/2026, Cory: "rename the Heather payroll folder too", after "It shouldn't always be
+     send to heather what if the COO ever changes ... thats not scalable"). It was named after a person; it is named for
+     the role now. The live folder is RENAMED IN PLACE the first time someone who manages payroll opens Payroll - the same
+     folder, so the same files, versions and access: nothing copied, nothing deleted. Until then (or if the rename is
+     refused) the old folder is used where it is - NEVER a new, empty one. OLD_PRIVATE = the names it has had. */
+  var ROOT = 'Home-Brace Payroll', PRIVATE = 'Payroll managers', OLD_PRIVATE = ['Heather'];
   var RETRY_WAITS = [800, 2500, 6000];
 
   function live(){ return !!(global.PH && global.PH.isLive && global.PH.isLive()); }
@@ -114,11 +120,37 @@
         .then(function(f){ return { drive: d, id: isFolder(f, sub) }; }, function(e){
           if(e.status === 403) throw fail(403, NO_ACCESS);
           if(e.status !== 404) throw e;
-          if(!canMake) throw fail(404, NOT_SET_UP(sub));
-          return root(true).then(function(rid){ return make(d, ROOT, rid, sub); }).then(function(id){ return { drive: d, id: id }; });
+          return (sub === PRIVATE ? oldPrivate(d, canMake) : Promise.resolve(null)).then(function(old){
+            if(old) return { drive: d, id: old };
+            if(!canMake) throw fail(404, NOT_SET_UP(sub));
+            return root(true).then(function(rid){ return make(d, ROOT, rid, sub); }).then(function(id){ return { drive: d, id: id }; });
+          });
         });
     }).catch(function(e){ delete subs[sub]; throw e; });
     return subs[sub];
+  }
+  /* The managers' folder under an old name (OLD_PRIVATE). Someone who manages payroll renames it to PRIVATE (PATCH name:
+     the same item, so its files, versions and access stay); anyone else, or a rename that is refused, uses it where it
+     is. Two managers at once: the second finds it already renamed. null = there is no old one. */
+  function oldPrivate(d, canMake){
+    return OLD_PRIVATE.reduce(function(p, name){
+      return p.then(function(found){
+        if(found) return found;
+        return withRetry(function(){ return send('GET', '/drives/' + d + '/root:/' + enc(ROOT + '/' + name) + '?$select=id,folder'); })
+          .then(function(f){ return isFolder(f, name); }, function(e){
+            if(e.status === 404) return null;
+            if(e.status === 403) throw fail(403, NO_ACCESS);
+            throw e;
+          });
+      });
+    }, Promise.resolve(null)).then(function(id){
+      if(!id || !canMake) return id;
+      return withRetry(function(){ return send('PATCH', '/drives/' + d + '/items/' + id, { name: PRIVATE }); })
+        .then(function(){ return id; }, function(){
+          return send('GET', '/drives/' + d + '/root:/' + enc(ROOT + '/' + PRIVATE) + '?$select=id,folder')
+            .then(function(f){ return isFolder(f, PRIVATE); }, function(){ return id; });
+        });
+    });
   }
 
   /* ---------- files in one folder ---------- */
@@ -180,12 +212,31 @@
   /* ---------- the sandbox: this browser ---------- */
   var LS_PRE = 'ph_pay__';
   function lsKey(sub, key){ return LS_PRE + sub + '__' + key; }
+  /* The sandbox's managers' folder under an old name: copied to the new name once, only where the new one has nothing
+     (the old keys are kept - nothing deleted). */
+  var lsMoved = false;
+  function lsMoveOld(){
+    if(lsMoved) return; lsMoved = true;
+    try{
+      var keys = [];
+      for(var i = 0; i < localStorage.length; i++) keys.push(localStorage.key(i));
+      OLD_PRIVATE.forEach(function(name){
+        var pre = LS_PRE + name + '__';
+        keys.forEach(function(k){
+          if(!k || k.indexOf(pre) !== 0) return;
+          var nk = LS_PRE + PRIVATE + '__' + k.slice(pre.length);
+          if(localStorage.getItem(nk) === null) localStorage.setItem(nk, localStorage.getItem(k));
+        });
+      });
+    }catch(_){}
+  }
   function lsGet(sub, key){ try{ var v = localStorage.getItem(lsKey(sub, key)); return v === null ? undefined : JSON.parse(v); }catch(_){ return undefined; } }
 
   /* One folder's store. canMake: this person manages payroll (may make the folder the first time). */
   function at(sub, canMake){
     sub = String(sub || '').trim();
     if(!sub || /[\/\\]/.test(sub)) throw fail(0, 'Not a Payroll folder: ' + sub);
+    if(!live() && sub === PRIVATE) lsMoveOld();
     /* All records whose key starts with `prefix`: {key: value}. A file that can't be read stops the read - or,
        with {partial: true}, the rest is returned and `unread` (not one of the keys) names what couldn't be read.
        {only: key => true/false} reads just the records it says yes to (10/11/2026: Payroll reads the recent pay
@@ -282,7 +333,7 @@
     }
     return { sub: sub, getAll: getAll, get: get, update: update };
   }
-  /* Whoever manages payroll: make the payroll folder and every office's (and Heather's), once. */
+  /* Whoever manages payroll: make the payroll folder and every office's (and the managers' own), once. */
   function ensure(subNames){
     if(!live()) return Promise.resolve({});
     var out = {};
@@ -298,7 +349,7 @@
      for it afterwards. Reads nothing of Payroll; a failure is forgotten and simply happens again when needed. */
   function warm(){ return live() ? drive().then(function(){ return true; }, function(){ return false; }) : Promise.resolve(false); }
 
-  global.PAYSTORE = { at: at, ensure: ensure, warm: warm, ROOT: ROOT, PRIVATE: PRIVATE,
-    _reset: function(){ driveP = null; rootP = null; subs = {}; ids = {}; listing = {}; } };
+  global.PAYSTORE = { at: at, ensure: ensure, warm: warm, ROOT: ROOT, PRIVATE: PRIVATE, OLD_PRIVATE: OLD_PRIVATE,
+    _reset: function(){ driveP = null; rootP = null; subs = {}; ids = {}; listing = {}; lsMoved = false; } };
   if(typeof module !== 'undefined' && module.exports) module.exports = global.PAYSTORE;
 })(typeof window !== 'undefined' ? window : globalThis);

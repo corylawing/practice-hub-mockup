@@ -405,9 +405,19 @@ that Heather sent"; "use her excels for the backfill as much as we can and ortho
    "Monitor report"; orthofi.js "(the monitor reports' rule)". TC tour "Admins, executives and leadership", insights
    "(to be set with leadership)", connect.html "the production workbook". KEPT ON PURPOSE: sandbox mock-up personas and
    ribbons, made-up sample records (by:'Heather', user.js DRIVE, marketing owner), code comments, review.js WORK past facts
-   (who asked, what she did before), "the bug Heather found/reported" (connect/workbook.js), AND the payroll OneDrive folder
-   literally named "Heather" (paystore.js PRIVATE / docs.js PAY_PRIVATE - renaming it moves live files; only an unreadable-
-   folder error now says "the payroll manager's folder"). test/noname.test.js (8) guards it. NEW TEXT = A ROLE, NEVER A NAME.
+   (who asked, what she did before), "the bug Heather found/reported" (connect/workbook.js). test/noname.test.js guards it.
+   NEW TEXT = A ROLE, NEVER A NAME.
+   PAYROLL MANAGERS' FOLDER RENAMED (sandbox hc325, 02/12/2026, Cory: "rename the Heather payroll folder too"; waits for
+   "deploy"): Documents/Home-Brace Payroll/Heather -> "Payroll managers" (paystore.js PRIVATE, docs.js PAY_PRIVATE; the old
+   name kept in OLD_PRIVATE / PAY_OLD_PRIVATE). NO MIGRATION SCRIPT: folder() on a 404 for the new name looks for the old
+   one; someone who manages payroll (canMake - PAYSTORE.ensure on every manager open) RENAMES IT IN PLACE (Graph PATCH
+   {name} = same item id, so files, versions and access stay); anyone else, or a refused rename, uses the old folder where
+   it is - NEVER a new empty one (that would hide bonuses/columns/entered). Already renamed = one GET, no old-name look-up.
+   Admin's access sync fences BOTH names (never shared). Sandbox: localStorage ph_pay__Heather__* copied once to
+   ph_pay__Payroll managers__* where empty (old kept). AFTER DEPLOY: check read-only that the live folder is called
+   "Payroll managers", has its settings.json/cols_*.json, and Payroll's Settings still show the bonus amounts. A device
+   still on old code that opens Payroll fresh could re-make an empty "Heather" (ignored + fenced; leave it, never delete).
+   test/paystore (+8), noname (+2). NEXT STAMP >= hc326.
    WAITING ON HEATHER (30/11, Cory sent/sending): does she have Jan-Oct Active patients, comprehensive + Phase I debonds, OECD,
    kept clinical + comfort appointments for any office? If a spreadsheet comes: import like her monitor reports (empty boxes
    only, dry run -> one save -> read back). If not: office managers look them up in Ortho2 (past months are still editable).

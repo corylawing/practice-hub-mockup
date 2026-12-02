@@ -73,6 +73,13 @@ function library(opts){
       f.text=await o.body.text(); f.eTag='"e'+(sp.etagN++)+'"';
       return R(200, view(f));
     }
+    if(m==='PATCH' && (mm=/^\/drives\/D1\/items\/(F\d+)$/.exec(p))){       // a rename (the managers' folder, 02/12/2026)
+      const F=sp.items[mm[1]]; if(!F) return R(404,{error:{message:'itemNotFound'}});
+      if(sp.who!=='manager' || opts.noRename) return R(403,{error:{message:'accessDenied'}});
+      const b=JSON.parse(o.body); if(Object.keys(b).join()!=='name') return R(400,{error:{message:'only a rename expected'}});
+      if(Object.values(sp.items).some(x=>x.parent===F.parent && x.name===b.name && x.id!==F.id)) return R(409,{error:{message:'nameAlreadyExists'}});
+      F.name=b.name; return R(200,{id:F.id, name:F.name, folder:{}});
+    }
     return R(400,{error:{message:'unexpected '+m+' '+p}});
   };
   sp.file=(office, name)=>{ const F=findPath(['Home-Brace Payroll', office]); const f=F && Object.values(sp.items).find(x=>x.parent===F.id && x.name===name); return f && JSON.parse(f.text); };
@@ -95,16 +102,67 @@ const addRow=(id, w1)=>cur=>{ const v=cur?JSON.parse(JSON.stringify(cur)):{v:1, 
   {
     const sp=library({who:'manager'}); const {P}=fresh(true, sp);
     const made=await P.ensure(['Carlsbad','Hobbs']);
-    t('the manager makes the payroll folder, each office’s and Heather’s', !!sp.folderAt(['Home-Brace Payroll']) && !!sp.folderAt(['Home-Brace Payroll','Carlsbad']) &&
-      !!sp.folderAt(['Home-Brace Payroll','Hobbs']) && !!sp.folderAt(['Home-Brace Payroll','Heather']) && Object.keys(made).length===3);
+    t('the manager makes the payroll folder, each office’s and the managers’ own (“Payroll managers” - a role, not a person)', P.PRIVATE==='Payroll managers' && !!sp.folderAt(['Home-Brace Payroll']) && !!sp.folderAt(['Home-Brace Payroll','Carlsbad']) &&
+      !!sp.folderAt(['Home-Brace Payroll','Hobbs']) && !!sp.folderAt(['Home-Brace Payroll','Payroll managers']) && !sp.folderAt(['Home-Brace Payroll','Heather']) && Object.keys(made).length===3);
     t('beside Home-Brace Documents, at the top of Documents - never inside it', sp.folderAt(['Home-Brace Payroll']).parent===null);
     await P.ensure(['Carlsbad','Hobbs']);
     t('opening it again makes nothing twice', Object.values(sp.items).filter(x=>x.folder).length===4);
     await P.at('Carlsbad', true).update('sheet_2026-23', addRow('p1', 38));
     const v=await P.at('Carlsbad', true).get('sheet_2026-23');
     t('a sheet is saved in its office’s folder and read back', v && v.rows.p1.w1===38 && sp.file('Carlsbad','sheet_2026-23.json').rows.p1.w1===38);
-    t('the Heather folder is just another folder for the manager', (await P.at('Heather', true).update('settings', ()=>({bonus:{p1:150}}))).value.bonus.p1===150);
+    t('the managers’ folder is just another folder for the manager', (await P.at(P.PRIVATE, true).update('settings', ()=>({bonus:{p1:150}}))).value.bonus.p1===150);
     t('nothing was ever deleted', !sp.calls.some(c=>/^DELETE/.test(c)));
+  }
+  /* ---- 1b. RENAMED IN PLACE (02/12/2026, Cory: "rename the Heather payroll folder too"): the live folder is still called
+     "Heather" until a manager opens Payroll; then it is renamed - the same folder, its files, versions and access - and
+     never replaced by a new, empty one. ---- */
+  {
+    const sp=library({who:'manager'});
+    const root=sp.add(null,'Home-Brace Payroll',true), old=sp.add(root.id,'Heather',true); sp.add(root.id,'Carlsbad',true);
+    sp.add(old.id,'settings.json',false,JSON.stringify({bonus:{p1:175}})); sp.add(old.id,'cols_2026-24.json',false,JSON.stringify({carlsbad:{p1:{goal:50}}}));
+    const before=Object.values(sp.items).filter(x=>!x.folder).map(x=>x.id+x.text).join();
+    let {P}=fresh(true, sp);
+    await P.ensure(['Carlsbad']);
+    t('renamed: the old “Heather” folder is now “Payroll managers” - the same folder (same id), no second one made',
+      sp.items[old.id].name==='Payroll managers' && !sp.folderAt(['Home-Brace Payroll','Heather']) && Object.values(sp.items).filter(x=>x.folder).length===3 &&
+      !sp.calls.some(c=>/^POST/.test(c)));
+    t('...its files are all still there, unchanged (bonus amounts, columns)', Object.values(sp.items).filter(x=>!x.folder).map(x=>x.id+x.text).join()===before &&
+      (await P.at(P.PRIVATE, true).get('settings')).bonus.p1===175 && (await P.at(P.PRIVATE, true).getAll('cols_'))['cols_2026-24'].carlsbad.p1.goal===50);
+    t('...done with one rename, nothing deleted', sp.calls.filter(c=>/^PATCH/.test(c)).length===1 && !sp.calls.some(c=>/^DELETE/.test(c)));
+    sp.calls=[]; ({P}=fresh(true, sp)); await P.ensure(['Carlsbad']);
+    t('...opening Payroll again: no rename, no old-name look-up', !sp.calls.some(c=>/^PATCH/.test(c) || /Heather/.test(c)));
+  }
+  {
+    const sp=library({who:'manager', noRename:true});
+    const root=sp.add(null,'Home-Brace Payroll',true), old=sp.add(root.id,'Heather',true);
+    sp.add(old.id,'settings.json',false,JSON.stringify({bonus:{p1:175}}));
+    const {P}=fresh(true, sp); await P.ensure([]);
+    t('a rename that is refused: the old folder is used where it is - never a new, empty one',
+      sp.items[old.id].name==='Heather' && !sp.folderAt(['Home-Brace Payroll','Payroll managers']) && (await P.at(P.PRIVATE, true).get('settings')).bonus.p1===175);
+  }
+  {
+    const sp=library({who:'manager'});
+    const root=sp.add(null,'Home-Brace Payroll',true), old=sp.add(root.id,'Heather',true);
+    sp.add(old.id,'settings.json',false,JSON.stringify({bonus:{p1:175}}));
+    const {P}=fresh(true, sp);
+    t('someone who may read but not make folders reads the old folder as it is - and renames nothing',
+      (await P.at(P.PRIVATE).get('settings')).bonus.p1===175 && sp.items[old.id].name==='Heather' && !sp.calls.some(c=>/^(PATCH|POST)/.test(c)));
+  }
+  {
+    const sp=library({who:'manager'});
+    const root=sp.add(null,'Home-Brace Payroll',true), now=sp.add(root.id,'Payroll managers',true), stray=sp.add(root.id,'Heather',true);
+    sp.add(now.id,'settings.json',false,JSON.stringify({bonus:{p1:200}})); sp.add(stray.id,'settings.json',false,JSON.stringify({bonus:{p1:1}}));
+    const {P}=fresh(true, sp);
+    t('already renamed: the new folder is used; a stray old-name folder is left alone (not read, not renamed, not deleted)',
+      (await P.at(P.PRIVATE, true).get('settings')).bonus.p1===200 && sp.items[stray.id].name==='Heather' && !sp.calls.some(c=>/^(PATCH|DELETE)/.test(c) || /Heather/.test(c)));
+  }
+  {
+    const sb=fresh(false, null);
+    sb.LS['ph_pay__Heather__settings']=JSON.stringify({bonus:{p1:175}}); sb.LS['ph_pay__Heather__cols_2026-24']=JSON.stringify({x:1});
+    sb.LS['ph_pay__Payroll managers__cols_2026-24']=JSON.stringify({x:2});
+    const s=await sb.P.at(sb.P.PRIVATE, true).get('settings'), c=await sb.P.at(sb.P.PRIVATE, true).get('cols_2026-24');
+    t('the sandbox (this browser): what was kept under the old name carries over once; the old copy is kept; a newer one is never overwritten',
+      s && s.bonus.p1===175 && c.x===2 && 'ph_pay__Heather__settings' in sb.LS);
   }
   /* ---- 2. An office's sender: their own folder, nothing else ---- */
   {
@@ -116,8 +174,8 @@ const addRow=(id, w1)=>cur=>{ const v=cur?JSON.parse(JSON.stringify(cur)):{v:1, 
     t('...and reads it back', (await P.at('Carlsbad').getAll('sheet_'))['sheet_2026-23'].rows.c1.w1===36.5);
     let e=null; try{ await P.at('Hobbs').get('sheet_2026-23'); }catch(x){ e=x; }
     t('another office’s folder: "doesn’t have access", never its sheet', e && e.status===403 && /access to Payroll/.test(e.message));
-    e=null; try{ await P.at('Heather').get('settings'); }catch(x){ e=x; }
-    t('Heather’s folder: no access for a sender', e && e.status===403);
+    e=null; try{ await P.at(P.PRIVATE).get('settings'); }catch(x){ e=x; }
+    t('the managers’ folder: no access for a sender', e && e.status===403);
     t('a sender never makes or deletes a folder', !sp.calls.some(c=>/^POST|^DELETE/.test(c)));
   }
   /* ---- 3. A sender whose office folder isn't there yet ---- */
