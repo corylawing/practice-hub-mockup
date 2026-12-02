@@ -1900,8 +1900,182 @@
       });
       try{ sessionStorage.setItem('ph_chat_unread', JSON.stringify(m)); }catch(_){}
       chatBadge();
+      chatPopShow(chatPopPick(j.value||[], PROFILE.id, chatPopSeen(), Date.now()));
     }catch(_){} finally{ cuBusy=false; }
   }
+  /* A CHAT POP-UP ON EVERY PAGE (02/12/2026, Heather: "What if when I receive a message there was a little pop up that gave
+     me the ability to see a preview of the message and reply from there. It would save us from having to click off of the
+     screen we are working on and go to another screen." Cory: "build it"). A new message - someone else's, not read yet,
+     under 10 minutes old, newer than the last one shown for that chat - shows a small card at the bottom right: who, the
+     group's name, the words, a box to answer (Enter sends, Shift+Enter a new line), Open chat, ✕. Up to 3 cards, newest on
+     top; another message in a chat whose card is open joins that card (the last 3 show). It never takes the cursor from
+     what they're typing, and stays until they answer or close it. Found by the chat count's own check above (every minute
+     on screen, and 1.5 s after a chat alert reaches this device), so it works with alerts off too. Computers only (over
+     760px): a phone has its own alert, and the bottom bar is there. Never on the chat page. The answer is sent as them
+     (their own sign-in, like the chat page), the others get the usual chat alert, and the chat is marked read. What was
+     shown is remembered per chat on this device (ph_chat_pop), so a card never comes back on the next page.
+     Sandbox: a made-up message 4 s after the first page of a visit (or any page with #chatpop); nothing is really sent. */
+  const POP_KEY='ph_chat_pop', POP_AGE=10*60e3, POP_MAX=3, GRAPH='https://graph.microsoft.com/v1.0';
+  function chatPopSeen(){ try{ const s=JSON.parse(localStorage.getItem(POP_KEY)||'{}'); return (s && typeof s==='object') ? s : {}; }catch(_){ return {}; } }
+  function chatPopMark(id, at){
+    try{ const s=chatPopSeen(); s[id]=Math.max(s[id]||0, at); const ks=Object.keys(s);
+      if(ks.length>100) ks.sort(function(a,b){ return s[a]-s[b]; }).slice(0, ks.length-100).forEach(function(k){ delete s[k]; });
+      localStorage.setItem(POP_KEY, JSON.stringify(s)); }catch(_){}
+  }
+  /* which chats get a card (pure - test/chatpop.test.js): newest first, at most 3 */
+  function chatPopPick(chats, meId, seen, now){
+    const out=[];
+    (chats||[]).forEach(function(c){
+      if(!c || (c.chatType!=='oneOnOne' && c.chatType!=='group') || (c.viewpoint && c.viewpoint.isHidden)) return;
+      const lp=c.lastMessagePreview; if(!lp || lp.isDeleted || (lp.messageType && lp.messageType!=='message')) return;
+      const from=lp.from && lp.from.user; if(!from || !from.id || from.id===meId) return;
+      const at=Date.parse(lp.createdDateTime)||0, read=c.viewpoint && c.viewpoint.lastMessageReadDateTime ? Date.parse(c.viewpoint.lastMessageReadDateTime)||0 : 0;
+      if(!at || at<=read || now-at>POP_AGE || at<=((seen||{})[c.id]||0)) return;
+      out.push({chat:String(c.id), tenant:String(c.tenantId||''), group:c.chatType==='group', topic:String(c.topic||''), id:String(lp.id||''),
+        at:at, who:String(from.displayName||'Someone'), text:chatPopText(lp.body && lp.body.content)});
+    });
+    return out.sort(function(a,b){ return b.at-a.at; }).slice(0, POP_MAX);
+  }
+  /* Teams' words as plain text (escaped again when shown): emoji kept, a photo or a file says so */
+  function chatPopText(html){
+    const raw=String(html||'');
+    let t=raw.replace(/<emoji[^>]*\balt="([^"]*)"[^>]*>(\s*<\/emoji>)?/gi, '$1').replace(/<br\s*\/?>|<\/p>|<\/div>/gi, '\n').replace(/<[^>]*>/g, '')
+      .replace(/&nbsp;/g,' ').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&#39;|&apos;/g,"'").replace(/&amp;/g,'&')
+      .replace(/[ \t]+/g,' ').replace(/\n\s*\n+/g,'\n').trim();
+    if(/<img\b/i.test(raw)) t=t ? '📷 '+t : '📷 Sent a photo';
+    return t.slice(0, 400) || '📎 Sent something - open the chat to see it';
+  }
+  function chatPopCss(){
+    if(document.getElementById('ph-pop-css')) return;
+    const st=document.createElement('style'); st.id='ph-pop-css'; st.textContent=
+      '#ph-pops{position:fixed;right:20px;bottom:20px;z-index:2147482000;display:flex;flex-direction:column;gap:10px;width:350px;max-width:calc(100vw - 40px)}'+
+      '.ph-pop{background:#fff;color:var(--navy,#0F2A4A);border:1px solid var(--teal-line,#CFE7E5);border-radius:16px;box-shadow:0 16px 40px rgba(15,42,74,.22);padding:14px 14px 12px;font-family:inherit;animation:phPopUp .26s cubic-bezier(.2,.9,.3,1.15)}'+
+      '.ph-pop-h{display:flex;align-items:center;gap:10px;margin-bottom:8px}'+
+      '.ph-pop-av{flex:none;width:36px;height:36px;border-radius:50%;background:var(--teal-soft,#E3F4F3);color:var(--teal-600,#108580);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13.5px}'+
+      '.ph-pop-who{flex:1;min-width:0;line-height:1.25}.ph-pop-who b{display:block;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'+
+      '.ph-pop-who small{display:block;font-size:12px;color:var(--navy-mute,#5B6B82);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'+
+      '.ph-pop-x{flex:none;width:30px;height:30px;border:none;border-radius:8px;background:transparent;color:var(--navy-mute,#5B6B82);font-size:15px;cursor:pointer}.ph-pop-x:hover{background:#F1F4F8;color:var(--navy,#0F2A4A)}'+
+      '.ph-pop-msgs{display:grid;gap:6px;margin:0 0 10px}'+
+      '.ph-pop-m{background:#F4F7FA;border-radius:4px 14px 14px 14px;padding:8px 11px;font-size:14px;line-height:1.42;white-space:pre-wrap;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}'+
+      '.ph-pop-r{display:flex;gap:8px;align-items:flex-end}'+
+      '.ph-pop-r textarea{flex:1;min-width:0;resize:none;border:1px solid #D6DEE8;border-radius:12px;padding:9px 11px;font:inherit;font-size:14px;line-height:1.35;color:var(--navy,#0F2A4A);max-height:96px;background:#fff}'+
+      '.ph-pop-r textarea:focus{outline:none;border-color:var(--teal,#149B96);box-shadow:0 0 0 3px var(--teal-wash,#E6F6F5)}'+
+      '.ph-pop-send{flex:none;width:40px;height:40px;border:none;border-radius:12px;background:var(--teal,#149B96);color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center}'+
+      '.ph-pop-send:hover{background:var(--teal-600,#108580)}.ph-pop-send:disabled{opacity:.5;cursor:default}'+
+      '.ph-pop-f{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px;font-size:12.5px;min-height:18px}'+
+      '.ph-pop-open{color:var(--teal-600,#108580);font-weight:700;text-decoration:none}.ph-pop-open:hover{text-decoration:underline}'+
+      '.ph-pop-err{color:#B42318;font-weight:600}.ph-pop-ok{color:var(--teal-600,#108580);font-weight:700}'+
+      '.ph-pop-x:focus-visible,.ph-pop-send:focus-visible,.ph-pop-open:focus-visible{outline:3px solid #9ED9D5;outline-offset:2px}'+
+      '.ph-pop.mini{padding:10px 14px;cursor:pointer}.ph-pop.mini:hover{border-color:var(--teal,#149B96)}.ph-pop.mini .ph-pop-h{margin-bottom:4px}'+
+      '.ph-pop.mini .ph-pop-r,.ph-pop.mini .ph-pop-f,.ph-pop.mini .ph-pop-m:not(:last-child){display:none}'+
+      '.ph-pop.mini .ph-pop-msgs{margin:0}.ph-pop.mini .ph-pop-m{background:none;padding:0 0 0 46px;-webkit-line-clamp:1;color:var(--navy-mute,#5B6B82);font-size:13.5px}'+
+      '.ph-pop.mini:focus-visible{outline:3px solid #9ED9D5;outline-offset:2px}'+
+      '@keyframes phPopUp{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:none}}'+
+      '@media (max-width:760px){#ph-pops{display:none}}'+
+      '@media (prefers-reduced-motion:reduce){.ph-pop{animation:none}}'+
+      'body:has(#ph-pops .ph-pop) .tour-launch{display:none !important}';
+    document.head.appendChild(st);
+  }
+  const popWhen=function(at){ const m=Math.round((Date.now()-at)/60e3); return m<1 ? 'just now' : m+' min ago'; };
+  /* "Reply to Maya…" - and "Reply to Dr. Nair…", never "Reply to Dr.…" */
+  const popFirst=function(n){ const p=String(n||'').trim().split(/\s+/).filter(Boolean); if(!p.length) return 'them';
+    return /^(dr|mr|mrs|ms|miss)\.?$/i.test(p[0]) && p.length>1 ? p[0]+' '+p[p.length-1] : p[0]; };
+  /* the newest card full; the others one line each (click to open) - unless one is being typed in */
+  function chatPopLayout(host){
+    Array.prototype.forEach.call(host.children, function(c, i){ const ta=c.querySelector('textarea');
+      const busy=ta && (document.activeElement===ta || ta.value.trim());
+      const mini=i>0 && !busy; c.classList.toggle('mini', mini);
+      if(mini){ c.setAttribute('tabindex','0'); c.setAttribute('aria-expanded','false'); } else { c.removeAttribute('tabindex'); c.removeAttribute('aria-expanded'); } });
+  }
+  const popInitials=function(n){ const p=String(n||'').trim().split(/\s+/).filter(Boolean); return ((p[0]||'?')[0]+(p.length>1 ? p[p.length-1][0] : '')).toUpperCase(); };
+  function chatPopShow(list, tries){
+    if(!list || !list.length || /chat\.html$/.test(location.pathname)) return;
+    try{ if(!matchMedia('(min-width:761px)').matches) return; }catch(_){}
+    /* never on top of a pop-up that's asking something (the chat welcome, a celebration, feedback): after it */
+    if(document.querySelector('#ph-chathint, #ph-party, .phfb-ov') && (tries||0)<120){ setTimeout(function(){ chatPopShow(list, (tries||0)+1); }, 1500); return; }
+    chatPopCss();
+    let host=document.getElementById('ph-pops');
+    if(!host){ host=document.createElement('div'); host.id='ph-pops'; host.setAttribute('aria-live','polite'); document.body.appendChild(host); }
+    list.slice().sort(function(a,b){ return a.at-b.at; }).forEach(function(p){   // oldest first, so the newest ends up on top
+      chatPopMark(p.chat, p.at);
+      let card=host.querySelector('.ph-pop[data-chat="'+CSS.escape(p.chat)+'"]');
+      if(card){                                                      // that chat's card is open: the new words join it
+        const box=card.querySelector('.ph-pop-msgs');
+        if(!box.querySelector('[data-mid="'+CSS.escape(p.id)+'"]')){
+          const d=document.createElement('div'); d.className='ph-pop-m'; d.setAttribute('data-mid', p.id); d.textContent=p.text; box.appendChild(d);
+          while(box.children.length>3) box.removeChild(box.firstChild);
+        }
+        card.querySelector('.ph-pop-who small').textContent=(p.group ? (p.topic||'Group chat')+' · ' : '')+popWhen(p.at);
+        host.insertBefore(card, host.firstChild);
+        return;
+      }
+      const grow=function(e){ if(!card.classList.contains('mini') || (e.target && e.target.closest && e.target.closest('.ph-pop-x'))) return;
+        if(e.type==='keydown' && e.key!=='Enter' && e.key!==' ') return; e.preventDefault(); host.insertBefore(card, host.firstChild); chatPopLayout(host); };
+      card=document.createElement('div'); card.className='ph-pop'; card.setAttribute('data-chat', p.chat);
+      card.setAttribute('role','dialog'); card.setAttribute('aria-label','New message from '+p.who);
+      const first=popFirst(p.who);
+      card.innerHTML='<div class="ph-pop-h"><span class="ph-pop-av" aria-hidden="true">'+esc(popInitials(p.who))+'</span>'+
+        '<div class="ph-pop-who"><b>'+esc(p.who)+'</b><small>'+esc((p.group ? (p.topic||'Group chat')+' · ' : '')+popWhen(p.at))+'</small></div>'+
+        '<button type="button" class="ph-pop-x" aria-label="Close">✕</button></div>'+
+        '<div class="ph-pop-msgs"><div class="ph-pop-m" data-mid="'+esc(p.id)+'">'+esc(p.text)+'</div></div>'+
+        '<form class="ph-pop-r"><textarea rows="1" maxlength="4000" placeholder="Reply to '+esc(p.group ? (p.topic||'the group') : first)+'…" aria-label="Your reply"></textarea>'+
+        '<button type="submit" class="ph-pop-send" aria-label="Send"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg></button></form>'+
+        '<div class="ph-pop-f"><a class="ph-pop-open" href="chat.html#chat='+encodeURIComponent(p.chat)+'">Open chat</a><span class="ph-pop-s" role="status"></span></div>';
+      const ta=card.querySelector('textarea'), form=card.querySelector('form'), say=card.querySelector('.ph-pop-s'), btn=card.querySelector('.ph-pop-send');
+      const close=function(){ card.remove(); if(!host.children.length) host.remove(); else chatPopLayout(host); };
+      card.querySelector('.ph-pop-x').onclick=close;
+      card.addEventListener('click', grow); card.addEventListener('keydown', grow);
+      ta.addEventListener('input', function(){ ta.style.height='auto'; ta.style.height=Math.min(96, ta.scrollHeight+2)+'px'; say.textContent=''; say.className='ph-pop-s'; });
+      ta.addEventListener('keydown', function(e){
+        if(e.key==='Enter' && !e.shiftKey && !e.isComposing){ e.preventDefault(); form.requestSubmit ? form.requestSubmit() : form.dispatchEvent(new Event('submit', {cancelable:true})); }
+        else if(e.key==='Escape' && !ta.value.trim()) close();
+      });
+      form.addEventListener('submit', function(e){
+        e.preventDefault();
+        const text=ta.value.trim(); if(!text || btn.disabled) return;
+        btn.disabled=true; ta.disabled=true; say.className='ph-pop-s'; say.textContent='Sending…';
+        chatPopReply(p, text).then(function(){
+          say.className='ph-pop-s ph-pop-ok'; say.textContent=env()==='live' ? '✓ Sent' : '✓ Sent (sandbox - nothing really sent)';
+          form.style.display='none'; setTimeout(close, env()==='live' ? 1600 : 2600);
+        }, function(err){
+          btn.disabled=false; ta.disabled=false; say.className='ph-pop-s ph-pop-err';
+          say.textContent='Not sent'+(err && err.message ? ' - '+String(err.message).slice(0,80) : '')+'. Try again.';
+          try{ ta.focus(); }catch(_){}
+        });
+      });
+      host.insertBefore(card, host.firstChild);
+    });
+    while(host.children.length>POP_MAX) host.removeChild(host.lastChild);
+    chatPopLayout(host);
+  }
+  /* the answer: sent as them, the others alerted (the usual chat alert, with the message id), the chat marked read */
+  async function chatPopReply(p, text){
+    if(env()!=='live'){ await new Promise(function(r){ setTimeout(r, 500); }); return; }
+    const t=await PH_AUTH.tokenFor(['Chat.ReadWrite']), h={Authorization:'Bearer '+t, 'Content-Type':'application/json'}, base=GRAPH+'/chats/'+encodeURIComponent(p.chat);
+    const r=await fetch(base+'/messages', {method:'POST', headers:h, body:JSON.stringify({body:{contentType:'html', content:esc(text).replace(/\r?\n/g,'<br>')}})});
+    const j=await r.json().catch(function(){ return {}; });
+    if(!r.ok) throw new Error((j.error && j.error.message) || ('Microsoft said '+r.status));
+    if(p.tenant) fetch(base+'/markChatReadForUser', {method:'POST', headers:h, body:JSON.stringify({user:{id:PROFILE.id, tenantId:p.tenant}})}).then(function(){ chatUnreadCheck(); }, function(){});
+    fetch(base+'/members', {headers:h}).then(function(x){ return x.ok ? x.json() : {value:[]}; }).then(function(mj){
+      const to=(mj.value||[]).filter(function(x){ return x && x.userId!==PROFILE.id && x.email; }).map(function(x){ return String(x.email).toLowerCase(); });
+      if(!to.length) return;
+      const meName=String(PROFILE.displayName||'').trim() || 'Home-Brace';
+      return alertsReady().then(function(A){ if(!A || !A.ON || !A.sendTo) return;
+        return A.sendTo(to, {title:p.group ? meName+' · '+(p.topic||'Group chat') : meName, body:text.slice(0,140), url:A.here('chat.html')+'#chat='+encodeURIComponent(p.chat), tag:'hb-chat', mid:String(j.id||'')}); });
+    }).catch(function(){});
+  }
+  /* the sandbox: one made-up message to try it (nothing is sent anywhere) */
+  function chatPopDemo(){
+    if(env()==='live' || /chat\.html$/.test(location.pathname)) return;
+    const asked=/chatpop/.test(location.hash||'');
+    let done=false; try{ done=!!sessionStorage.getItem('ph_chatpop_demo'); }catch(_){}
+    if(done && !asked) return;
+    try{ sessionStorage.setItem('ph_chatpop_demo', '1'); }catch(_){}
+    setTimeout(function(){ chatPopShow([{chat:'demo-'+Date.now(), group:false, topic:'', id:'d1', at:Date.now()-20e3, who:'Maya Chen',
+      text:'Hi! Can you check the Carlsbad payroll sheet when you get a sec? I think Friday’s hours are missing.'}]); }, asked ? 600 : 4000);
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', chatPopDemo); else setTimeout(chatPopDemo, 0);
+  if(env()!=='live') window.__chatPopShow=chatPopShow;                // the sandbox's screenshots only
   function chatUnreadStart(){
     if(cuT || env()!=='live' || typeof window.addEventListener!=='function') return;
     cuT=setInterval(chatUnreadCheck, 60000);

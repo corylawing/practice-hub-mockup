@@ -428,6 +428,15 @@ that Heather sent"; "use her excels for the backfill as much as we can and ortho
    that entry; keepAwake() every 5 min (setInterval, on screen or not) + on visibilitychange, started by chatLink.
    Left: a Teams-app message while Home-Brace is closed on all their devices for 1h+ can still be missed (Home-Brace
    messages always alert). Tests: chatinstant 45, alerts 37.
+   hc334 (sandbox, NOT live): CHAT POP-UP (Heather 01/12 idea: "a little pop up that gave me the ability to see a preview of
+   the message and reply from there ... save us from having to click off of the screen"; Cory 02/12: "deploy and build it").
+   user.js chatPopPick/chatPopShow/chatPopReply: chatUnreadCheck (every minute on screen + 1.5 s after a chat alert) ->
+   someone else's message, unread, under 10 min, newer than ph_chat_pop[chat] -> a card bottom right (#ph-pops): who, group
+   name, the words (chatPopText, escaped), reply box (Enter sends, Shift+Enter line, Esc closes empty), Open chat, ✕. Max 3,
+   newest full, others one line (click opens; a card being typed in never shrinks). Never takes focus; computers only
+   (>760px); not on chat.html; waits for the chat welcome / party / feedback pop-ups. Reply: POST /chats/{id}/messages as
+   them, markChatReadForUser (chat.tenantId), members -> PH_ALERTS.sendTo with mid. Sandbox: Maya Chen demo once a visit
+   or #chatpop; nothing sent; window.__chatPopShow for screenshots (sandbox only). Tests: chatpop 18.
    PAYROLL "📝 MY NOTES" (LIVE 02/12/2026, prodpatch36 with the no-names sweep hc324; a payroll user - not Heather: "future payroll notes ... a subsection to payroll with a
    'notes for self' ... that whole January paycheck date thing"): payroll.html tab 'notes' for every Payroll user;
    viewMyNotes() add (text + Show it on: any time / pay period CUR..CUR+26), groups Earlier / Coming up / Any time / Done
