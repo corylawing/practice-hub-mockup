@@ -15,6 +15,7 @@ practice manages them (Admin -> Locations = offices + colors; the production boo
 finishing anything, answer "a 9th office? a new color? next year?" - and say it in the reply. See to-do #15.
 
 **HOLIDAY DECORATIONS (02/12/2026, hc327-hc329; Cory said "deploy" 02/12 -> HOL_LIVE=true at hc329, production deploy by the
+   LIVE 02/12/2026 (prodpatch38, hc329 - Cory "deply" in the main session): holidays.js + user.js holStart/HOL_LIVE + Admin -> Holidays + home.html; verified: stamp, holidays.js 200, HOL_LIVE true, no private files reachable.
 main session).** Cory: "look at the holiday
 animation and everything I added to TW Ops ... Plus holiday section just like TW Ops to control it ... same holidays".
 `v1/holidays.js` (PH_HOL): TW Ops' 13 US holidays + usual days (~/Documents/tw-ops app/holidays.py), worked out for any
