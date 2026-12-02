@@ -69,7 +69,7 @@ t('everywhere: stops when off screen or the tab is hidden; repaints only inside 
   /\.hol-rest \*,\.hol-off \*,html\.hol-hidden \.hol-deco \*\{animation-play-state:paused!important\}/.test(J) && /contain:strict/.test(J) && /if\(!document\.hidden\) ensure\(\)/.test(J));
 
 /* switched on in the sandbox only; started by user.js */
-t('user.js: sandbox only until "deploy" (HOL_LIVE=false)', /const HOL_LIVE=false;/.test(U) && /function holOn\(\)\{ return env\(\)!=='live' \|\| HOL_LIVE; \}/.test(U));
+t('user.js: on for everyone since Cory said "deploy" (HOL_LIVE=true; false = sandbox only)', /const HOL_LIVE=true;/.test(U) && /function holOn\(\)\{ return env\(\)!=='live' \|\| HOL_LIVE; \}/.test(U));
 t('user.js: loads holidays.js with the page’s own cache stamp, not on sign-in pages, and on the live site only once signed in', /new URL\('holidays\.js'\+/.test(U) && /auth\|connect\|restore/.test(U) && /env\(\)==='live' && \(!window\.PH_AUTH \|\| !PROFILE\)/.test(U));
 t('the sandbox preview never reaches the live site', /function previewDay\(\)\{ if\(isLiveSite\(\)\) return '';/.test(J) && /!isLiveSite\(\)\) global\.sessionStorage\.setItem/.test(J));
 

@@ -14,7 +14,8 @@ to the entire workflow").** Never hard-code offices, their colors, years, rates 
 practice manages them (Admin -> Locations = offices + colors; the production book's tabs; Settings = rates). Before
 finishing anything, answer "a 9th office? a new color? next year?" - and say it in the reply. See to-do #15.
 
-**HOLIDAY DECORATIONS (02/12/2026, hc327-hc328, SANDBOX ONLY until Cory says "deploy").** Cory: "look at the holiday
+**HOLIDAY DECORATIONS (02/12/2026, hc327-hc329; Cory said "deploy" 02/12 -> HOL_LIVE=true at hc329, production deploy by the
+main session).** Cory: "look at the holiday
 animation and everything I added to TW Ops ... Plus holiday section just like TW Ops to control it ... same holidays".
 `v1/holidays.js` (PH_HOL): TW Ops' 13 US holidays + usual days (~/Documents/tw-ops app/holidays.py), worked out for any
 year; overlap = the one that started last shows. On a holiday: Home's little house dresses up beside the greeting
@@ -28,7 +29,7 @@ hat still, half the falling things left out, the house plays 12 s then rests; ev
 Never during the loading screen, pointer-events none, reduced-motion = still, not printed. Started from user.js
 (holStart); LIVE SWITCH = user.js `HOL_LIVE=false` -> set true on "deploy". Tests: test/holidays.test.js. hc328 (Cory's first look): hat moved to the logo's top-right, tipped right; house drawn
 bolder (navy outline, roof rim + shingles, sills, panelled door, darker braces wire), a bit bigger on Home; Home's initial
-stays round on phones. Next stamp ≥ hc329.
+stays round on phones. hc329: HOL_LIVE=true (Cory: "deploy"). Next stamp ≥ hc330.
 
 **PUBLIC DEMO FOR OTHER PRACTICES (25/11/2026, Cory: "It needs to be demoable for other practices to see what they can
 do").** `demo/` = a GENERATED copy of the sandbox (v1/) for a made-up practice ("Brightline", offices Cedar Grove,

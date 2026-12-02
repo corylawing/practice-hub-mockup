@@ -2227,7 +2227,7 @@
      / setup pages), once we know who this is: holidays.js reads Admin -> Holidays' record and, on a holiday, dresses up
      Home's little house, the garland across the top and the logo's hat. SANDBOX ONLY until Cory says "deploy": false
      keeps the live site bare and Admin's Holidays tab away. */
-  const HOL_LIVE=false;
+  const HOL_LIVE=true;     // LIVE 02/12/2026 - Cory: "deploy" (after approving the bolder house + hat, hc328)
   function holOn(){ return env()!=='live' || HOL_LIVE; }
   const HOL_SRC=(function(){ try{ const me=document.currentScript && document.currentScript.src; return me ? new URL('holidays.js'+((/\?v=[^&#]+/.exec(me)||[''])[0]), me).href : 'holidays.js'; }catch(_){ return 'holidays.js'; } })();
   let HOL_TRIED=false;
