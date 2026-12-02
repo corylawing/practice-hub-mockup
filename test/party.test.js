@@ -124,8 +124,8 @@ console.log(ok.map(s=>'  PASS  '+s).join('\n'));
 { /* 02/12/2026, Cory on a Wednesday: "Wednesday ... could be seen as today ... It should be more clear" + "Same with Monday was it this monday or next Monday" */
   const P=globalThis.PH_PARTY, now=new Date('2026-12-02T15:00:00');
   const c=P.celebrations([{name:'Ann One', email:'a@x', bday:'12-03', bdayOn:true},{name:'Ben Two', email:'b@x', bday:'12-07', bdayOn:true},{name:'Cy Three', email:'c@x', bday:'12-09', bdayOn:true}], now);
-  t('coming up says WHEN plainly: Tomorrow / the weekday with its date / "(next week)" for the same weekday as today - never this/next Monday; the heading is "Coming up"',
-    c.soon.map(P.whenSoon).join('|')==='Tomorrow, Dec 3|Monday, Dec 7|Wednesday, Dec 9 (next week)' && /: 'Coming up'\)\+'<\/h2>'/.test(J) && !/Coming up this week/.test(J)); }
+  t('coming up says WHEN plainly: Tomorrow / the weekday with its date (no "(next week)" - Cory: "too much") - never this/next Monday; the heading is "Coming up"',
+    c.soon.map(P.whenSoon).join('|')==='Tomorrow, Dec 3|Monday, Dec 7|Wednesday, Dec 9' && /: 'Coming up'\)\+'<\/h2>'/.test(J) && !/Coming up this week/.test(J)); }
 if(bad.length) console.log(bad.map(s=>'  FAIL  '+s).join('\n'));
 console.log('\n'+ok.length+' passed, '+bad.length+' failed');
 process.exit(bad.length?1:0);

@@ -412,6 +412,7 @@ that Heather sent"; "use her excels for the backfill as much as we can and ortho
    today ... I think you mean next wednesday. It should be more clear" + "Same with Monday was it this monday or next Monday").
    party.js whenSoon(): "Tomorrow, Dec 3" / "Monday, Dec 7" / "Wednesday, Dec 9 (next week)" - the date on every chip, never
    "this/next Monday"; the card heading is "Coming up" (it looks 7 days ahead, not "this week"). test/party (+1).
+   hc332 (sandbox): no "(next week)" either (Cory: "too much you now have the date").
    PAYROLL "📝 MY NOTES" (LIVE 02/12/2026, prodpatch36 with the no-names sweep hc324; a payroll user - not Heather: "future payroll notes ... a subsection to payroll with a
    'notes for self' ... that whole January paycheck date thing"): payroll.html tab 'notes' for every Payroll user;
    viewMyNotes() add (text + Show it on: any time / pay period CUR..CUR+26), groups Earlier / Coming up / Any time / Done

@@ -98,10 +98,10 @@
   /* "We celebrated you on Tuesday" - "a week ago" on the 7th day (the same weekday as today would read oddly) */
   function whenWas(it){ return it.in>=-6 ? 'on '+it.day : 'a week ago'; }
   /* Cory, next: "Same with Monday was it this monday or next Monday" - so every one carries its DATE ("Monday, Dec 7"); the
-     same weekday as today says "(next week)"; tomorrow says "Tomorrow". Never "this" / "next" Monday - people read those
-     differently. */
+     date is enough - no "(next week)" (Cory: "(next week) too much you now have the date"); tomorrow says "Tomorrow". Never
+     "this" / "next" Monday - people read those differently. */
   function whenSoon(it){ const d=new Date(String(it.on)+'T12:00:00'), md=isNaN(d) ? '' : MONTHS[d.getMonth()].slice(0,3)+' '+d.getDate();
-    return (it.in===1 ? 'Tomorrow' : it.day)+(md ? ', '+md : '')+(it.in>=7 ? ' (next week)' : ''); }
+    return (it.in===1 ? 'Tomorrow' : it.day)+(md ? ', '+md : ''); }      // no "(next week)" - the date says it (Cory: "too much")
   function ordinal(n){ const s=n%100>=11 && n%100<=13 ? 'th' : ({1:'st',2:'nd',3:'rd'})[n%10]||'th'; return n+s; }
   function wishText(it){ return it.kind==='bday' ? 'Happy birthday, '+it.first+'! 🎂🎉' : 'Happy '+ordinal(it.years)+' Workiversary, '+it.first+'! Thank you for everything 🎉'; }
   /* THE SANDBOX'S STORY for Heather (made-up people, dates around today so there is always something to see) */
