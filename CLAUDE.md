@@ -460,6 +460,10 @@ that Heather sent"; "use her excels for the backfill as much as we can and ortho
    fade); lights glow (a-halo, resting opacity .26 so phones/reduced motion show a soft glow); a swaying part's class sits
    on its own group (a CSS animation replaces a transform on the same group). Phones still stand still (hol-lite).
    Tests: holidays 57 (+5).
+   hc338 (SANDBOX 02/12/2026): CHAT POP-UP SHOWS THE WHOLE MESSAGE (Cory: "I can't see the entire chat nor scroll in pop
+   up"). user.js: .ph-pop-m no longer clamps at 4 lines; .ph-pop-msgs scrolls (max-height min(260px,42vh), overscroll
+   contained) and opens at the newest message (chatPopLayout + the append path set scrollTop); chatPopText keeps 2000
+   chars (was 400). The minimised card still shows one line. Tests: chatpop 19 (+1).
    PAYROLL "📝 MY NOTES" (LIVE 02/12/2026, prodpatch36 with the no-names sweep hc324; a payroll user - not Heather: "future payroll notes ... a subsection to payroll with a
    'notes for self' ... that whole January paycheck date thing"): payroll.html tab 'notes' for every Payroll user;
    viewMyNotes() add (text + Show it on: any time / pay period CUR..CUR+26), groups Earlier / Coming up / Any time / Done

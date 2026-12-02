@@ -1943,7 +1943,7 @@
       .replace(/&nbsp;/g,' ').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&#39;|&apos;/g,"'").replace(/&amp;/g,'&')
       .replace(/[ \t]+/g,' ').replace(/\n\s*\n+/g,'\n').trim();
     if(/<img\b/i.test(raw)) t=t ? '📷 '+t : '📷 Sent a photo';
-    return t.slice(0, 400) || '📎 Sent something - open the chat to see it';
+    return t.slice(0, 2000) || '📎 Sent something - open the chat to see it';   // the whole message (Cory 02/12: "I can't see the entire chat nor scroll in pop up") - was 400
   }
   function chatPopCss(){
     if(document.getElementById('ph-pop-css')) return;
@@ -1955,8 +1955,8 @@
       '.ph-pop-who{flex:1;min-width:0;line-height:1.25}.ph-pop-who b{display:block;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'+
       '.ph-pop-who small{display:block;font-size:12px;color:var(--navy-mute,#5B6B82);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'+
       '.ph-pop-x{flex:none;width:30px;height:30px;border:none;border-radius:8px;background:transparent;color:var(--navy-mute,#5B6B82);font-size:15px;cursor:pointer}.ph-pop-x:hover{background:#F1F4F8;color:var(--navy,#0F2A4A)}'+
-      '.ph-pop-msgs{display:grid;gap:6px;margin:0 0 10px}'+
-      '.ph-pop-m{background:#F4F7FA;border-radius:4px 14px 14px 14px;padding:8px 11px;font-size:14px;line-height:1.42;white-space:pre-wrap;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}'+
+      '.ph-pop-msgs{display:grid;gap:6px;margin:0 0 10px;align-content:start;max-height:min(260px,42vh);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}'+
+      '.ph-pop-m{background:#F4F7FA;border-radius:4px 14px 14px 14px;padding:8px 11px;font-size:14px;line-height:1.42;white-space:pre-wrap;overflow-wrap:anywhere}'+
       '.ph-pop-r{display:flex;gap:8px;align-items:flex-end}'+
       '.ph-pop-r textarea{flex:1;min-width:0;resize:none;border:1px solid #D6DEE8;border-radius:12px;padding:9px 11px;font:inherit;font-size:14px;line-height:1.35;color:var(--navy,#0F2A4A);max-height:96px;background:#fff}'+
       '.ph-pop-r textarea:focus{outline:none;border-color:var(--teal,#149B96);box-shadow:0 0 0 3px var(--teal-wash,#E6F6F5)}'+
@@ -1968,7 +1968,7 @@
       '.ph-pop-x:focus-visible,.ph-pop-send:focus-visible,.ph-pop-open:focus-visible{outline:3px solid #9ED9D5;outline-offset:2px}'+
       '.ph-pop.mini{padding:10px 14px;cursor:pointer}.ph-pop.mini:hover{border-color:var(--teal,#149B96)}.ph-pop.mini .ph-pop-h{margin-bottom:4px}'+
       '.ph-pop.mini .ph-pop-r,.ph-pop.mini .ph-pop-f,.ph-pop.mini .ph-pop-m:not(:last-child){display:none}'+
-      '.ph-pop.mini .ph-pop-msgs{margin:0}.ph-pop.mini .ph-pop-m{background:none;padding:0 0 0 46px;-webkit-line-clamp:1;color:var(--navy-mute,#5B6B82);font-size:13.5px}'+
+      '.ph-pop.mini .ph-pop-msgs{margin:0;max-height:none;overflow:hidden}.ph-pop.mini .ph-pop-m{background:none;padding:0 0 0 46px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:1;overflow:hidden;color:var(--navy-mute,#5B6B82);font-size:13.5px}'+
       '.ph-pop.mini:focus-visible{outline:3px solid #9ED9D5;outline-offset:2px}'+
       '@keyframes phPopUp{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:none}}'+
       '@media (max-width:760px){#ph-pops{display:none}}'+
@@ -1985,6 +1985,9 @@
     Array.prototype.forEach.call(host.children, function(c, i){ const ta=c.querySelector('textarea');
       const busy=ta && (document.activeElement===ta || ta.value.trim());
       const mini=i>0 && !busy; c.classList.toggle('mini', mini);
+      /* THE WHOLE MESSAGE, SCROLLABLE (02/12/2026, Cory: "I can't see the entire chat nor scroll in pop up" - it was cut at
+         4 lines): no cut; a long one scrolls inside the card (max 260px), opened at the newest words */
+      if(!mini){ const b=c.querySelector('.ph-pop-msgs'); if(b) b.scrollTop=b.scrollHeight; }
       if(mini){ c.setAttribute('tabindex','0'); c.setAttribute('aria-expanded','false'); } else { c.removeAttribute('tabindex'); c.removeAttribute('aria-expanded'); } });
   }
   const popInitials=function(n){ const p=String(n||'').trim().split(/\s+/).filter(Boolean); return ((p[0]||'?')[0]+(p.length>1 ? p[p.length-1][0] : '')).toUpperCase(); };
@@ -2004,6 +2007,7 @@
         if(!box.querySelector('[data-mid="'+CSS.escape(p.id)+'"]')){
           const d=document.createElement('div'); d.className='ph-pop-m'; d.setAttribute('data-mid', p.id); d.textContent=p.text; box.appendChild(d);
           while(box.children.length>3) box.removeChild(box.firstChild);
+          box.scrollTop=box.scrollHeight;
         }
         card.querySelector('.ph-pop-who small').textContent=(p.group ? (p.topic||'Group chat')+' · ' : '')+popWhen(p.at);
         host.insertBefore(card, host.firstChild);

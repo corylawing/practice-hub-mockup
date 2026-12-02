@@ -39,7 +39,7 @@ t('a newer message in a chat already shown gets a card', R.pick([chat('k', {}, {
 
 t('the words: tags gone, lines kept, entities read, emoji kept', R.text('<p>See you at <b>3</b> &amp; bring the forms</p><p>ok&nbsp;<emoji alt="👍"></emoji></p>')==='See you at 3 & bring the forms\nok 👍');
 t('...a photo says so; nothing at all says to open the chat; long ones are cut', R.text('<img src="x">')==='📷 Sent a photo' && R.text('<p>look</p><img src="x">')==='📷 look' &&
-  /open the chat/.test(R.text('')) && R.text('a'.repeat(900)).length===400);
+  /open the chat/.test(R.text('')) && R.text('a'.repeat(2500)).length===2000);
 t('...never HTML: what Teams sends is shown as text, escaped', !/</.test(R.text('<script>x</script><b onclick="y">z</b>').replace('x','')) && /esc\(p\.text\)/.test(fnOf(U,'chatPopShow')));
 t('"Reply to Maya…", "Reply to Dr. Nair…" - never "Reply to Dr.…"', R.first('Maya Chen')==='Maya' && R.first('Dr. Priya Nair')==='Dr. Nair' && R.first('dr Sam Lee')==='dr Lee' && R.first('Cher')==='Cher');
 
@@ -58,6 +58,10 @@ t('the reply: sent as them (their own sign-in), the chat marked read, the others
 t('a reply that fails says so and keeps the words (try again)', /'Not sent'\+/.test(SHOW) && /btn\.disabled=false; ta\.disabled=false;/.test(SHOW));
 t('sandbox: one made-up message to try it, and nothing is really sent', /if\(env\(\)!=='live'\)\{ await new Promise/.test(REPLY) && /Sent \(sandbox - nothing really sent\)/.test(SHOW) && /who:'Maya Chen'/.test(fnOf(U,'chatPopDemo')));
 
+t('a long message shows in full and scrolls inside the card (Cory 02/12: "I can’t see the entire chat nor scroll in pop up"), opened at the newest words; a small card stays one line',
+  !/-webkit-line-clamp:4/.test(U) && /\.ph-pop-msgs\{[^}]*max-height:min\(260px,42vh\);overflow-y:auto;overscroll-behavior:contain/.test(U) &&
+  /\.ph-pop\.mini \.ph-pop-msgs\{margin:0;max-height:none;overflow:hidden\}\.ph-pop\.mini \.ph-pop-m\{[^}]*-webkit-line-clamp:1;overflow:hidden/.test(U) &&
+  /if\(!mini\)\{ const b=c\.querySelector\('\.ph-pop-msgs'\); if\(b\) b\.scrollTop=b\.scrollHeight; \}/.test(LAY) && /box\.scrollTop=box\.scrollHeight;/.test(SHOW));
 console.log(ok.map(s=>'  PASS  '+s).join('\n'));
 if(bad.length) console.log(bad.map(s=>'  FAIL  '+s).join('\n'));
 console.log('\n'+ok.length+' passed, '+bad.length+' failed');
