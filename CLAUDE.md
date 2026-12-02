@@ -377,7 +377,7 @@ that Heather sent"; "use her excels for the backfill as much as we can and ortho
    CREATED in the month) is NOT her number for several offices, not just Hobbs. Her way: ledger > view contract > RIP
    line item. NOT CONFIRMED - needs her Nov per-office numbers to find the difference (date basis? removed charges?).
    The RIP switch stays ON (Cory) - offices use Looks wrong? meanwhile.
-   PAYROLL "📝 MY NOTES" (sandbox; a payroll user - not Heather: "future payroll notes ... a subsection to payroll with a
+   PAYROLL "📝 MY NOTES" (LIVE 02/12/2026, prodpatch36 with the no-names sweep hc324; a payroll user - not Heather: "future payroll notes ... a subsection to payroll with a
    'notes for self' ... that whole January paycheck date thing"): payroll.html tab 'notes' for every Payroll user;
    viewMyNotes() add (text + Show it on: any time / pay period CUR..CUR+26), groups Earlier / Coming up / Any time / Done
    (Undo); myNotesDue() puts a note at the top of its pay period's sheet (n===per) with Done. Kept in notes_<email>.json in
