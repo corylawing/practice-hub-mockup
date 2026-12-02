@@ -405,22 +405,16 @@ that Heather sent"; "use her excels for the backfill as much as we can and ortho
    "Monitor report"; orthofi.js "(the monitor reports' rule)". TC tour "Admins, executives and leadership", insights
    "(to be set with leadership)", connect.html "the production workbook". KEPT ON PURPOSE: sandbox mock-up personas and
    ribbons, made-up sample records (by:'Heather', user.js DRIVE, marketing owner), code comments, review.js WORK past facts
-   (who asked, what she did before), "the bug Heather found/reported" (connect/workbook.js). test/noname.test.js guards it.
-   NEW TEXT = A ROLE, NEVER A NAME.
-   PAYROLL MANAGERS' FOLDER, IN TWO STEPS (sandbox hc325, 02/12/2026, Cory: "rename the Heather payroll folder too" ...
-   "you have to be sure it won't mess anything up"): Documents/Home-Brace Payroll/Heather -> "Payroll managers"
-   (paystore.js PRIVATE, docs.js PAY_PRIVATE; old name in OLD_PRIVATE / PAY_OLD_PRIVATE). STEP 1 = the deploy: on a 404
-   for the new name paystore reads the old folder WHERE IT IS - renames nothing, writes nothing, never makes an empty
-   one while the old one exists. STEP 2 = ONE RENAME BY HAND, only once no page can still load the old code (HTML is
-   max-age 30 s; do it hours later, when nobody is in Payroll): dry run (Heather = 4 files, new name 404) -> one Graph
-   PATCH {name} -> read back same id + same files. WHY TWO STEPS (main session's review, proved with the hc324 code): a
-   page on the OLD code that is already open keeps the folder's id and saves into it after a rename, but an old-code page
-   OPENED AFTER a rename gets 404 for "Heather" and make()s a second, EMPTY "Heather" (split brain). An auto-rename in
-   the code (first try) could hit that in the 30 s after deploy - dropped. Two managers at once: make() gets 409 and
-   looks again - fine. Admin's access sync fences BOTH names. Sandbox: localStorage ph_pay__Heather__* copied once to the
-   new name where empty (old kept). Live 02/12 before: Heather = settings, adds, 2 cols (id 015QHBSFAOGG3OGKZJUFBIQ2AAOFJA5A4X);
-   "Payroll managers" 404. Production copy: scratchpad prodpatch37 (= live hc324 + paystore.js/docs.js + tests).
-   test/paystore (+9), noname (+2). NEXT STAMP >= hc326.
+   (who asked, what she did before), "the bug Heather found/reported" (connect/workbook.js), AND the payroll folder named
+   "Heather" (below). test/noname.test.js guards it. NEW TEXT = A ROLE, NEVER A NAME.
+   THE PAYROLL FOLDER STAYS "HEATHER" (Cory 02/12/2026: "skip the rename, leave it as Heather"). Documents/Home-Brace
+   Payroll/Heather (paystore.js PRIVATE, docs.js PAY_PRIVATE) holds the managers' own files (settings, adds, cols_*,
+   managers' notes); no screen shows its name (only an unreadable-folder error says "the payroll manager's folder"). A
+   rename was built and reviewed (sandbox e39ebbe/1ad44e1, then undone - hc326 = the hc324 files again): IF EVER WANTED,
+   do it in TWO STEPS - (1) deploy code that reads either name and renames nothing; (2) hours later, when nobody is in
+   Payroll, ONE Graph PATCH {name} by hand (same item id = same files, versions, access), read back. Never an auto-rename
+   in the code: an old-code Payroll page OPENED AFTER a rename gets 404 for "Heather" and make()s a second, EMPTY one
+   (proved with the hc324 code). An old page already open is fine (it keeps the id). NEXT STAMP >= hc327.
    WAITING ON HEATHER (30/11, Cory sent/sending): does she have Jan-Oct Active patients, comprehensive + Phase I debonds, OECD,
    kept clinical + comfort appointments for any office? If a spreadsheet comes: import like her monitor reports (empty boxes
    only, dry run -> one save -> read back). If not: office managers look them up in Ortho2 (past months are still editable).

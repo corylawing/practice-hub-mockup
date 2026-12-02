@@ -2,9 +2,9 @@
    changes then we need to change each button etc. thats not scalable"). Buttons, toasts, hints and notes say the ROLE
    ("whoever manages payroll", "the production Excel", "admins"); a name only where the app recorded who did it
    (entered by, saved by, reminder from = the signed-in person). Monthly has its own check in monthly.test.js.
-   Left alone on purpose: sandbox mock-up personas/ribbons, made-up sample records, code comments, and past facts in
-   review.js WORK (who asked, what she did before). The payroll managers' folder was "Heather" too - it is "Payroll
-   managers" now, renamed in place by paystore.js (02/12/2026; see paystore.test.js). Run: node test/noname.test.js */
+   Left alone on purpose: sandbox mock-up personas/ribbons, made-up sample records, code comments, the payroll
+   OneDrive folder literally named "Heather" (paystore.js PRIVATE - renaming it would move live files), and past
+   facts in review.js WORK (who asked, what she did before). Run: node test/noname.test.js */
 const fs=require('fs'), path=require('path');
 const rd=f=>fs.readFileSync(path.join(__dirname,'..','v1',f),'utf8');
 const ok=[], bad=[]; const t=(n,c)=>(c?ok:bad).push(n);
@@ -34,20 +34,6 @@ t('Monthly review: what each app is for and the value calculator say a role',
 t('OrthoFi check: "the monitor reports", not a person; TC tour and insights say a role',
   /Check a month against the monitor reports/.test(OF) && !/Heather’s numbers|Heather’s Excel|Heather’s monitor|>Heather<\/th>|matches Heather/.test(OF) &&
   !/Heather’s rule/.test(OFJ) && !/Heather, Selene and leadership/.test(TC) && !/to be set with Heather/.test(INS));
-/* THE PAYROLL MANAGERS' FOLDER (02/12/2026, Cory: "rename the Heather payroll folder too"): named for the role in both
-   files that know it, and Admin's access sync never gives it to anyone - under its new name or the old one. */
-{
-  const vm=require('vm');
-  globalThis.PH={isLive:()=>false}; const PS=require('../v1/paystore.js');
-  const ctx={console,Promise,JSON,Math,Date,Object,Array,String,Number,Error,RegExp,URL,Blob,TextEncoder,btoa,setTimeout,clearTimeout,encodeURIComponent,decodeURIComponent,
-    PH_AUTH:{token:()=>Promise.resolve('tok')}, PH_STORE:{get:()=>Promise.resolve(null), update:()=>Promise.resolve({})}, fetch:()=>Promise.reject(new Error('no network'))};
-  ctx.window=ctx; vm.createContext(ctx); vm.runInContext(rd('docs.js'), ctx, {filename:'docs.js'});
-  const D=ctx.PH_DOCS, fenced=n=>{ try{ D.payFolder('Home-Brace Payroll/'+n); return false; }catch(e){ return !!(e && /Not a payroll office folder/.test(e.message)); } };
-  t('the payroll managers’ folder is “Payroll managers” in paystore.js and docs.js alike (was “Heather”)',
-    PS.PRIVATE==='Payroll managers' && D.PAY_PRIVATE===PS.PRIVATE && JSON.stringify(Array.from(D.PAY_OLD_PRIVATE))===JSON.stringify(PS.OLD_PRIVATE) && PS.OLD_PRIVATE.indexOf('Heather')>=0);
-  t('...Admin’s access sync never gives it to anyone, by its new name or its old one; an office folder still can be',
-    fenced('Payroll managers') && fenced('Heather') && !fenced('Carlsbad'));
-}
 if(bad.length) console.log(bad.map(s=>'  FAIL  '+s).join('\n'));
 console.log(ok.map(s=>'  PASS  '+s).join('\n'));
 console.log('\n'+ok.length+' passed, '+bad.length+' failed');

@@ -654,19 +654,17 @@
      its own locked folder BESIDE Home-Brace Documents (paystore.js), one folder inside it per office:
        Home-Brace Payroll            whoever manages payroll (Teams & Access: Payroll "Everything", and admins)
        Home-Brace Payroll/<office>   those managers + that office's sender(s) (Payroll "Edit" at that office)
-       Home-Brace Payroll/Payroll managers   NEVER given to anyone: it only inherits the locked folder's managers
-                                     (was "Heather" until 02/12/2026 - paystore.js renames it in place)
+       Home-Brace Payroll/Heather    NEVER given to anyone: it only inherits the locked folder's managers
      One-time lock by hand of Home-Brace Payroll, like the TC Tracker's. Then Admin keeps every folder in step with
      the grid and takes back only what it gave (ph_paygrants = {folder path: {email: role}}). Fenced: a path here is
-     always the payroll folder or one office folder directly inside it - never the managers' own (by any name it has had),
-     never anything else. */
-  var PAY_BASE = 'Home-Brace Payroll', PAY_PRIVATE = 'Payroll managers', PAY_OLD_PRIVATE = ['Heather'];   // = paystore.js PRIVATE / OLD_PRIVATE
+     always the payroll folder or one office folder directly inside it - never Heather's, never anything else. */
+  var PAY_BASE = 'Home-Brace Payroll', PAY_PRIVATE = 'Heather';
   var PAY_ROOT = lockedFolder(PAY_BASE), PAY_OFFICES = {};
   function payFolder(path){
     path = String(path || '');
     if(path === PAY_BASE) return PAY_ROOT;
     var name = path.indexOf(PAY_BASE + '/') === 0 ? path.slice(PAY_BASE.length + 1) : '';
-    if(!name || /[\/\\]/.test(name) || name === PAY_PRIVATE || PAY_OLD_PRIVATE.indexOf(name) >= 0 || name === '.' || name === '..')
+    if(!name || /[\/\\]/.test(name) || name === PAY_PRIVATE || name === '.' || name === '..')
       throw fail(0, 'Not a payroll office folder: ' + path, { fenced: true });
     return PAY_OFFICES[name] || (PAY_OFFICES[name] = lockedFolder(path));
   }
@@ -860,7 +858,7 @@
     isLocked: isLocked, grantEdit: grantEdit, revokeEdit: revokeEdit,
     TC_BASE: TC_BASE, tcFolder: tcFolder, tcLocked: tcLocked, tcGrant: tcGrant, tcRevoke: tcRevoke, tcPlan: tcPlan,
     tcSync: tcSync, tcRecord: tcRecord, unreadForSync: unreadForSync, syncBlocked: syncBlocked,
-    PAY_BASE: PAY_BASE, PAY_PRIVATE: PAY_PRIVATE, PAY_OLD_PRIVATE: PAY_OLD_PRIVATE, payFolder: payFolder, payLocked: payLocked, warm: function(){ return drive().then(function(){ return true; }, function(){ return false; }); }, paySync: paySync, payRecord: payRecord,
+    PAY_BASE: PAY_BASE, PAY_PRIVATE: PAY_PRIVATE, payFolder: payFolder, payLocked: payLocked, warm: function(){ return drive().then(function(){ return true; }, function(){ return false; }); }, paySync: paySync, payRecord: payRecord,
     SENS_NAME: SENS_NAME, SENS_PATH: SENS_PATH, inSens: inSens,
     sensFolder: SENS.folder, sensLocked: SENS.locked, sensGrant: SENS.grant, sensRevoke: SENS.revoke,
     sensPeople: SENS.people, sensSync: SENS.sync, tcPeople: TC.people,
