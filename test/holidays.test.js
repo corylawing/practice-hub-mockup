@@ -101,6 +101,17 @@ t('…the house carries no words', !/hol-say|sayHTML/.test(J));
 t('…an admin can switch the greeting off (Where do the decorations show?)', /\['greet','Home’s greeting says the holiday'/.test(J) && /greet:w\.greet!==false/.test(J) && /function greeting\(\)\{ const c=cur\(\); return c && REC\.where\.greet \?/.test(J));
 t('the preview is Home as it will look: your initials and first name, the holiday greeting, Home’s glow breathing (never mixed into brown)',
   /const hello=\(pvShow && R\.where\.greet \? BY\[pvShow\.key\]\.greet : 'Good morning'\)/.test(J) && /@keyframes hpv-a\{0%,100%\{opacity:1\}50%\{opacity:\.45\}\}@keyframes hpv-b\{0%,100%\{opacity:\.1\}50%\{opacity:1\}\}/.test(J));
+/* THE GARLAND REDONE (02/12/2026, Cory: "Its quite light and easily missed"; "I would redo all the garlands for each holiday") */
+{
+  const gs=P.HOLIDAYS.map(h=>[h.k, P.garlandSVG(h.k,1800)]);
+  t('every holiday has its own new garland: 46px tall, the darker thicker wire, a bracket at every dip wearing the holiday’s tie colours',
+    gs.every(([k,s])=>/height="46" viewBox="0 0 1800 46"/.test(s) && /stroke="#4A5F6E" stroke-width="2.4"/.test(s) && (s.match(/rx="4\.4" fill="none" stroke="/g)||[]).length===Math.ceil(1800/64)+1) &&
+    /stroke="#D9473B" stroke-width="2\.4"/.test(P.garlandSVG('season',300)) && /stroke="#2C7A49" stroke-width="2\.4"/.test(P.garlandSVG('season',300)));
+  t('…the ornaments stay full colour (no more fading to 45%); a light’s glow rests soft where nothing moves', gs.every(([k,s])=>!/a-chase/.test(s)) && /opacity="\.26" class="a-halo"/.test(P.garlandSVG('season',300)));
+  t('…every holiday’s garland differs from the others', new Set(gs.map(([k,s])=>s)).size===gs.length);
+  t('…the strip is 46px on the page and in Admin’s preview', /\.hol-garland\{display:flex;align-items:flex-start;gap:10px;height:46px;/.test(J) && /\.hol-garland \.gl\{flex:1;min-width:0;overflow:hidden;height:46px\}/.test(J) && /\.hol-admin \.sgar\{position:relative;height:46px;/.test(J));
+  t('…a swaying ornament never carries its own position (the animation would wipe it out)', gs.every(([k,s])=>!/<g transform="[^"]*" class="a-(sway|wave)"/.test(s)));
+}
 console.log(ok.map(s=>'  PASS  '+s).join('\n'));
 if(bad.length) console.log(bad.map(s=>'  FAIL  '+s).join('\n'));
 console.log('\n'+ok.length+' passed, '+bad.length+' failed');

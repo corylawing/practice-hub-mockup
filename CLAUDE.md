@@ -452,6 +452,14 @@ that Heather sent"; "use her excels for the backfill as much as we can and ortho
    carry pto; each office's total line and All offices show hrs(pto) in the PTO column (id cpt-<gid>, cgpto), the blank
    cells after it colspan 9 (was 10) so Total and Reimburse stay put. Screen only - the download has no total lines.
    Tests: payreimb 34 (+3); payrates/paystripes source checks updated.
+   hc337 (SANDBOX 02/12/2026, not live yet): HOLIDAY GARLANDS REDONE (Cory: "Its quite light and easily missed"; "I would redo all
+   the garlands for each holiday"; mock-up approved: "build it in the sandbox"). holidays.js: the old per-holiday gar:
+   drawings gone; GAR[k] = {ties (bracket elastic colours), g(i) (the ornament)} built from G2 parts; garlandSVG: wire
+   #4A5F6E 2.4px + a light highlight, dips every 64px, a bracket (gBracket) at every dip wearing the tie colour, ornament
+   at the dip's low point, 46px tall (was 24, CSS .hol-garland/.gl/.hol-admin .sgar). Ornaments full colour (no a-chase
+   fade); lights glow (a-halo, resting opacity .26 so phones/reduced motion show a soft glow); a swaying part's class sits
+   on its own group (a CSS animation replaces a transform on the same group). Phones still stand still (hol-lite).
+   Tests: holidays 57 (+5).
    PAYROLL "📝 MY NOTES" (LIVE 02/12/2026, prodpatch36 with the no-names sweep hc324; a payroll user - not Heather: "future payroll notes ... a subsection to payroll with a
    'notes for self' ... that whole January paycheck date thing"): payroll.html tab 'notes' for every Payroll user;
    viewMyNotes() add (text + Show it on: any time / pay period CUR..CUR+26), groups Earlier / Coming up / Any time / Done

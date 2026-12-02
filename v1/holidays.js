@@ -235,7 +235,7 @@
           door:wreath(['#2F7D4F','#3F9B5E'],K.red), hang:i=>bulb([K.red,K.gold,K.dgreen,K.blue][i%4])})+
         gift(170,105,11,9,K.red,K.gold)+gift(181,105,8,7,K.teal,'#fff')+gift(175.5,96.6,7,6,K.gold,K.red)+
         '<path d="M14 106Q24 102 34 105M196 105Q210 101 226 106" stroke="#fff" stroke-width="3" stroke-linecap="round" fill="none"/>'; },
-      gar:i=>bulb([K.red,K.gold,K.dgreen,K.blue][i%4]), hat:'santa'},
+      hat:'santa'},
     newyear:{pal:[K.gold,.34,'rgba(245,190,75,.34)','rgba(47,111,176,.26)'],
       art:y=>{ seed=5; return bursts([[34,26,15,K.gold,'#fff',0],[204,30,14,K.orange,K.gold,-1.3],[196,78,9,K.sky,'#fff',-2.5],[30,74,9,'#fff',K.sky,-.7]])+
         falling(12,i=>'<rect x="-1.4" y="-2.4" width="2.8" height="4.8" rx=".7" fill="'+[K.gold,K.teal2,K.orange,K.rose,K.sky][i%5]+'"/>',{d:7,rot:1})+
@@ -244,7 +244,7 @@
         house({chimney:at(145,30,'<path d="M-5 0L0-13L5 0Z" fill="'+K.orange+'"/><path d="M-3.2-4.6H3.2" stroke="#fff" stroke-width="1.2"/><path d="M-1.8-8.6H1.8" stroke="'+K.gold+'" stroke-width="1.2"/><circle cy="-13.6" r="2" fill="'+K.gold+'"/>','a-bob'),
           door:doorSign(star(4.6,K.gold)), hang:i=>i%2 ? '<path d="M0 0V2" stroke="#9FB0B8" stroke-width=".6"/><g transform="translate(0 6)">'+star(3.4,K.gold)+'</g>' : '<path d="M0 0V2" stroke="#9FB0B8" stroke-width=".6"/><circle cy="5.6" r="2.6" fill="#C9D6DC"/><circle cx="-.8" cy="4.8" r=".7" fill="#fff"/>'})+
         balloon(172,70,K.gold,0)+balloon(182,74,K.teal2,1.2)+balloon(62,72,K.orange,.6); },
-      gar:i=>i%2 ? '<path d="M0 0V2" stroke="#9FB0B8" stroke-width=".7"/><g transform="translate(0 6.5)">'+star(4,K.gold)+'</g>' : '<path d="M0 0V2" stroke="#9FB0B8" stroke-width=".7"/><circle cy="6" r="3" fill="'+K.blue+'"/><circle cx="-1" cy="5" r=".8" fill="#fff"/>', hat:'party'},
+      hat:'party'},
     valentine:{pal:[K.pink,.42,'rgba(236,101,130,.32)','rgba(247,182,194,.4)'],
       art:()=>{ seed=8; let s=''; for(let i=0;i<10;i++){ const x=i<5 ? 16+i*13 : 166+(i-5)*13, y=70+rnd()*30;
           s+=at(x,y,heart([K.rose,K.pink,K.orange][i%3]),'a-rise','--d:'+(4.6+rnd()*2.4).toFixed(1)+'s;--w:'+(-rnd()*6).toFixed(1)+'s;--dx:'+((rnd()-.5)*14).toFixed(0)+'px',0,.8+(i%3)*.15); }
@@ -252,28 +252,28 @@
           house({door:doorSign('<g transform="scale(1.1)">'+heart(K.rose)+'</g>'), hang:hangOf(i=>'<g transform="scale(.62)">'+heart([K.rose,K.pink][i%2])+'</g>',1.4), win:['#FFE3E8','#F9B8C6']})+
           '<path d="M178 105V88" stroke="#7B8A92" stroke-width="1.6"/><rect x="171" y="80" width="15" height="9" rx="4.4" fill="'+K.rose+'"/><rect x="171" y="84" width="7" height="5" fill="#D44F6C"/><path d="M186 82V77H190V80Z" fill="'+K.red+'"/>'+at(174,79,'<rect x="-3.4" y="-5" width="7" height="5" fill="#fff" stroke="#E7C6CE" stroke-width=".5"/>'+'<g transform="translate(0 -2.6) scale(.3)">'+heart(K.rose)+'</g>','a-wob')+
           twinkles([[36,26,2.6,'#fff'],[204,22,3,'#fff'],[58,48,2,K.pink]],(r,c)=>sparkle(r,c)); },
-      gar:i=>'<path d="M0 0V2" stroke="#9FB0B8" stroke-width=".7"/><g transform="translate(0 6.6) scale('+(i%3===1 ? .9 : .7)+')">'+heart(i%3===1 ? K.rose : K.pink)+'</g>', hat:'heart'},
+      hat:'heart'},
     ortho:{pal:['#fff',.45,'rgba(43,192,184,.32)','rgba(237,106,64,.22)'],
       art:()=>twinkles([[34,26,5.4,K.gold],[206,22,4.4,'#fff'],[46,80,3.2,'#fff'],[214,62,2.6,K.gold],[70,34,2.4,K.teal2]],(r,c)=>sparkle(r,c))+
         at(10,48,bracketChain(K.orange),'a-bob','',0,.9)+at(178,92,bracketChain(K.teal2),'a-bob','--w:-1.2s',0,.8)+
         GROUND(GRASS[0],GRASS[1])+SHADOW+
         house({tie:i=>[K.teal2,K.orange,K.purple,K.rose,K.gold][i%5], door:doorSign('<g transform="scale(.62)">'+tooth()+'</g>')})+
         at(186,40,'<path d="M0 11Q-3 30 -10 64" fill="none" stroke="#9FB0B8" stroke-width=".7"/><g transform="scale(1.35)">'+tooth()+'</g>','a-sway','--o:50% 100%;--d:4.6s'),
-      gar:i=>'<rect x="-2.6" y="2.4" width="5.2" height="4.6" rx="1.2" fill="#fff" stroke="#9FB0B8" stroke-width=".6"/><rect x="-3.8" y="1.4" width="7.6" height="6.6" rx="3" fill="none" stroke="'+[K.teal2,K.orange,K.purple,K.rose][i%4]+'" stroke-width="1.6"/>', hat:'bracket'},
+      hat:'bracket'},
     darw:{pal:[K.butter,.42,'rgba(245,190,75,.34)','rgba(43,192,184,.26)'],
       art:()=>twinkles([[30,24,5,K.gold],[206,20,4.4,'#fff'],[196,70,3.4,K.gold],[40,70,3,'#fff'],[64,36,2.4,K.sky],[176,40,2.6,K.sky]],(r,c)=>star(r,c))+
         GROUND(GRASS[0],GRASS[1])+SHADOW+
         house({hang:i=>pennant([K.gold,K.teal2,'#fff',K.orange][i%4],1.1),
           door:at(120,90,'<path d="M-3.4-6L0-1L3.4-6" fill="none" stroke="'+K.teal+'" stroke-width="2"/><circle cy="2.4" r="4.2" fill="'+K.gold+'" stroke="#DC9A2E" stroke-width=".7"/><g transform="translate(0 2.6)">'+star(2.6,'#fff')+'</g>','a-sway','--o:50% 0%;--d:3.2s')})+
         balloon(176,64,K.gold,0)+balloon(186,70,K.teal2,1.1)+balloon(166,72,K.rose,.5)+balloon(58,66,K.orange,.8)+balloon(66,72,K.sky,1.5),
-      gar:i=>'<g transform="translate(0 6)">'+star(i%2 ? 3 : 4,i%2 ? K.teal2 : K.gold)+'</g>', hat:'star'},
+      hat:'star'},
     stpat:{pal:['#fff',.36,'rgba(63,155,94,.32)','rgba(245,190,75,.28)'],
       art:()=>{ seed=13; return '<g opacity=".55" fill="none" stroke-width="4">'+[[K.orange,98],[K.gold,91],['#57B077',84],[K.sky,77],[K.lilac,70]].map(([c,r])=>'<path d="M'+(120-r)+' 110A'+r+' '+r+' 0 0 1 '+(120+r)+' 110" stroke="'+c+'"/>').join('')+'</g>'+
         falling(8,()=>sham(K.green),{d:9,rot:1,op:.85})+GROUND(GRASS[0],GRASS[1])+SHADOW+
         house({door:doorSign('<g transform="scale(1.3)">'+sham(K.dgreen)+'</g>'), hang:hangOf(i=>i%2 ? coin() : '<g transform="scale(.8)">'+sham(K.green)+'</g>',1.4)})+
         '<g transform="translate(180 104)"><path d="M-9-9H9C10-2 7 3 0 3C-7 3-10-2-9-9Z" fill="#2A2F33"/><rect x="-10" y="-11" width="20" height="3" rx="1.4" fill="#3A4147"/>'+[[-5,-11.6],[0,-13],[5,-11.6],[-2.6,-15],[2.6,-15],[0,-17]].map(([x,y])=>'<circle cx="'+x+'" cy="'+y+'" r="2.6" fill="'+K.gold+'" stroke="#D99A2B" stroke-width=".6"/>').join('')+'</g>'+
         twinkles([[172,84,1.8,'#fff'],[188,82,1.6,'#fff'],[180,78,1.4,K.gold]],(r,c)=>sparkle(r*1.6,c)); },
-      gar:i=>i%2 ? '<g transform="translate(0 6)">'+coin()+'</g>' : '<g transform="translate(0 6) scale(.8)">'+sham(K.green)+'</g>', hat:'tophat'},
+      hat:'tophat'},
     easter:{pal:[K.butter,.42,'rgba(247,220,133,.38)','rgba(199,182,242,.34)'],
       art:()=>twinkles([[30,30,3.4,'#fff'],[206,26,4,K.butter],[188,56,2.2,'#fff']],(r,c)=>sparkle(r,c))+
         at(52,40,'<path d="M0 0C-4-5-9-5-9 0C-9 4-4 4 0 0C4 4 9 4 9 0C9-5 4-5 0 0Z" fill="'+K.lilac+'"/><path d="M0-3V3" stroke="'+K.purple+'" stroke-width="1"/>','a-fly','--d:8s')+
@@ -283,19 +283,19 @@
           door:wreath([K.pink,K.butter,K.sky,K.mint,K.lilac]), hang:hangOf(i=>'<g transform="scale(.62)">'+egg([K.sky,K.pink,K.butter,K.mint][i%4])+'</g>',1.4)})+
         [[36,103,K.sky,0],[58,106,K.pink,-12],[176,104,K.butter,10],[196,106,K.mint,-8],[208,102,K.lilac,6]].map(([x,y,c,r])=>at(x,y,egg(c,'#fff'),'','',r,.9)).join('')+
         [[24,104,K.rose],[72,105,K.amber],[160,106,K.lilac]].map(([x,y,c])=>'<g transform="translate('+x+' '+y+')"><path d="M0 0V-9" stroke="#3F9B5E" stroke-width="1.2"/><path d="M-3-12L-3-8Q0-5 3-8L3-12L1.5-10L0-12.4L-1.5-10Z" fill="'+c+'"/></g>').join(''),
-      gar:i=>'<g transform="translate(0 7.6) scale(.75)">'+egg([K.sky,K.peach,K.butter,K.mint][i%4],'#fff')+'</g>', hat:'bunny'},
+      hat:'bunny'},
     memorial:{pal:['#fff',.36,'rgba(47,111,176,.26)','rgba(200,70,58,.18)'],
       art:()=>twinkles([[204,22,3,'#fff'],[30,26,2.6,'#fff'],[214,60,2.2,'#fff'],[26,58,2,'#fff']],(r,c)=>star(r,c))+
         pole(54,22)+at(55,24,flag(),'a-wave','',0,.62)+GROUND(GRASS[0],GRASS[1])+SHADOW+
         house({hang:i=>pennant(['#C8463A','#fff',K.navy2][i%3],1), sill:fan(102,88,7)+fan(138,88,7)})+
         [[168,105],[180,106],[192,105]].map(([x,y],i)=>'<g transform="translate('+x+' '+y+')"><path d="M0 0V-12" stroke="#9AA7AD" stroke-width=".9"/>'+at(0,-12,'<g transform="scale(.2)">'+flag()+'</g>','a-wave','--w:'+(-i*.5)+'s')+'</g>').join(''),
-      gar:i=>'<g transform="translate(0 6)">'+star(2.8,[K.navy2,'#C8463A','#9FB4C0'][i%3])+'</g>', hat:'flag'},
+      hat:'flag'},
     july4:{pal:['#fff',.3,'rgba(217,71,59,.26)','rgba(47,111,176,.28)'],
       art:()=>bursts([[32,26,15,'#fff',K.red,0],[204,24,14,K.red,'#fff',-1.2],[196,74,10,K.sky,'#fff',-2.4],[28,72,9,K.red,K.sky,-.6],[176,10,6,'#fff',K.sky,-3]])+
         pole(60,30)+at(61,32,flag(),'a-wave','',0,.56)+GROUND(GRASS[0],GRASS[1])+SHADOW+
         house({hang:i=>pennant(['#C8463A','#fff',K.navy2][i%3],1.1), sill:fan(102,88,7)+fan(138,88,7), door:doorSign(star(4.4,'#fff'))})+
         at(178,96,'<path d="M0 8L4-6" stroke="#9AA7AD" stroke-width="1.1" stroke-linecap="round"/>'+at(4,-6.5,'<g class="a-flick">'+[...Array(10)].map((_,i)=>'<path d="M0 0L'+f1(Math.cos(i*.628)*(i%2?4.4:6.6))+' '+f1(Math.sin(i*.628)*(i%2?4.4:6.6))+'" stroke="'+(i%3?K.gold:'#fff')+'" stroke-width=".9" stroke-linecap="round"/>').join('')+'</g>'),''),
-      gar:i=>pennant(['#C8463A','#fff',K.navy2][i%3],1.3), hat:'samhat'},
+      hat:'samhat'},
     labor:{pal:[K.butter,.42,'rgba(245,190,75,.36)','rgba(43,192,184,.24)'],
       art:()=>at(36,30,'<circle r="10" fill="'+K.gold+'"/>'+[...Array(12)].map((_,i)=>'<path d="M0-13.4V-17.6" stroke="'+K.gold+'" stroke-width="2.2" stroke-linecap="round" transform="rotate('+(i*30)+')"/>').join(''),'a-spin')+
         twinkles([[204,24,3,'#fff'],[188,50,2,'#fff']],(r,c)=>sparkle(r,c))+
@@ -305,7 +305,7 @@
           hang:i=>pennant([K.blue,K.orange,K.sky,K.gold][i%4],1.1)})+
         '<g transform="translate(176 105)"><path d="M-8 0L-2-12M4 0L-4-6M-8-7H6L9-15" fill="none" stroke="'+K.orange+'" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M-6-7.6L-1.4-13.6H8" fill="none" stroke="'+K.sky+'" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></g>'+
         '<g transform="translate(194 105)"><path d="M-3-9H3L2 0H-2Z" fill="#FFF3B0" stroke="#E3C45A" stroke-width=".6"/><circle cx="2.4" cy="-9.6" r="1.8" fill="'+K.gold+'"/><path d="M0-9L1.6-13" stroke="'+K.rose+'" stroke-width=".8"/></g>',
-      gar:i=>pennant([K.blue,K.orange,K.sky][i%3],1.3), hat:'hardhat'},
+      hat:'hardhat'},
     halloween:{pal:[K.purple,.32,'rgba(237,106,64,.30)','rgba(91,63,158,.30)'],
       art:()=>'<radialGradient id="'+G+'nt"><stop offset="0" stop-color="#3B2F66" stop-opacity=".9"/><stop offset=".7" stop-color="#3B2F66" stop-opacity=".4"/><stop offset="1" stop-color="#3B2F66" stop-opacity="0"/></radialGradient><ellipse cx="120" cy="58" rx="120" ry="62" fill="url(#'+G+'nt)"/>'+
         '<circle cx="196" cy="26" r="13" fill="#FBE9B7"/><circle cx="191" cy="22" r="2.6" fill="#F1D999"/><circle cx="200" cy="31" r="2" fill="#F1D999"/>'+
@@ -315,14 +315,14 @@
         house({win:['#FFD27A','#F29A3A'], hang:i=>bulb([K.orange,K.purple,K.orange,'#7FD36E'][i%4]),
           roof:'<g transform="translate(82 62)" stroke="#fff" stroke-opacity=".75" stroke-width=".5" fill="none"><path d="M0 0L14-11.6M0 0L16-2.4M0 0L9 6"/><path d="M4.6-3.8Q6-1.4 5.4-.8Q5.6 1.2 3 1.9M9.2-7.6Q11.6-4.2 10.8-1.6Q11 1.8 6 3.8"/></g>'+at(94,58,'<path d="M0-6V0" stroke="#fff" stroke-opacity=".7" stroke-width=".4"/><circle cy="1.4" r="1.6" fill="#1B2328"/>','a-bob')})+
         at(108,104,pumpkin(true),'','',0,.62)+at(134,104,pumpkin(true),'','',0,.5)+at(172,104,pumpkin(false),'','',0,.8)+at(186,105,pumpkin(true),'','',0,.56),
-      gar:i=>i%2 ? at(0,7,bat(),'a-fly','--d:6s;--w:'+(-i)+'s',0,.5) : '<g transform="translate(0 7) scale(.36)">'+pumpkin(false)+'</g>', hat:'witch'},
+      hat:'witch'},
     veterans:{pal:[K.butter,.36,'rgba(47,111,176,.24)','rgba(200,70,58,.18)'],
       art:()=>twinkles([[30,24,3.2,'#fff'],[206,22,3.4,K.gold],[42,60,2.4,K.gold],[212,58,2.6,'#fff'],[24,88,2,'#fff']],(r,c)=>star(r,c))+
         pole(56,24)+at(57,26,flag(),'a-wave','',0,.6)+GROUND(['#B9C98A','#9DB073'][0],'#9DB073')+SHADOW+
         house({hang:i=>'<path d="M0 0V2" stroke="#9FB0B8" stroke-width=".6"/><g transform="translate(0 5.4)">'+star(2.6,[K.navy2,'#C8463A','#fff'][i%3])+'</g>', sill:fan(102,88,7)+fan(138,88,7),
           door:doorSign('<circle r="4.6" fill="'+K.navy2+'"/>'+star(3,'#fff'))})+
         at(184,96,'<path d="M0 10V-2" stroke="#9AA7AD" stroke-width=".9"/><g transform="translate(0 -2) scale(.26)">'+flag()+'</g>','a-wave'),
-      gar:i=>'<g transform="translate(0 6)">'+star(2.8,[K.navy2,'#C8463A','#9FB4C0'][i%3])+'</g>', hat:'starbadge'},
+      hat:'starbadge'},
     thanks:{pal:[K.gold,.36,'rgba(237,106,64,.30)','rgba(245,190,75,.32)'],
       art:()=>{ seed=21; return falling(12,i=>leaf([K.orange,K.gold,'#C4552F','#E0A23A'][i%4]),{d:9,rot:1})+GROUND(AUTUMN[0],AUTUMN[1])+SHADOW+
         house({chimney:smoke(3), door:wreath([K.orange,K.gold,'#C4552F','#E0A23A']), hang:hangOf(i=>'<g transform="scale(.62)">'+leaf([K.orange,K.gold,'#C4552F'][i%3])+'</g>',1),
@@ -331,7 +331,7 @@
         at(72,104,pumpkin(false),'','',0,.72)+at(60,105,pumpkin(false),'','',0,.5)+
         '<g transform="translate(166 105)"><path d="M0 0L-3-26M3 0L4-24M-3 0L-9-20" stroke="#C9A04A" stroke-width="1.6" stroke-linecap="round"/><path d="M-3-26Q-8-18-4-12M4-24Q9-17 5-10M-9-20Q-14-13-10-8" stroke="#E0BF6A" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M-4-2H4" stroke="#B5552F" stroke-width="2.4"/></g>'+
         at(184,104,pumpkin(false),'','',0,.56)+'<circle cx="198" cy="102.5" r="3.4" fill="#E0A23A"/><circle cx="204" cy="103.4" r="2.6" fill="#C4552F"/>'; },
-      gar:i=>'<g transform="translate(0 7) rotate('+((i%3-1)*25)+') scale(.85)">'+leaf([K.orange,K.gold,'#C4552F'][i%3])+'</g>', hat:'leaf'}
+      hat:'leaf'}
   };
 
   /* the little hat on the logo (or a sticker, for holidays without one) - 40 x 32 */
@@ -359,23 +359,76 @@
     const vb=o.vb || '0 0 240 120';
     return '<svg class="hol-svg'+(o.still ? '' : ' hol-fx')+'" viewBox="'+vb+'" preserveAspectRatio="xMidYMax meet" aria-hidden="true" focusable="false">'+GLOW(h.pal[0],h.pal[1])+h.art(year||new Date().getFullYear())+'</svg>'; }
   function hatSVG(k){ const h=H[k]; if(!h) return ''; return '<svg class="hol-fx'+(STICKER[h.hat] ? ' st' : '')+'" viewBox="0 0 40 32" aria-hidden="true" focusable="false">'+HATS[h.hat]+'</svg>'; }
-  /* the garland: the braces wire, a bracket at every dip, the holiday hanging between */
+  /* THE GARLAND, REDONE (02/12/2026, Cory: "Its quite light and easily missed"; "I would redo all the garlands for each
+     holiday"; mock-up approved: "build it in the sandbox"). The braces wire from the logo, darker and thicker; at every
+     dip a bracket wearing the holiday's elastic tie colours (the way patients pick red and green ties at Christmas);
+     between them the holiday's ornament, about twice the old size and always full colour (the old ones faded to 45%).
+     46px tall (was 24). Swaying parts: the class sits on a group of its own (a CSS animation would replace a transform
+     written on the same group). A light's glow rests at 26% where nothing moves (phones, reduced motion). */
+  const GW='#4A5F6E', GP=64, GH=46;
+  const gBracket=c=>'<rect x="-6.2" y="-5.6" width="12.4" height="11.2" rx="4.4" fill="none" stroke="'+c+'" stroke-width="2.4"/>'+
+    '<rect x="-4.2" y="-3.8" width="8.4" height="7.6" rx="1.6" fill="#FFFFFF" stroke="'+GW+'" stroke-width="1"/><path d="M-4.2 0H4.2" stroke="'+GW+'" stroke-width=".9"/>';
+  const gStr=l=>'<path d="M0 0V'+(l||4)+'" stroke="'+GW+'" stroke-width="1.1"/>';
+  const gSway=(i,d,inner)=>'<g class="a-sway" style="--o:50% 0%;--d:'+d+'s;--w:'+f1(-i*.5)+'s">'+inner+'</g>';
+  const G2={
+    bulb:(c,i)=>gStr(3)+'<g transform="translate(0 3)"><rect x="-2.4" y="0" width="4.8" height="4" rx="1" fill="#6B7C86"/><g transform="translate(0 11)">'+
+      '<circle r="11" fill="'+c+'" opacity=".26" class="a-halo" style="--w:'+f1(-i*.4)+'s"/><ellipse rx="5" ry="7.2" fill="'+c+'"/><ellipse cx="-1.7" cy="-2.2" rx="1.3" ry="2.2" fill="#fff" opacity=".6"/></g></g>',
+    star:(c,r,i)=>gStr(4)+gSway(i,3.6,'<g transform="translate(0 '+f1(4+r)+')">'+star(r,c)+'<path d="M0 '+f1(-r*.45)+'L'+f1(r*.18)+' '+f1(-r*.1)+'" stroke="#fff" stroke-width="1" opacity=".55" stroke-linecap="round"/></g>'),
+    disco:i=>gStr(4)+'<g transform="translate(0 11)"><circle r="7.6" fill="#D3DEE5" stroke="#9DB0BB" stroke-width=".8"/><path d="M-7 0H7M-6-3.6H6M-6 3.6H6M0-7V7M-3.6-6V6M3.6-6V6" stroke="#8FA3AF" stroke-width=".6"/><circle cx="-2.4" cy="-2.6" r="2" fill="#fff" opacity=".8"/>'+
+      at(4.6,-5,sparkle(3,'#fff'),'a-tw','--w:'+f1(-i*.6)+'s')+'</g>',
+    heart:(c,i,sc)=>gStr(3)+gSway(i,3.2,'<g transform="translate(0 '+f1(3+8*sc/1.6)+') scale('+sc+')">'+heart(c)+'<path d="M-3-3.6Q-4.2-2.4-3.4-.8" stroke="#fff" stroke-width=".8" fill="none" opacity=".6" stroke-linecap="round"/></g>'),
+    tooth:i=>gStr(3)+gSway(i,3.8,'<g transform="translate(0 16) scale(1.25)">'+tooth()+'</g>'+at(7,7,sparkle(2.6,K.gold),'a-tw','--w:'+f1(-i*.7)+'s')),
+    tie:c=>gStr(3)+'<g transform="translate(0 10)"><rect x="-6.5" y="-6" width="13" height="12" rx="5" fill="none" stroke="'+c+'" stroke-width="3"/><rect x="-4" y="-3.6" width="8" height="7.2" rx="1.6" fill="#fff" stroke="'+GW+'" stroke-width="1"/><path d="M-4 0H4" stroke="'+GW+'" stroke-width=".9"/></g>',
+    medal:i=>gStr(1)+gSway(i,3.4,'<g transform="translate(0 1)"><path d="M-4 0L0 9L4 0" fill="none" stroke="'+K.teal+'" stroke-width="3.2"/><circle cy="15" r="7" fill="'+K.gold+'" stroke="#D99A2B" stroke-width="1"/><g transform="translate(0 15.4)">'+star(4.2,'#fff')+'</g></g>'),
+    pen:(c,i,mark)=>gSway(i,3,'<path d="M-8-1H8L0 20Z" fill="'+c+'"'+(c==='#fff'?' stroke="#C9D4DA" stroke-width=".9"':'')+'/>'+(mark||'')),
+    shamrock:i=>gStr(3)+gSway(i,3.6,'<g transform="translate(0 14) scale(1.75)">'+sham(i%4===2 ? K.dgreen : K.green)+'</g>'),
+    coin:i=>gStr(3)+'<g transform="translate(0 10)"><circle r="6.4" fill="'+K.gold+'"/><circle r="4.4" fill="none" stroke="#D99A2B" stroke-width="1.2"/><path d="M-2.4-3.2Q-3.6-1.4-2.8.6" stroke="#fff" stroke-width="1" fill="none" opacity=".7" stroke-linecap="round"/>'+
+      at(5.4,-5,sparkle(2.4,'#fff'),'a-tw','--w:'+f1(-i*.6)+'s')+'</g>',
+    egg:(c,z,i,dots)=>gStr(3)+gSway(i,3.6,'<g transform="translate(0 14) scale(1.45)">'+(dots ? '<ellipse rx="4.4" ry="5.8" fill="'+c+'"/>'+
+      [[-1.8,-2.6],[1.8,-1.6],[-1.2,1.2],[2,2.4],[-.2,-.6]].map(([x,y])=>'<circle cx="'+x+'" cy="'+y+'" r=".9" fill="'+z+'"/>').join('') : egg(c,z))+'</g>'),
+    poppy:i=>gStr(3)+gSway(i,4,'<g transform="translate(0 11)">'+[0,72,144,216,288].map(r=>'<ellipse transform="rotate('+r+') translate(0 -4.2)" rx="4" ry="4.8" fill="#C8302A"/>').join('')+'<circle r="2.6" fill="#1D1D1D"/><circle r="1" fill="#4A4A4A"/></g>'),
+    pump:i=>gStr(2)+gSway(i,4,'<g transform="translate(0 15) scale(.78)">'+pumpkin(true)+'</g>'),
+    bat:i=>'<g transform="translate(0 14)">'+at(0,0,'<g transform="scale(.95)">'+bat()+'</g>','a-fly','--d:7s;--w:'+(-i*1.3)+'s')+'</g>',
+    hardhat:()=>gStr(3)+'<g transform="translate(0 9)"><path d="M-8 4H8V6.2H-8Z" fill="#D9861F"/><path d="M-6 4C-6-3-3.4-6 0-6S6-3 6 4Z" fill="'+K.amber+'"/><path d="M-1.2-5.6V3.4" stroke="#D9861F" stroke-width="1.4"/></g>',
+    leaf:(c,i)=>gStr(2)+gSway(i,3.8,'<g transform="translate(0 12) rotate('+((i%3-1)*22)+') scale(1.6)">'+leaf(c)+'</g>'),
+    acorn:i=>gStr(3)+gSway(i,3.8,'<g transform="translate(0 3)"><path d="M0 0V2" stroke="#6B4A2B" stroke-width="1.4"/><path d="M-6 6Q-6 1 0 1Q6 1 6 6Z" fill="#8A5A33"/><path d="M-5 6H5C5 12 2 15 0 16C-2 15-5 12-5 6Z" fill="#C98A3A"/><path d="M-2.6 8Q-3 11-1.6 13" stroke="#fff" stroke-width=".9" fill="none" opacity=".5"/></g>'),
+    flag:i=>gStr(3)+'<g class="a-wave" style="--w:'+f1(-i*.4)+'s"><g transform="translate(-9 3)"><rect width="18" height="11.5" fill="#fff" stroke="#D5DEE3" stroke-width=".5"/>'+
+      [0,3.3,6.6,9.9].map(y=>'<rect y="'+y+'" width="18" height="1.65" fill="#C8463A"/>').join('')+'<rect width="8" height="6.6" fill="'+K.navy2+'"/></g></g>'
+  };
+  const usStar=c=>'<g transform="translate(0 6.4)">'+star(2.6,c)+'</g>';
+  /* each holiday: the elastic tie colours on the brackets, and what hangs between them (i = 0, 1, 2 ... along the wire) */
+  const GAR={
+    season:   {ties:[K.red,K.dgreen], g:i=>G2.bulb([K.red,K.gold,K.dgreen,K.blue][i%4],i)},
+    newyear:  {ties:[K.gold,K.navy2], g:i=>[G2.star(K.gold,8.6,i), G2.disco(i), G2.star('#B8C8D2',7,i)][i%3]},
+    valentine:{ties:[K.rose,K.red], g:i=>G2.heart([K.red,K.rose,K.pink][i%3],i,[1.7,1.45,1.55][i%3])},
+    ortho:    {ties:[K.teal2,K.orange,K.purple,K.rose], g:i=>i%2 ? G2.tie([K.teal2,K.orange,K.purple,K.rose][((i-1)/2)%4]) : G2.tooth(i)},
+    darw:     {ties:[K.gold,K.teal], g:i=>i%2 ? G2.pen([K.teal2,K.gold,K.orange][((i-1)/2)%3],i) : G2.medal(i)},
+    stpat:    {ties:[K.green,K.gold], g:i=>i%2 ? G2.coin(i) : G2.shamrock(i)},
+    easter:   {ties:[K.sky,K.pink], g:i=>G2.egg([K.sky,K.peach,K.butter,K.mint,K.lilac][i%5], ['#fff','#fff',K.orange,'#fff',K.purple][i%5], i, i%2)},
+    memorial: {ties:['#C8463A',K.navy2], g:i=>i%2 ? G2.star([K.navy2,'#9FB4C0'][((i-1)/2)%2],6.4,i) : G2.poppy(i)},
+    july4:    {ties:['#C8463A',K.navy2], g:i=>G2.pen(['#C8463A','#fff',K.navy2][i%3], i, i%3===2 ? usStar('#fff') : i%3===1 ? usStar('#C8463A') : '')},
+    labor:    {ties:[K.blue,K.orange], g:i=>i%3===1 ? G2.hardhat() : G2.pen(i%3===2 ? K.orange : K.blue, i)},
+    halloween:{ties:[K.orange,K.purple], g:i=>[G2.pump(i), G2.bulb(K.purple,i), G2.bat(i), G2.bulb(K.orange,i)][i%4]},
+    veterans: {ties:['#C8463A',K.navy2], g:i=>i%3===1 ? G2.flag(i) : G2.star(i%3 ? '#C8463A' : K.navy2,6.6,i)},
+    thanks:   {ties:[K.orange,K.gold], g:i=>i%3===1 ? G2.acorn(i) : G2.leaf([K.orange,K.gold,'#C4552F','#B8452E'][i%4],i)}
+  };
   function garlandSVG(k, w){
-    const h=H[k]; if(!h) return ''; w=w||1800; const P=60, n=Math.ceil(w/P);
-    let s='<path d="M0 4'+[...Array(n)].map((_,i)=>'Q'+(i*P+P/2)+' 12 '+(i*P+P)+' 4').join('')+'" fill="none" stroke="#C3D2DA" stroke-width="1.2"/>';
-    for(let i=0;i<n;i++){ s+=at(i*P+P/2, 8.1, h.gar(i), 'a-chase', '--w:'+f1(-i*.22)+'s;--d:2.6s');
-      s+=at(i*P+P, 4, '<rect x="-2.6" y="-2.4" width="5.2" height="4.8" rx="1.1" fill="#F7FBFC" stroke="#9FB0B8" stroke-width=".6"/><path d="M-2.6 0H2.6" stroke="#9FB0B8" stroke-width=".5"/>'); }
-    return '<svg class="hol-fx" width="'+w+'" height="24" viewBox="0 0 '+w+' 24" aria-hidden="true" focusable="false">'+s+'</svg>';
+    const h=GAR[k]; if(!h) return ''; w=w||1800; const n=Math.ceil(w/GP);
+    const d='M0 6'+[...Array(n)].map((_,i)=>'Q'+(i*GP+GP/2)+' 20 '+(i*GP+GP)+' 6').join('');
+    let s='<path d="'+d+'" fill="none" stroke="'+GW+'" stroke-width="2.4" stroke-linecap="round"/><path d="'+d+'" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width=".8" transform="translate(0 -.7)"/>';
+    for(let i=0;i<n;i++) s+=at(i*GP+GP/2, 13, h.g(i));
+    for(let i=0;i<=n;i++) s+=at(i*GP, 6, gBracket(h.ties[i%h.ties.length]));
+    return '<svg class="hol-fx" width="'+w+'" height="'+GH+'" viewBox="0 0 '+w+' '+GH+'" aria-hidden="true" focusable="false">'+s+'</svg>';
   }
   const CSS=`
 .hol-deco,.hol-deco *{pointer-events:none}
 .hol-svg{display:block;width:100%;height:100%;overflow:hidden}
 /* the garland across the top of every page, inside the page's own column: it takes its own room, it covers nothing */
-.hol-garland{display:flex;align-items:flex-start;gap:10px;height:24px;margin:-8px 0 10px;overflow:hidden;
+.hol-garland{display:flex;align-items:flex-start;gap:10px;height:46px;margin:-6px 0 8px;overflow:hidden;
   -webkit-mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent);mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent)}
-.hol-garland .gl{flex:1;min-width:0;overflow:hidden;height:24px}
+.hol-garland .gl{flex:1;min-width:0;overflow:hidden;height:46px}
 .hol-garland .gl svg{display:block}
-.hol-garland .hol-pv{flex:none;pointer-events:auto;display:inline-flex;align-items:center;gap:6px;height:22px;padding:0 4px 0 10px;border-radius:99px;background:var(--navy,#0F2A4A);color:#fff;font:700 12px/1 Inter,system-ui,sans-serif;white-space:nowrap}
+.hol-garland .hol-pv{flex:none;align-self:center;pointer-events:auto;display:inline-flex;align-items:center;gap:6px;height:22px;padding:0 4px 0 10px;border-radius:99px;background:var(--navy,#0F2A4A);color:#fff;font:700 12px/1 Inter,system-ui,sans-serif;white-space:nowrap}
 .hol-garland .hol-pv button{pointer-events:auto;border:none;border-radius:99px;background:rgba(255,255,255,.16);color:#fff;font:inherit;padding:4px 8px;cursor:pointer}
 .hol-garland:has(.hol-pv){-webkit-mask-image:none;mask-image:none}
 /* the hat on the logo: on the mark's top-right, tipped right like a real hat (Cory 02/12: it was "off of the logo to the wrong side"); the mark itself untouched */
@@ -410,6 +463,7 @@
 .hol-fx .a-wig{animation:a-wig 4.4s ease-in-out var(--w,1.2s) infinite;transform-origin:50% 100%}
 .hol-fx .a-wob{animation:a-wob 3.6s ease-in-out var(--w,0s) infinite;transform-origin:50% 100%}
 .hol-fx .a-chase{animation:a-chase var(--d,2.2s) ease-in-out var(--w,0s) infinite}
+.hol-fx .a-halo{animation:a-halo 2.4s ease-in-out var(--w,0s) infinite;transform-origin:center}
 .hol-fx .a-flick{animation:a-flick .2s ease-in-out infinite alternate;transform-origin:center}
 .hol-fx .a-steam{animation:a-steam 2.8s ease-out var(--w,0s) infinite;transform-origin:50% 100%}
 .hol-fx .a-smoke{animation:a-smoke 3.4s ease-out var(--w,0s) infinite;transform-origin:center}
@@ -428,6 +482,7 @@
 @keyframes a-wig{0%,78%,100%{transform:rotate(0)}83%{transform:rotate(-12deg)}88%{transform:rotate(9deg)}93%{transform:rotate(-4deg)}}
 @keyframes a-wob{0%,70%,100%{transform:rotate(0)}76%{transform:rotate(-9deg)}84%{transform:rotate(7deg)}92%{transform:rotate(-3deg)}}
 @keyframes a-chase{0%,100%{opacity:.45}50%{opacity:1}}
+@keyframes a-halo{0%,100%{opacity:.18;transform:scale(.8)}50%{opacity:.5;transform:scale(1.05)}}
 @keyframes a-flick{from{transform:scale(.82) rotate(0)}to{transform:scale(1.14) rotate(16deg)}}
 @keyframes a-steam{0%{transform:translateY(3px) scaleY(.5);opacity:0}30%{opacity:.8}100%{transform:translateY(-9px) scaleY(1.1);opacity:0}}
 @keyframes a-smoke{0%{transform:translate(0,4px) scale(.4);opacity:0}20%{opacity:.9}100%{transform:translate(8px,-22px) scale(1.4);opacity:0}}
@@ -484,7 +539,7 @@ html.hol-lite .hol-deco .x2{display:none}
 .hol-admin .scanvas::before{animation:hpv-a 5s ease-in-out infinite}.hol-admin .scanvas::after{animation:hpv-b 5s ease-in-out infinite;opacity:.1}
 @keyframes hpv-a{0%,100%{opacity:1}50%{opacity:.45}}@keyframes hpv-b{0%,100%{opacity:.1}50%{opacity:1}}
 @media (prefers-reduced-motion:reduce){.hol-admin .scanvas::before,.hol-admin .scanvas::after{animation:none}.hol-admin .scanvas::after{opacity:.25}}
-.hol-admin .sgar{position:relative;height:24px;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent);mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent)}
+.hol-admin .sgar{position:relative;height:46px;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent);mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent)}
 .hol-admin .sgar svg{display:block}
 .hol-admin .sbody{position:relative;display:flex;align-items:center;gap:14px;min-height:118px}
 .hol-admin .shi{display:flex;align-items:center;gap:14px;flex:1;min-width:0}
