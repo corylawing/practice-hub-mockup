@@ -460,7 +460,7 @@ that Heather sent"; "use her excels for the backfill as much as we can and ortho
    fade); lights glow (a-halo, resting opacity .26 so phones/reduced motion show a soft glow); a swaying part's class sits
    on its own group (a CSS animation replaces a transform on the same group). Phones still stand still (hol-lite).
    Tests: holidays 57 (+5).
-   hc338 (SANDBOX 02/12/2026): CHAT POP-UP SHOWS THE WHOLE MESSAGE (Cory: "I can't see the entire chat nor scroll in pop
+   hc338 (LIVE 02/12/2026, prodpatch47): CHAT POP-UP SHOWS THE WHOLE MESSAGE (Cory: "I can't see the entire chat nor scroll in pop
    up"). user.js: .ph-pop-m no longer clamps at 4 lines; .ph-pop-msgs scrolls (max-height min(260px,42vh), overscroll
    contained) and opens at the newest message (chatPopLayout + the append path set scrollTop); chatPopText keeps 2000
    chars (was 400). The minimised card still shows one line. Tests: chatpop 19 (+1).
