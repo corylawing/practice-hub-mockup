@@ -205,14 +205,14 @@
   }
 
 </style>
-<script src="user.js?v=hc329"></script>
+<script src="user.js?v=hc330"></script>
   <script src="https://cdn.jsdelivr.net/npm/@azure/msal-browser@3.30.0/lib/msal-browser.min.js"></script>
-  <script src="store.js?v=hc329"></script>
-  <script src="gate.js?v=hc329"></script>
-  <script src="party.js?v=hc329"></script>
-  <script src="tasks.js?v=hc329"></script>
-  <script src="objectives.js?v=hc329"></script>
-  <script src="yourday.js?v=hc329"></script>
+  <script src="store.js?v=hc330"></script>
+  <script src="gate.js?v=hc330"></script>
+  <script src="party.js?v=hc330"></script>
+  <script src="tasks.js?v=hc330"></script>
+  <script src="objectives.js?v=hc330"></script>
+  <script src="yourday.js?v=hc330"></script>
 </head>
 <body>
 <div class="ribbon">PROTOTYPE — this is the logged-in home. Use “Viewing as” to see how the app changes for each role.</div>
@@ -421,7 +421,10 @@
   function greet(){
     if(!cur) return;
     const dp=daypart(), live=!!(window.PH && PH.isLive && PH.isLive()), nm=live ? (String(cur.name||'').trim().split(/\s+/)[0]||'') : (cur.name||'');
-    el('who_name').textContent=dp==='late' ? 'Working late'+(nm?', '+nm:'')+'?' : 'Good '+dp+(nm?', '+nm:'');
+    /* on a holiday the greeting says the holiday instead - "Happy Holidays, Priya" (holidays.js greeting(); Cory 02/12:
+       "the Good morning, Working late, etc should change with the right wording and not the house") */
+    const hol=(window.PH_HOL && PH_HOL.greeting) ? (function(){ try{ return PH_HOL.greeting(); }catch(_){ return ''; } })() : '';
+    el('who_name').textContent=hol ? hol+(nm?', '+nm:'') : dp==='late' ? 'Working late'+(nm?', '+nm:'')+'?' : 'Good '+dp+(nm?', '+nm:'');
     el('who_name').title=cur.name||'';
     el('whoami').className='whoami '+(dp==='late' ? 'evening late' : dp);
     el('who_dp').innerHTML='<span class="dpi">'+(dp==='morning'||dp==='afternoon'
@@ -429,6 +432,7 @@
       : '<i class="moon"></i><i class="spark one"></i><i class="spark two"></i>')+'</span>';
   }
   setInterval(greet, 5*60*1000);      // left open past noon, it says good afternoon
+  document.addEventListener('ph-hol-greet', ()=>{ try{ greet(); }catch(_){} });   // holidays.js loaded, or the holiday changed
 
   function set(id){
     /* Production: the signed-in person, never a demo persona. The View-as dropdown is
@@ -597,7 +601,7 @@
 })();
 </script>
 <script>PH.nav('home');PH.dechrome();document.addEventListener('ph-signed-in',function(){PH.mount();PH.dechrome();if(PH.reloadPeople)PH.reloadPeople();if(PH.reloadAccess)PH.reloadAccess();if(PH.loadActivity)PH.loadActivity().then(function(){return PH.loadSeen?PH.loadSeen():null;}).then(function(){if(window.HOME&&HOME.refreshUpdates)HOME.refreshUpdates();if(PH.refreshBell)PH.refreshBell();});});</script>
-<script src="tour.js?v=hc329"></script>
+<script src="tour.js?v=hc330"></script>
 <script>
 Tour.init([
   {sel:'.ph-av', title:'This is you', body:'Your name and photo, top right. Tap it any time for <b>My profile</b> \u2014 your photo, preferred name, phone and \u201cAbout me\u201d. Those follow you between devices.'},

@@ -41,21 +41,25 @@
   /* The 13 holidays - TW Ops' list (Cory: "it should have the same holidays"), in calendar order. start/end = the usual
      first and last day, counted from the holiday itself. */
   const HOLIDAYS=[
-    {k:'newyear',   n:'New Year’s Day',                     a:y=>D(y,1,1),       s:-2,  e:1,  usual:'Dec 30 to Jan 2'},
-    {k:'valentine', n:'Valentine’s Day',                    a:y=>D(y,2,14),      s:-5,  e:0,  usual:'Feb 9 to Feb 14'},
+    {k:'newyear',   n:'New Year’s Day',                     a:y=>D(y,1,1),       s:-2,  e:1,  usual:'Dec 30 to Jan 2', greet:'Happy New Year'},
+    {k:'valentine', n:'Valentine’s Day',                    a:y=>D(y,2,14),      s:-5,  e:0,  usual:'Feb 9 to Feb 14', greet:'Happy Valentine’s Day'},
     /* AAO moved National Orthodontic Health Month from October to March, starting in 2027 (as in TW Ops). */
-    {k:'ortho',     n:'National Orthodontic Health Month',  a:y=>D(y,3,1),       s:0,   e:30, usual:'All of March'},
-    {k:'darw',      n:'Dental Assistants Recognition Week', a:y=>nth(y,3,SUN,1), s:0,   e:6,  usual:'First full week of March, Sunday to Saturday', moves:true},
-    {k:'stpat',     n:'St. Patrick’s Day',                  a:y=>D(y,3,17),      s:-3,  e:0,  usual:'Mar 14 to Mar 17'},
-    {k:'easter',    n:'Easter',                             a:easter,            s:-6,  e:1,  usual:'Monday before to Easter Monday', moves:true},
-    {k:'memorial',  n:'Memorial Day',                       a:y=>last(y,5,MON),  s:-4,  e:0,  usual:'Thursday before to Memorial Day', moves:true},
-    {k:'july4',     n:'Independence Day',                   a:y=>D(y,7,4),       s:-4,  e:1,  usual:'Jun 30 to Jul 5'},
-    {k:'labor',     n:'Labor Day',                          a:y=>nth(y,9,MON,1), s:-5,  e:0,  usual:'Wednesday before to Labor Day', moves:true},
-    {k:'halloween', n:'Halloween',                          a:y=>D(y,10,31),     s:-7,  e:0,  usual:'Oct 24 to Oct 31'},
-    {k:'veterans',  n:'Veterans Day',                       a:y=>D(y,11,11),     s:-3,  e:0,  usual:'Nov 8 to Nov 11'},
-    {k:'thanks',    n:'Thanksgiving',                       a:y=>nth(y,11,THU,4),s:-3,  e:1,  usual:'Monday of Thanksgiving week to the Friday after', moves:true},
-    {k:'season',    n:'Christmas and the holiday season',   a:y=>D(y,12,25),     s:-24, e:1,  usual:'Dec 1 to Dec 26'}
+    {k:'ortho',     n:'National Orthodontic Health Month',  a:y=>D(y,3,1),       s:0,   e:30, usual:'All of March', greet:'Happy Orthodontic Health Month'},
+    {k:'darw',      n:'Dental Assistants Recognition Week', a:y=>nth(y,3,SUN,1), s:0,   e:6,  usual:'First full week of March, Sunday to Saturday', greet:'Happy Dental Assistants Week', moves:true},
+    {k:'stpat',     n:'St. Patrick’s Day',                  a:y=>D(y,3,17),      s:-3,  e:0,  usual:'Mar 14 to Mar 17', greet:'Happy St. Patrick’s Day'},
+    {k:'easter',    n:'Easter',                             a:easter,            s:-6,  e:1,  usual:'Monday before to Easter Monday', greet:'Happy Spring', moves:true},
+    {k:'memorial',  n:'Memorial Day',                       a:y=>last(y,5,MON),  s:-4,  e:0,  usual:'Thursday before to Memorial Day', greet:'Have a meaningful Memorial Day', moves:true},
+    {k:'july4',     n:'Independence Day',                   a:y=>D(y,7,4),       s:-4,  e:1,  usual:'Jun 30 to Jul 5', greet:'Happy Fourth of July'},
+    {k:'labor',     n:'Labor Day',                          a:y=>nth(y,9,MON,1), s:-5,  e:0,  usual:'Wednesday before to Labor Day', greet:'Happy Labor Day', moves:true},
+    {k:'halloween', n:'Halloween',                          a:y=>D(y,10,31),     s:-7,  e:0,  usual:'Oct 24 to Oct 31', greet:'Happy Halloween'},
+    {k:'veterans',  n:'Veterans Day',                       a:y=>D(y,11,11),     s:-3,  e:0,  usual:'Nov 8 to Nov 11', greet:'Happy Veterans Day'},
+    {k:'thanks',    n:'Thanksgiving',                       a:y=>nth(y,11,THU,4),s:-3,  e:1,  usual:'Monday of Thanksgiving week to the Friday after', greet:'Happy Thanksgiving', moves:true},
+    {k:'season',    n:'Christmas and the holiday season',   a:y=>D(y,12,25),     s:-24, e:1,  usual:'Dec 1 to Dec 26', greet:'Happy Holidays'}
   ];
+  /* greet = what Home's greeting says on the holiday instead of "Good morning" / "Working late?" - home.html adds the
+     person's name (Cory 02/12: "Shouldn't it have a message for each holiday? So they know what the celebration is? If
+     its religious like Christmas it can just say Happy Holidays"; then: "the Good morning, Working late, etc should change
+     with the right wording and not the house"). So the Christmas season says "Happy Holidays", Easter "Happy Spring". */
   const BY={}; HOLIDAYS.forEach((h,i)=>{ h.i=i; BY[h.k]=h; });
   const anchor=(k,y)=>iso(BY[k].a(y));
 
@@ -63,7 +67,7 @@
   const isInt=v=>typeof v==='number' && isFinite(v) && Math.floor(v)===v;
   function clean(rec){
     const r=rec && typeof rec==='object' ? rec : {}, w=r.where && typeof r.where==='object' ? r.where : {};
-    const out={v:1, on:r.on!==false, where:{home:w.home!==false, garland:w.garland!==false, hat:w.hat!==false}, h:{}};
+    const out={v:1, on:r.on!==false, where:{home:w.home!==false, garland:w.garland!==false, hat:w.hat!==false, greet:w.greet!==false}, h:{}};
     const hs=r.h && typeof r.h==='object' ? r.h : {};
     Object.keys(hs).forEach(k=>{ const H=BY[k], x=hs[k]; if(!H || !x || typeof x!=='object') return; const o={};
       if(x.on===false) o.on=false;
@@ -473,17 +477,22 @@ html.hol-lite .hol-deco .x2{display:none}
 .hol-admin .slogo img{width:30px;height:30px;border-radius:50%;display:block}
 .hol-admin .slogo .hol-hat{left:11px;top:-12px;width:24px;height:20px}.hol-admin .slogo .hol-hat.st{left:20px;top:-5px;width:15px;height:13px}
 .hol-admin .sbrand{color:#fff;font-weight:800;font-size:16px}.hol-admin .sbrand i{font-style:normal;color:var(--teal2,#2BC0B8)}
-.hol-admin .scanvas{position:relative;padding:8px 14px 4px;overflow:hidden;--g1:transparent;--g2:transparent}
-.hol-admin .scanvas::before{content:"";position:absolute;left:-120px;top:-40px;width:560px;height:300px;background:radial-gradient(closest-side,var(--g1),transparent);pointer-events:none}
-.hol-admin .scanvas::after{content:"";position:absolute;left:-40px;top:0;width:420px;height:240px;background:radial-gradient(closest-side,var(--g2),transparent);pointer-events:none}
+.hol-admin .scanvas{position:relative;isolation:isolate;padding:6px 22px 12px;overflow:hidden;--g1:rgba(255,206,120,.55);--g2:rgba(255,166,140,.46)}
+.hol-admin .scanvas::before,.hol-admin .scanvas::after{content:"";position:absolute;left:-260px;top:-200px;width:900px;height:560px;pointer-events:none;z-index:-1;background:radial-gradient(closest-side,var(--g1),var(--g1) 12%,transparent 100%)}
+.hol-admin .scanvas::after{left:-120px;top:-140px;width:720px;height:440px;background:radial-gradient(closest-side,var(--g2),transparent 100%)}
+/* the two colours breathe in turn, exactly like Home's glow (home.html glow-a / glow-b) - both at once muddy into brown */
+.hol-admin .scanvas::before{animation:hpv-a 5s ease-in-out infinite}.hol-admin .scanvas::after{animation:hpv-b 5s ease-in-out infinite;opacity:.1}
+@keyframes hpv-a{0%,100%{opacity:1}50%{opacity:.45}}@keyframes hpv-b{0%,100%{opacity:.1}50%{opacity:1}}
+@media (prefers-reduced-motion:reduce){.hol-admin .scanvas::before,.hol-admin .scanvas::after{animation:none}.hol-admin .scanvas::after{opacity:.25}}
 .hol-admin .sgar{position:relative;height:24px;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent);mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent)}
 .hol-admin .sgar svg{display:block}
-.hol-admin .sbody{position:relative;display:flex;align-items:center;gap:12px;min-height:132px}
-.hol-admin .shi{display:flex;align-items:center;gap:10px;flex:1;min-width:0}
-.hol-admin .sav{flex:none;width:38px;height:38px;border-radius:50%;background:var(--navy2,#25456e)}
-.hol-admin .shi b{display:block;color:var(--navy);font-size:20px}.hol-admin .shi small{display:block;color:var(--soft);font-size:13px}
-.hol-admin .sscene{flex:none;width:300px;height:146px;-webkit-mask-image:radial-gradient(ellipse 52% 56% at 50% 52%,#000 66%,transparent 100%);mask-image:radial-gradient(ellipse 52% 56% at 50% 52%,#000 66%,transparent 100%)}
-.hol-admin .snone{flex:none;width:300px;color:var(--soft);font-size:14px;text-align:center}
+.hol-admin .sbody{position:relative;display:flex;align-items:center;gap:14px;min-height:118px}
+.hol-admin .shi{display:flex;align-items:center;gap:14px;flex:1;min-width:0}
+.hol-admin .sav{flex:none;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:var(--navy2,#25456e);color:#fff;font-weight:800;font-size:17px}
+.hol-admin .sh1{color:var(--navy);font-size:26px;font-weight:800;line-height:1.15;letter-spacing:-.3px}
+.hol-admin .sscene{flex:none;width:290px;height:140px;margin:-14px -10px -12px auto;-webkit-mask-image:radial-gradient(ellipse 52% 56% at 50% 52%,#000 66%,transparent 100%);mask-image:radial-gradient(ellipse 52% 56% at 50% 52%,#000 66%,transparent 100%)}
+
+.hol-admin .says2{font-size:13px;color:var(--ink);margin-top:2px}.hol-admin .says2 b{color:var(--navy)}
 .hol-admin .pvbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:12px 0 8px}
 .hol-admin .pvnav{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line);border-radius:12px;padding:3px;background:#fff}
 .hol-admin .step{width:32px;height:32px;border-radius:9px;border:none;background:none;font:700 18px/1 Inter,system-ui,sans-serif;color:var(--navy);cursor:pointer}
@@ -517,8 +526,8 @@ html.hol-lite .hol-deco .x2{display:none}
   .hol-admin .thumb{width:64px;height:46px}
   .hol-admin .hrow .yn,.hol-admin .hrow .chd{grid-column:2;justify-self:start}
   .hol-admin .hrow .acts2{grid-column:2;display:flex;gap:14px;align-items:center}
-  .hol-admin .sscene,.hol-admin .snone{width:150px;height:110px}
-  .hol-admin .shi small{display:none}.hol-admin .shi b{font-size:17px}.hol-admin .sav{width:30px;height:30px}
+  .hol-admin .sscene{width:130px;height:100px;margin:-8px -10px -8px auto}.hol-admin .sbody{min-height:96px}.hol-admin .scanvas{padding:4px 14px 10px}
+  .hol-admin .sh1{font-size:18px}.hol-admin .sav{width:34px;height:34px;font-size:13px}.hol-admin .shi{gap:10px}
   .hol-admin .pvlab{min-width:0;flex:1}.hol-admin .pvnav{flex:1 1 100%}
   .hol-admin .edit label{flex:1 1 100%}.hol-admin .edit select{width:100%}
   .hol-admin .hcard{padding:16px}
@@ -535,6 +544,9 @@ html.hol-lite .hol-deco .x2{display:none}
     const w=document.getElementById('whoami'); if(w && w.dataset.holGlow){ w.style.removeProperty('--g1'); w.style.removeProperty('--g2'); delete w.dataset.holGlow; }
   }
   function cur(){ return REC ? showing(today(), REC) : null; }
+  /* Home's greeting on a holiday ("Happy Holidays"), or '' = Home's own "Good morning" */
+  function greeting(){ const c=cur(); return c && REC.where.greet ? BY[c.key].greet : ''; }
+  let LASTG='';
   /* a phone, a tablet, data saver on, or a computer with few cores: the light version */
   function lite(){ try{ const m=q=>!!(global.matchMedia && global.matchMedia(q).matches), c=global.navigator && navigator.connection, cores=global.navigator && navigator.hardwareConcurrency;
     return m('(max-width:700px)') || m('(pointer:coarse)') || !!(c && c.saveData) || (cores>0 && cores<=4); }catch(_){ return false; } }
@@ -546,6 +558,7 @@ html.hol-lite .hol-deco .x2{display:none}
     if(!REC || !global.document) return;
     const c=cur(), pv=previewDay(), root=document.documentElement, LITE=lite();
     root.classList.toggle('hol-lite', LITE);
+    const g=greeting(); if(g!==LASTG){ LASTG=g; try{ document.dispatchEvent(new CustomEvent('ph-hol-greet', {detail:g})); }catch(_){} }
     if(c) root.setAttribute('data-holiday', c.key); else root.removeAttribute('data-holiday');
     if(!c && !pv){ if(document.querySelector('.hol-deco')) clearDeco(); return; }
     css();
@@ -606,7 +619,7 @@ html.hol-lite .hol-deco .x2{display:none}
     function draw(){
       const R=st.rec, day=localToday(), now=showing(day, R);
       let h='<div class="hol-admin">';
-      h+='<div class="intro">Home-Brace dresses up for the holidays: its little house beside the greeting on Home, a garland across the top of every page and a hat on the logo. Everyone who signs in sees it. '+
+      h+='<div class="intro">Home-Brace dresses up for the holidays: its little house beside the greeting on Home, Home’s greeting saying the holiday (“Happy Holidays, …” instead of “Good morning”), a garland across the top of every page and a hat on the logo. Everyone who signs in sees it. '+
         (can() ? 'You pick' : 'Admins pick')+' the days. Next year the days move with each holiday by themselves.</div>';
       h+='<div class="card hcard now"><span>'+(!R.on ? '<span class="pill">Off</span> Decorations are off. Nothing shows anywhere.' : now ? '<span class="pill live">Showing now</span> <b>'+esc(now.name)+'</b>, through '+esc(nice(now.ends))+'.' :
         (()=>{ const nx=HOLIDAYS.map(x=>upcoming(x.k,R,day)).filter((w,i)=>setting(R,HOLIDAYS[i].k).on).sort((a,b)=>a.starts<b.starts?-1:1)[0]; return 'Nothing is showing today.'+(nx ? ' Next: <b>'+esc(nx.name)+'</b>, from '+esc(nice(nx.starts))+'.' : ''); })())+'</span>'+
@@ -616,12 +629,14 @@ html.hol-lite .hol-deco .x2{display:none}
          another region shows those day-first - TW Ops had to fix that). */
       const pv=st.pv, pvShow=pv.key ? windows(pv.key, setting(R,pv.key), pv.day).find(w=>w.starts<=pv.day && pv.day<=w.ends) || {key:pv.key, name:BY[pv.key].n, year:+pv.day.slice(0,4)} : showing(pv.day, R);
       const forced=pv.key ? (!R.on ? ' — decorations are off, so it won’t show' : !setting(R,pv.key).on ? ' — switched to No below, so it won’t show' : showing(pv.day,R) && showing(pv.day,R).key!==pv.key ? ' — '+showing(pv.day,R).name+' shows that day instead' : '') : '';
-      const every=previewDay(), P=pvShow && H[pvShow.key].pal;
+      const every=previewDay(), P=pvShow && R.where.home ? H[pvShow.key].pal : null;
+      const who=String(C().who||'').trim().split(/\s+/).filter(Boolean), first=who[0]||'', ini=(who.length ? who[0][0]+(who.length>1 ? who[who.length-1][0] : '') : '').toUpperCase();
+      const hello=(pvShow && R.where.greet ? BY[pvShow.key].greet : 'Good morning')+(first ? ', '+first : '');
       h+='<div class="card hcard"><h2>Preview any day</h2><div class="sub">What Home-Brace looks like on a day. Only you see this.</div>'+
         '<div class="stage"><div class="shead"><span class="slogo"><img src="../assets/logo-mark.png?v=2" alt="">'+(pvShow && R.where.hat ? '<span class="hol-hat'+(STICKER[H[pvShow.key].hat]?' st':'')+'">'+hatSVG(pvShow.key)+'</span>' : '')+'</span><span class="sbrand">Home-<i>Brace</i></span></div>'+
-        '<div class="scanvas"'+(P && R.where.home ? ' style="--g1:'+P[2]+';--g2:'+P[3]+'"' : '')+'>'+'<div class="sgar">'+(pvShow && R.where.garland ? garlandSVG(pvShow.key, 1400) : '')+'</div>'+
-        '<div class="sbody"><div class="shi"><span class="sav" aria-hidden="true"></span><span><b>Good morning</b><small>Your day, tasks and the rest of Home</small></span></div>'+
-        (pvShow ? (R.where.home ? '<div class="sscene">'+sceneSVG(pvShow.key, pvShow.year, {vb:HOMEVB})+'</div>' : '<div class="snone">The house on Home is switched off.</div>') : '<div class="snone">Nothing shows on '+esc(nice(pv.day,false))+'.</div>')+'</div></div></div>'+
+        '<div class="scanvas"'+(P ? ' style="--g1:'+P[2]+';--g2:'+P[3]+'"' : '')+'>'+'<div class="sgar">'+(pvShow && R.where.garland ? garlandSVG(pvShow.key, 1400) : '')+'</div>'+
+        '<div class="sbody"><div class="shi"><span class="sav" aria-hidden="true">'+esc(ini)+'</span><b class="sh1">'+esc(hello)+'</b></div>'+
+        (pvShow && R.where.home ? '<div class="sscene">'+sceneSVG(pvShow.key, pvShow.year, {vb:HOMEVB})+'</div>' : '')+'</div></div></div>'+
         '<div class="pvbar"><div class="pvnav" role="group" aria-label="Day to preview"><button type="button" class="step" data-act="pvstep" data-n="-7" aria-label="A week before">«</button><button type="button" class="step" data-act="pvstep" data-n="-1" aria-label="The day before">‹</button>'+
         '<span class="pvlab" aria-live="polite">'+esc(nice(pv.day))+'</span><button type="button" class="step" data-act="pvstep" data-n="1" aria-label="The day after">›</button><button type="button" class="step" data-act="pvstep" data-n="7" aria-label="A week after">»</button></div>'+
         (pv.day!==localToday() || pv.key ? '<button type="button" class="btn ghost sm" data-act="pvtoday">Today</button>' : '')+
@@ -635,7 +650,7 @@ html.hol-lite .hol-deco .x2{display:none}
       h+='<div class="two"><div class="card hcard"><h2>Does Home-Brace dress up for holidays?</h2><div class="sub">For everyone, on every page.</div><div class="picks" role="radiogroup" aria-label="Does Home-Brace dress up for holidays">'+
         pick(R.on,'on1','Yes, on the days below','Each holiday that says Yes, on its days.')+pick(!R.on,'on0','No, never','Nothing shows, whatever the list says.')+'</div></div>';
       h+='<div class="card hcard"><h2>Where do the decorations show?</h2><div class="sub">On a holiday, for everyone.</div><div class="where">'+
-        [['home','The little house beside the greeting on Home','Home’s glow takes the holiday’s colours too'],['garland','A garland across the top of every page','The braces wire from the logo, with the holiday hanging from it'],['hat','A hat on the Home-Brace logo','The logo itself never changes; the hat sits on its corner']]
+        [['greet','Home’s greeting says the holiday','“Happy Holidays, …” instead of “Good morning”'],['home','The little house beside the greeting on Home','Home’s glow takes the holiday’s colours too'],['garland','A garland across the top of every page','The braces wire from the logo, with the holiday hanging from it'],['hat','A hat on the Home-Brace logo','The logo itself never changes; the hat sits on its corner']]
         .map(([k,t,d])=>'<div class="wr"><span>'+t+'<small>'+d+'</small></span>'+yn(R.where[k],'where:'+k,t)+'</div>').join('')+'</div></div></div>';
       /* the list */
       const rows=HOLIDAYS.map(x=>({x, set:setting(R,x.k), w:upcoming(x.k,R,day)})).sort((a,b)=>a.w.starts<b.w.starts?-1:a.w.starts>b.w.starts?1:a.w.ends<b.w.ends?-1:1);
@@ -645,6 +660,7 @@ html.hol-lite .hol-deco .x2{display:none}
         const usual=windows(x.k,{s:x.s,e:x.e},day).find(u=>u.year===w.year), isNow=now && now.key===x.k, isPaid=paid(w.year).indexOf(w.day)>=0;
         h+='<div class="hrow'+(set.on?'':' off')+'" id="hol-'+x.k+'"><div class="thumb" aria-hidden="true">'+sceneSVG(x.k, w.year, {vb:THUMB, still:true})+'</div>'+
           '<div class="hn"><b>'+esc(x.n)+'</b><div class="d">'+(set.on ? 'Shows ' : 'Off. Would show ')+esc(span(w.starts,w.ends))+'</div>'+
+          '<div class="says2">Home says <b>“'+esc(x.greet)+', …”</b></div>'+
           '<div class="u">'+(set.changed ? 'Usual days: '+esc(x.usual)+(x.moves ? ' ('+esc(span(usual.starts,usual.ends))+')' : '') : 'The usual days'+(x.moves ? ' ('+esc(x.usual.charAt(0).toLowerCase()+x.usual.slice(1))+')' : ''))+'</div>'+
           ((isNow || isPaid || set.changed) ? '<div class="tags">'+(isNow ? '<span class="pill live">Showing now</span>' : '')+(isPaid ? '<span class="pill paid">Paid holiday in Payroll</span>' : '')+(set.changed ? '<span class="pill chg">Days changed</span>' : '')+'</div>' : '')+'</div>'+
           '<div class="acts2">'+yn(set.on,'hon:'+x.k,x.n+': show it')+(can() ? '<button type="button" class="btn ghost sm chd" data-act="open:'+x.k+'">'+(st.open===x.k ? 'Close' : 'Change days')+'</button>' : '')+'</div>';
@@ -697,7 +713,7 @@ html.hol-lite .hol-deco .x2{display:none}
     }
   }
 
-  const api={KEY, REACH, HOLIDAYS, BY, nth, last, easter, anchor, clean, setting, windows, showing, upcoming, daysFor, nice, span, today, localToday, previewDay, setPreview,
+  const api={KEY, REACH, HOLIDAYS, BY, greeting, nth, last, easter, anchor, clean, setting, windows, showing, upcoming, daysFor, nice, span, today, localToday, previewDay, setPreview,
     sceneSVG, hatSVG, garlandSVG, start, paint, ensure, mountAdmin, H, HATS, iso, fromISO};
   global.PH_HOL=api;
   if(typeof module!=='undefined' && module.exports) module.exports=api;

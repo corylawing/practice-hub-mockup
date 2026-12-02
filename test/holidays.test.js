@@ -26,7 +26,7 @@ t('quiet days show nothing', on('2026-11-28')===null && on('2026-11-01')===null 
 t('when two overlap, the one that started last shows (St. Patrick’s, DA Week, Easter inside Orthodontic Health Month)', on('2027-03-15')==='stpat' && on('2027-03-10')==='darw' && on('2027-03-25')==='easter' && on('2027-03-02')==='ortho');
 
 /* the settings: one small record, only what changed */
-t('nothing saved = everything on, everywhere, the usual days', JSON.stringify(P.clean(null))==='{"v":1,"on":true,"where":{"home":true,"garland":true,"hat":true},"h":{}}');
+t('nothing saved = everything on, everywhere, the usual days', JSON.stringify(P.clean(null))==='{"v":1,"on":true,"where":{"home":true,"garland":true,"hat":true,"greet":true},"h":{}}');
 const dirty={on:true, where:{garland:false}, h:{thanks:{s:-7,e:1}, season:{s:-24,e:1}, nope:{on:false}, halloween:{s:-60,e:0}, labor:{s:0,e:-1}, july4:{on:false, s:'x'}}, by:'An admin', at:'2026-12-02T10:00:00Z', extra:1};
 const C=P.clean(dirty);
 t('the record keeps only real changes: unknown holidays, days beyond 6 weeks, a last day before the first and "the usual days" are dropped',
@@ -87,6 +87,20 @@ t('the hat sits on the logo’s top-right, tipped right (menu and phone header)'
   /\.ph-sb-brand>\.hol-hat\{left:2\dpx;/.test(J) && /\.hdr \.mark>\.hol-hat\{left:1\dpx;/.test(J));
 t('the house is outlined, its roof has a darker rim, the braces wire is dark enough to read', (()=>{ const h=P.sceneSVG('labor',2027,{}); return /stroke="#1E3F5E" stroke-opacity="\.5" stroke-width="1\.1"/.test(h) && /fill="#0B6F6A" stroke="#0B6F6A" stroke-width="7\.6"/.test(h) && /stroke="#A9B8C0" stroke-width="1\.5"/.test(h); })());
 t('Home’s round initial stays round on a phone (it was squeezed into an oval)', /\.whoami \.av\{flex:none;/.test(read('home.html')));
+/* Cory 02/12: "Shouldn't it have a message for each holiday? So they know what the celebration is? If its religious like
+   Christmas it can just say Happy Holidays" - then: "the Good morning, Working late, etc should change with the right wording
+   and not the house" */
+const GR=Object.fromEntries(P.HOLIDAYS.map(h=>[h.k,h.greet]));
+t('every holiday has its greeting', P.HOLIDAYS.every(h=>typeof h.greet==='string' && h.greet.length>5 && !/[!?.]$/.test(h.greet)));
+t('the religious ones say it for everyone: Christmas season "Happy Holidays", Easter "Happy Spring"', GR.season==='Happy Holidays' && GR.easter==='Happy Spring' && !/Christmas|Easter/.test(GR.season+GR.easter));
+t('…the rest name the celebration', GR.thanks==='Happy Thanksgiving' && GR.halloween==='Happy Halloween' && GR.july4==='Happy Fourth of July' && GR.newyear==='Happy New Year' && /Dental Assistants/.test(GR.darw) && /Memorial Day/.test(GR.memorial));
+const HOME=read('home.html');
+t('Home’s greeting says it instead of "Good morning" / "Working late?" (with the person’s name), and redraws when the holiday arrives',
+  /el\('who_name'\)\.textContent=hol \? hol\+\(nm\?', '\+nm:''\) : dp==='late'/.test(HOME) && /PH_HOL\.greeting\(\)/.test(HOME) && /addEventListener\('ph-hol-greet'/.test(HOME) && /dispatchEvent\(new CustomEvent\('ph-hol-greet'/.test(J));
+t('…the house carries no words', !/hol-say|sayHTML/.test(J));
+t('…an admin can switch the greeting off (Where do the decorations show?)', /\['greet','Home’s greeting says the holiday'/.test(J) && /greet:w\.greet!==false/.test(J) && /function greeting\(\)\{ const c=cur\(\); return c && REC\.where\.greet \?/.test(J));
+t('the preview is Home as it will look: your initials and first name, the holiday greeting, Home’s glow breathing (never mixed into brown)',
+  /const hello=\(pvShow && R\.where\.greet \? BY\[pvShow\.key\]\.greet : 'Good morning'\)/.test(J) && /@keyframes hpv-a\{0%,100%\{opacity:1\}50%\{opacity:\.45\}\}@keyframes hpv-b\{0%,100%\{opacity:\.1\}50%\{opacity:1\}\}/.test(J));
 console.log(ok.map(s=>'  PASS  '+s).join('\n'));
 if(bad.length) console.log(bad.map(s=>'  FAIL  '+s).join('\n'));
 console.log('\n'+ok.length+' passed, '+bad.length+' failed');

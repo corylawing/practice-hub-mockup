@@ -30,7 +30,11 @@ hat still, half the falling things left out, the house plays 12 s then rests; ev
 Never during the loading screen, pointer-events none, reduced-motion = still, not printed. Started from user.js
 (holStart); LIVE SWITCH = user.js `HOL_LIVE=false` -> set true on "deploy". Tests: test/holidays.test.js. hc328 (Cory's first look): hat moved to the logo's top-right, tipped right; house drawn
 bolder (navy outline, roof rim + shingles, sills, panelled door, darker braces wire), a bit bigger on Home; Home's initial
-stays round on phones. hc329: HOL_LIVE=true (Cory: "deploy"). Next stamp ≥ hc330.
+stays round on phones. hc329: HOL_LIVE=true (Cory: "deploy"). hc330 (sandbox): on a holiday HOME'S GREETING says it - "Happy Holidays, Priya"
+instead of "Good morning"/"Working late?" (Cory: "should change with the right wording and not the house"; religious ones
+neutral: Christmas season "Happy Holidays", Easter "Happy Spring") - HOLIDAYS[].greet, PH_HOL.greeting(), home.html greet()
+listens for 'ph-hol-greet'; Admin "Where" has a 4th row (greet); the Admin preview = real Home (your initials + first name,
+Home's breathing glow). Next stamp ≥ hc331.
 
 **PUBLIC DEMO FOR OTHER PRACTICES (25/11/2026, Cory: "It needs to be demoable for other practices to see what they can
 do").** `demo/` = a GENERATED copy of the sandbox (v1/) for a made-up practice ("Brightline", offices Cedar Grove,
