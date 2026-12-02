@@ -413,7 +413,7 @@ that Heather sent"; "use her excels for the backfill as much as we can and ortho
    party.js whenSoon(): "Tomorrow, Dec 3" / "Monday, Dec 7" / "Wednesday, Dec 9 (next week)" - the date on every chip, never
    "this/next Monday"; the card heading is "Coming up" (it looks 7 days ahead, not "this week"). test/party (+1).
    hc332 (LIVE 02/12/2026, prodpatch41): no "(next week)" either (Cory: "too much you now have the date").
-   hc333 (sandbox, NOT live; needs a production deploy - api-push changed too): CHAT ALERTS STOPPED "SOMETIMES" (Cory
+   hc333 (LIVE 02/12/2026, prodpatch42 - api-push push+chatnote shipped too): CHAT ALERTS STOPPED "SOMETIMES" (Cory
    02/12: Heather's chat alerts sometimes don't come; "it should be the same for everyone not just hers"). Cause: a device
    with Microsoft's instant link (ci) was SKIPPED by Home-Brace's own chat alert, and Microsoft PAUSES a link it wants
    confirmed with a fresh sign-in (reauthorizationRequired - around when the sign-in it was made with runs out; docs:
