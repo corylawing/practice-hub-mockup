@@ -428,7 +428,7 @@ that Heather sent"; "use her excels for the backfill as much as we can and ortho
    that entry; keepAwake() every 5 min (setInterval, on screen or not) + on visibilitychange, started by chatLink.
    Left: a Teams-app message while Home-Brace is closed on all their devices for 1h+ can still be missed (Home-Brace
    messages always alert). Tests: chatinstant 45, alerts 37.
-   hc334 (sandbox, NOT live): CHAT POP-UP (Heather 01/12 idea: "a little pop up that gave me the ability to see a preview of
+   hc334 (LIVE 02/12/2026, prodpatch43): CHAT POP-UP (Heather 01/12 idea: "a little pop up that gave me the ability to see a preview of
    the message and reply from there ... save us from having to click off of the screen"; Cory 02/12: "deploy and build it").
    user.js chatPopPick/chatPopShow/chatPopReply: chatUnreadCheck (every minute on screen + 1.5 s after a chat alert) ->
    someone else's message, unread, under 10 min, newer than ph_chat_pop[chat] -> a card bottom right (#ph-pops): who, group
