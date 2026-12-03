@@ -617,6 +617,28 @@ I can confidently say that the chat feature should go next. The production thing
    itself, copying the rest: Owners, the direct grants Cory/Heather/Jessica write). Home-Brace Documents read back
    unchanged (Members still read). Graph's list shows no inheritedFrom on these items, so "locked" = no Members/
    Visitors entry. Not yet known: whether a non-owner admin (e.g. Heather) may do the DELETE - handle 403 plainly.
+   BUILT 03/12/2026 (hc339, SANDBOX ONLY - Cory "yes build it in the sandbox but make sure it works", and "she does share
+   with just some OMs": Heather restricts ITEM BY ITEM with "Only certain people" (ph_docmeta)). seclock.js = the plan
+   (pure, mirrors documents.html liveCap/roots/seesItem for every person); docs.js lockApply/itemInfo/baseOpen/inSection
+   (fenced: inside a section only, never BASE (id checked too), never Sensitive Material; takes off only Members/
+   Visitors/Everyone + what Home-Brace gave, plus on an item anyone Home-Brace gave a folder ABOVE that SharePoint
+   copied down; never a link, never another named person - those are listed for a site owner); admin.html
+   "Private sections" card on Document Sections (Lock it in SharePoint -> yes in a dialog; a NEW private section
+   locks itself), a line on Teams & Access, runLockSync (live admin only: folders then items, shallowest first, 4 at
+   a time, baseOpen check after each level -> alarm stop; syncBlocked on ph_access/ph_people/ph_seclocks/ph_lockgrants/
+   ph_docgrants/ph_docmeta). Records ph_seclocks {secs, items:{id:path}}, ph_lockgrants {path:{email:role}}. The
+   Documents edit sync skips folders the lock owns (lockManaged) and its ph_docgrants entries there move to
+   ph_lockgrants. Tests: seclock 89 (+ docs.test delete guard now allows lockApply's two permission DELETEs).
+   READ-ONLY DRY RUN on live data 03/12 (nothing written): 7 sections would show - W9 (14 of 72 see it), Roles and
+   Responsibilities (14 of 72), Individual Employee Files (64 employee folders "Office Managers + 1 office", plus each
+   office folder), and 4 open sections with "Only certain people" items (Policies 4, Patient forms 5, Employee
+   Forms 7, Hiring Packets 1). 82 items found, 4 gone. FOUND BEFORE ANY LIVE USE: 39 of 72 on the team list have NO
+   EMAIL (37 Staff, 2 Marketing, 1 Clinic Manager, and Dr. David Farnsworth - Executive Team, "All offices") - with no
+   email Home-Brace can't give them SharePoint access, so a lock would shut Dr. Farnsworth out of locked sections
+   (0 of 82 items). Executive team: not on the employee folders' teams, so Home-Brace doesn't show them those folders
+   today either (Dr. Brimhall gets 10 of 82 items). NEXT: Cory decides (1) add emails (Dr. Farnsworth at least) and
+   (2) whether the Executive Team should see employee folders (Teams & Access: Manage on Individual Employee Files);
+   then a live test on ONE section with his yes; production only on his "deploy".
 6. **Rotate the deployment token** when we're done (still the one pasted in chat).
 7. **(Later, Cory 05/11: "leave it for now")** Home's updates list fills up with "Production numbers entered / Workbook
    updated" notes (sec production, per office). Idea when he wants it: fold them into one line per day ("Production

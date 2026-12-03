@@ -266,9 +266,12 @@ const calls=(sp,re,method)=>sp.calls.filter(c=>re.test(c.url)&&(!method||c.metho
     t('...and once it is closed, Remove works', !sp.find('Home-Brace Documents/HR/Referral.docx') && sp.recycle.some(x=>x.id===form.id));
     t('looking a folder up never makes it', (await D.item(D.path('Nope')))===null && !sp.find('Home-Brace Documents/Nope'));
     t('looking a folder up finds it with its location', (it=>it && it.id===hr.id && D.insideBase(it,'D1'))(await D.item(D.path('HR'))));
-    t('the source deletes only three things: an item, to the recycle bin (remove), and one person\u2019s own grant (revokeEdit; tcRevoke on the TC Tracker folder) - and nothing permanently',
-      (SRC.match(/'DELETE'/g)||[]).length===3 && SRC.indexOf("api('DELETE', '/drives/' + d.id + '/items/' + item.id)")>=0 &&
-      (SRC.match(/'\/permissions\/' \+ encodeURIComponent\(x\.id\)/g)||[]).length===2 && !/permanentDelete/.test(SRC)); }
+    /* 03/12/2026: the private-section lock (lockApply) adds two - both a PERMISSION on one item inside a section, never
+       a file or folder: a grant Home-Brace gave (or copied down from a folder it gave), and a practice-wide group. */
+    t('the source deletes only: an item, to the recycle bin (remove), one person\u2019s own grant (revokeEdit; tcRevoke on the TC Tracker folder), and on a locked section\u2019s item a grant or the practice-wide group (lockApply) - and nothing permanently',
+      (SRC.match(/'DELETE'/g)||[]).length===5 && SRC.indexOf("api('DELETE', '/drives/' + d.id + '/items/' + item.id)")>=0 &&
+      (SRC.match(/'\/permissions\/' \+ encodeURIComponent\(x\.id\)/g)||[]).length===4 &&
+      (SRC.match(/api\('DELETE', at \+ '\/permissions\/' \+ encodeURIComponent\(x\.id\)\)/g)||[]).length===2 && !/permanentDelete/.test(SRC)); }
 
   /* 6b. A folder the page already knew was removed since - here, or by someone in
          SharePoint itself. The next upload or new folder finds its way again. */

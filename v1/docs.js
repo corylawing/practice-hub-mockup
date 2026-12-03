@@ -704,6 +704,157 @@
   var SENS = lockedFolder(SENS_PATH);
   function inSens(p){ p = String(p || ''); return p === SENS_PATH || p.indexOf(SENS_PATH + '/') === 0; }
 
+  /* PRIVATE SECTIONS AND "ONLY CERTAIN PEOPLE", LOCKED BY HOME-BRACE ITSELF (03/12/2026). Cory asked whether his
+     employee files were "completely secure" - they weren't: Home-Brace hid them, but every Home-Brace member could still
+     READ all of Home-Brace Documents in SharePoint. Cory: "we should do that automatically", and "she does share with just
+     some OMs" (item by item: each employee's folder set to "Only certain people: Office Managers + that office").
+     Tested live on a throwaway folder (03/12/2026): Graph has no "stop inheriting" call (breakAccessInheritance answers
+     404), but DELETE on one item's Members / Visitors group permission makes SharePoint give THAT item its own
+     permissions - copying the rest (Owners, the named people) - and drop the group, while Home-Brace Documents keeps it.
+     seclock.js plans who gets what; Admin runs it (admin.html runLockSync).
+     FENCED: a path here is always INSIDE a section of Home-Brace Documents - never Home-Brace Documents itself (that
+     would shut every section to the whole practice: its id is checked too), never Sensitive Material (it has its own
+     list), never anything outside. Only the practice-wide GROUPS (Members, Visitors, Everyone) are ever taken off, and
+     only grants Home-Brace gave are taken back - never another named person, never a link. Nothing is ever deleted,
+     moved or renamed; an item set to "Only certain people" is found by its id and never made. */
+  function inSection(p){
+    p = String(p || '');
+    if(p.indexOf(BASE + '/') !== 0) return false;
+    var rest = p.slice(BASE.length + 1);
+    if(!rest || rest.split('/').some(function(s){ return !s || s === '.' || s === '..'; })) return false;
+    return !inSens(p);
+  }
+  function wholePractice(x){ return !x.link && (membersGroup(x) || visitorsGroup(x) || everyoneGrant(x)); }
+  function orgLink(x){ var sc = x.link && x.link.scope; return sc === 'organization' || sc === 'anonymous'; }
+  function named(x){ var g = x.grantedToV2 || {}; return !x.inheritedFrom && !x.link && !g.group && !g.siteGroup && !!grantee(x); }
+  var baseIdP = null;
+  function baseId(){
+    if(!baseIdP) baseIdP = itemAt(BASE).then(function(it){ if(!it || !it.id) throw fail(404, 'Home-Brace Documents isn’t there.'); return it.id; })
+      .catch(function(e){ baseIdP = null; throw e; });
+    return baseIdP;
+  }
+  // '/drives/x/root:/A/B' (or '/drive/root:/A/B') and a name -> 'A/B/name'
+  function graphPath(pr, name){
+    var raw = String((pr && pr.path) || ''), i = raw.indexOf('root:');
+    if(i < 0) return '';
+    var dir = raw.slice(i + 5).replace(/^\//, '');
+    try{ dir = decodeURIComponent(dir); }catch(_){}
+    return dir ? dir + '/' + name : String(name || '');
+  }
+  /* Where items are now, by id: {id: {path, folder} | null (gone) | {error}}. Read only; five at a time. */
+  function itemInfo(idList){
+    var list = (idList || []).filter(Boolean), out = {};
+    return drive().then(function(d){
+      var i = 0;
+      function worker(){
+        if(i >= list.length) return Promise.resolve();
+        var id = list[i++];
+        return retry(function(){ return api('GET', '/drives/' + d.id + '/items/' + encodeURIComponent(id) + '?$select=id,name,folder,file,parentReference'); })
+          .then(function(it){ out[id] = { path: graphPath(it.parentReference, it.name), folder: !!it.folder }; },
+                function(e){ out[id] = (e && e.status === 404) ? null : { error: (e && e.message) || 'error' }; })
+          .then(worker);
+      }
+      return Promise.all([worker(), worker(), worker(), worker(), worker()]);
+    }).then(function(){ return out; });
+  }
+  /* Bring ONE path in line with who should have it, then shut it to the whole practice.
+       target {path, id?}: a section's folder or an office's (made if it isn't there yet), or an item set to "Only
+       certain people" (by its id - never made).  want {email: 'read'|'write'}  gave {email: role} (what Home-Brace gave
+       here)  fromAbove {email: true} (everyone Home-Brace gave something on a folder above it)
+     Take-backs first (SharePoint keeps one permission per person: a role given before the old one is taken back goes
+     with it), then gives, then the Members / Visitors / Everyone grants off, then - only if anything changed - a second
+     look. One read when nothing needs doing.
+     -> {gave, took, failed, removed, locked, links, others, gone} */
+  function lockApply(target, want, gave, fromAbove){
+    target = target || {}; fromAbove = fromAbove || {};
+    var path = String(target.path || '');
+    if(!inSection(path)) return Promise.reject(fail(0, 'Not inside a Documents section: ' + path, { fenced: true }));
+    want = want || {}; gave = (gave && typeof gave === 'object' && !Array.isArray(gave)) ? gave : {};
+    var out = { gave: [], took: [], failed: [], removed: 0, locked: false, links: 0, others: [], gone: false };
+    return drive().then(function(d){
+      var idP = target.id ? Promise.resolve(target.id) : fresh(function(){ return ensureFolder(path); });
+      return Promise.all([idP, baseId()]).then(function(two){
+        var id = two[0];
+        if(!id || id === two[1]) throw fail(0, 'That isn’t inside a section - nothing was changed.', { fenced: true });
+        var at = '/drives/' + d.id + '/items/' + encodeURIComponent(id), changed = false;
+        function perms(){ return retry(function(){ return api('GET', at + '/permissions'); }).then(function(r){ return r.value || []; }); }
+        return perms().then(function(list){
+          var onIt = {};
+          list.forEach(function(x){ if(named(x)) onIt[grantee(x)] = true; });
+          // The record says given, SharePoint doesn't have them, and they should: give again (Haley's payroll, 12/11).
+          var rec = Object.assign({}, gave);
+          Object.keys(rec).forEach(function(em){ if(want[em] === rec[em] && !onIt[em]) delete rec[em]; });
+          var plan = tcPlan(want, rec);
+          /* Copied down: when an item gets its own permissions SharePoint copies the folder above's people onto it - so
+             the office's staff, given the office folder by Home-Brace, would land on each employee's folder. Anyone on
+             it whom Home-Brace gave something ABOVE (fromAbove) and who shouldn't see this is taken off too. Anyone else
+             Home-Brace never gave anything is only named (others) - a site owner decides. */
+          list.forEach(function(x){
+            if(!named(x)) return;
+            var em = grantee(x);
+            if(want[em] || rec[em] || !fromAbove[em]) return;
+            if(!(x.roles || []).some(function(r){ return r === 'read' || r === 'write'; })) return;
+            plan.take.push({ em: em, role: (x.roles || []).indexOf('write') >= 0 ? 'write' : 'read', above: true });
+          });
+          return plan.take.reduce(function(c, g){ return c.then(function(){
+            var hits = list.filter(function(x){ return named(x) && grantee(x) === g.em && (x.roles || []).indexOf(g.role) >= 0; });
+            return hits.reduce(function(c2, x){ return c2.then(function(){
+              return retry(function(){ return api('DELETE', at + '/permissions/' + encodeURIComponent(x.id)); }).catch(function(e){ if(e.status !== 404) throw e; });
+            }); }, Promise.resolve()).then(function(){ out.took.push(g); if(hits.length) changed = true; },
+              function(e){ out.failed.push({ verb: 'take back', em: g.em, role: g.role, why: (e && e.message) || 'error' }); });
+          }); }, Promise.resolve()).then(function(){
+            // Gives: up to ten people a call, by role; a call that fails is tried again one person at a time.
+            var byRole = {};
+            plan.give.forEach(function(g){ (byRole[g.role] = byRole[g.role] || []).push(g); });
+            function invite(gs, role){
+              return retry(function(){ return api('POST', at + '/invite', { recipients: gs.map(function(g){ return { email: g.em }; }),
+                roles: [role === 'read' ? 'read' : 'write'], requireSignIn: true, sendInvitation: false }); });
+            }
+            return Object.keys(byRole).reduce(function(c, role){ return c.then(function(){
+              var all = byRole[role], chunks = [];
+              for(var i = 0; i < all.length; i += 10) chunks.push(all.slice(i, i + 10));
+              return chunks.reduce(function(c2, ch){ return c2.then(function(){
+                return invite(ch, role).then(function(){ ch.forEach(function(g){ out.gave.push(g); }); changed = true; }, function(){
+                  return ch.reduce(function(c3, g){ return c3.then(function(){
+                    return invite([g], role).then(function(){ out.gave.push(g); changed = true; },
+                      function(e){ out.failed.push({ verb: 'give', em: g.em, role: g.role, why: (e && e.message) || 'error' }); });
+                  }); }, Promise.resolve());
+                });
+              }); }, Promise.resolve());
+            }); }, Promise.resolve());
+          }).then(function(){
+            // Shut it to the whole practice - from a fresh look when anything changed (the first change gives an item its own copy).
+            return changed ? perms() : list;
+          }).then(function(cur){
+            return cur.filter(wholePractice).reduce(function(c, x){ return c.then(function(){
+              return retry(function(){ return api('DELETE', at + '/permissions/' + encodeURIComponent(x.id)); })
+                .then(function(){ out.removed++; changed = true; }, function(e){ if(e.status !== 404) throw e; });
+            }); }, Promise.resolve());
+          }).then(function(){ return changed ? perms() : list; }).then(function(now){
+            out.locked = !now.some(function(x){ return wholePractice(x) || orgLink(x); });
+            out.links = now.filter(orgLink).length;
+            now.forEach(function(x){
+              var em = named(x) ? grantee(x) : '';
+              if(!em || want[em] || out.others.indexOf(em) >= 0) return;
+              if((x.roles || []).some(function(r){ return r === 'read' || r === 'write' || r === 'owner'; })) out.others.push(em);
+            });
+            return out;
+          });
+        });
+      });
+    }).catch(function(e){
+      if(e && e.status === 404 && target.id){ out.gone = true; return out; }      // the item went (deleted, or in the recycle bin)
+      throw e;
+    });
+  }
+  /* The guard Admin checks around every lock: can the whole practice still READ Home-Brace Documents itself? */
+  function baseOpen(){
+    return drive().then(function(d){
+      return retry(function(){ return api('GET', '/drives/' + d.id + '/root:/' + enc(BASE) + ':/permissions'); });
+    }).then(function(r){ return (r.value || []).some(membersGroup); });
+  }
+
+
   /* SAFE TO SYNC? (12/11/2026) The access syncs (TC Tracker, Payroll) work out who should have each folder from
      Home-Brace's shared lists. When one of those lists can't be read, the store hands back this browser's old copy
      without failing - and a sync working from an old or empty copy takes access away from the people missing from
@@ -711,7 +862,8 @@
      needs that DIDN'T read just now (named for the screen), plus "the team list" if the roster is empty. Anything in
      it = change nothing and say so. */
   var SYNC_LIST_NAMES = { ph_access: 'Teams & Access', ph_people: 'Admin \u2192 People', ph_pay_senders: 'who sends each office\u2019s sheet',
-    ph_paygrants: 'the record of payroll access', ph_tcgrants: 'the record of TC Tracker access', ph_sensgrants: 'the record of Sensitive Material access' };
+    ph_paygrants: 'the record of payroll access', ph_tcgrants: 'the record of TC Tracker access', ph_sensgrants: 'the record of Sensitive Material access',
+    ph_docgrants: 'the record of SharePoint edit rights', ph_docmeta: 'who can see each document', ph_seclocks: 'the list of locked sections', ph_lockgrants: 'the record of private-section access' };
   function unreadForSync(keys){
     var S = global.PH_STORE, P = global.PH, out = [];
     (keys || []).forEach(function(k){ if(S && S.readFailed && S.readFailed(k)) out.push(SYNC_LIST_NAMES[k] || k); });
@@ -862,6 +1014,7 @@
     SENS_NAME: SENS_NAME, SENS_PATH: SENS_PATH, inSens: inSens,
     sensFolder: SENS.folder, sensLocked: SENS.locked, sensGrant: SENS.grant, sensRevoke: SENS.revoke,
     sensPeople: SENS.people, sensSync: SENS.sync, tcPeople: TC.people,
+    inSection: inSection, lockApply: lockApply, itemInfo: itemInfo, baseOpen: baseOpen,
     resolveLink: resolveLink, whoCanOpen: whoCanOpen,
     links: links, addLink: addLink, unlink: unlink,
     meta: meta, setAudience: setAudience, clearAudience: clearAudience,
