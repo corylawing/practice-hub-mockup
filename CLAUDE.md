@@ -609,6 +609,14 @@ I can confidently say that the chat feature should go next. The production thing
    test on one empty throwaway folder (needs his yes): can Graph lock it alone (breakAccessInheritance + remove the
    Members/Visitors grants)? If not, IT (Adam) approves one SharePoint permission once. Before turning it on, show who
    would lose SharePoint access on existing sections (e.g. HR).
+   TEST DONE 03/12/2026 (Cory "yes run the test", live, signed in as Consult@ = Cory, a throwaway EMPTY folder
+   "Home-Brace lock test (safe to delete)" inside Home-Brace Documents, then sent to the recycle bin): Graph CAN lock a
+   folder with no by-hand step. `POST .../breakAccessInheritance` does not exist (404 v1.0 + beta). But
+   `DELETE /drives/{d}/items/{folder}/permissions/SG9tZS1CcmFjZSBNZW1iZXJz` (Members; Visitors = SG9tZS1CcmFjZSBWaXNpdG9ycw,
+   ids = base64 of the group names) -> 204, removes the group from THAT folder only (SharePoint breaks inheritance
+   itself, copying the rest: Owners, the direct grants Cory/Heather/Jessica write). Home-Brace Documents read back
+   unchanged (Members still read). Graph's list shows no inheritedFrom on these items, so "locked" = no Members/
+   Visitors entry. Not yet known: whether a non-owner admin (e.g. Heather) may do the DELETE - handle 403 plainly.
 6. **Rotate the deployment token** when we're done (still the one pasted in chat).
 7. **(Later, Cory 05/11: "leave it for now")** Home's updates list fills up with "Production numbers entered / Workbook
    updated" notes (sec production, per office). Idea when he wants it: fold them into one line per day ("Production
