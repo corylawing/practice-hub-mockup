@@ -604,6 +604,11 @@ I can confidently say that the chat feature should go next. The production thing
    office + admins). It is NOT locked in SharePoint - every Home-Brace member can READ all of Home-Brace Documents
    there (and find it in Microsoft 365 search); only TC, Payroll and Sensitive Material are locked. Told him: nothing
    like SS cards, licenses or W-2s in it until it's built as a locked section (the Payroll pattern: lockedFolder per office).
+   Cory: "we should do that automatically". PLAN (proposed, nothing built): any section not open to everyone is locked
+   in SharePoint BY HOME-BRACE (no by-hand step), each office folder opened only to who Teams & Access lets in. First a
+   test on one empty throwaway folder (needs his yes): can Graph lock it alone (breakAccessInheritance + remove the
+   Members/Visitors grants)? If not, IT (Adam) approves one SharePoint permission once. Before turning it on, show who
+   would lose SharePoint access on existing sections (e.g. HR).
 6. **Rotate the deployment token** when we're done (still the one pasted in chat).
 7. **(Later, Cory 05/11: "leave it for now")** Home's updates list fills up with "Production numbers entered / Workbook
    updated" notes (sec production, per office). Idea when he wants it: fold them into one line per day ("Production
