@@ -600,6 +600,10 @@ I can confidently say that the chat feature should go next. The production thing
    employees folder only the executive team can see; never needs deleting, and only the executive team can delete.
    Build notes: the most sensitive data in the app (SSNs, IDs) - a SharePoint library in THEIR tenant with locks set
    up with Adam, never this public repo, never cached in the browser; log who opened what.
+   03/12/2026: Cory says he made an "employee files" CUSTOM section in production (a folder per office, OMs of that
+   office + admins). It is NOT locked in SharePoint - every Home-Brace member can READ all of Home-Brace Documents
+   there (and find it in Microsoft 365 search); only TC, Payroll and Sensitive Material are locked. Told him: nothing
+   like SS cards, licenses or W-2s in it until it's built as a locked section (the Payroll pattern: lockedFolder per office).
 6. **Rotate the deployment token** when we're done (still the one pasted in chat).
 7. **(Later, Cory 05/11: "leave it for now")** Home's updates list fills up with "Production numbers entered / Workbook
    updated" notes (sec production, per office). Idea when he wants it: fold them into one line per day ("Production
