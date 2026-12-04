@@ -652,6 +652,21 @@ I can confidently say that the chat feature should go next. The production thing
    today either (Dr. Brimhall gets 10 of 82 items). NEXT: Cory decides (1) add emails (Dr. Farnsworth at least) and
    (2) whether the Executive Team should see employee folders (Teams & Access: Manage on Individual Employee Files);
    then a live test on ONE section with his yes; production only on his "deploy".
+   04/12/2026 (Cory "yes to both", LIVE DATA): (1) Dr. Farnsworth's email = David@ffortho.com (found read-only in the
+   practice's Microsoft directory, account on) saved through Admin's own Save (AD.profile(70) + setField + saveUser) into
+   his slot 'name:dr. david farnsworth'; read back: 30 slots before/after, every other slot identical. The Documents edit
+   sync then gave him Edit like Dr. Brimhall. (An old stale slot dfarnsworth@farnsworthorthodontics.com {Staff} is still
+   in ph_people - untouched, not on the roster.) (2) LIVE LOCK TEST on "Hiring Packets TX and NM" (sec_qdtlw26, folder
+   "New Hire Packet NM"): its one "Only certain people" item = the "Texas Hiring Documents" folder (Office Managers +
+   Leadership, San Angelo/Lubbock/Mansfield). Run from Cory's Safari with the SANDBOX seclock.js + docs.js (loaded as
+   __LOCKDOCS, PH_DOCS untouched) mirroring runLockSync for one section (scratchpad safari/hp-tail.js; dry run first).
+   Result: locked, Members + Visitors off (removed 2), 9 people on it (write: Cory, Heather, Jessica, Dr. Farnsworth,
+   Dr. Brimhall; read: the 3 Texas OMs + Selene), Owners kept, the existingAccess link kept, nothing failed, Home-Brace
+   Documents still open to the practice; the section folder and "New Mexico Hiring Documents" (no audience set) still
+   open. Records written: ph_seclocks {secs:{sec_qdtlw26: locked true, by Cory Lawing}, items:{015QHBSF...: path}},
+   ph_lockgrants (1 path, 9). THE LOCK CODE IS STILL NOT IN PRODUCTION: until it is, a change to who sees that folder
+   (or a new admin) won't follow in SharePoint for it. NEXT: Cory's "deploy" for the lock (needs a production patch from
+   live hc340 + hc339's files, stamp >= hc341); Heather decides Executive Team on Individual Employee Files.
 6. **Rotate the deployment token** when we're done (still the one pasted in chat).
 7. **(Later, Cory 05/11: "leave it for now")** Home's updates list fills up with "Production numbers entered / Workbook
    updated" notes (sec production, per office). Idea when he wants it: fold them into one line per day ("Production
