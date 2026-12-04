@@ -667,6 +667,15 @@ I can confidently say that the chat feature should go next. The production thing
    ph_lockgrants (1 path, 9). THE LOCK CODE IS STILL NOT IN PRODUCTION: until it is, a change to who sees that folder
    (or a new admin) won't follow in SharePoint for it. NEXT: Cory's "deploy" for the lock (needs a production patch from
    live hc340 + hc339's files, stamp >= hc341); Heather decides Executive Team on Individual Employee Files.
+   LIVE = PRODUCTION hc341 (04/12/2026, prodpatch49, Cory "deploy lock"): the sandbox commit 27adb06 = live hc340 + the
+   lock files only (diff checked: api-push identical, other pages stamps only; live == prodpatch48 checked first, 88
+   files). Verified: stamp hc341, seclock.js 200, 89 files match, private files 404, roster no phones, server UP. Cory's
+   Admin reloaded: the real lock sync ran once for Hiring Packets and changed nothing (same 9 + Owners on the Texas
+   folder, records unchanged, Home-Brace Documents open); the panel shows Hiring Packets "Locked in SharePoint" and
+   "Lock it in SharePoint" on Policies (4 items), Patient/Clinical/TC Forms (5), Employee Forms (7), W9 (14 of 72),
+   Roles and Responsibilities (14 of 72 + 1 item), Individual Employee Files. Sandbox and production are both hc341
+   now (the same files). NEXT STAMP >= hc342. Heather locks the rest from Admin -> Document Sections; Executive Team
+   on employee folders is her call first.
 6. **Rotate the deployment token** when we're done (still the one pasted in chat).
 7. **(Later, Cory 05/11: "leave it for now")** Home's updates list fills up with "Production numbers entered / Workbook
    updated" notes (sec production, per office). Idea when he wants it: fold them into one line per day ("Production
