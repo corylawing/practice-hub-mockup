@@ -180,6 +180,26 @@ const message=(fromId, name, html, extra)=>Object.assign({id:'1', messageType:'m
     await push({title:'Quinn', body:'next one', tag:'hb-chat', mid:'m2'}); await push({title:'Payroll', body:'due', tag:'hb-pay'}); await push({title:'Payroll', body:'due', tag:'hb-pay'});
     t('sw: a new message alerts; alerts without an id (payroll, tasks...) always alert', shown[3].renotify===true && !shown[3].silent && !shown[4].silent && !shown[5].silent && badges.join()==='1,2,3,4');
     t('sw: the ids it remembers are only chat message ids', JSON.parse(store['ph-seen-mids']).join()==='m1,m2'); }
+  /* AN IPHONE DOESN'T REPLACE (04/12/2026): the repeat closes the alert it repeats, so one stays on the screen. */
+  { const SW=fs.readFileSync(path.join(__dirname,'..','v1','sw.js'),'utf8'), store={}, screen=[];
+    const caches={ open:()=>Promise.resolve({ match:k=>Promise.resolve(k in store ? {text:()=>Promise.resolve(store[k])} : undefined), put:(k,r)=>r.text().then(v=>{ store[k]=v; }) }) };
+    class Resp{ constructor(b){ this.b=b; } text(){ return Promise.resolve(this.b); } }
+    const L={}; const self={ addEventListener:(n,f)=>{ L[n]=f; }, navigator:{}, caches,
+      registration:{ scope:'https://x/v1/',
+        showNotification:(title, o)=>{ const n=Object.assign({title, open:true}, o); n.close=()=>{ n.open=false; }; screen.push(n); return Promise.resolve(); },   // an iPhone: a new one is ADDED, same tag or not
+        getNotifications:()=>Promise.resolve(screen.filter(n=>n.open)) },
+      clients:{ matchAll:()=>Promise.resolve([]), claim:()=>Promise.resolve() }, skipWaiting:()=>{} };
+    vm.runInNewContext(SW, { self, caches, Response:Resp, Promise, URL, console, Math, String, parseInt, JSON, Set, Array });
+    const push=async m=>{ let w; L.push({ data:{ json:()=>m }, waitUntil:q=>{ w=q; } }); await w; };
+    const open=()=>screen.filter(n=>n.open);
+    await push({title:'Heather', body:'Yes for sure', tag:'hb-chat', mid:'x1'});
+    await push({title:'Heather', body:'Yes for sure', tag:'hb-chat', mid:'x1'});
+    t('sw (iPhone): the same message twice -> ONE alert on the screen (the repeat replaces the first)', open().length===1 && screen.length===2 && open()[0].silent===true);
+    await push({title:'Heather', body:'And this', tag:'hb-chat', mid:'x2'});
+    t('sw (iPhone): a different message stays as its own alert', open().length===2 && open().some(n=>n.data.mid==='x1') && open().some(n=>n.data.mid==='x2'));
+    await push({title:'Payroll', body:'due', tag:'hb-pay'}); await push({title:'Payroll', body:'due', tag:'hb-pay'});
+    t('sw (iPhone): alerts without an id never close anything', open().length===4);
+    t('sw: every push still shows an alert (an iPhone stops delivering otherwise)', screen.length===5); }
   { const PUSH=fs.readFileSync(path.join(API,'push','index.js'),'utf8'), CH=fs.readFileSync(path.join(__dirname,'..','v1','chat.html'),'utf8');
     t('sender: passes the message id on (capped)', /if \(b\.mid\) message\.mid = clip\(b\.mid, 120\);/.test(PUSH));
     t('chat page: every message and forward alerts with its id, to every device (no more skipping the instant-link phone)',

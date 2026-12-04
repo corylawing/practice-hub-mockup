@@ -48,7 +48,7 @@ function okEndpoint(endpoint) {
   try { const u = new URL(endpoint); return u.protocol === 'https:' && PUSH_HOST.test(u.hostname); } catch (_) { return false; }
 }
 
-async function send(sub, message, keys, subject, fetchImpl) {
+async function sendNow(sub, message, keys, subject, fetchImpl) {
   if (!sub || !okEndpoint(sub.endpoint) || !sub.keys) throw new Error('bad subscription');
   const body = encrypt(Buffer.from(JSON.stringify(message)), sub.keys.p256dh, sub.keys.auth);
   /* 10 s at most (21/11/2026, code review): a push service that hangs must not hold every alert queued behind it */
@@ -61,4 +61,28 @@ async function send(sub, message, keys, subject, fetchImpl) {
   } finally { clearTimeout(t); }
 }
 
-module.exports = { encrypt, vapid, send, okEndpoint, b64u, unb64u };
+/* ONE COPY OF A CHAT MESSAGE PER DEVICE (04/12/2026, Cory's iPhone lock screen: "Heather Beal - Yes for sure" twice).
+   A chat message reaches a device two ways - Home-Brace's own alert (push) and Microsoft's instant link (chatnote) - and
+   since 02/12 BOTH are sent on purpose: skipping the instant-link devices is what made Heather miss alerts when Microsoft
+   paused a link. The phone was meant to show the second copy quietly in place of the first (sw.js), but an iPhone doesn't
+   replace an alert with the same tag (WebKit bugs 258922, 319860), so it showed two. Here: the same message (mid) to the
+   same device (endpoint) within 10 minutes is sent once - and only once it ARRIVED: a second copy waits for the first,
+   and is sent after all if the first failed. Nobody is ever skipped; alerts without a mid (payroll, tasks...) are untouched.
+   Remembered in this server's memory only (a copy of the server that starts fresh simply sends - the phone's own check,
+   sw.js, then keeps it to one alert on the screen). */
+const ONCE = new Map(), ONCE_MS = 10 * 60 * 1000, ONCE_MAX = 2000;
+function send(sub, message, keys, subject, fetchImpl) {
+  const mid = message && typeof message.mid === 'string' ? message.mid : '', ep = sub && typeof sub.endpoint === 'string' ? sub.endpoint : '';
+  if (!mid || !ep) return sendNow(sub, message, keys, subject, fetchImpl);
+  const now = Date.now();
+  for (const [k, v] of ONCE) { if (now - v.at > ONCE_MS) ONCE.delete(k); else break; }     // oldest first (a Map keeps the order)
+  const key = ep + '\n' + mid, was = ONCE.get(key), had = was && now - was.at <= ONCE_MS ? was : null;
+  const again = () => sendNow(sub, message, keys, subject, fetchImpl);
+  if (had) return had.p.then(r => (r && r.status < 300) ? { status: 200, gone: false, once: true } : again(), again);
+  const p = sendNow(sub, message, keys, subject, fetchImpl);
+  ONCE.delete(key); ONCE.set(key, { at: now, p });
+  while (ONCE.size > ONCE_MAX) ONCE.delete(ONCE.keys().next().value);
+  return p;
+}
+
+module.exports = { encrypt, vapid, send, sendNow, okEndpoint, b64u, unb64u, _once: ONCE };

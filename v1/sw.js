@@ -38,18 +38,31 @@ function seenBefore(mid) {
   })).catch(() => false);
 }
 
+/* AN IPHONE DOESN'T REPLACE (04/12/2026, Cory's lock screen: "Heather Beal - Yes for sure" twice). Android and Windows
+   put a quiet re-show with the same tag IN PLACE of the first alert; an iPhone adds it as a second one (WebKit bugs
+   258922, 319860). So a repeat first closes the alert it repeats (same mid), then shows - still one alert for every push
+   (a phone must show something), and one on the screen. The sender also sends a message to a device only once
+   (api-push/webpush.js); this is for when the two copies reach different copies of the sender. */
+function closeSame(mid) {
+  const reg = self.registration;
+  if (!mid || !reg || !reg.getNotifications) return Promise.resolve();
+  return reg.getNotifications().then(list => (list || []).forEach(n => {
+    if (n && n.data && n.data.mid === mid && n.close) n.close();
+  })).catch(() => {});
+}
+
 self.addEventListener('push', e => {
   let m = {};
   try { m = e.data ? e.data.json() : {}; } catch (_) { m = { body: e.data ? e.data.text() : '' }; }
   const mid = typeof m.mid === 'string' ? m.mid.slice(0, 120) : '';
-  e.waitUntil(seenBefore(mid).then(again => Promise.all([
+  e.waitUntil(seenBefore(mid).then(again => (again ? closeSame(mid) : Promise.resolve()).then(() => Promise.all([
     again ? null : badgeAdd(),
     self.registration.showNotification(m.title || 'Home-Brace', {
       body: m.body || '', icon: '../assets/icons/icon-192.png',
-      tag: m.tag || undefined, renotify: !again && !!m.tag, silent: again, data: { url: m.url || '' } }),
+      tag: m.tag || undefined, renotify: !again && !!m.tag, silent: again, data: { url: m.url || '', mid: mid } }),
     again ? null : self.clients.matchAll({ type: 'window', includeUncontrolled: true })
       .then(list => list.forEach(c => c.postMessage({ type: 'ph-alert', message: m })))
-  ])));
+  ]))));
 });
 
 self.addEventListener('notificationclick', e => {

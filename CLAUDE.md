@@ -464,6 +464,16 @@ that Heather sent"; "use her excels for the backfill as much as we can and ortho
    up"). user.js: .ph-pop-m no longer clamps at 4 lines; .ph-pop-msgs scrolls (max-height min(260px,42vh), overscroll
    contained) and opens at the newest message (chatPopLayout + the append path set scrollTop); chatPopText keeps 2000
    chars (was 400). The minimised card still shows one line. Tests: chatpop 19 (+1).
+   hc340 (SANDBOX 04/12/2026 - api-push/webpush.js goes live only with Cory's "deploy"): DOUBLE CHAT ALERTS ON AN IPHONE
+   (Cory's lock screen: the same "Heather Beal from Home-Brace" message twice, both "now"; "the last time we fixed this it
+   made it so heather wasn't getting the notifications" -> who gets alerts is NOT changed: hc333's every-device rule stays).
+   Cause: a chat message reaches a device twice (Home-Brace /api/push + Microsoft's instant link /api/chatnote, same mid);
+   hc333's quiet re-show with the same tag REPLACES the first alert on Android/Windows but an iPhone ADDS it (WebKit bugs
+   258922, 319860). FIX: (1) webpush.js send() = once per device (endpoint) + mid for 10 min (map ONCE, max 2000, in
+   memory per server copy): a second send waits for the first and is skipped only if the first was delivered (<300);
+   failed/threw -> sent after all; no mid (non-chat alerts) -> always sent; sendNow() is the old send. (2) sw.js
+   closeSame(mid): a repeat first closes the open alert with that mid, then shows quietly - one alert on screen, and still
+   one shown per push (iOS needs that). Tests: push 48 (+9), chatinstant 49 (+5).
    PAYROLL "📝 MY NOTES" (LIVE 02/12/2026, prodpatch36 with the no-names sweep hc324; a payroll user - not Heather: "future payroll notes ... a subsection to payroll with a
    'notes for self' ... that whole January paycheck date thing"): payroll.html tab 'notes' for every Payroll user;
    viewMyNotes() add (text + Show it on: any time / pay period CUR..CUR+26), groups Earlier / Coming up / Any time / Done
