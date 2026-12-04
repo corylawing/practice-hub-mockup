@@ -464,7 +464,7 @@ that Heather sent"; "use her excels for the backfill as much as we can and ortho
    up"). user.js: .ph-pop-m no longer clamps at 4 lines; .ph-pop-msgs scrolls (max-height min(260px,42vh), overscroll
    contained) and opens at the newest message (chatPopLayout + the append path set scrollTop); chatPopText keeps 2000
    chars (was 400). The minimised card still shows one line. Tests: chatpop 19 (+1).
-   hc340 (SANDBOX 04/12/2026 - api-push/webpush.js goes live only with Cory's "deploy"): DOUBLE CHAT ALERTS ON AN IPHONE
+   hc340 (LIVE 04/12/2026, prodpatch48 - Cory "deploy"; api-push shipped too): DOUBLE CHAT ALERTS ON AN IPHONE
    (Cory's lock screen: the same "Heather Beal from Home-Brace" message twice, both "now"; "the last time we fixed this it
    made it so heather wasn't getting the notifications" -> who gets alerts is NOT changed: hc333's every-device rule stays).
    Cause: a chat message reaches a device twice (Home-Brace /api/push + Microsoft's instant link /api/chatnote, same mid);
@@ -474,6 +474,9 @@ that Heather sent"; "use her excels for the backfill as much as we can and ortho
    failed/threw -> sent after all; no mid (non-chat alerts) -> always sent; sendNow() is the old send. (2) sw.js
    closeSame(mid): a repeat first closes the open alert with that mid, then shows quietly - one alert on screen, and still
    one shown per push (iOS needs that). Tests: push 48 (+9), chatinstant 49 (+5).
+   PRODUCTION hc340 = live hc338 (ce3705b, all 87 live files checked byte-for-byte first) + ONLY this fix; the SharePoint
+   lock (hc339) is NOT live (seclock.js 404). Verified: stamp hc340, sw.js closeSame, 88 files match the copy, private
+   files 404, roster has no phones, server UP. The sandbox is also hc340 but HAS the lock: NEXT STAMP MUST BE >= hc341.
    PAYROLL "📝 MY NOTES" (LIVE 02/12/2026, prodpatch36 with the no-names sweep hc324; a payroll user - not Heather: "future payroll notes ... a subsection to payroll with a
    'notes for self' ... that whole January paycheck date thing"): payroll.html tab 'notes' for every Payroll user;
    viewMyNotes() add (text + Show it on: any time / pay period CUR..CUR+26), groups Earlier / Coming up / Any time / Done
