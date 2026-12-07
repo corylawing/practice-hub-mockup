@@ -66,8 +66,10 @@
        Her "Med Starts" column equals her Medicaid bandings month for month (checked 30/11 on all three Medicaid offices), and
        bandings are their own line - so Medicaid starts are NOT added here (no double count).
        HEATHER'S RULE (30/11/2026): comprehensive "should also include retreats and limited that are above $4500, all phase 2" -
-       from November 2026 OrthoFi counts it that way for every office (orthofi.js AUTO.starts); the past keeps her sheets. */
-    {k:'starts', n:'New starts',                       t:'#', from:'orthofi', flow:true, help:'Comprehensive (with Phase 2, and re-treatments or limited over $4,500) + Phase 1 — filled in by OrthoFi from November 2026'},
+       from November 2026 OrthoFi counts it that way for every office (orthofi.js AUTO.starts); the past keeps her sheets.
+       07/12/2026 Heather: "It should be coming from the 'Starts' report" - OrthoFi's Starts report counts every contract signed
+       that month (re-treatments and limited under $4,500 too), so New starts is that count from November 2026. */
+    {k:'starts', n:'New starts',                       t:'#', from:'orthofi', flow:true, help:'Every contract signed that month, as OrthoFi’s Starts report counts them — filled in by OrthoFi from November 2026'},
     {k:'dbc',  n:'Comprehensive debonds',              t:'#', from:'pms', flow:true},
     {k:'dbp',  n:'Phase I debonds',                    t:'#', from:'pms', flow:true},
     /* A/R BY AGE, patient and insurance ("can you toggle between patient and insurance"): OrthoFi only - auto: never typed,

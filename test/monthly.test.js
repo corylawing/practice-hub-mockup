@@ -237,7 +237,7 @@ console.log(ok.map(s=>'  PASS  '+s).join('\n'));
   const r=M.fromSheet(cells);
   t('New starts from Heather\u2019s sheet = Comprehensive + Phase 1 (Med starts are her Medicaid bandings - not added twice)', r.months['01'].starts===27 && r.months['02'].starts===30);
   t('...a month with neither column stays empty, and the two parts are never stored', r.months['03'].starts===undefined && !('_stc' in r.months['01']) && !('_stp' in r.months['01']));
-  t('...the form says what New starts counts', /re-treatments or limited over \$4,500\) \+ Phase 1/.test(M.BY.starts.help||''));
+  t('...the form says what New starts counts (Heather 07/12: the Starts report)', /^Every contract signed that month, as OrthoFi’s Starts report counts them/.test(M.BY.starts.help||''));
   t('only lines her sheets never had wait for November 2026 (new starts are back-filled)', !M.SINCE.starts && M.SINCE.act && M.SINCE.dbc && M.SINCE.oecd && M.SINCE.cmfpct &&
     M.tracked('act',2026,11) && !M.tracked('act',2026,10) && M.tracked('starts',2026,1) && M.sinceTxt('dbc')==='November 2026');
   t('a month before an office\u2019s first report is "before" (not reporting yet), never late; a missing month after it is still late',

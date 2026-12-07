@@ -197,7 +197,8 @@
           ia_tot:one(it), ia_cur:one(it===null||i31===null||i61===null||i91===null ? null : r2(it-i31-i61-i91)), ia_31:one(i31), ia_61:one(i61), ia_91:one(i91)}; })(),
       starts:(()=>{ const c=t=>typeCount(A.stt, ids, TT[t]), o=t=>typeCount(A.stt, ids, TT[t], 'over4500');
         const comp=c('comp'), p1=c('p1'), p2=c('p2'), rx=o('retx'), lm=o('lim'); if([comp, p1, p2, rx, lm].some(x=>x===null)) return [];
-        return [{way:'stt.heather', label:'Comprehensive + Phase 2 + re-treatments and limited over $4,500, + Phase 1 (the monitor reports’ rule)', v:comp+p2+rx+lm+p1},
+        return [{way:'stt.all', label:'Every contract signed that month — OrthoFi’s Starts report', v:typeCount(A.stt, ids, ()=>true)},
+                {way:'stt.heather', label:'Comprehensive + Phase 2 + re-treatments and limited over $4,500, + Phase 1 (the 30/11 rule)', v:comp+p2+rx+lm+p1},
                 {way:'stt.simple', label:'Comprehensive + Phase 2 + Phase 1', v:comp+p2+p1}]; })()
     };
     Object.keys(W).forEach(k=>{ W[k]=W[k].filter(x=>x.v!==null && x.v!==undefined); });
@@ -226,7 +227,12 @@
      Adjusted Production. Rebuilt from OrthoFi's lists TO THE CENT against the balance sheet itself for Lubbock, Clovis,
      Hobbs, Carlsbad, San Angelo and Mansfield, September and October (run in OrthoFi's portal), and against Heather's
      sheet for the same 12: adjustments exact; net production = adjusted production + Medicaid production (+ old system). */
-  /* starts (30/11/2026): HEATHER'S OWN RULE (her email, via Cory) rather than proven to her sheets - the offices typed their own
+  /* starts (07/12/2026, Heather with her Carlsbad November Starts report, "STARTS: 23"; we showed 20): "It should be coming from
+     the 'Starts' report". That report counts EVERY contract signed in the month, every type - re-treatments and limited
+     under $4,500 too (Carlsbad's 3 missing were re-treatments under $4,500). Checked live, November, all 8 offices: every
+     contract signed = OrthoFi's own start counts (full + Phase I + Phase II + limited + other) in 8 of 8, and = the 3
+     Novembers Heather typed herself (Carlsbad 23, Lubbock 22, Cruces LCO 11). stt.heather (below) stays only to compare.
+     starts (30/11/2026): HEATHER'S OWN RULE (her email, via Cory) rather than proven to her sheets - the offices typed their own
      ways (Carlsbad put every start in Comprehensive). Checked Sep + Oct: Phase 1 = her sheets in all 16 office-months; the
      whole count = her sheets in 9 of 16 - the other 7 are offices that didn't count by her rule. From November 2026 only. */
   /* ar90 (01/12/2026): CORY'S RULE, not proven to a sheet - Heather's sheets have no 90+ column and what offices typed for
@@ -238,7 +244,7 @@
   /* rip (01/12/2026, Heather: "RIP is available but the only way she knows how to get it is to go to ledger view contract and
      its in the PDF and its a line item"): it is an OrthoFi "Additional Cost" miscellaneous charge - counted by its name. Not
      a product line (November: only Braces, Invisalign, Interceptive Treatment), so trm.rip found 0. */
-  const PROVEN={gp:'bh.production', gc:'cd.collection', adj:'bs.adj', np:'bs.np', ar:'par+iar.rep', ar90:'age.91', disc:'trm.discounts', rip:'misc.rip', deln:'del.d30', starts:'stt.heather'};
+  const PROVEN={gp:'bh.production', gc:'cd.collection', adj:'bs.adj', np:'bs.np', ar:'par+iar.rep', ar90:'age.91', disc:'trm.discounts', rip:'misc.rip', deln:'del.d30', starts:'stt.all'};
   const AUTO={gp:{way:'bh.production', check:'bh.production+mdp', lists:['bh'], label:'Gross production', plus:'+ Medicaid + old system, as typed'},
               gc:{way:'cd.collection', check:'cd.collection+mdc', lists:['cd'], label:'Gross collections', plus:'+ Medicaid + old system, as typed'},
               adj:{way:'bs.adj', check:'bs.adj', lists:['adjr','misc','disc','fee','int'], label:'Net production adjustments', plus:'— the Monthly Balance Sheet’s Adjustments Total'},
@@ -249,7 +255,7 @@
               rip:{way:'misc.rip', check:'misc.rip', lists:['ripc'], label:'RIP sold', plus:'— OrthoFi’s “Retainer Insurance Program” additional costs added that month', since:[2026,11]},
               deln:{way:'del.d30', check:'del.d30', lists:['del'], label:'Delinquent accounts past 30 days', plus:'Delinquent report, everyone 30+ days past due — counted on the day it fills in', snapshot:true},
               arage:{way:'age', check:'age', lists:['par','iar'], label:'A/R by age (patient and insurance)', plus:'— OrthoFi’s own age buckets; they add up to the A/R total', fields:['pa_tot','pa_cur','pa_31','pa_61','pa_91','ia_tot','ia_cur','ia_31','ia_61','ia_91']},
-              starts:{way:'stt.heather', check:'stt.heather', lists:['stt'], label:'New starts', plus:'— comprehensive, Phase 2, re-treatments and limited over $4,500, and Phase 1 (the monitor reports’ rule), from November 2026', since:[2026,11]},
+              starts:{way:'stt.all', check:'stt.all', lists:['stt'], label:'New starts', plus:'— every contract signed that month, as OrthoFi’s Starts report counts them, from November 2026', since:[2026,11]},
               /* ENTER PRODUCTION'S TC NET PRODUCTION (07/12/2026, prodofi.js). Heather: "Orthofi is what will count at the end
                  of the day" - offices may still type it during the day to see it live. Not a Monthly Report box (page): the
                  dashboard and Enter Production keep it. Live check 07/12: OrthoFi = typed to the dollar, 13 of 16 office-months

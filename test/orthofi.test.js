@@ -194,13 +194,18 @@ const call=async (body, origin)=>{ const ctx={}; await F(ctx, {method:'POST', he
     const s=T.summarize(rows, 'treatmentCoordinatorName', [{name:'kept', any:[], min:{}, is:{}, eq:{keptExamFlag:['kept exam']}, on:null}]);
     t('per TC: the counts are kept inside each TC’s group too (a TC is staff, never a patient; no patient name comes back)', s.by['11'].groups['Tess Front'].n===2 && s.by['11'].groups['Tess Front'].cnt.kept===1 && s.by['11'].groups['Rae Desk'].cnt.kept===1 && !/Zelda/.test(JSON.stringify(s))); }
   /* 20/11/2026: proven to the dollar (Sept + Oct) - and still nothing fills itself in for an office until it is ticked */
-  t('proven: gross production = business health production, collections = collection details (successful payments), A/R = patient + insurance (report claim statuses) - nothing else', JSON.stringify(O.PROVEN)==='{"gp":"bh.production","gc":"cd.collection","adj":"bs.adj","np":"bs.np","ar":"par+iar.rep","ar90":"age.91","disc":"trm.discounts","rip":"misc.rip","deln":"del.d30","starts":"stt.heather"}');
+  t('proven: gross production = business health production, collections = collection details (successful payments), A/R = patient + insurance (report claim statuses) - nothing else', JSON.stringify(O.PROVEN)==='{"gp":"bh.production","gc":"cd.collection","adj":"bs.adj","np":"bs.np","ar":"par+iar.rep","ar90":"age.91","disc":"trm.discounts","rip":"misc.rip","deln":"del.d30","starts":"stt.all"}');
   /* NEW STARTS (30/11/2026, Heather): comprehensive + all Phase 2 + re-treatments and limited over $4,500, + Phase 1 */
   { const G=(n,c)=>({n, sum:{}, nz:{}, cnt:c?{over4500:c}:{}});
     const W=O.ways({stt:{rows:12, by:{'11':{n:12, sum:{}, nz:{}, cnt:{}, groups:{'Comprehensive':G(5,5), 'Phase 2':G(2,1), 'Re-Treatment':G(3,1), 'Limited':G(2,0), 'Phase 1':G(4,0)}}}}}, [11], {});
     const h=(W.starts||[]).find(x=>x.way==='stt.heather');
     t('New starts by Heather\u2019s rule: 5 comprehensive + 2 Phase 2 + 1 re-treatment and 0 limited over $4,500 + 4 Phase 1 = 12', h && h.v===12);
     t('...an office with no contracts signed that month is 0, not unknown', (O.ways({stt:{rows:3, by:{'99':{n:3,sum:{},nz:{},cnt:{},groups:{'Comprehensive':G(3,3)}}}}}, [11], {}).starts||[]).find(x=>x.way==='stt.heather').v===0);
+    /* 07/12/2026, Heather: "It should be coming from the 'Starts' report" - every contract signed that month, every type */
+    const a=(W.starts||[]).find(x=>x.way==='stt.all');
+    t('New starts = OrthoFi\u2019s Starts report: every contract signed that month, every type (5+2+3+2+4 = 16, re-treatments and limited under $4,500 too)', a && a.v===16 && W.starts[0].way==='stt.all');
+    t('...an office with no contracts signed that month is 0, not unknown', (O.ways({stt:{rows:3, by:{'99':{n:3,sum:{},nz:{},cnt:{},groups:{'Comprehensive':G(3,3)}}}}}, [11], {}).starts||[]).find(x=>x.way==='stt.all').v===0);
+    t('...it is the way that fills the box', O.AUTO.starts.way==='stt.all' && O.AUTO.starts.check==='stt.all' && O.PROVEN.starts==='stt.all');
     t('...fills itself in from November 2026 only - the past keeps Heather\u2019s sheets (and the ticks on the OrthoFi page decide which offices)',
       O.AUTO.starts && O.AUTO.starts.since.join()==='2026,11' && O.AUTO.starts.lists.join()==='stt' && /const after=k=>!AUTO\[k\]\.since/.test(require('fs').readFileSync(require('path').join(__dirname,'..','v1','orthofi.js'),'utf8')));
     /* A/R BY AGE (30/11/2026): Carlsbad's October numbers - the buckets add up to the outstanding total to the cent */
