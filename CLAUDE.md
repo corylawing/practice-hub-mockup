@@ -520,6 +520,9 @@ that Heather sent"; "use her excels for the backfill as much as we can and ortho
    identical). Verified: stamp hc343, prodofi.js 200, 90 files match the copy, private files 404, roster no phones,
    server UP (403). AUTO.tc still EMPTY live = nothing fills yet - switching on the 6 offices waits for Cory's yes.
    (A deploy run piped through `| head` can cut its log short - don't; check the stamp + files after.)
+   07/12 (Cory's yes): AUTO.tc switched on live for the 6 (guarded save, read back; other switches untouched). Heather
+   asked: Mansfield NOVEMBER TC set to OrthoFi's number (PH_PROD.setOrthofi, one cell, compare-and-set, read back;
+   History "Production from OrthoFi" on Cory's visit). Her Excel (mirror) still has the old November number.
    PAYROLL "📝 MY NOTES" (LIVE 02/12/2026, prodpatch36 with the no-names sweep hc324; a payroll user - not Heather: "future payroll notes ... a subsection to payroll with a
    'notes for self' ... that whole January paycheck date thing"): payroll.html tab 'notes' for every Payroll user;
    viewMyNotes() add (text + Show it on: any time / pay period CUR..CUR+26), groups Earlier / Coming up / Any time / Done
