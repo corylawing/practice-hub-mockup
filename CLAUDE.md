@@ -531,6 +531,15 @@ that Heather sent"; "use her excels for the backfill as much as we can and ortho
    Heather's visit (1 change: Carlsbad Dec cents). WRITE-OFFS (Enter Production 'adj') NOT automated: Sept typed for all
    8 matches no OrthoFi way (bs.adj 1/8, bh write-off 0/8); Oct + Nov typed 0 everywhere - asked Heather which OrthoFi
    number (if any) belongs there. Monthly Report old-system boxes unchanged (her words).
+   hc344 (SANDBOX 07/12/2026 - live is hc343): WRITE-OFFS FROM ORTHOFI TOO. Heather (Clovis July + Sept Monthly Balance
+   Sheet screenshots, "Adjustments Total"): "They aren't really good about updating this so the Orthofi number is the
+   law"; she was checking every location's year by hand. Checked live (read-only): Clovis Jul -11,210.18 and Sep
+   -6,383.40 = her screenshots; the 3 she typed 07/12 (Carlsbad Aug/Sep, Clovis Mar) = OrthoFi bs.adj to the cent
+   (Carlsbad Aug typed +, OrthoFi - : her missing minus). orthofi.js AUTO.padj {way bs.adj, from 'adj', field 'adj',
+   page 'production', since [2026,12]}; AUTO.tc gets field 'tc'. prodofi.js generalised: boxes() = AUTO page
+   'production' with a field; ask() asks only the lists of boxes switched on; changesFor/lastChange/note take a field;
+   state().on = {field: offices}; one save per month for both boxes. setOrthofi allows tc + adj. Enter Production:
+   ofiField(f, label, help) for both boxes (data-ofi). Tests: prodofi 58. NEXT STAMP >= hc345.
    PAYROLL "📝 MY NOTES" (LIVE 02/12/2026, prodpatch36 with the no-names sweep hc324; a payroll user - not Heather: "future payroll notes ... a subsection to payroll with a
    'notes for self' ... that whole January paycheck date thing"): payroll.html tab 'notes' for every Payroll user;
    viewMyNotes() add (text + Show it on: any time / pay period CUR..CUR+26), groups Earlier / Coming up / Any time / Done

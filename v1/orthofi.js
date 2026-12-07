@@ -254,7 +254,11 @@
                  of the day" - offices may still type it during the day to see it live. Not a Monthly Report box (page): the
                  dashboard and Enter Production keep it. Live check 07/12: OrthoFi = typed to the dollar, 13 of 16 office-months
                  (Nov + Dec); the 3 others were typed before the day was over. */
-              tc:{way:'bh.production', from:'gp', check:'bh.production+mdp', lists:['bh'], label:'Enter Production — TC Net Production', plus:'business health production — every morning, from December 2026. What an office types that day stays until the next morning', page:'production', since:[2026,12]}};
+              tc:{way:'bh.production', from:'gp', field:'tc', check:'bh.production+mdp', lists:['bh'], label:'Enter Production — TC Net Production', plus:'business health production — every morning, from December 2026. What an office types that day stays until the next morning', page:'production', since:[2026,12]},
+              /* ENTER PRODUCTION'S WRITE-OFFS & OTHER ADJUSTMENTS (07/12/2026): Heather (her Clovis July screenshot) - the
+                 Monthly Balance Sheet's Adjustments Total, "the Orthofi number is the law". Checked: Clovis July -11,210.18
+                 = her screenshot; the 3 she typed in Enter Production on 07/12 = OrthoFi to the cent. */
+              padj:{way:'bs.adj', from:'adj', field:'adj', check:'bs.adj', lists:['adjr','misc','disc','fee','int'], label:'Enter Production — Write-offs & other adjustments', plus:'— the Monthly Balance Sheet’s Adjustments Total, every morning, from December 2026. What an office types that day stays until the next morning', page:'production', since:[2026,12]}};
   /* one office's OrthoFi parts for the boxes it is ticked for -> {gp:n, ar:n} (a box OrthoFi has nothing for is left out) */
   function autoParts(answers, ids, boxes){
     const W=ways(answers, ids, {}), out={};

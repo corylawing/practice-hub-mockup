@@ -417,11 +417,11 @@
       if(n !== null && !(isFinite(n) && n >= 0 && n <= 31)) throw fail('Not a number of days: ' + c.to);
     });
   }
-  /* PRODUCTION FROM ORTHOFI (07/12/2026, prodofi.js). list: [{office, month, field:'tc', to, only}] - only = what the box
-     held when OrthoFi was read: a number someone saved while OrthoFi was being asked is never written over. */
+  /* PRODUCTION FROM ORTHOFI (07/12/2026, prodofi.js). list: [{office, month, field:'tc'|'adj', to, only}] - only = what the
+     box held when OrthoFi was read: a number someone saved while OrthoFi was being asked is never written over. */
   function setOrthofi(year, list){
     return setBatch(year, list, 'orthofi', function(c, n){
-      if(c.field !== 'tc') throw fail('Only TC Net Production can be set from OrthoFi.');
+      if(c.field !== 'tc' && c.field !== 'adj') throw fail('Only TC Net Production and write-offs can be set from OrthoFi.');
       if(n === null || !isFinite(n)) throw fail('Not an amount: ' + c.to);
     });
   }

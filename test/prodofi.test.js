@@ -59,12 +59,12 @@ t('an office not in the production book, or with no tab: never', P.changesFor({N
 t('no amount from OrthoFi: nothing', P.changesFor({Carlsbad:{11:null}}, book(), [], tabs, cut).length===0);
 
 /* ---------- what Enter Production says ---------- */
-const st={on:['Carlsbad'], log:LOG, cut:cut};
+const st={on:{tc:['Carlsbad']}, log:LOG, cut:cut};
 t('an office not switched on: the box as before (no note)', P.note(st, 'Hobbs', 'Hobbs', 2026, 11)===null);
 t('a month before December 2026: no note', P.note(st, 'Carlsbad', TAB, 2026, 10)===null);
 t('typed before OrthoFi’s new day: "goes in every morning"', P.note(st, 'Carlsbad', TAB, 2026, 11).kind==='every');
-t('typed today: says who, and that OrthoFi replaces it tomorrow', (()=>{ const n=P.note({on:['Carlsbad'], log:[{at:'2026-12-08T16:00:00.000Z', from:{how:'enter', by:'Ana'}, changes:[{field:'tc', tab:TAB, cell:'M14'}]}], cut}, 'Carlsbad', TAB, 2026, 11); return n.kind==='typed' && n.by==='Ana'; })());
-t('filled from OrthoFi: says when', (()=>{ const n=P.note({on:['Carlsbad'], log:[LOG[3]], cut}, 'Carlsbad', TAB, 2026, 11); return n.kind==='orthofi' && n.at===LOG[3].at; })());
+t('typed today: says who, and that OrthoFi replaces it tomorrow', (()=>{ const n=P.note({on:{tc:['Carlsbad']}, log:[{at:'2026-12-08T16:00:00.000Z', from:{how:'enter', by:'Ana'}, changes:[{field:'tc', tab:TAB, cell:'M14'}]}], cut}, 'Carlsbad', TAB, 2026, 11); return n.kind==='typed' && n.by==='Ana'; })());
+t('filled from OrthoFi: says when', (()=>{ const n=P.note({on:{tc:['Carlsbad']}, log:[LOG[3]], cut}, 'Carlsbad', TAB, 2026, 11); return n.kind==='orthofi' && n.at===LOG[3].at; })());
 
 /* ---------- sync(): when it writes, and when it doesn't ---------- */
 (async()=>{
@@ -79,7 +79,10 @@ t('filled from OrthoFi: says when', (()=>{ const n=P.note({on:['Carlsbad'], log:
     global.PH_WB={TABS:{Carlsbad:TAB, Hobbs:'Hobbs', Lubbock:'Lubbock'}};
     global.PH_ORTHOFI=Object.assign({}, O, {ask:b=>{ asked.push(b);
       if(o.ofail) return Promise.reject(new Error('OrthoFi said no'));
-      const y=+b.params['month-date-start-date'].slice(0,4), m=+b.params['month-date-start-date'].slice(5,7);
+      const ps=b.params||{}, d=ps['month-date-start-date']||ps['created-on-start-date']||ps['accrual-start-date'], y=+d.slice(0,4), m=+d.slice(5,7);
+      if(!/business-health/.test(b.path)){                     // the balance sheet's lists: adjustments -812.5 at Carlsbad, nothing else
+        const by={}; b.locs.forEach(id=>{ by[id]={sum:/adjustments/.test(b.path) ? {netAdjustment:id===101 ? -812.5 : 0} : {}, csum:{}, cnt:{}, nz:{}, n:1}; });
+        return Promise.resolve({ok:true, by}); }
       const v=(o.amounts||{})[y+'-'+m] || {'101':4000,'104':2123.45,'102':900};
       const by={}; Object.keys(v).forEach(id=>{ by[id]={sum:{production:v[id]}, n:1}; });
       return Promise.resolve({ok:true, by}); }});
@@ -115,13 +118,26 @@ t('filled from OrthoFi: says when', (()=>{ const n=P.note({on:['Carlsbad'], log:
   E=env({can:{production:true}, today:'2027-01-04', years:{2026:{}}}); r=await P.sync({now:new Date('2027-01-04T13:00:00Z')});
   t('a year not started in Home-Brace yet: that month is skipped (said), the other still fills', r.months.some(m=>m.y===2027 && m.skipped==='year not kept') && E.writes.length===1 && E.writes[0].y===2026);
 
+  /* ---------- write-offs & other adjustments (07/12/2026) ---------- */
+  t('the write-offs switch: the Monthly Balance Sheet’s Adjustments Total into Enter Production’s adj, from December 2026, not a Monthly Report box',
+    O.AUTO.padj.way==='bs.adj' && O.AUTO.padj.from==='adj' && O.AUTO.padj.field==='adj' && O.AUTO.padj.page==='production' && ms(O.AUTO.padj.since)===ms([2026,12]) &&
+    P.boxes().map(b=>b.k+':'+b.field).join()==='tc:tc,padj:adj');
+  E=env({can:{production:true}, map:{v:1, map:MAP.map, auto:{tc:['Carlsbad','Hobbs'], padj:['Carlsbad']}}}); r=await P.sync({now:NOW});
+  t('write-offs switched on for Carlsbad: its balance-sheet adjustments go in with production, one save, one History entry',
+    E.writes.length===1 && E.writes[0].list.some(c=>c.office==='Carlsbad' && c.field==='adj' && c.to===-812.5) && E.writes[0].list.some(c=>c.office==='Carlsbad' && c.field==='tc') && !E.writes[0].list.some(c=>c.office==='Hobbs' && c.field==='adj'));
+  t('…the balance sheet’s lists are asked only because a write-offs box is on', E.asked.some(a=>/adjustments/.test(a.path)) && (await (async()=>{ const E2=env({can:{production:true}}); await P.sync({now:NOW, force:true}); return !E2.asked.some(a=>/adjustments/.test(a.path)); })()));
+  E=env({can:{production:true}, map:{v:1, map:MAP.map, auto:{padj:['Carlsbad']}}, log:[{at:'2026-12-08T12:30:00.000Z', from:{how:'enter', by:'Ana'}, changes:[{field:'adj', tab:TAB, cell:'M20'}]}]});
+  r=await P.sync({now:NOW, force:true}); t('write-offs typed today stay till tomorrow too (only write-offs on: nothing written)', !E.writes.length && r.months[0].changes.length===0);
+  t('Enter Production’s note per box: write-offs switched on, production not', (()=>{ const s2={on:{tc:[], adj:['Carlsbad']}, log:[], cut}; return P.note(s2,'Carlsbad',TAB,2026,11,'adj').kind==='every' && P.note(s2,'Carlsbad',TAB,2026,11,'tc')===null; })());
+  t('the History’s last write-off change is read per box', P.lastChange([{at:'x', from:{how:'enter'}, changes:[{field:'adj', tab:TAB, cell:'M20'}]}], TAB, 11, 'adj').how==='enter' && P.lastChange([{at:'x', from:{how:'enter'}, changes:[{field:'adj', tab:TAB, cell:'M20'}]}], TAB, 11)===null);
+
   /* ---------- wiring ---------- */
   const S=read('prodstore.js'), A=read('prodadmin.js'), X=read('production.html'), I=read('index.html'), M=read('monthly.html'), OH=read('orthofi.html'), OJ=read('orthofi.js');
   t('prodstore.setOrthofi: only TC Net Production, a real amount, one History entry "orthofi"; the shared save leaves a box someone saved meanwhile',
-    /function setOrthofi\(year, list\)\{\n    return setBatch\(year, list, 'orthofi'/.test(S) && /if\(c\.field !== 'tc'\) throw fail/.test(S) && /if\(t\.only !== undefined && was !== null && !held\(was, t\.only\)\) return;/.test(S) && /setOrthofi:setOrthofi/.test(S));
+    /function setOrthofi\(year, list\)\{\n    return setBatch\(year, list, 'orthofi'/.test(S) && /if\(c\.field !== 'tc' && c\.field !== 'adj'\) throw fail/.test(S) && /if\(t\.only !== undefined && was !== null && !held\(was, t\.only\)\) return;/.test(S) && /setOrthofi:setOrthofi/.test(S));
   t('History says "Production from OrthoFi"', /f\.how === 'orthofi' \? 'Production from OrthoFi'/.test(A));
   t('the Dashboard and Enter Production load it and fill in the background', [I,X].every(h=>/<script src="orthofi\.js\?v=hc\d+"><\/script>\n<script src="prodofi\.js\?v=hc\d+"><\/script>/.test(h) && /function prodFromOrthofi\(\)/.test(h) && /\.then\(\(\)=>P\.sync\(\)\)/.test(h)));
-  t('Enter Production: the TC Net Production box says what OrthoFi does; a save refreshes it', /tcField\(\)\+/.test(X) && /Fills itself in from OrthoFi every morning/.test(X) && /ofiAfterSave\(o, m, saved\.changes\.map\(c=>c\.field\)\)/.test(X));
+  t('Enter Production: the TC Net Production and write-offs boxes say what OrthoFi does; a save refreshes it', /ofiField\('tc','TC Net Production'/.test(X) && /ofiField\('adj','Write-offs &amp; other adjustments'/.test(X) && /Fills itself in from OrthoFi every morning/.test(X) && /ofiAfterSave\(o, m, saved\.changes\.map\(c=>c\.field\)\)/.test(X));
   t('the Monthly Report never fills it and doesn’t list it', /filter\(k=>!AUTO\[k\]\.page && /.test(OJ) && /Object\.keys\(PH_ORTHOFI\.AUTO\)\.filter\(k=>!PH_ORTHOFI\.AUTO\[k\]\.page\)/.test(M));
   t('the OrthoFi page’s ✓ matched for it = Gross production’s check (OrthoFi’s business health production)', /const f=O\.AUTO\[k\]\.from; if\(f && MATCH\[f\]\) MATCH\[k\]=/.test(OH));
 
