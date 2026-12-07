@@ -546,13 +546,16 @@ that Heather sent"; "use her excels for the backfill as much as we can and ortho
    entry 'orthofi' by Cory, compare-and-set on the dry-run values, 30/30 read back), 41 already equal (all of Clovis), 17 left
    as typed (Mansfield Jan-Mar, Cruces LCO Jan-Jun, Cruces FFO Jan-Aug: OrthoFi ~0 = not on OrthoFi yet). Carlsbad Aug sign
    fixed (Heather: "definitely entered wrong"). History grew 177 -> 178, nothing dropped.
-   hc345 (SANDBOX 07/12/2026 - live is hc344): NEW STARTS = ORTHOFI'S STARTS REPORT. Heather (Carlsbad Nov Monthly Report showed
+   hc345 (LIVE 07/12/2026, prodpatch53 - Cory "deploy"; 1st deploy left the server part 503 for 3+ min, the script's redeploy
+   (fresh package) brought it straight back - 403 = up): NEW STARTS = ORTHOFI'S STARTS REPORT. Heather (Carlsbad Nov Monthly Report showed
    "OrthoFi says 20 - 23 was typed"; her Starts report: STARTS 23): "It should be coming from the 'Starts' report". That report =
    every contract signed in the month, every type; the 30/11 rule (re-treatments/limited only over $4,500) left out Carlsbad's
    3 small re-treatments. Checked live Nov, all 8: contracts signed = OrthoFi start-counts total 8/8, = Heather's 3 typed Novembers
    (Carlsbad, Lubbock, Cruces LCO). orthofi.js ways starts: stt.all first (typeCount all groups); PROVEN/AUTO.starts = stt.all;
    stt.heather kept to compare. monthly.js help text. After deploy the Monthly fill (last month + this month, never typed/final)
-   moves Hobbs + San Angelo November (OrthoFi-filled by the old rule) up to the full count. NEXT STAMP >= hc346.
+   moves an OrthoFi-filled November up to the full count - but by deploy time Heather had typed San Angelo Nov herself (= full
+   count) and Hobbs Nov was already FINAL (03/12) at the old rule's number, so the fill leaves it: asked Cory. Live check after
+   deploy: stt.all Nov = 23/24/22/29/22/22/11/18 for the 8 offices. NEXT STAMP >= hc346.
    PAYROLL "📝 MY NOTES" (LIVE 02/12/2026, prodpatch36 with the no-names sweep hc324; a payroll user - not Heather: "future payroll notes ... a subsection to payroll with a
    'notes for self' ... that whole January paycheck date thing"): payroll.html tab 'notes' for every Payroll user;
    viewMyNotes() add (text + Show it on: any time / pay period CUR..CUR+26), groups Earlier / Coming up / Any time / Done
