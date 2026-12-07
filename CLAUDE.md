@@ -557,7 +557,7 @@ that Heather sent"; "use her excels for the backfill as much as we can and ortho
    count) and Hobbs Nov was already FINAL (03/12) at the old rule's number, so the fill leaves it; Heather said yes -> set to the
    full count (guarded save on 20/orthofi, still final, a month note says why, read back). Live check after
    deploy: stt.all Nov = 23/24/22/29/22/22/11/18 for the 8 offices. NEXT STAMP >= hc346.
-   hc346 (SANDBOX 07/12/2026 - live is hc345): MONTHLY OVERVIEW ORDER. Heather (idea, Monthly Report Overview): "Could you put the
+   hc346 (LIVE 07/12/2026, prodpatch54 - Cory "deploy"; built in the sandbox first): MONTHLY OVERVIEW ORDER. Heather (idea, Monthly Report Overview): "Could you put the
    'Worth a conversation' at the bottom of the page? I want to see the stats above that." overviewHTML builds that card into tk and
    adds it after the office table (status, headline, tiles, streaks, table, then Worth a conversation); the tour walks the table
    first. Checked on screen desktop + phone (no sideways scroll). NEXT STAMP >= hc347.
