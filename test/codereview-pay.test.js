@@ -52,7 +52,7 @@ const noPopups=s=>!/\b(alert|confirm|prompt)\(/.test(s);
   const hist=+((env.histList().match(/<<([\d.]+)>><\/td><td class="n"><button/)||[])[1]);
   t('History adds up to the combined sheet ($700 - not $900 with the holiday twice)', combinedTotal===700 && hist===700);
   t('the combined sheet and the download say where the holiday went',
-    /!r\.here && PR\.holDates\(pr\.hol\)\.some\(d=>eligible\(p,d\)\) \? '<div class="small muted">on '\+esc\(poss\(OFF\[r\.ob\.home\]\.n\)\)\+' row<\/div>'/.test(fn('combined')) &&
+    /!r\.here && PR\.holDates\(pr\.hol\)\.some\(d=>eligible\(p,d,pr\.start\)\) \? '<div class="small muted">on '\+esc\(poss\(OFF\[r\.ob\.home\]\.n\)\)\+' row<\/div>'/.test(fn('combined')) &&
     /'\[Holiday on '\+poss\(OFF\[r\.ob\.home\]\.n\)\+' row\]'/.test(fn('csv')));
 }
 

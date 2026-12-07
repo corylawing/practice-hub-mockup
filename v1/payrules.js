@@ -172,11 +172,32 @@
     for(let i=currentIndex(m[1]+'-12-31')+1; i>-500; i--){ const p=period(i); if(p.key===key) return i; if(p.year<+m[1]) return null; } return null; };
 
   /* ---------- people ---------- */
-  const eligibleOn=start=>start ? addDays(start,90) : '';
-  const eligible=(start,d)=>!!start && eligibleOn(start)<=d;
+  /* FULL TIME OR PART TIME (07/12/2026, Heather via Cory: "full time people become eligible for Holiday Bonus at 90 days
+     and part time people become eligible at the one year mark"; Employee Handbook 5.4: $100 for each paid holiday after
+     one year, full time after 90 days; 1.x: full time = more than 20 hours a week). p.emp = [{from, pt}] - from = the
+     first day of the pay period the choice starts with ('' = from their first day), pt = part time. Nothing saved =
+     full time, as before. Like a rate change, a pay period before the change keeps what it was paid. */
+  const HOL_WAIT={full:'90 days', part:'1 year'};
+  const addYears=(iso,n)=>{ const t=new Date(iso+'T00:00:00Z'); t.setUTCFullYear(t.getUTCFullYear()+n); return t.toISOString().slice(0,10); };
+  function cleanEmp(list){
+    const out=[]; (Array.isArray(list) ? list : []).forEach(e=>{
+      if(!e || typeof e!=='object') return; const from=String(e.from||'');
+      if(from && !/^\d{4}-\d{2}-\d{2}$/.test(from)) return;
+      const i=out.findIndex(x=>x.from===from), v={from, pt:!!e.pt}; if(i>=0) out[i]=v; else out.push(v); });
+    return out.sort((a,b)=>a.from<b.from?-1:a.from>b.from?1:0).slice(-50);
+  }
+  // Part time in the pay period that starts on `day`? The last choice made from that day back; none = full time.
+  function ptOn(p, day){ let pt=false; cleanEmp(p && p.emp).forEach(e=>{ if(!e.from || e.from<=day) pt=e.pt; }); return pt; }
+  // The same list with a choice starting at `from` (the same start replaced); unchanged when that's already the case.
+  function setEmp(list, from, pt){
+    const cur=cleanEmp(list); if(ptOn({emp:cur}, from || '0000-00-00')===!!pt && !cur.some(e=>e.from>(from||''))) return cur;
+    return cleanEmp(cur.filter(e=>!(e.from>(from||''))).concat([{from:from||'', pt:!!pt}]));
+  }
+  const eligibleOn=(start,pt)=>start ? (pt ? addYears(start,1) : addDays(start,90)) : '';
+  const eligible=(start,d,pt)=>!!start && eligibleOn(start,pt)<=d;
 
   /* ---------- the sums: one rule for every row ----------
-     p = the person {start, holHrs}; x = their row on the office's sheet; cols = Heather's own columns for them
+     p = the person {start, holHrs, emp}; x = their row on the office's sheet; cols = Heather's own columns for them
      {goal, tcom, extra}; bonus = their pay-period bonus amount (Heather's Settings). */
   const num=v=>{ const n=parseFloat(v); return isFinite(n)?n:0; };
   const r2=n=>Math.round(n*100)/100;
@@ -187,7 +208,7 @@
     rates=rates||RATES; cols=cols||{}; x=x||{};
     const w1=num(x.w1), w2=num(x.w2), ot1=Math.max(0,w1-40), ot2=Math.max(0,w2-40), b=num(bonus), cut=num(cutVal(x));
     const ppb=x.bonus==='none' ? 0 : x.bonus==='partial' ? r2(Math.max(0, cutBy(x)==='usd' ? b-cut : b*(1-cut/100))) : b;
-    const holN=holDates(per.hol).filter(d=>eligible(p.start, d)).length, hol=!p.holHrs?holN*rates.holiday:0, holH=p.holHrs?holN*rates.holidayHrs:0;
+    const pt=ptOn(p, per.start), holN=holDates(per.hol).filter(d=>eligible(p.start, d, pt)).length, hol=!p.holHrs?holN*rates.holiday:0, holH=p.holHrs?holN*rates.holidayHrs:0;
     const oc=num(x.oncall)*rates.onCall, own=r2(num(x.phone)+num(x.dibs)*num(rates.dibs==null ? RATES.dibs : rates.dibs)+num(x.pog)), extra=r2(num(cols.extra)+num(x.exc)+num(x.spb));   // spb: the office's special bonus (payroll.html SPECIAL_LIVE)
     return {hours:w1+w2, reg:r2(w1+w2-ot1-ot2), ot1:r2(ot1), ot2:r2(ot2), ppb, pto:num(x.pto), sick:num(x.sick), hol, holH, oc,
             goal:num(cols.goal), tcom:num(cols.tcom), own, extra, exc:num(x.exc), reimb:r2((num(x.mkt)+num(x.oth))*rates.mile+num(x.radd)),   // + reimbursements from Add to payroll (x.radd), out of Total (23/11/2026, Heather: reimbursements in Add to payroll)
@@ -234,7 +255,7 @@
   }
 
   const api={OFFICES, OFF, OFFEXTRA, BASE_OFFICES, BYS, keyFor, cleanOffices, setOffices, newOffices, syncOffices, OFF_KEY:'ph_pay_offices', SAFE_NAME, RATES, RATE_LIMITS, RATE_KEY:'ph_pay_rates', cleanRates, ratesOn, HOLIDAYS, EDITS, holidaysFor, holidaysThrough, holIn, holDates, cleanEdits, withEdits, setHolidayEdits, HOL_KEY:'ph_pay_holidays', ANCHOR, FIRST, addDays, dow, days, todayISO, workdayBefore, payOf, numberOf, period, currentIndex, indexOfKey,
-    eligibleOn, eligible, num, r2, cutVal, cutBy, otOK, calc, wanted, dropSender};
+    eligibleOn, eligible, HOL_WAIT, addYears, cleanEmp, ptOn, setEmp, num, r2, cutVal, cutBy, otOK, calc, wanted, dropSender};
   global.PAYRULES=api;
   if(typeof module!=='undefined' && module.exports) module.exports=api;
 })(typeof window!=='undefined' ? window : globalThis);

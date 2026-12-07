@@ -319,15 +319,15 @@
     .perhead .when{font-size:17px}
   }
 </style>
-<script src="user.js?v=hc341"></script>
+<script src="user.js?v=hc342"></script>
   <script src="https://cdn.jsdelivr.net/npm/@azure/msal-browser@3.30.0/lib/msal-browser.min.js"></script>
-  <script src="store.js?v=hc341"></script>
-  <script src="gate.js?v=hc341"></script>
-  <script src="alerts.js?v=hc341"></script>
-  <script src="_staff.js?v=hc341"></script>
-  <script src="payrules.js?v=hc341"></script>
-  <script src="paystore.js?v=hc341"></script>
-  <script src="docs.js?v=hc341"></script>
+  <script src="store.js?v=hc342"></script>
+  <script src="gate.js?v=hc342"></script>
+  <script src="alerts.js?v=hc342"></script>
+  <script src="_staff.js?v=hc342"></script>
+  <script src="payrules.js?v=hc342"></script>
+  <script src="paystore.js?v=hc342"></script>
+  <script src="docs.js?v=hc342"></script>
 </head>
 <body>
 <div class="ribbon">MOCK-UP for Heather — made-up people and amounts. Try it as the Carlsbad TC first, then as Heather.</div>
@@ -564,8 +564,13 @@
             hol:PR.holIn(HOLIDAYS, start, end)};
   }
   const span=(a,b)=>fmt(a)+' – '+fmt(b);
-  const eligibleOn=p=>p.start ? addDays(p.start,90) : '';
-  const eligible=(p,d)=>!!p.start && eligibleOn(p)<=d;
+  /* FULL OR PART TIME (07/12/2026, payrules.js ptOn): holiday pay 90 days after a full-time start, 1 year after a
+     part-time one. `day` = the first day of the pay period asked about (its choice in force); none = the first pay
+     period not entered yet - where a change made now starts (openN, like a rate change). */
+  const eligibleOn=(p,day)=>p.start ? PR.eligibleOn(p.start, PR.ptOn(p, day||openDay())) : '';
+  const eligible=(p,d,day)=>!!p.start && eligibleOn(p,day)<=d;
+  function openN(){ const st=rateStarts(); return st.length ? st[0] : NEXT; }
+  const openDay=()=>P(openN()).start;
   const lab=n=>LIVEPAY ? '#'+P(n).num+(P(n).year!==+TODAY.slice(0,4)?' of '+P(n).year:'') : '#'+n;
 
   /* ---------- what this browser remembers (so the mock-up keeps your clicks) ---------- */
@@ -576,6 +581,7 @@
   const fresh=()=>{ S.v=2; S.subs=S.subs||{}; S.entered=S.entered||{}; S.entOff=S.entOff||{}; S.added=S.added||[]; S.removed=S.removed||{};
                     S.bonus=S.bonus||{}; S.docAdd=S.docAdd||[]; S.docGone=S.docGone||{}; S.also=S.also||{}; };
   fresh();
+  if(!LIVEPAY && S.emp) PEOPLE.forEach(p=>{ if(S.emp[p.id]) p.emp=S.emp[p.id]; });   // full / part time picked in the mock-up
   if(!LIVEPAY){ PR.setHolidayEdits(S.holEdits); HOLIDAYS=PR.HOLIDAYS.slice(); useOffices(S.offExtra); }   // the mock-up keeps Heather's holiday changes and added offices here   // the mock-up keeps Heather's holiday changes here
   const save=()=>{ if(LIVEPAY) return; try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(_){} };   // live: saved field by field (LIVE below)
 
@@ -819,7 +825,7 @@
     const ppb=ppbOver!==undefined ? ppbOver : x.bonus==='none' ? 0 : x.bonus==='partial' ? r2(Math.max(0, cutBy(x)==='usd' ? b-cut : b*(1-cut/100))) : b;
     const RT=rt(pr.start);   // the rates in force for this pay period
     if(notHome) pr=Object.assign({}, pr, {hol:null});   // holiday pay / hours go on their home row only, like the bonus (21/11/2026, code review)
-    const holN=PR.holDates(pr.hol).filter(d=>eligible(p,d)).length, hol=!p.holHrs?holN*RT.holiday:0, holH=p.holHrs?holN*RT.holidayHrs:0;   // two in one pay period: both paid
+    const holN=PR.holDates(pr.hol).filter(d=>eligible(p,d,pr.start)).length, hol=!p.holHrs?holN*RT.holiday:0, holH=p.holHrs?holN*RT.holidayHrs:0;   // two in one pay period: both paid
     const oc=num(x.oncall)*RT.onCall, own=r2(num(x.phone)+num(x.dibs)*num(RT.dibs)+num(x.pog)), extra=r2(num(x.extra)+num(x.exc)+num(x.spb)), spec=r2(specUsd(x));   // spb: the office's special bonus
     return {hours:w1+w2, reg:r2(w1+w2-ot1-ot2), ot1:r2(ot1), ot2:r2(ot2), ppb, pto:num(x.pto), sick:num(x.sick), hol, holH, oc,
             goal:num(x.goal), tcom:num(x.tcom), own, extra, exc:num(x.exc), spb:num(x.spb), ers:num(x.ers), spec, reimb:r2((num(x.mkt)+num(x.oth))*RT.mile+num(x.radd)+num(x.rmb)),   // + reimbursements from Add to payroll (23/11/2026) and the office's own (rmb, 01/12/2026), out of Total
@@ -981,9 +987,9 @@
   function holHTML(p,pr){
     const RATE=rt(pr.start);   // this pay period's
     if(!p.start) return '<span class="pill p-new" title="Whoever manages payroll adds it in Settings">Start date needed</span>';
-    const hds=PR.holDates(pr.hol), paidN=hds.filter(d=>eligible(p,d)).length;
-    if(!paidN) return '<span class="pill p-new">Not yet · 90 days on '+esc(fmt(eligibleOn(p)))+'</span>';
-    if(hds.length>1 && paidN<hds.length) return '<span class="pill p-done" title="The 90-day review falls between the two holidays">'+paidN+' of '+hds.length+' paid</span>';
+    const hds=PR.holDates(pr.hol), paidN=hds.filter(d=>eligible(p,d,pr.start)).length, pt=PR.ptOn(p, pr.start);
+    if(!paidN) return '<span class="pill p-new">Not yet · '+(pt?'part time, '+PR.HOL_WAIT.part:PR.HOL_WAIT.full)+' on '+esc(fmt(eligibleOn(p,pr.start)))+'</span>';
+    if(hds.length>1 && paidN<hds.length) return '<span class="pill p-done" title="Their holiday pay starts between the two holidays">'+paidN+' of '+hds.length+' paid</span>';
     if(hds.length>1) return p.holHrs ? '<span class="pill p-done" title="Holiday hours instead of holiday pay">'+(hds.length*RATE.holidayHrs)+' hrs</span>' : '<span class="pill p-done">Both paid</span>';
     return p.holHrs ? '<span class="pill p-done" title="Holiday hours instead of holiday pay">'+RATE.holidayHrs+' hrs</span>' : '<span class="pill p-done">Paid</span>';
   }
@@ -1028,7 +1034,7 @@
       '<th class="n wr">'+info('OT Wk 1','Hours over 40 in week 1 ('+span(pr.start,pr.w1end)+')')+'</th><th class="n wr">'+info('OT Wk 2','Hours over 40 in week 2 ('+span(pr.w2start,pr.end)+')')+'</th>'+
       '<th class="n gl wr">'+info('PTO hrs','Vacation / PTO hours')+'</th>'+
       (sickCol?'<th class="n wr">'+info('Sick hrs','Sick hours - only for the person who kept them from before')+'</th>':'')+
-      (hol?'<th class="hol">'+info(esc(pr.hol.n),'Home-Brace knows each person’s 90-day review date, so nobody fills this in')+'</th>':'')+   // its own width: "Thanksgiving" is one long word (01/12/2026, Cory: it ran into On call)
+      (hol?'<th class="hol">'+info(esc(pr.hol.n),'Home-Brace knows when each person’s holiday pay starts (90 days full time, 1 year part time), so nobody fills this in')+'</th>':'')+   // its own width: "Thanksgiving" is one long word (01/12/2026, Cory: it ran into On call)
       '<th class="n gl wr">'+info('On call','Count 1 for each weekend they were on call this pay period')+'</th>'+
       '<th class="n wr">'+info('# of ERs taken','Each patient seen on an ER = 1 hour of pay. Count the patients seen this pay period.')+'</th>'+
       '<th class="n wr">'+info('Com&shy;mutes','Round trips to another office (a round trip = 1). Don’t add commuter miles or road time - commuter pay is worked out from the federal rate.')+'</th><th>'+info('To','Which office they commuted to')+'</th>'+
@@ -1122,7 +1128,7 @@
         ((OFF[o].own||[]).filter(c=>!c.hrs && !ownEach(c)).length ? '<li><b>'+(OFF[o].own||[]).filter(c=>!c.hrs && !ownEach(c)).map(c=>esc(c.n)).join(' and ')+':</b> type the amount for each person who gets it this pay period.</li>' : '')+
         (OFF[o].own||[]).filter(ownEach).map(c=>'<li><b>'+esc(c.n)+':</b> type how many each person did - each one is '+money(rtN(n)[c.each])+'.</li>').join('')+
         '<li><b>Overtime</b> only when the payroll manager approved it first. It’s worked out week by week — tick “Approved” for each week that has some.</li>'+
-        '<li><b>Holiday pay</b> starts after the 90-day review. Home-Brace knows the dates, so there’s nothing to fill in.</li>'+
+        '<li><b>Holiday pay</b> starts 90 days after a full-time start, 1 year after a part-time start. Home-Brace knows the dates, so there’s nothing to fill in.</li>'+
         '<li><b>On call:</b> 1 for each weekend on call. <b># of ERs taken:</b> 1 for each patient seen on an ER - each is 1 hour of pay.</li>'+
         '<li><b>Commutes:</b> round trips (1 each) and the office — no commuter miles or road time.</li>'+
         specCols(n,o).filter(c=>!c.to).map(c=>'<li><b>'+esc(c.n)+':</b> '+(c.tip?esc(c.tip)+' ':'')+'('+KSHORT[c.kind]+')</li>').join('')+
@@ -1216,7 +1222,7 @@
     '<th class="n">'+info('PP bonus','The pay-period bonus: a set amount per person (you set it in Settings). The office marks it Full, Partial (takes off a % or a $ amount) or None.')+'</th>'+
     '<th class="n">'+info('Goal','The team reached its goal. You type it in - the offices don’t see it.'+(boxes().goalOff.length ? ' No Goal box at '+boxes().goalOff.filter(k=>OFF[k]).map(k=>OFF[k].n).join(', ')+' (Settings).' : ''))+'</th>'+
     '<th class="n">'+info('TC/OM','A bonus for the TC or the office manager - not a set amount. You type it in - the offices don’t see it.'+(boxes().tcom ? ' Only the people you chose in Settings get a box.' : ''))+'</th>'+
-    '<th class="n">'+info('Holiday','Holiday pay: '+money(RATE.holiday)+' when the pay period has a holiday, for anyone past their 90-day review ('+RATE.holidayHrs+' hours instead for anyone who gets holiday hours). Home-Brace works it out.')+'</th>'+
+    '<th class="n">'+info('Holiday','Holiday pay: '+money(RATE.holiday)+' when the pay period has a holiday, for anyone whose holiday pay has started - 90 days full time, 1 year part time ('+RATE.holidayHrs+' hours instead for anyone who gets holiday hours). Home-Brace works it out.')+'</th>'+
     '<th class="n">'+info('On call',money(RATE.onCall)+' for each weekend on call. The office counts the weekends.')+'</th>'+
     '<th class="n">'+info('ER hrs','# of ERs taken: each patient seen = 1 hour of pay. Hours, not dollars - kept out of Total.')+'</th>'+
     (own||ownCols(o)).map(c=>'<th class="n">'+(c?info(esc(c.n),ownTip(ks ? ownerOf(ks,c) : o,c,RATE)):'')+'</th>').join('')+
@@ -1356,7 +1362,7 @@
           '<td class="n">'+hrs(c.reg)+'</td><td class="n">'+otCell(x,c,1)+'</td><td class="n">'+otCell(x,c,2)+'</td>'+
           '<td class="n">'+hrs(c.pto)+'</td><td class="n">'+money(c.ppb)+bnote+'</td>'+
           '<td class="n">'+typed('goal')+'</td><td class="n">'+typed('tcom')+'</td>'+
-          '<td class="n">'+(c.holH?hrs(c.holH)+' h':money(c.hol))+(!r.here && PR.holDates(pr.hol).some(d=>eligible(p,d)) ? '<div class="small muted">on '+esc(poss(OFF[r.ob.home].n))+' row</div>' : '')+'</td><td class="n">'+money(c.oc)+'</td><td class="n">'+(c.ers?c.ers:'—')+'</td>'+
+          '<td class="n">'+(c.holH?hrs(c.holH)+' h':money(c.hol))+(!r.here && PR.holDates(pr.hol).some(d=>eligible(p,d,pr.start)) ? '<div class="small muted">on '+esc(poss(OFF[r.ob.home].n))+' row</div>' : '')+'</td><td class="n">'+money(c.oc)+'</td><td class="n">'+(c.ers?c.ers:'—')+'</td>'+
           own.map(col=>'<td class="n">'+(!col?'':col.hrs?hrs(c.sick):money(ownUsd(col,x,RATE))+(ownEach(col) && num(x[col.k]) ? '<div class="small muted">'+esc(num(x[col.k]))+' × '+money(RATE[col.each])+'</div>' : ''))+'</td>').join('')+     // typed by the office
           '<td class="n">'+typed('extra')+(c.exc?'<div class="small muted">+ '+money(c.exc)+' commuter</div>':'')+(c.spb?'<div class="small muted" title="'+esc('Special bonus: '+(x.spbType?x.spbType+' - ':'')+String(x.spbWhy||''))+'">+ '+money(c.spb)+' special'+(x.spbType?' · '+esc(x.spbType):'')+'</div>':'')+'</td>'+
           '<td class="n"><b id="ct-'+gid+'-'+p.id+'">'+money(c.total)+'</b></td><td class="n">'+money(c.reimb)+(num(x.rmb)>0 ? '<div class="small muted rmbl" title="'+esc('Reimbursed by the office: '+String(x.rmbWhy||'').trim())+'">incl. '+money(num(x.rmb))+(String(x.rmbWhy||'').trim() ? ' · '+esc(String(x.rmbWhy).trim()) : '')+'</div>' : '')+en.parts.map(q=>addLines(n,q.k,p,'radd')).join('')+'</td>'+   // its reimbursements under it (23/11/2026, Heather: reimbursements in Add to payroll)
@@ -1616,7 +1622,7 @@
   /* RATES (see RATES_LIVE). The tiles show the rates for the pay period running now; whoever manages payroll can
      change one, starting with a pay period no office has been entered for yet (rateStarts) - and every pay period after
      it, until the next change. Changes are listed, and one can be undone while its pay period isn't entered. */
-  const RATE_ROWS=[['onCall','On call','a weekend'],['holiday','Holiday pay','after the 90-day review'],['dibs','DIBS','each - San Angelo types how many'],['mile','Mileage','a mile - the IRS rate']];
+  const RATE_ROWS=[['onCall','On call','a weekend'],['holiday','Holiday pay','after 90 days - part time, after 1 year'],['dibs','DIBS','each - San Angelo types how many'],['mile','Mileage','a mile - the IRS rate']];
   const RATE_NAME=k=>((RATE_ROWS.find(r=>r[0]===k)||[k,k==='holidayHrs'?'Holiday hours':k])[1]);
   const rateFmt=(k,v)=>k==='holidayHrs' ? num(v)+' hrs' : money(num(v));
   const rateCan=()=>RATESON() && holCan();
@@ -1793,19 +1799,20 @@
     if(tw.length) h+='<div class="note warn"><b>Listed twice?</b> These people are on two offices’ lists as two separate people, so their hours won’t add up. Make each one person and both offices still type their own hours.'+
       tw.map(g=>'<div class="row" style="margin-top:8px;gap:8px;flex-wrap:wrap"><b>'+esc(disp(g[0]))+'</b><span class="small muted">'+esc(g.map(p=>p.offices.map(k=>OFF[k].n).join(' + ')).join(' · '))+'</span>'+
         (R().ro ? '' : '<button class="btn sm" data-act="oneperson" data-v="'+esc(twinKey(g))+'">Make them one person</button>')+'</div>').join('')+'</div>';
-    h+='<div class="card"><div class="row" style="margin-bottom:8px"><div class="grow"><h2>People</h2><p class="sub" style="margin:0">By last name, like the payroll software. Their office, their pay-period bonus, and when holiday pay starts.</p></div><button class="btn ghost sm" data-act="addp" data-v="">＋ Add a person</button></div>'+
+    h+='<div class="card"><div class="row" style="margin-bottom:8px"><div class="grow"><h2>People</h2><p class="sub" style="margin:0">By last name, like the payroll software. Their office, their pay-period bonus, full or part time, and when holiday pay starts: 90 days after a full-time start, 1 year after a part-time start (part time = 20 hours a week or less).</p></div><button class="btn ghost sm" data-act="addp" data-v="">＋ Add a person</button></div>'+
       (LIVEPAY ? '<div class="row" style="margin-bottom:10px;flex-wrap:wrap;gap:6px"><span class="small muted">Fill from the Home-Brace team list:</span>'+OFFICES.filter(o=>!o.self).map(o=>'<button class="btn ghost sm" data-act="fill" data-v="'+o.k+'">＋ '+esc(o.n)+'</button>').join('')+
         OFFICES.filter(o=>o.self).map(o=>'<span class="small muted">'+esc(o.n)+': add its people with <b>＋ Add a person</b>.</span>').join('')+'</div>' : '')+skippedHTML()+
-      '<div class="tblwrap"><table class="t"><thead><tr><th>Name</th><th>Office</th><th class="n">PP bonus</th><th>Started</th><th>Holiday pay from</th><th></th><th></th></tr></thead><tbody>'+
+      '<div class="tblwrap"><table class="t"><thead><tr><th>Name</th><th>Office</th><th class="n">PP bonus</th><th>Started</th><th>Full or part time</th><th>Holiday pay from</th><th></th><th></th></tr></thead><tbody>'+
       act.map(p=>'<tr><td><b>'+esc(disp(p))+'</b></td><td>'+esc(p.offices.map(k=>OFF[k].n).join(' + '))+
         (R().ro ? '' : '<br><select class="in alsoat" data-alsoat="'+p.id+'" aria-label="Also works at another office: '+esc(disp(p))+'"><option value="">＋ Also works at…</option>'+
           OFFICES.filter(o=>p.offices.indexOf(o.k)<0).map(o=>'<option value="'+o.k+'">'+esc(o.n)+'</option>').join('')+'</select>')+'</td>'+
         '<td class="n">$ <input class="in" style="width:76px" type="number" min="0" step="5" inputmode="decimal" data-sb="'+p.id+'" value="'+(bonusOf(p)||'')+'" aria-label="Pay-period bonus for '+esc(disp(p))+'"></td>'+
         '<td>'+(LIVEPAY ? '<input class="in" type="date" style="width:150px" data-start="'+p.id+'" value="'+esc(p.start||'')+'" aria-label="Start date for '+esc(disp(p))+'">' : esc(fmt(p.start,{year:'numeric'})))+'</td>'+
+        '<td>'+empCell(p)+'</td>'+
         '<td>'+(p.start ? esc(fmt(eligibleOn(p),{year:'numeric'}))+(eligibleOn(p)>TODAY?' <span class="pill p-go">soon</span>':'') : '<span class="pill p-late">Add the start date</span>')+'</td>'+
         '<td class="small">'+(p.sick?'<span class="pill p-new">Sick hours from before · holiday hours</span>':'')+(p.byKind==='om'&&S.bonus[p.id]===undefined&&!num(p.bonus)?' <span class="pill p-go">New — set the bonus</span>':'')+'</td>'+
         '<td class="n"><button class="link small" data-act="rmp" data-v="'+p.id+'">Take off</button></td></tr>').join('')+
-      gone.map(p=>'<tr class="gone"><td>'+esc(disp(p))+'</td><td>'+esc(p.offices.map(k=>OFF[k].n).join(' + '))+'</td><td colspan="4" class="small muted">Taken off '+esc(fmt(S.removed[p.id]))+' — their past sheets are kept</td><td class="n"><button class="link small" data-act="backp" data-v="'+p.id+'">Bring back</button></td></tr>').join('')+
+      gone.map(p=>'<tr class="gone"><td>'+esc(disp(p))+'</td><td>'+esc(p.offices.map(k=>OFF[k].n).join(' + '))+'</td><td colspan="5" class="small muted">Taken off '+esc(fmt(S.removed[p.id]))+' — their past sheets are kept</td><td class="n"><button class="link small" data-act="backp" data-v="'+p.id+'">Bring back</button></td></tr>').join('')+
       '</tbody></table></div></div>';
     const docs=everyDoc().slice().sort((a,b)=>(OFF[a.office].n+a.n).localeCompare(OFF[b.office].n+b.n));
     h+='<div class="card"><div class="row" style="margin-bottom:8px"><div class="grow"><h2>Doctors paid by the day</h2><p class="sub" style="margin:0">Not on salary: their office enters their days worked each week. Doctors on salary aren’t listed.</p></div><button class="btn ghost sm" data-act="adddoc" data-v="">＋ Add a doctor</button></div>'+
@@ -1851,6 +1858,22 @@
   }
   let tt=null; function toast(m){ const t=el('toast'); t.textContent=m; t.classList.add('on'); clearTimeout(tt); tt=setTimeout(()=>t.classList.remove('on'),2600); }
   const top=t=>'<div class="dm-top"><h3>'+t+'</h3><button class="x" data-act="close" aria-label="Close">×</button></div>';
+  /* FULL OR PART TIME in Settings -> People: a change starts with the first pay period not entered yet (openN) - pay
+     periods already entered keep what they were paid, like a rate change. Kept on the person (people.json `emp`). */
+  function empCell(p){
+    const pt=PR.ptOn(p, openDay());
+    if(R().ro) return pt ? 'Part time' : 'Full time';
+    return '<select class="in" data-emp="'+p.id+'" aria-label="Full or part time: '+esc(disp(p))+'"><option value="ft"'+(pt?'':' selected')+'>Full time</option><option value="pt"'+(pt?' selected':'')+'>Part time</option></select>';
+  }
+  function empSet(id, pt){
+    const p=who(id); if(!p || R().ro) return;
+    const n=openN(), list=PR.setEmp(p.emp, P(n).start, pt);
+    p.emp=list;
+    if(LIVEPAY) livePerson(id, q=>{ q.emp=list; });
+    else { S.emp=S.emp||{}; S.emp[id]=list; save(); }
+    render();
+    toast(disp(p)+': '+(pt?'part time':'full time')+' from '+lab(n)+(p.start ? ' - holiday pay from '+fmt(eligibleOn(p),{year:'numeric'}) : '')+'. Pay periods already entered don’t change.');
+  }
   function addPersonDlg(o, pre){
     /* pre = someone from "New on the team list" (newOnList): their name filled in, their office chosen, the start date
        left empty so it's typed (holiday pay counts from it), their email carried along (#nem) like Fill does. */
@@ -1859,9 +1882,10 @@
     openDlg(top(o?'Add someone to '+esc(poss(OFF[o].n))+' sheet':pf?'Add '+esc(pf.nm)+' to '+esc(poss(OFF[pf.k].n))+' sheet':'Add a person')+'<div class="dm-body">'+
       '<div class="row"><label class="fld grow">First name<input class="in" id="nf" autocomplete="off"'+(pf?' value="'+esc(f0)+'"':'')+'></label><label class="fld grow">Last name<input class="in" id="nl" autocomplete="off"'+(pf?' value="'+esc(l0)+'"':'')+'></label></div>'+
       '<div class="row"><label class="fld grow">Start date<input class="in" id="ns" type="date" value="'+(pf?'':TODAY)+'"></label>'+
-      (o?'':'<label class="fld grow">Office<select class="in" id="no">'+OFFICES.map(q=>'<option value="'+q.k+'"'+(pf && q.k===pf.k?' selected':'')+'>'+esc(q.n)+'</option>').join('')+'</select></label><label class="fld grow">Pay-period bonus ($)<input class="in" id="nb" type="number" min="0" step="5" inputmode="decimal"></label>')+'</div>'+
+      '<label class="fld grow">Full or part time<select class="in" id="nt"><option value="ft">Full time</option><option value="pt">Part time (20 hours a week or less)</option></select></label></div>'+
+      (o?'':'<div class="row"><label class="fld grow">Office<select class="in" id="no">'+OFFICES.map(q=>'<option value="'+q.k+'"'+(pf && q.k===pf.k?' selected':'')+'>'+esc(q.n)+'</option>').join('')+'</select></label><label class="fld grow">Pay-period bonus ($)<input class="in" id="nb" type="number" min="0" step="5" inputmode="decimal"></label></div>')+
       (pf?'<input type="hidden" id="nem" value="'+esc(pf.em)+'">':'')+
-      '<div class="note info">'+(pf?'From the team list (added in Admin → People). Type their start date. ':'')+'They go in alphabetically by last name, like the payroll software.'+(o?' The payroll manager sets their pay-period bonus.':'')+' Holiday pay starts 90 days after the start date.</div>'+
+      '<div class="note info">'+(pf?'From the team list (added in Admin → People). Type their start date. ':'')+'They go in alphabetically by last name, like the payroll software.'+(o?' The payroll manager sets their pay-period bonus.':'')+' Holiday pay starts 90 days after the start date - 1 year for part time.</div>'+
       '<div id="nerr" class="small" style="color:#9a2f1e;font-weight:700"></div></div>'+
       '<div class="dm-foot"><button class="btn ghost" data-act="close">Cancel</button><button class="btn" data-act="addok" data-v="'+(o||'')+'">Add</button></div>');
     setTimeout(()=>{ const f=el(pf ? 'ns' : 'nf'); if(f) f.focus(); },30);
@@ -1892,7 +1916,7 @@
           .concat(own.map(col=>col.hrs?(c.sick||''):(ownUsd(col,x,RATE)||'')), sp.map(col=>num(x['sc_'+col.id])||''), [c.extra||'', c.total, [x.notes||'', an ? '[Added to payroll: '+an+']' : '', spbHas(x) ? '[Special bonus '+money(num(x.spb))+(x.spbType?' - '+x.spbType:'')+': '+String(x.spbWhy||'').trim()+']' : '',
             num(x.rmb)>0 ? '[Reimbursed '+money(num(x.rmb))+': '+String(x.rmbWhy||'').trim()+']' : '',
             en.parts.length>1 ? '[Hours added: '+en.parts.map(q=>OFF[q.k].n+' '+hrs(num(q.raw.w1)+num(q.raw.w2))+' h').join(' + ')+']' : '', r.ob && !r.here ? '[PP bonus on '+poss(OFF[r.ob.home].n)+' row]' : '',
-            !r.here && PR.holDates(pr.hol).some(d=>eligible(p,d)) ? '[Holiday on '+poss(OFF[r.ob.home].n)+' row]' : ''].filter(Boolean).join(' ')])); });
+            !r.here && PR.holDates(pr.hol).some(d=>eligible(p,d,pr.start)) ? '[Holiday on '+poss(OFF[r.ob.home].n)+' row]' : ''].filter(Boolean).join(' ')])); });
       sentKs.forEach(k=>{ const s=get(n,k), ds=docRows(n,k);
         if(ds.length){ lines.push(['Doctor (paid by the day)'+(ks.length>1?' - '+OFF[k].n:''),'Days Wk 1','Days Wk 2','Total days'].concat(DOCPAYON() ? ['Rate per day','Pay'] : []));
           ds.forEach(d=>{ const v=(s.docs||{})[d.id]||{}, dp=DOCPAYON() ? docPay(n,d,v) : null;
@@ -1955,6 +1979,7 @@
     if(t.dataset.f && t.tagName==='INPUT' && t.type!=='checkbox') onField(t,false);
     if(t.id==='look'){ look=t.value; const r=el('lookres'); if(r) r.innerHTML=lookHTML(); } });
   document.addEventListener('change', e=>{ const t=e.target;
+    if(t.dataset && t.dataset.emp){ empSet(t.dataset.emp, t.value==='pt'); return; }
     if(t.dataset && t.dataset.alsoat){ const p=who(t.dataset.alsoat), k=t.value;
       if(p && k && addToOffice(p, k)){ render(); toast(disp(p)+' is on '+poss(OFF[k].n)+' sheet too - each office types its own hours, you see them added up'); } return; }
     if(t.id==='persona' && TRY){
@@ -2218,6 +2243,7 @@
     if(act==='addok'){
       const first=(el('nf').value||'').trim(), last=(el('nl').value||'').trim(), start=el('ns').value, o=v||(el('no')&&el('no').value);
       const em=el('nem') ? String(el('nem').value||'').trim().toLowerCase() : '';   // only from "New on the team list"
+      const emp=(el('nt') && el('nt').value==='pt') ? [{from:'', pt:true}] : null;   // part time from their first day
       const twin=em ? elsewhere(em, o) : null;
       if(twin){ addToOffice(twin, o); save(); closeDlg(); render(); toast(disp(twin)+' is on '+poss(OFF[o].n)+' sheet too - one person, hours added up for you'); return; }
       if(!first || !last){ el('nerr').textContent='Their first and last name, please.'; return; }
@@ -2226,10 +2252,11 @@
       const heather=!v, p={id:'n'+Date.now().toString(36)+Math.random().toString(36).slice(2,6), offices:[o], first, last, n:first+' '+last, start,
         bonus:heather?num(el('nb').value):0, byKind:heather?'coo':'om', at:nowISO(), period:pn};
       if(em) p.email=em;
+      if(emp) p.emp=emp;
       S.added.push(p);
       if(!heather){ const s=mine(pn,o); s.rows[p.id]=blank(); if(s.status==='sent') s.changed=true; }
       if(LIVEPAY){
-        livePeopleOf(o, f=>{ f.people.push(Object.assign({id:p.id, first, last, start, byKind:p.byKind, at:p.at, period:P(pn).key, by:(PH.email && PH.email(PH.me()))||''}, em ? {email:em, from:'team list'} : {})); });
+        livePeopleOf(o, f=>{ f.people.push(Object.assign({id:p.id, first, last, start, byKind:p.byKind, at:p.at, period:P(pn).key, by:(PH.email && PH.email(PH.me()))||''}, em ? {email:em, from:'team list'} : {}, emp ? {emp} : {})); });
         if(heather && p.bonus){ S.bonus[p.id]=p.bonus; liveQueue('_h','settings', cur=>{ const x=cur||{v:1, bonus:{}}; x.bonus=x.bonus||{}; x.bonus[p.id]=p.bonus; return x; }); }
         if(!heather){ const s=mine(pn,o); if(s.status==='none') s.status='draft'; liveSheet(pn,o,{row:p.id, f:'w1', v:''}); }
         liveFlushAll();
@@ -2690,7 +2717,7 @@
 })();
 </script>
 <script>PH.nav('payroll');PH.dechrome();document.addEventListener('ph-signed-in',function(){PH.mount();PH.dechrome();if(PH.reloadPeople)PH.reloadPeople();if(PH.reloadAccess)PH.reloadAccess();});</script>
-<script src="tour.js?v=hc341"></script>
+<script src="tour.js?v=hc342"></script>
 <script>
 Tour.init([
   ...((window.PH && PH.isLive && PH.isLive()) || (()=>{ try{ return localStorage.getItem('ph_pay_real')==='1'; }catch(_){ return false; } })() ? [] : [{sel:'#persona', title:'A mock-up', body:'Made-up people and amounts. Start as the <b>Carlsbad TC</b>, who sends Carlsbad’s sheet, then switch to <b>Heather</b>.'}]),

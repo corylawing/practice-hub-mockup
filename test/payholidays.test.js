@@ -45,7 +45,7 @@ t('…someone not there 90 days yet: none', c({start:'2028-12-01'}).hol===0);
 
 t('the payroll page uses the same holidays (the mock-up too) and pays each one in the pay period',
   /let HOLIDAYS=PR\.HOLIDAYS\.slice\(\);/.test(H) && /hol:PR\.holIn\(HOLIDAYS, start, end\)\}/.test(H) &&
-  /const holN=PR\.holDates\(pr\.hol\)\.filter\(d=>eligible\(p,d\)\)\.length, hol=!p\.holHrs\?holN\*RT\.holiday:0, holH=p\.holHrs\?holN\*RT\.holidayHrs:0;/.test(H));
+  /const holN=PR\.holDates\(pr\.hol\)\.filter\(d=>eligible\(p,d,pr\.start\)\)\.length, hol=!p\.holHrs\?holN\*RT\.holiday:0, holH=p\.holHrs\?holN\*RT\.holidayHrs:0;/.test(H));
 t('the holiday box says "Both paid" / "1 of 2 paid" when there are two', /'<span class="pill p-done">Both paid<\/span>'/.test(H) && /paidN\+' of '\+hds\.length\+' paid<\/span>'/.test(H));
 t('Settings lists this year’s and next year’s holidays (not every year there is) and says how they’re worked out',
   /const hy=\+TODAY\.slice\(0,4\), inYrs=d=>\+d\.slice\(0,4\)>=hy && \+d\.slice\(0,4\)<=hy\+1/.test(H) && /each one on its actual day, whatever day of the week it falls on/.test(H));

@@ -477,6 +477,20 @@ that Heather sent"; "use her excels for the backfill as much as we can and ortho
    PRODUCTION hc340 = live hc338 (ce3705b, all 87 live files checked byte-for-byte first) + ONLY this fix; the SharePoint
    lock (hc339) is NOT live (seclock.js 404). Verified: stamp hc340, sw.js closeSame, 88 files match the copy, private
    files 404, roster has no phones, server UP. The sandbox is also hc340 but HAS the lock: NEXT STAMP MUST BE >= hc341.
+   hc342 (SANDBOX 07/12/2026, Cory: "yes build it in the sandbox"): FULL OR PART TIME FOR HOLIDAY PAY (Heather via Cory:
+   "full time people become eligible for Holiday Bonus at 90 days and part time people become eligible at the one year
+   mark"; the Employee Handbook 5.4 says the same - $100 for New Year's, Memorial, July 4, Labor Day, Thanksgiving,
+   Christmas after 1 year, full time after 90 days; full time = more than 20 h/week). The "Holiday Bonus" IS the payroll
+   sheet's Holiday pay column. payrules.js: HOL_WAIT, addYears, cleanEmp, ptOn(p, day), setEmp(list, from, pt);
+   eligibleOn(start, pt) = start+90 days or start+1 year; calc uses ptOn(p, per.start). The person keeps emp:
+   [{from, pt}] (people.json, every office file they're in - livePerson; mock-up S.emp): from = first day of the pay
+   period the choice starts with ('' = from their first day); nothing = full time (as before). payroll.html: eligibleOn(p,
+   day) / eligible(p, d, day) with pr.start on the sheet, holiday box, combined sheet, download; openN() = first pay
+   period not entered (rateStarts, like a rate change) - a change made now starts there, entered pay periods keep what
+   they were paid. Settings -> People: "Full or part time" column (select; words for read-only), toast "X: part time
+   from #N - holiday pay from <date>. Pay periods already entered don't change."; Add a person asks it (part time = from
+   their first day). Words: "90-day review" gone (90 days full time, 1 year part time). Tests: payfullpart 23 (new),
+   codereview-pay + payholidays patterns updated. Checked on screen (mock-up, desktop + phone).
    PAYROLL "📝 MY NOTES" (LIVE 02/12/2026, prodpatch36 with the no-names sweep hc324; a payroll user - not Heather: "future payroll notes ... a subsection to payroll with a
    'notes for self' ... that whole January paycheck date thing"): payroll.html tab 'notes' for every Payroll user;
    viewMyNotes() add (text + Show it on: any time / pay period CUR..CUR+26), groups Earlier / Coming up / Any time / Done
@@ -674,7 +688,7 @@ I can confidently say that the chat feature should go next. The production thing
    folder, records unchanged, Home-Brace Documents open); the panel shows Hiring Packets "Locked in SharePoint" and
    "Lock it in SharePoint" on Policies (4 items), Patient/Clinical/TC Forms (5), Employee Forms (7), W9 (14 of 72),
    Roles and Responsibilities (14 of 72 + 1 item), Individual Employee Files. Sandbox and production are both hc341
-   now (the same files). NEXT STAMP >= hc342. Heather locks the rest from Admin -> Document Sections; Executive Team
+   now (the same files). NEXT STAMP >= hc343 (hc342 = full/part time, sandbox). Heather locks the rest from Admin -> Document Sections; Executive Team
    on employee folders is her call first.
 6. **Rotate the deployment token** when we're done (still the one pasted in chat).
 7. **(Later, Cory 05/11: "leave it for now")** Home's updates list fills up with "Production numbers entered / Workbook
