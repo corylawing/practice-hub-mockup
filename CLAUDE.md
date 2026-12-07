@@ -494,7 +494,7 @@ that Heather sent"; "use her excels for the backfill as much as we can and ortho
    PRODUCTION hc342 = live hc341 (27adb06, 88 live files checked first) + payroll.html/payrules.js only (api-push
    identical). Verified: stamp hc342, ptOn + the column live, 89 files match, private files 404, server UP. Nobody has
    emp yet = everyone full time = holiday pay exactly as before until Heather marks part-timers. NEXT STAMP >= hc343.
-   hc343 (SANDBOX ONLY 07/12/2026 - not live; production stays hc342): PRODUCTION FROM ORTHOFI EVERY MORNING. Heather via
+   hc343 (LIVE 07/12/2026, prodpatch51 - Cory "deploy"; built in the sandbox first): PRODUCTION FROM ORTHOFI EVERY MORNING. Heather via
    Cory: "make it where entering production happens at the close of each business day. We still give people the access
    to put in their own production because sometimes they like to see it in real time"; asked which counts: "Orthofi is
    what will count at the end of the day". v1/prodofi.js (PH_PRODOFI, built like proddays.js): Enter Production's TC
@@ -516,6 +516,10 @@ that Heather sent"; "use her excels for the backfill as much as we can and ortho
    only answers whole months (a Dec 1-6 range = nothing). AUTO.tc ticks are EMPTY live: after a deploy, switch on the
    6 matched offices (Carlsbad, Clovis, Hobbs, San Angelo, Lubbock, Mansfield) on orthofi.html step 3 - with Cory's yes.
    Tests: prodofi 52 (new), proddays patterns updated. Checked on screen (sandbox, desktop + phone). NEXT STAMP >= hc344.
+   PRODUCTION hc343 = live hc342 (fc93cd3, 88 live files checked byte-for-byte first) + this change only (api-push
+   identical). Verified: stamp hc343, prodofi.js 200, 90 files match the copy, private files 404, roster no phones,
+   server UP (403). AUTO.tc still EMPTY live = nothing fills yet - switching on the 6 offices waits for Cory's yes.
+   (A deploy run piped through `| head` can cut its log short - don't; check the stamp + files after.)
    PAYROLL "📝 MY NOTES" (LIVE 02/12/2026, prodpatch36 with the no-names sweep hc324; a payroll user - not Heather: "future payroll notes ... a subsection to payroll with a
    'notes for self' ... that whole January paycheck date thing"): payroll.html tab 'notes' for every Payroll user;
    viewMyNotes() add (text + Show it on: any time / pay period CUR..CUR+26), groups Earlier / Coming up / Any time / Done
