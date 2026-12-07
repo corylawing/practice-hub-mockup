@@ -557,6 +557,10 @@ that Heather sent"; "use her excels for the backfill as much as we can and ortho
    count) and Hobbs Nov was already FINAL (03/12) at the old rule's number, so the fill leaves it; Heather said yes -> set to the
    full count (guarded save on 20/orthofi, still final, a month note says why, read back). Live check after
    deploy: stt.all Nov = 23/24/22/29/22/22/11/18 for the 8 offices. NEXT STAMP >= hc346.
+   hc346 (SANDBOX 07/12/2026 - live is hc345): MONTHLY OVERVIEW ORDER. Heather (idea, Monthly Report Overview): "Could you put the
+   'Worth a conversation' at the bottom of the page? I want to see the stats above that." overviewHTML builds that card into tk and
+   adds it after the office table (status, headline, tiles, streaks, table, then Worth a conversation); the tour walks the table
+   first. Checked on screen desktop + phone (no sideways scroll). NEXT STAMP >= hc347.
    PAYROLL "📝 MY NOTES" (LIVE 02/12/2026, prodpatch36 with the no-names sweep hc324; a payroll user - not Heather: "future payroll notes ... a subsection to payroll with a
    'notes for self' ... that whole January paycheck date thing"): payroll.html tab 'notes' for every Payroll user;
    viewMyNotes() add (text + Show it on: any time / pay period CUR..CUR+26), groups Earlier / Coming up / Any time / Done

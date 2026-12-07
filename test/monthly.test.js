@@ -286,6 +286,11 @@ console.log(ok.map(s=>'  PASS  '+s).join('\n'));
     /PH\.logActivity\(\{kind:'monthly', sec:'monthly', ic:'🔎', scope:'admins'/.test(H));
   t('...Heather sees it on the number (Use it -> typed from then on / Keep OrthoFi\u2019s, both noted) and on the Overview until settled',
     /onclick="MONTHLY\.askUse\(/.test(H) && /x\.v\[k\]=a\.v; x\.src\[k\]='typed';/.test(H) && /kept OrthoFi’s '/.test(H) && /an office says '\+\(asks\.length===1\?'looks':'look'\)\+' wrong<\/b>'/.test(H)); }
+/* Heather 07/12/2026: "Could you put the 'Worth a conversation' at the bottom of the page? I want to see the stats above that." */
+{ const H=require('fs').readFileSync(require('path').join(__dirname,'..','v1','monthly.html'),'utf8'), ov=H.slice(H.indexOf('function overviewHTML'), H.indexOf('const tile=(k,v,d)'));
+  t('Overview: the numbers first (tiles, every office side by side), Worth a conversation at the bottom',
+    ov.indexOf('<div class="tiles">') < ov.indexOf('<div class="tablewrap">') && /return h\+'<\/tbody><\/table><\/div>'\+tk\+'<\/div>';/.test(ov) && !/h\+='<div class="card"><h2>Worth a conversation/.test(ov));
+  t('...and the tour walks it in that order', H.indexOf("title:'Every office side by side'") < H.indexOf("title:'Worth a conversation'")); }
 if(bad.length) console.log(bad.map(s=>'  FAIL  '+s).join('\n'));
 console.log('\n'+ok.length+' passed, '+bad.length+' failed');
 process.exit(bad.length?1:0);

@@ -394,13 +394,13 @@
   }
   @media (prefers-reduced-motion: reduce){ *,*::before,*::after{animation-duration:.01ms !important;transition-duration:.01ms !important} }
 </style>
-<script src="user.js?v=hc345"></script>
+<script src="user.js?v=hc346"></script>
   <script src="https://cdn.jsdelivr.net/npm/@azure/msal-browser@3.30.0/lib/msal-browser.min.js"></script>
-  <script src="store.js?v=hc345"></script>
-  <script src="gate.js?v=hc345"></script>
-  <script src="prodbook.js?v=hc345"></script>
-  <script src="monthly.js?v=hc345"></script>
-  <script src="orthofi.js?v=hc345"></script>
+  <script src="store.js?v=hc346"></script>
+  <script src="gate.js?v=hc346"></script>
+  <script src="prodbook.js?v=hc346"></script>
+  <script src="monthly.js?v=hc346"></script>
+  <script src="orthofi.js?v=hc346"></script>
 </head>
 <body>
 <div class="ribbon">MOCK-UP for Heather — made-up numbers. Try it as an office manager first, then as Heather.</div>
@@ -758,12 +758,14 @@
     all.sort(M.byWeight);
     const talk=all.filter(i=>i.tone==='bad' || i.tone==='watch'), good=all.filter(i=>i.tone==='good' && i.k==='col');
     const show=SHOWALL ? talk : talk.slice(0,6);
-    h+='<div class="card"><h2>Worth a conversation</h2><div class="sub">Worked out from the numbers, biggest dollar gap first. Open an office to see why — its manager can leave a note.</div>';
-    h+= talk.length ? '<ul class="talk">'+show.map(i=>'<li class="t-'+i.tone+'">'+opill(i.o)+'<span><span class="ico">'+ICON[i.tone]+'</span>'+esc(i.text)+'</span><button class="lnk" data-o="'+esc(i.o)+'" onclick="MONTHLY.open(this.dataset.o)">Open</button></li>').join('')+'</ul>'+
+    /* Heather 07/12/2026 (idea): "Could you put the 'Worth a conversation' at the bottom of the page? I want to see the stats
+       above that." - built here, shown after the office table */
+    let tk='<div class="card"><h2>Worth a conversation</h2><div class="sub">Worked out from the numbers, biggest dollar gap first. Open an office to see why — its manager can leave a note.</div>';
+    tk+= talk.length ? '<ul class="talk">'+show.map(i=>'<li class="t-'+i.tone+'">'+opill(i.o)+'<span><span class="ico">'+ICON[i.tone]+'</span>'+esc(i.text)+'</span><button class="lnk" data-o="'+esc(i.o)+'" onclick="MONTHLY.open(this.dataset.o)">Open</button></li>').join('')+'</ul>'+
         (talk.length>6 ? '<button class="lnk more" onclick="MONTHLY.all()">'+(SHOWALL?'Show fewer':'Show all '+talk.length)+'</button>' : '')
       : '<div class="note">Nothing off target this month.</div>';
-    if(good.length) h+='<div class="note" style="margin-top:10px"><b class="up">✓ Above the collection target:</b> '+good.map(i=>esc(i.o)).join(', ')+'</div>';
-    h+='</div>';
+    if(good.length) tk+='<div class="note" style="margin-top:10px"><b class="up">✓ Above the collection target:</b> '+good.map(i=>esc(i.o)).join(', ')+'</div>';
+    tk+='</div>';
     /* every office side by side */
     // office names go in data-o: inside an onclick's quotes an apostrophe broke the button (21/11/2026, code review)
     h+='<div class="tablewrap"><table><thead><tr><th>Office</th><th>Report</th><th>Produced</th><th>Collected</th><th>Collection %<small>target '+goalTxt('col')+'</small></th><th>Adjustment %<small>target '+goalTxt('adj')+'</small></th><th>A/R ratio<small>target '+goalTxt('ratio')+'</small></th><th>Late 30+ %<small>target '+goalTxt('del')+'</small></th><th>NP exams</th><th>Collection %, 6 months</th></tr></thead><tbody>';
@@ -773,7 +775,7 @@
       h+='<tr class="click" data-o="'+esc(x.o)+'" onclick="MONTHLY.open(this.dataset.o)"><td>'+opill(x.o)+(rn>=2?'<span class="skmini" title="'+rn+' months in a row on every target">'+flame()+rn+'</span>':'')+'</td><td>'+stChip(r,y,m,false,x.o)+'</td><td>'+fmt('$',v.gp)+'</td><td>'+fmt('$',v.gc)+'</td>'+
         cell('col',cc.colpct,'%')+cell('adj',cc.adjpct,'%')+cell('ratio',cc.ratio,'x')+cell('del',cc.delpct,'%')+'<td>'+fmt('#',v.npe)+'</td><td style="width:130px">'+spark(ser, SET.goals.col, {w:120,h:26,label:'Collection % for 6 months', over:true})+'</td></tr>'; });
     h+='<tr class="tot"><td>Whole practice</td><td></td><td>'+fmt('$',T.gp)+'</td><td>'+fmt('$',T.gc)+'</td>'+cell('col',c.colpct,'%')+cell('adj',c.adjpct,'%')+cell('ratio',c.ratio,'x')+cell('del',c.delpct,'%')+'<td>'+fmt('#',T.npe)+'</td><td></td></tr>';
-    return h+'</tbody></table></div></div>';
+    return h+'</tbody></table></div>'+tk+'</div>';
   }
   const tile=(k,v,d)=>'<div class="tile"><span class="k">'+k+'</span><span class="v">'+v+'</span><span class="d">'+(d||'&nbsp;')+'</span></div>';
   function cell(g,v,t){ const tn=M.tone(g,v,SET.goals); return '<td class="'+(tn||'')+'" title="'+(tn?TONE_TXT[tn]:'')+'">'+(v!=null?'<span class="dot"></span>':'')+fmt(t,v)+'</td>'; }
@@ -1526,13 +1528,13 @@
 })();
 </script>
 <script>PH.nav('monthly');PH.dechrome();document.addEventListener('ph-signed-in',function(){PH.mount();PH.dechrome();if(PH.reloadPeople)PH.reloadPeople();if(PH.reloadAccess)PH.reloadAccess();});</script>
-<script src="tour.js?v=hc345"></script>
+<script src="tour.js?v=hc346"></script>
 <script>
 Tour.init([
   {sel:'.statusline, .openbanner', title:'Who has sent it', body:'Every office’s report for the month, in one line: final, waiting for you, or late. No chasing eight Excel files.'},
   {sel:'.headline', title:'The gap, in dollars', body:'What the offices below the collection target would have collected at the target. The first thing to chase.'},
-  {sel:'.talk, .card', title:'Worth a conversation', body:'Worked out from the numbers, biggest dollar gap first. Open an office to see its numbers, its last 12 months and its manager’s notes.'},
   {sel:'.tablewrap', title:'Every office side by side', body:'Coloured against the practice’s targets. The little line is each office’s collection % for the last 6 months.'},
+  {sel:'.talk, .card', title:'Worth a conversation', body:'Worked out from the numbers, biggest dollar gap first. Open an office to see its numbers, its last 12 months and its manager’s notes.'},
   {sel:'#tabs', title:'Results', body:'One month, a quarter or the whole year — for one office or all of them together. Download it for Excel any time.'}
 ], {key:'monthly', title:'Monthly Report', next:{label:'the Schedule', href:'schedule.html'}});
 </script>
