@@ -523,6 +523,14 @@ that Heather sent"; "use her excels for the backfill as much as we can and ortho
    07/12 (Cory's yes): AUTO.tc switched on live for the 6 (guarded save, read back; other switches untouched). Heather
    asked: Mansfield NOVEMBER TC set to OrthoFi's number (PH_PROD.setOrthofi, one cell, compare-and-set, read back;
    History "Production from OrthoFi" on Cory's visit). Her Excel (mirror) still has the old November number.
+   Heather 07/12 10:38 PM: "All offices should only have production from Orthofi now. They do not continue to get
+   production in their PMS. On the production dashboard we should fill it in from Orthofi (other than Medicaid)" / "For
+   the monthly balance sheet they will still have stuff come from their PMS but the only thing for the Production
+   Dashboard should be medicaid." -> AUTO.tc = all 8 (Cruces LCO + FFO added, guarded save, read back). Proof first
+   (read-only): TC = OrthoFi bh.production 24/24 office-months Sep-Nov, all 8. First fill ran 07/12 21:35 UTC on
+   Heather's visit (1 change: Carlsbad Dec cents). WRITE-OFFS (Enter Production 'adj') NOT automated: Sept typed for all
+   8 matches no OrthoFi way (bs.adj 1/8, bh write-off 0/8); Oct + Nov typed 0 everywhere - asked Heather which OrthoFi
+   number (if any) belongs there. Monthly Report old-system boxes unchanged (her words).
    PAYROLL "📝 MY NOTES" (LIVE 02/12/2026, prodpatch36 with the no-names sweep hc324; a payroll user - not Heather: "future payroll notes ... a subsection to payroll with a
    'notes for self' ... that whole January paycheck date thing"): payroll.html tab 'notes' for every Payroll user;
    viewMyNotes() add (text + Show it on: any time / pay period CUR..CUR+26), groups Earlier / Coming up / Any time / Done
