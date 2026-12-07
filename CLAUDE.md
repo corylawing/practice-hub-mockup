@@ -554,7 +554,8 @@ that Heather sent"; "use her excels for the backfill as much as we can and ortho
    (Carlsbad, Lubbock, Cruces LCO). orthofi.js ways starts: stt.all first (typeCount all groups); PROVEN/AUTO.starts = stt.all;
    stt.heather kept to compare. monthly.js help text. After deploy the Monthly fill (last month + this month, never typed/final)
    moves an OrthoFi-filled November up to the full count - but by deploy time Heather had typed San Angelo Nov herself (= full
-   count) and Hobbs Nov was already FINAL (03/12) at the old rule's number, so the fill leaves it: asked Cory. Live check after
+   count) and Hobbs Nov was already FINAL (03/12) at the old rule's number, so the fill leaves it; Heather said yes -> set to the
+   full count (guarded save on 20/orthofi, still final, a month note says why, read back). Live check after
    deploy: stt.all Nov = 23/24/22/29/22/22/11/18 for the 8 offices. NEXT STAMP >= hc346.
    PAYROLL "📝 MY NOTES" (LIVE 02/12/2026, prodpatch36 with the no-names sweep hc324; a payroll user - not Heather: "future payroll notes ... a subsection to payroll with a
    'notes for self' ... that whole January paycheck date thing"): payroll.html tab 'notes' for every Payroll user;
