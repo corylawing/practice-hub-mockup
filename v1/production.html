@@ -75,6 +75,7 @@
   .f input:focus{outline:2px solid var(--teal);border-color:var(--teal)}
   .f input.bad{border-color:var(--bad);background:var(--bad-soft)}   /* a box the page can't read as a number (21/11/2026, code review) */
   .f .money input{padding-left:30px}
+  .ofinote{font-size:12px;color:var(--teal-ink,#0c5b57);font-weight:600;margin-top:6px}   /* what OrthoFi does to TC Net Production (prodofi.js) */
   .calcline{background:var(--teal-soft);border:1px solid var(--teal-line,#c4e6e3);border-radius:9px;padding:9px 12px;font-size:13px;color:var(--teal-ink,#0c5b57);margin:-4px 0 14px}
   .calcline b{color:var(--teal-ink,#0a4d49)}
   .f input.ro{background:#fafbfc;color:var(--soft);font-weight:700}
@@ -135,15 +136,17 @@
   }
 
 </style>
-<script src="user.js?v=hc342"></script>
+<script src="user.js?v=hc343"></script>
   <script src="https://cdn.jsdelivr.net/npm/@azure/msal-browser@3.30.0/lib/msal-browser.min.js"></script>
-  <script src="workbook.js?v=hc342"></script>
-  <script src="prodbook.js?v=hc342"></script>
-  <script src="prodstore.js?v=hc342"></script>
-<script src="schedrec.js?v=hc342"></script>
-<script src="proddays.js?v=hc342"></script>
-  <script src="store.js?v=hc342"></script>
-  <script src="gate.js?v=hc342"></script>
+  <script src="workbook.js?v=hc343"></script>
+  <script src="prodbook.js?v=hc343"></script>
+  <script src="prodstore.js?v=hc343"></script>
+<script src="schedrec.js?v=hc343"></script>
+<script src="proddays.js?v=hc343"></script>
+<script src="orthofi.js?v=hc343"></script>
+<script src="prodofi.js?v=hc343"></script>
+  <script src="store.js?v=hc343"></script>
+  <script src="gate.js?v=hc343"></script>
 </head>
 <body>
 <div class="ribbon">SANDBOX — made-up numbers. Saving here stays in your browser; the real workbook is never touched.</div>
@@ -322,7 +325,7 @@
       '</div>'+
       '<div class="grid2">'+
         '<div class="card"><h2>'+MOFULL[month]+' '+shownYear()+' · '+office+'</h2><div class="sub">Only these few boxes. Everything else is worked out for you.</div>'+
-          fld('TC Net Production','Total production minus discounts','tc',disp(office,month,'tc'))+
+          tcField()+
           (billsMedicaid
             ? fld('Medicaid starts','How many Medicaid cases started this month \u2014 a count, not dollars','mds',disp(office,month,'mds'),true)+
               (yearlyHere()
@@ -370,6 +373,19 @@
     return '<div class="f"><label>'+lab+'</label><div class="help">'+help+'</div>'+
       (isInt? '<input type="number" value="'+v+'" data-f="'+f+'" oninput="PROD.edit(\''+f+'\',this.value,this)" onpaste="PROD.paste(event,\''+f+'\')">'
             : '<div class="money"><span>$</span><input type="number" value="'+v+'" data-f="'+f+'" oninput="PROD.edit(\''+f+'\',this.value,this)" onpaste="PROD.paste(event,\''+f+'\')"></div>')+'</div>';
+  }
+  /* TC Net Production, and what OrthoFi does to it (prodofi.js, 07/12/2026): an office switched on for it is filled
+     every morning; what's typed that day stays till the next. Offices not switched on: the box as before. */
+  function tcField(){
+    const P=window.PH_PRODOFI, tab=(window.PH_WB && PH_WB.TABS && PH_WB.TABS[office]) || office;
+    const n=P && OFI ? P.note(OFI, office, tab, shownYear(), month) : null;
+    if(!n) return fld('TC Net Production','Total production minus discounts','tc',disp(office,month,'tc'));
+    const when=n.at ? new Date(n.at).toLocaleString('en-US',{weekday:'short', month:'short', day:'numeric', hour:'numeric', minute:'2-digit'}) : '';
+    const say = n.kind==='orthofi' ? '\u{1F504} From OrthoFi \u00b7 '+when
+              : n.kind==='typed' ? '\u270D\uFE0F Typed today'+(n.by ? ' by '+String(n.by).replace(/[<>&"]/g,'') : '')+' \u00b7 OrthoFi\u2019s number replaces it tomorrow morning'
+              : '\u{1F504} OrthoFi\u2019s number goes in every morning';
+    return fld('TC Net Production','Total production minus discounts. Fills itself in from OrthoFi every morning \u2014 type it here to see today\u2019s number now.','tc',disp(office,month,'tc'))
+      .replace(/<\/div>$/, '<div class="ofinote" id="ofinote">'+say+'</div></div>');
   }
   function line(k,v,cls){ return '<div class="rowline"><span class="k">'+k+'</span><span class="v '+(cls||'')+'">'+v+'</span></div>'; }
   function edit(f,v,inp){
@@ -445,6 +461,7 @@
        used to write into Heather's real file. The numbers stay in this browser (save()). */
     if(!(window.PH && PH.isLive && PH.isLive())){
       stampAudit(office);
+      ofiAfterSave(office, month, Object.keys(edits[key(office,month)]||{}));
       wbBanner('<b>Sandbox:</b> saved in this browser only. The practice\u2019s real workbook is never touched here.', false); return;
     }
     if(!window.PH_AUTH || typeof PH_WB==='undefined' || !PH_WB.writeCell){
@@ -516,6 +533,7 @@
         const nx=saved.next&&saved.next.changes ? ' '+saved.next.year+'\u2019s \u201clast year\u201d updated too.' : '';
         wbBanner('\u2713 Saved '+saved.changes.length+' value(s) in Home-Brace for '+o+' \u00b7 '+MO[m]+' '+y+'.'+nx+note, /NOT updated/.test(note));
         stampAudit(o);
+        ofiAfterSave(o, m, saved.changes.map(c=>c.field));
         if(window.PH && PH.logActivity && PH.isLive()) tellLeadership(ctx);
       } else {
         settle('failed', 'Nothing changed');
@@ -823,8 +841,9 @@
     const n=fillBase(res,false);
     if(!sandbox) dropStale();
     loadedStamp=res.savedAt||null;
+    if(sandbox && window.PH_PRODOFI && window.PH_PRODOFI.refreshAt){ OFI={on:Object.keys(BASE), log:[], cut:PH_PRODOFI.refreshAt().toISOString()}; }   // the sandbox shows the note on every office; nothing fills
     if(sandbox){ wbBanner('<b>Sandbox:</b> made-up numbers. Saving here stays in this browser \u2014 the practice\u2019s real workbook is never touched.',false); return; }
-    if(MODE.source==='homebrace'){ hbShow(res,n); daysFromSchedule(); return; }
+    if(MODE.source==='homebrace'){ hbShow(res,n); daysFromSchedule(); prodFromOrthofi(); return; }
     const stamp=res.savedAt?new Date(res.savedAt).toLocaleString():'';
     const who=String(res.savedBy||'').replace(/[<>&]/g,'');
     const after=new Date().getFullYear()>XL_YEAR;
@@ -847,6 +866,28 @@
       if(!(r && r.wrote) || y!==HB_YEAR) return;
       return PH_PROD.dashboardData(y).then(res=>{ if(y!==HB_YEAR) return; fillBase(res,false); quietRender(); });
     }).catch(e=>{ try{ console.warn('Production days from the Schedule:', (e&&e.message)||e); }catch(_){} });
+  }
+  /* PRODUCTION FROM ORTHOFI (prodofi.js, 07/12/2026). Heather: "Orthofi is what will count at the end of the day". The
+     offices switched on for it get TC Net Production filled every morning, in the background; the box says so, and the
+     page repaints when a fill changed something. */
+  let OFI=null;
+  function prodFromOrthofi(){
+    const P=window.PH_PRODOFI; if(!P) return;
+    const y=HB_YEAR;
+    P.state(y).then(st=>{ if(y===HB_YEAR && st){ OFI=st; quietRender(); } });
+    (window.PH_PRODDAYS ? PH_PRODDAYS.whenReady() : Promise.resolve()).then(()=>P.sync()).then(r=>{
+      if(!(r && r.wrote) || y!==HB_YEAR) return;
+      return Promise.all([PH_PROD.dashboardData(y), P.state(y)]).then(([res,st])=>{ if(y!==HB_YEAR) return; if(st) OFI=st; fillBase(res,false); quietRender(); });
+    }).catch(e=>{ try{ console.warn('Production from OrthoFi:', (e&&e.message)||e); }catch(_){} });
+  }
+  /* After a save: the note says "Typed today" (the year's History has it now). */
+  function ofiAfterSave(o, m, fields){
+    const P=window.PH_PRODOFI; if(!P || fields.indexOf('tc')<0) return;
+    if(!(window.PH && PH.isLive && PH.isLive())){            // sandbox: what the History would say
+      if(OFI) OFI.log.unshift({at:new Date().toISOString(), from:{how:'enter', by:'You'}, changes:[{field:'tc', tab:(window.PH_WB && PH_WB.TABS && PH_WB.TABS[o]) || o, cell:String.fromCharCode(66+m)+'1'}]});
+      quietRender(); return;
+    }
+    const y=HB_YEAR; P.state(y).then(st=>{ if(y===HB_YEAR && st){ OFI=st; quietRender(); } });
   }
   /* A background repaint rebuilt the form while someone typed: the box lost focus and a phone's keyboard closed. While
      a box has focus only the Schedule's days box and the right-hand card change; the rest waits for the next
@@ -912,6 +953,7 @@
     const n=fillBase(res,true); loadedStamp=res.savedAt||null;
     COVER=null; hbShow(res,n); render();
     if(window.PH_PRODDAYS) PH_PRODDAYS.covered(y).then(c=>{ if(y===HB_YEAR){ COVER=c; quietRender(); } });
+    if(window.PH_PRODOFI) PH_PRODOFI.state(y).then(st=>{ if(y===HB_YEAR && st){ OFI=st; quietRender(); } });
   }
 
   /* Same trap as the dashboard: PERSONAS is the sandbox's "View as" list, which
@@ -938,7 +980,7 @@
 })();
 </script>
 <script>PH.nav('production');PH.dechrome();document.addEventListener('ph-signed-in',function(){PH.mount();PH.dechrome();if(PH.reloadPeople)PH.reloadPeople();if(PH.reloadAccess)PH.reloadAccess();if(window.PROD&&PROD.identity)PROD.identity();});document.addEventListener('ph-identity',function(){if(window.PROD&&PROD.identity)PROD.identity();});</script>
-<script src="tour.js?v=hc342"></script>
+<script src="tour.js?v=hc343"></script>
 <script>
 Tour.init([
   {sel:'.syncbar', title:'One set of numbers', body:'Type here and it saves into the <b>same Excel workbook</b> on SharePoint. If someone types in Excel instead, it shows up here. There is never a second copy to reconcile.'},

@@ -97,11 +97,11 @@ t('…and the 8 if the book’s list isn’t loaded', D.offices().length===8);
   /* Wiring. */
   const P=read('prodstore.js'), A=read('prodadmin.js'), X=read('production.html'), I=read('index.html'), SC=read('schedule.html'), AD=read('admin.html');
   t('prodstore.setDays: only production days, 0-31, one History entry "schedule", next year’s "last year" follows',
-    /if\(c\.field !== 'sched' && c\.field !== 'dys'\) throw/.test(P) && /n >= 0 && n <= 31/.test(P) && /from:\{how:'schedule', by:me\(\)\}/.test(P) && /setDays:setDays/.test(P));
+    /if\(c\.field !== 'sched' && c\.field !== 'dys'\) throw/.test(P) && /n >= 0 && n <= 31/.test(P) && /return setBatch\(year, list, 'schedule',/.test(P) && /from:\{how:how, by:me\(\)\}/.test(P) && /setDays:setDays/.test(P));
   t('History says "Production days from the Schedule"', /f\.how === 'schedule' \? 'Production days from the Schedule'/.test(A));
   t('the Dashboard, Enter Production and Admin load it', [I,X,AD].every(h=>/<script src="schedrec\.js\?v=hc\d+"><\/script>/.test(h) && /<script src="proddays\.js\?v=hc\d+"><\/script>/.test(h)));
   t('the Dashboard and Enter Production keep them in step in the background and repaint when something changed',
-    /if\(MODE\.source==='homebrace'\)\{ hbShow\(res,n\); daysFromSchedule\(\); return; \}/.test(X) && /daysFromSchedule\(\);\n      \/\/ Her Excel/.test(I) && /PDY\.whenReady\(\)\.then\(\(\)=>PDY\.sync\(\)\)/.test(I));
+    /if\(MODE\.source==='homebrace'\)\{ hbShow\(res,n\); daysFromSchedule\(\); prodFromOrthofi\(\); return; \}/.test(X) && /daysFromSchedule\(\);\n      prodFromOrthofi\(\);\n      \/\/ Her Excel/.test(I) && /PDY\.whenReady\(\)\.then\(\(\)=>PDY\.sync\(\)\)/.test(I));
   t('Enter Production: completed days for a month the Schedule decides are shown, not typed',
     /\(fromSch\(office,month\)\n            \? '<div class="f"><label>Completed production days<\/label>[^\n]*readonly><\/div>'\n            : fld\('Completed production days'/.test(X));
   t('Plan the year: brought up to date first; a month the Schedule decides is read-only (📅); "use last year’s days" skips it',

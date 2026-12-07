@@ -249,12 +249,17 @@
               rip:{way:'misc.rip', check:'misc.rip', lists:['ripc'], label:'RIP sold', plus:'— OrthoFi’s “Retainer Insurance Program” additional costs added that month', since:[2026,11]},
               deln:{way:'del.d30', check:'del.d30', lists:['del'], label:'Delinquent accounts past 30 days', plus:'Delinquent report, everyone 30+ days past due — counted on the day it fills in', snapshot:true},
               arage:{way:'age', check:'age', lists:['par','iar'], label:'A/R by age (patient and insurance)', plus:'— OrthoFi’s own age buckets; they add up to the A/R total', fields:['pa_tot','pa_cur','pa_31','pa_61','pa_91','ia_tot','ia_cur','ia_31','ia_61','ia_91']},
-              starts:{way:'stt.heather', check:'stt.heather', lists:['stt'], label:'New starts', plus:'— comprehensive, Phase 2, re-treatments and limited over $4,500, and Phase 1 (the monitor reports’ rule), from November 2026', since:[2026,11]}};
+              starts:{way:'stt.heather', check:'stt.heather', lists:['stt'], label:'New starts', plus:'— comprehensive, Phase 2, re-treatments and limited over $4,500, and Phase 1 (the monitor reports’ rule), from November 2026', since:[2026,11]},
+              /* ENTER PRODUCTION'S TC NET PRODUCTION (07/12/2026, prodofi.js). Heather: "Orthofi is what will count at the end
+                 of the day" - offices may still type it during the day to see it live. Not a Monthly Report box (page): the
+                 dashboard and Enter Production keep it. Live check 07/12: OrthoFi = typed to the dollar, 13 of 16 office-months
+                 (Nov + Dec); the 3 others were typed before the day was over. */
+              tc:{way:'bh.production', from:'gp', check:'bh.production+mdp', lists:['bh'], label:'Enter Production — TC Net Production', plus:'business health production — every morning, from December 2026. What an office types that day stays until the next morning', page:'production', since:[2026,12]}};
   /* one office's OrthoFi parts for the boxes it is ticked for -> {gp:n, ar:n} (a box OrthoFi has nothing for is left out) */
   function autoParts(answers, ids, boxes){
     const W=ways(answers, ids, {}), out={};
     (boxes||Object.keys(AUTO)).forEach(k=>{ (AUTO[k].fields || [k]).forEach(f=>{                 // a switch may fill several boxes (A/R by age)
-      const w=(W[f]||[]).find(x=>x.way===AUTO[k].way); if(w && w.v!==null && w.v!==undefined && isFinite(w.v)) out[f]=w.v; }); });
+      const w=(W[AUTO[k].from || f]||[]).find(x=>x.way===AUTO[k].way); if(w && w.v!==null && w.v!==undefined && isFinite(w.v)) out[f]=w.v; }); });
     return out;
   }
   /* the offices ticked for each box -> {office:[boxes]}; only offices that have an OrthoFi location */
@@ -301,7 +306,8 @@
     const snap=snapshotOk(y, m, opts), all=autoOffices(map), offs={};
     /* since: a box that starts later (New starts: November 2026) never writes an earlier month - the past keeps Heather's sheets */
     const after=k=>!AUTO[k].since || y>AUTO[k].since[0] || (y===AUTO[k].since[0] && m>=AUTO[k].since[1]);
-    Object.keys(all).forEach(o=>{ const b=all[o].filter(k=>(!AUTO[k].snapshot || snap) && after(k)); if(b.length) offs[o]=b; });
+    /* page: a box another page fills (Enter Production's TC Net Production - prodofi.js), never the Monthly Report */
+    Object.keys(all).forEach(o=>{ const b=all[o].filter(k=>!AUTO[k].page && (!AUTO[k].snapshot || snap) && after(k)); if(b.length) offs[o]=b; });
     const names=Object.keys(offs); if(!names.length) return {byOffice:{}, errors:[]};
     const need=new Set(); names.forEach(o=>offs[o].forEach(k=>AUTO[k].lists.forEach(l=>need.add(l))));
     const locs=[...new Set(names.reduce((a,o)=>a.concat(locsOf(cleanMap(map), o)), []))];

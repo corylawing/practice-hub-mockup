@@ -494,6 +494,28 @@ that Heather sent"; "use her excels for the backfill as much as we can and ortho
    PRODUCTION hc342 = live hc341 (27adb06, 88 live files checked first) + payroll.html/payrules.js only (api-push
    identical). Verified: stamp hc342, ptOn + the column live, 89 files match, private files 404, server UP. Nobody has
    emp yet = everyone full time = holiday pay exactly as before until Heather marks part-timers. NEXT STAMP >= hc343.
+   hc343 (SANDBOX ONLY 07/12/2026 - not live; production stays hc342): PRODUCTION FROM ORTHOFI EVERY MORNING. Heather via
+   Cory: "make it where entering production happens at the close of each business day. We still give people the access
+   to put in their own production because sometimes they like to see it in real time"; asked which counts: "Orthofi is
+   what will count at the end of the day". v1/prodofi.js (PH_PRODOFI, built like proddays.js): Enter Production's TC
+   Net Production for offices switched on in orthofi.js AUTO.tc ("Enter Production - TC Net Production"; way
+   bh.production read from gp's ways (from:'gp'); page:'production' = never the Monthly Report's autoMonth or its
+   Settings list; since [2026,12]; OrthoFi page step 3 row, its ✓ = gp's check) = OrthoFi business health production.
+   refreshAt() = 6 AM New York (OrthoFi ready ~4 AM ET; a late night mustn't put an old number back). A box last
+   changed in Enter Production (History how 'enter') after refreshAt stays till the next morning; otherwise OrthoFi's
+   number (to the cent, also when lower). Months: this month + last month until the 5th, never before Dec 2026.
+   ONCE A DAY for the practice: ph_prodofi {done: refreshAt ISO, at, by, wrote} - first visit (Dashboard or Enter
+   Production, live, admin or production edit) after 6 AM ET fills; others read "done"; device gate ph_prodofi_at 1 h;
+   OrthoFi failing = nothing written, not marked done. Writes PH_PROD.setOrthofi (prodstore setBatch, shared with
+   setDays; History "Production from OrthoFi"; compare-and-set: a box someone saved while OrthoFi was read is left).
+   Her Excel is NOT written by the fill (mirror is on live; it's compared only, retires before 2027). Enter Production:
+   tcField() help + note (OrthoFi time / "Typed today by X - OrthoFi's number replaces it tomorrow morning" / "goes in
+   every morning"); sandbox shows the note on every office. LIVE READ-ONLY CHECK 07/12 (Cory's Safari, chat.html):
+   mode homebrace + mirror; OrthoFi bh = last typed TC to the dollar 13/16 office-months (Nov + Dec, 8 offices);
+   Mansfield Nov OrthoFi higher (typed 3 PM Nov 30), Cruces LCO Dec (typed today, includes today). business-health
+   only answers whole months (a Dec 1-6 range = nothing). AUTO.tc ticks are EMPTY live: after a deploy, switch on the
+   6 matched offices (Carlsbad, Clovis, Hobbs, San Angelo, Lubbock, Mansfield) on orthofi.html step 3 - with Cory's yes.
+   Tests: prodofi 52 (new), proddays patterns updated. Checked on screen (sandbox, desktop + phone). NEXT STAMP >= hc344.
    PAYROLL "📝 MY NOTES" (LIVE 02/12/2026, prodpatch36 with the no-names sweep hc324; a payroll user - not Heather: "future payroll notes ... a subsection to payroll with a
    'notes for self' ... that whole January paycheck date thing"): payroll.html tab 'notes' for every Payroll user;
    viewMyNotes() add (text + Show it on: any time / pay period CUR..CUR+26), groups Earlier / Coming up / Any time / Done

@@ -412,14 +412,30 @@
      Same as Enter Production's save (one change at a time on top of what's there, the shared store merges), but every
      office and month of one sync in one save and one History entry: "Production days from the Schedule". */
   function setDays(year, list){
+    return setBatch(year, list, 'schedule', function(c, n){
+      if(c.field !== 'sched' && c.field !== 'dys') throw fail('Only production days can be set from the Schedule.');
+      if(n !== null && !(isFinite(n) && n >= 0 && n <= 31)) throw fail('Not a number of days: ' + c.to);
+    });
+  }
+  /* PRODUCTION FROM ORTHOFI (07/12/2026, prodofi.js). list: [{office, month, field:'tc', to, only}] - only = what the box
+     held when OrthoFi was read: a number someone saved while OrthoFi was being asked is never written over. */
+  function setOrthofi(year, list){
+    return setBatch(year, list, 'orthofi', function(c, n){
+      if(c.field !== 'tc') throw fail('Only TC Net Production can be set from OrthoFi.');
+      if(n === null || !isFinite(n)) throw fail('Not an amount: ' + c.to);
+    });
+  }
+  /* Several offices and months in one save and one History entry ({how}). check(c, n) throws on a change it refuses. */
+  function setBatch(year, list, how, check){
     var changes = [], targets;
+    var held = function(a, b){ return a == null ? b == null : (b != null && Math.abs(a - b) < 0.005); };
     return templateBook(year).then(function(tpl){
       targets = (list || []).map(function(c){
-        if(c.field !== 'sched' && c.field !== 'dys') throw fail('Only production days can be set from the Schedule.');
-        var at = cellFor(tpl, c.office, c.field, c.month, year), n = c.to == null ? null : Number(c.to);
-        if(n !== null && !(isFinite(n) && n >= 0 && n <= 31)) throw fail('Not a number of days: ' + c.to);
-        var where = B().labelAt(tpl, at.tab, at.cell);
-        return {field:c.field, office:c.office, tab:at.tab, cell:at.cell, label:where.label, head:where.head, value:n};
+        var n = c.to == null ? null : Number(c.to);
+        check(c, n);
+        var at = cellFor(tpl, c.office, c.field, c.month, year), where = B().labelAt(tpl, at.tab, at.cell);
+        return {field:c.field, office:c.office, tab:at.tab, cell:at.cell, label:where.label, head:where.head, value:n,
+                only:Object.prototype.hasOwnProperty.call(c, 'only') ? (c.only == null ? null : Number(c.only)) : undefined};
       });
       if(!targets.length) return null;
       return S().update(DATA + year, function(rec){
@@ -428,6 +444,7 @@
         targets.forEach(function(t){
           var d = rec.data[t.tab] = rec.data[t.tab] || {}, was = d[t.cell] == null ? null : d[t.cell];
           if(was === t.value) return;
+          if(t.only !== undefined && was !== null && !held(was, t.only)) return;   // saved by someone since it was read: left alone
           if(t.value === null) delete d[t.cell]; else d[t.cell] = t.value;
           changes.push({tab:t.tab, cell:t.cell, label:t.label, head:t.head, from:was, to:t.value, field:t.field});
         });
@@ -440,7 +457,7 @@
       if(!changes.length) return null;
       return S().update(LOG + year, function(list){
         list = Array.isArray(list) ? list : [];
-        list.unshift({at:nowISO(), from:{how:'schedule', by:me()}, changes:changes});
+        list.unshift({at:nowISO(), from:{how:how, by:me()}, changes:changes});
         return capLog(list);
       }).then(function(){ return followOn(year); });
     }).then(function(){ return {changes:changes}; });
@@ -1251,7 +1268,7 @@
     copyFromBytes:copyFromBytes, syncFromWorkbook:syncFromWorkbook, loadYear:loadYear, downloadYear:downloadYear,
     index:index, log:log, check:check, diff:diff, fingerprint:fingerprint, remap:remap,
     mode:mode, setMode:setMode, liveYear:liveYear, compareFromBytes:compareFromBytes, dashboardData:dashboardData,
-    cellFor:cellFor, setValues:setValues, setDays:setDays, previewNextYear:previewNextYear, createNextYear:createNextYear, refreshNextYear:refreshNextYear,
+    cellFor:cellFor, setValues:setValues, setDays:setDays, setOrthofi:setOrthofi, previewNextYear:previewNextYear, createNextYear:createNextYear, refreshNextYear:refreshNextYear,
     goalModel:goalModel, saveGoals:saveGoals, formulaModel:formulaModel, formulaChange:formulaChange, formulaUndo:formulaUndo,
     planModel:planModel, planSave:planSave, planDraft:planDraft, planLine:planLine, planPayload:planPayload,
     offices:offices, addOffice:addOffice, removeOffice:removeOffice, officesToAdd:officesToAdd, OFFS:OFFS,

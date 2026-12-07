@@ -394,13 +394,13 @@
   }
   @media (prefers-reduced-motion: reduce){ *,*::before,*::after{animation-duration:.01ms !important;transition-duration:.01ms !important} }
 </style>
-<script src="user.js?v=hc342"></script>
+<script src="user.js?v=hc343"></script>
   <script src="https://cdn.jsdelivr.net/npm/@azure/msal-browser@3.30.0/lib/msal-browser.min.js"></script>
-  <script src="store.js?v=hc342"></script>
-  <script src="gate.js?v=hc342"></script>
-  <script src="prodbook.js?v=hc342"></script>
-  <script src="monthly.js?v=hc342"></script>
-  <script src="orthofi.js?v=hc342"></script>
+  <script src="store.js?v=hc343"></script>
+  <script src="gate.js?v=hc343"></script>
+  <script src="prodbook.js?v=hc343"></script>
+  <script src="monthly.js?v=hc343"></script>
+  <script src="orthofi.js?v=hc343"></script>
 </head>
 <body>
 <div class="ribbon">MOCK-UP for Heather — made-up numbers. Try it as an office manager first, then as Heather.</div>
@@ -1292,7 +1292,7 @@
     if(!LIVE || (PH.isAdmin && PH.isAdmin(PH.realMe ? PH.realMe() : PH.me()))){
       let list='';
       if(LIVE && OFMAP && window.PH_ORTHOFI){ const A=OFMAP.auto||{}, withLoc=offs.filter(o=>PH_ORTHOFI.locsOf(OFMAP, o).length);
-        list='<ul class="oflist">'+Object.keys(PH_ORTHOFI.AUTO).map(k=>{ const on=(A[k]||[]).filter(o=>withLoc.indexOf(o)>=0), off=withLoc.filter(o=>on.indexOf(o)<0);
+        list='<ul class="oflist">'+Object.keys(PH_ORTHOFI.AUTO).filter(k=>!PH_ORTHOFI.AUTO[k].page).map(k=>{   /* page: filled on another page (Enter Production) */ const on=(A[k]||[]).filter(o=>withLoc.indexOf(o)>=0), off=withLoc.filter(o=>on.indexOf(o)<0);
           return '<li><b>'+esc(PH_ORTHOFI.AUTO[k].label)+'</b><span>'+(!on.length ? (PH_ORTHOFI.AUTO[k].fields ? 'Not filled in yet' : 'Typed by the offices') : !off.length ? 'All '+withLoc.length+' offices' : on.length+' of '+withLoc.length+' offices — typed at '+esc(off.join(', ')))+'</span></li>'; }).join('')+'</ul>'; }
       h+='<div class="card"><h2>What fills itself in from OrthoFi?</h2><div class="sub">OrthoFi’s numbers come in every day. A number an office or you typed always wins.</div>'+list+
         '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">'+(LIVE ? '<button class="btn" onclick="MONTHLY.fillNow()">Fill in from OrthoFi now</button>' : '')+
@@ -1526,7 +1526,7 @@
 })();
 </script>
 <script>PH.nav('monthly');PH.dechrome();document.addEventListener('ph-signed-in',function(){PH.mount();PH.dechrome();if(PH.reloadPeople)PH.reloadPeople();if(PH.reloadAccess)PH.reloadAccess();});</script>
-<script src="tour.js?v=hc342"></script>
+<script src="tour.js?v=hc343"></script>
 <script>
 Tour.init([
   {sel:'.statusline, .openbanner', title:'Who has sent it', body:'Every office’s report for the month, in one line: final, waiting for you, or late. No chasing eight Excel files.'},

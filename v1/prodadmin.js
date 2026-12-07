@@ -721,6 +721,7 @@
         (f.how === 'upload' ? 'Uploaded'+(f.copiedBy ? ' by '+esc(f.copiedBy) : '')+(f.name ? ' — '+esc(f.name) : '')
         : f.how === 'enter' ? 'Entered in Enter Production'+by+(f.office ? ' — '+esc(f.office) : '')
         : f.how === 'schedule' ? 'Production days from the Schedule'+(who ? ' (on '+esc(who)+'’s visit)' : '')
+        : f.how === 'orthofi' ? 'Production from OrthoFi'+(who ? ' (on '+esc(who)+'’s visit)' : '')
         : f.how === 'office' ? (f.removed ? esc(f.office)+' taken out' : esc(f.office)+' added - set up like '+esc(f.like))+by
         : f.how === 'goals' ? 'Goals'+by+(f.office ? ' — '+esc(f.office) : '')
         : f.how === 'formulas' ? (f.undo ? 'A formula change undone' : 'Formulas changed')+by+(f.tab ? ' — '+esc(f.tab) : '')

@@ -71,14 +71,14 @@
   .achip.on{background:var(--teal);border-color:var(--teal);color:#fff}
   .achip small{font-weight:600;font-size:11.5px;opacity:.85}
 </style>
-<script src="user.js?v=hc342"></script>
+<script src="user.js?v=hc343"></script>
   <script src="https://cdn.jsdelivr.net/npm/@azure/msal-browser@3.30.0/lib/msal-browser.min.js"></script>
-  <script src="store.js?v=hc342"></script>
-  <script src="gate.js?v=hc342"></script>
-  <script src="prodbook.js?v=hc342"></script>
-  <script src="monthly.js?v=hc342"></script>
-  <script src="orthofi.js?v=hc342"></script>
-  <script src="periodpick.js?v=hc342"></script>
+  <script src="store.js?v=hc343"></script>
+  <script src="gate.js?v=hc343"></script>
+  <script src="prodbook.js?v=hc343"></script>
+  <script src="monthly.js?v=hc343"></script>
+  <script src="orthofi.js?v=hc343"></script>
+  <script src="periodpick.js?v=hc343"></script>
 </head>
 <body>
 <div class="ribbon" id="ribbon">Setting up OrthoFi — real OrthoFi totals, shown only on this screen. Nothing is saved but the office matches.</div>
@@ -220,6 +220,9 @@
       }).join('');
       return '<div class="office"><h3>'+esc(o)+(H ? ' <span class="pill">Excel: '+esc(H.file)+'</span>' : '')+'</h3><div class="tw"><table><thead><tr><th style="width:26%">Box</th><th style="width:18%">Monitor report</th><th>OrthoFi, each way it can be read</th></tr></thead><tbody>'+rows+'</tbody></table></div></div>';
     });
+    /* a switch read the way another box is (Enter Production's TC Net Production = Gross production's business health
+       production, 07/12/2026) is proven the same way */
+    Object.keys(O.AUTO).forEach(k=>{ const f=O.AUTO[k].from; if(f && MATCH[f]) MATCH[k]=Object.assign({}, MATCH[f]); });
     /* the summary Cory can screenshot - which way matched how many offices; no numbers in it */
     const sum=FIELDS.map(f=>{ const T=tally[f.k]||{}, ks=Object.keys(T).filter(k=>T[k].of).sort((a,b)=>T[b].yes-T[a].yes);
       return '<tr><td><b>'+esc(f.n)+'</b></td><td>'+(ks.length ? ks.map(k=>'<span class="pill'+(T[k].yes===T[k].of?' ok':'')+'">'+esc(T[k].label)+': '+T[k].yes+' of '+T[k].of+'</span>').join(' ') : '<span class="soft">No Excel number to check against</span>')+'</td></tr>'; }).join('');
