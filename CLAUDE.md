@@ -581,7 +581,16 @@ that Heather sent"; "use her excels for the backfill as much as we can and ortho
    hc349 (08/12/2026, with hc347+hc348): CLINIC LOGINS SHOW THE PERSON. Cory: "Always the person name ... I've said this
    before". user.js staffName: the /clinic/ exception removed - Lubbock Clinic, CL Clinic, SA clinic -> the person on the
    staff list for that address (Shayna, Monika, Klorissa). RULE: never a role's, mailbox's or clinic's name anywhere - always
-   the person. test/peoplekey updated. NEXT STAMP >= hc350.
+   the person. test/peoplekey updated.
+   hc347+hc348+hc349 LIVE 08/12/2026 (prodpatch55; live == f176dfc checked first, 89 files; after: 90 files match, server UP).
+   hc350 (SANDBOX 08/12/2026 - live is hc349): A PHOTO ON THE CHAT POP-UP CARD. Cory: "in window pop of chat to reply to
+   message on same screen you don't see the avatar photo of that person it just has their initials". The card only had
+   Microsoft's id. user.js: ph_names.mail {msId: email} for every staff-list person (namesRefresh; an old cache with no mail
+   refreshes at once), knownMail(id); popFace(av, p): photoFor(email) like the chat page, else (live) popPhoto(uid): Graph
+   /users/{id}?$select=mail (User.ReadBasic.All, remembered) then PH_STORE.getAll([ph_face_<em>, ph_me_<em>]) - getAll, NOT
+   get (get keeps the whole row in localStorage); admin face wins; kept in ph_faces/ph_photos as loadPhotos does. Initials
+   until then / without a photo. Also: a pop-up reply's phone alert title = staffName (was Microsoft's role name).
+   test/chatpop +9. Checked on screen (sandbox, made-up photo). NEXT STAMP >= hc351.
    PAYROLL "📝 MY NOTES" (LIVE 02/12/2026, prodpatch36 with the no-names sweep hc324; a payroll user - not Heather: "future payroll notes ... a subsection to payroll with a
    'notes for self' ... that whole January paycheck date thing"): payroll.html tab 'notes' for every Payroll user;
    viewMyNotes() add (text + Show it on: any time / pay period CUR..CUR+26), groups Earlier / Coming up / Any time / Done

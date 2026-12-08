@@ -80,5 +80,17 @@ t('a long message shows in full and scrolls inside the card (Cory 02/12: "I can�
   /if\(!mini\)\{ const b=c\.querySelector\('\.ph-pop-msgs'\); if\(b\) b\.scrollTop=b\.scrollHeight; \}/.test(LAY) && /box\.scrollTop=box\.scrollHeight;/.test(SHOW));
 console.log(ok.map(s=>'  PASS  '+s).join('\n'));
 if(bad.length) console.log(bad.map(s=>'  FAIL  '+s).join('\n'));
+/* THE CARD'S PICTURE (08/12/2026, Cory: "you don't see the avatar photo of that person it just has their initials") */
+const FACE=fnOf(U,'popFace'), PHOTO=fnOf(U,'popPhoto'), REFRESH=fnOf(U,'namesRefresh');
+t('the card shows the person’s Home-Brace photo (the chat page’s photoFor), found by email', /popFace\(card\.querySelector\('\.ph-pop-av'\), p\);/.test(SHOW) && /now=em && photoFor\(em\)/.test(FACE) && /av\.style\.backgroundImage='url\('\+ph\+'\)'/.test(FACE));
+t('...only a real photo is drawn (safePhoto), initials until then and for anyone without one', /ph=safePhoto\(ph\); if\(!ph\) return;/.test(FACE));
+t('...the email: the one this device knows from the staff list’s look-up (every person, not only renamed ones)', /if\(em\) out\.mail\[u\.id\]=em;/.test(REFRESH) && /function knownMail\(id\)/.test(U));
+t('...an old names list with no emails is looked up again at once, not tomorrow', /if\(!force && N\.mail && Date\.now\(\)-N\.at<NAMES_GAP\) return;/.test(REFRESH));
+t('...else Microsoft is asked once for that id (names only permission) and it is remembered', /\/users\/'\+encodeURIComponent\(uid\)\+'\?\$select=id,mail,userPrincipalName'/.test(PHOTO) && /tokenFor\(\['User\.ReadBasic\.All'\]\)/.test(PHOTO) && /N\.mail\[uid\]=em; namesSave\(N\)/.test(PHOTO));
+t('...a photo not on this device yet: read from that person’s two rows only, never a copy of their row kept (getAll, not get)', /PH_STORE\.getAll\(\[FACE_PRE\+em, 'ph_me_'\+em\]\)/.test(PHOTO) && !/PH_STORE\.get\(/.test(PHOTO));
+t('...an admin-set photo wins over their own upload, as everywhere', /return face \|\| own;/.test(PHOTO));
+t('...one look-up per person per page, and none in the sandbox', /POP_FACES\[p\.uid\]=POP_FACES\[p\.uid\] \|\| popPhoto\(p\.uid, em\)/.test(FACE) && /if\(env\(\)!=='live' \|\| !p\.uid\) return;/.test(FACE));
+t('the phone alert a pop-up reply sends carries the person’s name, never a role’s mailbox name', /const meName=staffName\(String\(PROFILE\.mail\|\|PROFILE\.userPrincipalName\|\|''\)\.toLowerCase\(\), PROFILE\.displayName\)/.test(REPLY));
+
 console.log('\n'+ok.length+' passed, '+bad.length+' failed');
 process.exit(bad.length?1:0);

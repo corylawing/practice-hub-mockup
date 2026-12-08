@@ -1887,9 +1887,12 @@
      sender; this device remembers which Microsoft names are a role's mailbox and who that is on the staff list:
      ph_names {byId:{msId:name}, byMs:{msName:name}, at}. Filled from the staff list's emails once a day (Graph $batch, names
      only - User.ReadBasic.All, asked at sign-in) and by the chat page as it meets people. The phone alert's service worker
-     can't read localStorage, so byMs is also put in the browser's cache store (ph-badge / ph-names) for sw.js. */
+     can't read localStorage, so byMs is also put in the browser's cache store (ph-badge / ph-names) for sw.js.
+     mail:{msId:email} (08/12/2026) - every staff-list person's address by Microsoft id, so the pop-up card (which only
+     gets Microsoft's id for the sender) can find their Home-Brace photo, as the chat page does. A cache from before it
+     had mail is refreshed at once. */
   const NAMES_KEY='ph_names', NAMES_GAP=24*3600e3;
-  function namesGet(){ try{ const x=JSON.parse(localStorage.getItem(NAMES_KEY)||'{}')||{}; return {byId:x.byId||{}, byMs:x.byMs||{}, at:+x.at||0}; }catch(_){ return {byId:{}, byMs:{}, at:0}; } }
+  function namesGet(){ try{ const x=JSON.parse(localStorage.getItem(NAMES_KEY)||'{}')||{}; return {byId:x.byId||{}, byMs:x.byMs||{}, mail:x.mail||null, at:+x.at||0}; }catch(_){ return {byId:{}, byMs:{}, mail:null, at:0}; } }
   function namesSave(N){
     try{ localStorage.setItem(NAMES_KEY, JSON.stringify(N)); }catch(_){}
     try{ if(window.caches) caches.open('ph-badge').then(c=>c.put('ph-names', new Response(JSON.stringify(N.byMs||{})))).catch(()=>{}); }catch(_){}
@@ -1902,23 +1905,26 @@
   }
   /* the name to show for a Microsoft user (by id, else by Microsoft's name) - Microsoft's own when it's a person's */
   function knownName(id, msName){ const N=namesGet(); return (id && N.byId[id]) || (msName && N.byMs[msName]) || String(msName||''); }
+  /* a Microsoft user's email, when this device knows it ('' if not) */
+  function knownMail(id){ const N=namesGet(); return (id && N.mail && N.mail[id]) || ''; }
   let namesBusy=false;
   async function namesRefresh(force){
     if(env()!=='live' || namesBusy || !window.PH_AUTH || !PH_AUTH.tokenFor) return;
-    const N=namesGet(); if(!force && Date.now()-N.at<NAMES_GAP) return;
+    const N=namesGet(); if(!force && N.mail && Date.now()-N.at<NAMES_GAP) return;
     namesBusy=true;
     try{
       await rosterReady;
       const mails=[...new Set(rosterView().map(r=>String((r && r.email)||'').toLowerCase().trim()).filter(m=>/^[^@\s]+@[^@\s]+$/.test(m)))].slice(0, 200);
       if(!mails.length) return;
-      const t=await PH_AUTH.tokenFor(['User.ReadBasic.All']), out={byId:{}, byMs:{}, at:Date.now()};
+      const t=await PH_AUTH.tokenFor(['User.ReadBasic.All']), out={byId:{}, byMs:{}, mail:Object.assign({}, N.mail||{}), at:Date.now()};
       for(let i=0;i<mails.length;i+=20){
         const reqs=mails.slice(i, i+20).map((m,k)=>({id:String(k), method:'GET', url:'/users/'+encodeURIComponent(m)+'?$select=id,displayName,mail,userPrincipalName'}));
         const r=await fetch(GRAPH+'/$batch', {method:'POST', headers:{Authorization:'Bearer '+t, 'Content-Type':'application/json'}, body:JSON.stringify({requests:reqs})});
         if(!r.ok) return;                                           // nothing half-done: the old list stays
         const j=await r.json();
         (j.responses||[]).forEach(x=>{ const u=x && x.status===200 && x.body; if(!u || !u.id || !u.displayName) return;
-          const n=staffName(String(u.mail||u.userPrincipalName||'').toLowerCase(), u.displayName);
+          const em=String(u.mail||u.userPrincipalName||'').toLowerCase(), n=staffName(em, u.displayName);
+          if(em) out.mail[u.id]=em;
           if(n && n!==u.displayName){ out.byId[u.id]=n; out.byMs[u.displayName]=n; } });
       }
       namesSave(out);
@@ -1995,6 +2001,7 @@
       '.ph-pop{background:#fff;color:var(--navy,#0F2A4A);border:1px solid var(--teal-line,#CFE7E5);border-radius:16px;box-shadow:0 16px 40px rgba(15,42,74,.22);padding:14px 14px 12px;font-family:inherit;animation:phPopUp .26s cubic-bezier(.2,.9,.3,1.15)}'+
       '.ph-pop-h{display:flex;align-items:center;gap:10px;margin-bottom:8px}'+
       '.ph-pop-av{flex:none;width:36px;height:36px;border-radius:50%;background:var(--teal-soft,#E3F4F3);color:var(--teal-600,#108580);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13.5px}'+
+      '.ph-pop-av.ph-pop-pic{background-size:cover;background-position:center;background-color:#E3F4F3}'+
       '.ph-pop-who{flex:1;min-width:0;line-height:1.25}.ph-pop-who b{display:block;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'+
       '.ph-pop-who small{display:block;font-size:12px;color:var(--navy-mute,#5B6B82);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'+
       '.ph-pop-x{flex:none;width:30px;height:30px;border:none;border-radius:8px;background:transparent;color:var(--navy-mute,#5B6B82);font-size:15px;cursor:pointer}.ph-pop-x:hover{background:#F1F4F8;color:var(--navy,#0F2A4A)}'+
@@ -2068,6 +2075,7 @@
         '<form class="ph-pop-r"><textarea rows="1" maxlength="4000" placeholder="Reply to '+esc(p.group ? (p.topic||'the group') : first)+'…" aria-label="Your reply"></textarea>'+
         '<button type="submit" class="ph-pop-send" aria-label="Send"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg></button></form>'+
         '<div class="ph-pop-f"><a class="ph-pop-open" href="chat.html#chat='+encodeURIComponent(p.chat)+'">Open chat</a><span class="ph-pop-s" role="status"></span></div>';
+      popFace(card.querySelector('.ph-pop-av'), p);
       const ta=card.querySelector('textarea'), form=card.querySelector('form'), say=card.querySelector('.ph-pop-s'), btn=card.querySelector('.ph-pop-send');
       const close=function(){ card.remove(); if(!host.children.length) host.remove(); else chatPopLayout(host); };
       card.querySelector('.ph-pop-x').onclick=close;
@@ -2095,6 +2103,40 @@
     while(host.children.length>POP_MAX) host.removeChild(host.lastChild);
     chatPopLayout(host);
   }
+  /* THE CARD'S PICTURE (08/12/2026, Cory: "in window pop of chat ... you don't see the avatar photo of that person it just
+     has their initials"). The same photo the chat page shows - their Home-Brace photo (photoFor: one an admin set, else
+     their own upload) - found by email. The card only gets Microsoft's id for the sender, so: the email this device
+     already knows (ph_names.mail), else Microsoft's (one small look-up, User.ReadBasic.All, remembered). A photo this
+     device hasn't loaded yet (Team and Admin load everyone's) is read from that person's own two rows only and kept the
+     way loadPhotos keeps it. Initials until then, and for anyone with no photo. */
+  const POP_FACES={};
+  function popFace(av, p){
+    if(!av) return;
+    const show=function(ph){ ph=safePhoto(ph); if(!ph) return; av.textContent=''; av.classList.add('ph-pop-pic'); av.style.backgroundImage='url('+ph+')'; };
+    const em=String(p.mail||'').toLowerCase() || knownMail(p.uid), now=em && photoFor(em);
+    if(now) return show(now);
+    if(env()!=='live' || !p.uid) return;
+    (POP_FACES[p.uid]=POP_FACES[p.uid] || popPhoto(p.uid, em)).then(show, function(){});
+  }
+  async function popPhoto(uid, em){
+    if(!em && window.PH_AUTH && PH_AUTH.tokenFor){
+      const t=await PH_AUTH.tokenFor(['User.ReadBasic.All']);
+      const r=await fetch(GRAPH+'/users/'+encodeURIComponent(uid)+'?$select=id,mail,userPrincipalName', {headers:{Authorization:'Bearer '+t}});
+      const u=r.ok ? await r.json() : null; em=String((u && (u.mail || u.userPrincipalName))||'').toLowerCase().trim();
+      if(em){ const N=namesGet(); N.mail=Object.assign({}, N.mail||{}); N.mail[uid]=em; namesSave(N); }
+    }
+    if(!em) return '';
+    const known=photoFor(em); if(known) return known;
+    if(!window.PH_STORE || !PH_STORE.getAll) return '';
+    /* getAll, not get: get() would keep a copy of their whole row on this device (what filled browsers up, 22/10) */
+    const rows=await PH_STORE.getAll([FACE_PRE+em, 'ph_me_'+em]).catch(function(){ return {}; }) || {};
+    const face=safePhoto(rows[FACE_PRE+em] && rows[FACE_PRE+em].photo), own=safePhoto(rows['ph_me_'+em] && rows['ph_me_'+em].photo);
+    try{
+      if(face){ faceCache()[em]=face; localStorage.setItem(FACE_KEY, JSON.stringify(faceCache())); }
+      else if(own){ photoCache()[em]=own; localStorage.setItem(PHOTO_KEY, JSON.stringify(photoCache())); }
+    }catch(_){}
+    return face || own;
+  }
   /* the answer: sent as them, the others alerted (the usual chat alert, with the message id), the chat marked read */
   async function chatPopReply(p, text){
     if(env()!=='live'){ await new Promise(function(r){ setTimeout(r, 500); }); return; }
@@ -2106,7 +2148,7 @@
     fetch(base+'/members', {headers:h}).then(function(x){ return x.ok ? x.json() : {value:[]}; }).then(function(mj){
       const to=(mj.value||[]).filter(function(x){ return x && x.userId!==PROFILE.id && x.email; }).map(function(x){ return String(x.email).toLowerCase(); });
       if(!to.length) return;
-      const meName=String(PROFILE.displayName||'').trim() || 'Home-Brace';
+      const meName=staffName(String(PROFILE.mail||PROFILE.userPrincipalName||'').toLowerCase(), PROFILE.displayName) || String(PROFILE.displayName||'').trim() || 'Home-Brace';
       return alertsReady().then(function(A){ if(!A || !A.ON || !A.sendTo) return;
         return A.sendTo(to, {title:p.group ? meName+' · '+(p.topic||'Group chat') : meName, body:text.slice(0,140), url:A.here('chat.html')+'#chat='+encodeURIComponent(p.chat), tag:'hb-chat', mid:String(j.id||'')}); });
     }).catch(function(){});
@@ -4577,7 +4619,7 @@
     if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', start, {once:true}); else setTimeout(start, 0);
   })();
 
-  window.PH={PEOPLE,newHiresOn,pickOn,staffName,namesNote,knownName,namesRefresh,chatPilotMe,chatEveryone:()=>CHAT_EVERYONE,chatPilotKnown:()=>CHATPILOT!==null,chatGuest,reloadChatPilot,cleanChatPilot,CHAT_PILOT_KEY,me,name,initials,email,face,faceStyle,can,atLeast,offices,locations,saveLocations,officeNames,teamNames,drivePicker,DRIVE,setMe,mount,nav,NAV,guard,profile,pickPhoto,clearPhoto,saveProfile,setColor,closeProfile,readOnlyBanner,palette:()=>PALETTE.slice(), colorOf, colorForOffice, env, isLive, setProfile, profileOf:()=>PROFILE, dechrome, realMe, isAdmin, viewAs, stopViewAs, impersonating, personFromStaff, DEPT_CAN, logActivity, activity, loadActivity, ago, reloadAccess, reloadPeople, reloadLocations, personKey, asPersona, rosterRows, rosterView, removedRows, saveRosterExtra, reloadRosterExtra, notifications, unreadCount, markSeen, markAllSeen, loadSeen, refreshBell:bellBadge, chatBadge, identityChanged, photoFor, loadPhotos, rosterReady, WORKBOOK, notesHTML, searchHTML, searchDocs, searchDocsHTML, levelForTeams, teamsSeeAll, switches:()=>({tc:TC_LIVE, payroll:PAY_LIVE, tasks:TASKS_LIVE, monthly:MONTHLY_LIVE, chat:CHAT_EVERYONE /* chat for everyone since 30/11/2026 (guests excepted) */}), tcOn, tcRoleFor, payOn, monthlyOn, tasksOn, partyOn, partyPref, partySeen, PARTY_KEY, holOn, payRoleFor, paySenders, reloadPaySenders, paySenderOffices, payLevel, payReminders, payMark, reloadPayStatus, payRulesReady, payAlertPlan, payAlertsTick, signOut, centralNow, alertsReady, saveFace, faceOf, avatar, viewLink, isWordName, wordAttrs, wordPdfInto,
+  window.PH={PEOPLE,newHiresOn,pickOn,staffName,namesNote,knownName,knownMail,namesRefresh,chatPilotMe,chatEveryone:()=>CHAT_EVERYONE,chatPilotKnown:()=>CHATPILOT!==null,chatGuest,reloadChatPilot,cleanChatPilot,CHAT_PILOT_KEY,me,name,initials,email,face,faceStyle,can,atLeast,offices,locations,saveLocations,officeNames,teamNames,drivePicker,DRIVE,setMe,mount,nav,NAV,guard,profile,pickPhoto,clearPhoto,saveProfile,setColor,closeProfile,readOnlyBanner,palette:()=>PALETTE.slice(), colorOf, colorForOffice, env, isLive, setProfile, profileOf:()=>PROFILE, dechrome, realMe, isAdmin, viewAs, stopViewAs, impersonating, personFromStaff, DEPT_CAN, logActivity, activity, loadActivity, ago, reloadAccess, reloadPeople, reloadLocations, personKey, asPersona, rosterRows, rosterView, removedRows, saveRosterExtra, reloadRosterExtra, notifications, unreadCount, markSeen, markAllSeen, loadSeen, refreshBell:bellBadge, chatBadge, identityChanged, photoFor, loadPhotos, rosterReady, WORKBOOK, notesHTML, searchHTML, searchDocs, searchDocsHTML, levelForTeams, teamsSeeAll, switches:()=>({tc:TC_LIVE, payroll:PAY_LIVE, tasks:TASKS_LIVE, monthly:MONTHLY_LIVE, chat:CHAT_EVERYONE /* chat for everyone since 30/11/2026 (guests excepted) */}), tcOn, tcRoleFor, payOn, monthlyOn, tasksOn, partyOn, partyPref, partySeen, PARTY_KEY, holOn, payRoleFor, paySenders, reloadPaySenders, paySenderOffices, payLevel, payReminders, payMark, reloadPayStatus, payRulesReady, payAlertPlan, payAlertsTick, signOut, centralNow, alertsReady, saveFace, faceOf, avatar, viewLink, isWordName, wordAttrs, wordPdfInto,
     sensRecord, reloadSensitive, sensLevelFor, sensitiveLevel, sensConfirmOk,
     setTheme, theme:()=>THEME, setLayout, layout:()=>LAYOUT, layouts:()=>LAYOUTS.map(l=>({k:l.k, n:l.n})), themes:()=>THEMES.map(t=>({k:t.k, n:t.n})), schemeTokens:k=>schemeTokens(themeOf(k)), contrast,
     feedback:openFeedback, feedbackText, feedbackContext, learning:stillLearning, fbReady, myFeedback, fbTick, usageReady, did, rosterName, useEmail, useTrackMe, loadHold, loadDone};
