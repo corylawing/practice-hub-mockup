@@ -345,6 +345,12 @@ const chatWith=(...people)=>({id:'19:abc@thread.v2', type:people.length>2?'group
     let e2=null; try{ await bad.C.sendText(chatWith(ME, QUINN), ME.id, 'hi'); }catch(e){ e2=e; }
     t('Microsoft\'s refusal comes back in its own words', e2 && e2.status===403 && /Missing scope/.test(e2.message));
     t('call: opens Teams with the others', C.callLink(chatWith(ME, QUINN, AVERY), ME.id)==='https://teams.microsoft.com/l/call/0/0?users='+encodeURIComponent(QUINN.email)+','+encodeURIComponent(AVERY.email));
+    t('call: the Teams app\'s own link (msteams:), same people', C.appLink(C.callLink(chatWith(ME, QUINN, AVERY), ME.id))==='msteams:/l/call/0/0?users='+encodeURIComponent(QUINN.email)+','+encodeURIComponent(AVERY.email));
+    t('call: a Teams chat address works too', C.appLink('https://teams.microsoft.com/l/chat/19%3aabc%40thread.v2/0?tenantId=t')==='msteams:/l/chat/19%3aabc%40thread.v2/0?tenantId=t');
+    t('call: anything that isn\'t a Teams link gets no app link', C.appLink('https://example.test/l/call')==='' && C.appLink('')==='' && C.appLink(null)==='');
+    t('chat.html: Call opens the Teams app and says who, with Teams on the web as the way out', /openApp\(app\); toastLink\(to \? 'Opening Teams to call '\+to/.test(CHAT) && /const app=CG\.appLink \? CG\.appLink\(u\) : ''/.test(CHAT));
+    t('chat.html: no app link -> Teams on the web, as before', /if\(!app\)\{ window\.open\(u, '_blank', 'noopener'\); return; \}/.test(CHAT));
+    t('chat.html: the note with a link can be clicked; a plain note can\'t', /\.toast\.act\{pointer-events:auto\}/.test(CHAT) && /x\.classList\.remove\('act'\); x\.classList\.add\('on'\)/.test(CHAT));
     t('chat.html: loads chatgraph.js', /<script src="chatgraph\.js\?v=hc\d+"><\/script>/.test(CHAT));
     t('chat.html: "Test the real chat" only for an Admin, never on the live site', /else if\(!\(window\.PH && PH\.isLive && PH\.isLive\(\)\) && CG\.signedIn\(\) && adminNow\(\) && !r\.querySelector/.test(CHAT));
     t('chat.html: the real chat starts only when chatgraph says real', /if\(CG\.mode\(\)==='real'\)\{ if\(!REALCHAT\) startReal\(\); return; \}/.test(CHAT));

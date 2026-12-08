@@ -571,14 +571,20 @@
       img.src=url;
     });
   }
-  /* Calls and "open in Teams" - Teams itself. */
+  /* Calls and "open in Teams" - Teams itself. callLink = Teams on the web (a Microsoft page that offers to open
+     the app). appLink = the same address for the Teams app itself (msteams:), so Call goes straight to Teams' own
+     "Start call?" (Cory 08/12/2026: "open the Teams app directly"). '' when the address isn't a Teams link. */
   function callLink(chat, meId){
     const ems=(chat.people||[]).filter(p=>p.id!==meId && p.email).map(p=>p.email);
     return ems.length ? 'https://teams.microsoft.com/l/call/0/0?users='+ems.map(encodeURIComponent).join(',') : (chat.webUrl||'');
   }
+  function appLink(url){
+    const u=String(url||''), WEB='https://teams.microsoft.com';
+    return u.indexOf(WEB+'/l/')===0 ? 'msteams:'+u.slice(WEB.length) : '';
+  }
 
   global.PH_CHATG={CHAT_LIVE, CHAT_PILOT, CHAT_GUESTS, PILOT_KEY, pilotLive, pilotKnown, loadPilot, cleanPilot, guest, TEST, mode, setSwitch, switchedOn, signedIn, testers, setTesters, canSend, ask, token,
     listChats, listMessages, markRead, createChat, searchPeople, userByEmail, createGroup, renameGroup, addPeople, removePerson, leaveGroup, canManageMembers, userById, hideChat, deleteMessage,
-    sendText, sendPhoto, sendVideo, upload, share, sendFile, fileFor, picture, photo, callLink, cleanRich, react, REACT_NAMES,
+    sendText, sendPhoto, sendVideo, upload, share, sendFile, fileFor, picture, photo, callLink, appLink, cleanRich, react, REACT_NAMES,
     _t:{parts, decode, mapMessage, mapChat, etagGuid, shareId, safeName, textHTML, call, CHUNK, SMALL, MAX_VIDEO, FOLDER, TENANT, richOf, reactionsOf, teamsBody, safeHref, mapEvent}};
 })(window);

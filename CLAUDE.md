@@ -570,7 +570,14 @@ that Heather sent"; "use her excels for the backfill as much as we can and ortho
    the staff list's emails, User.ReadBasic.All - checked live read-only 08/12: 34 emails, 200s) + namesNote() from Chat;
    pop-up cards: knownName(uid, who). sw.js personTitle(): a chat alert's title (tag hb-chat) swapped via cache store
    ph-badge/ph-names (byMs) - the server push still sends Microsoft's name. 6 change (4 TC mailboxes, Lubbock Marketing,
-   Financial Coordinator Lubbock); CLINIC logins keep theirs (12/11 decision). test/chatpop +4. NEXT STAMP >= hc348.
+   Financial Coordinator Lubbock); CLINIC logins keep theirs (12/11 decision). test/chatpop +4.
+   hc348 (SANDBOX 08/12/2026, with hc347 - live is hc346): CALL OPENS THE TEAMS APP. Cory: "when you launch a call it always
+   opens teams ... yes open the Teams app directly with the message to who you want to call". chatgraph.js appLink(url):
+   https://teams.microsoft.com/l/... -> msteams:/l/... ('' otherwise). chat.html Call: openApp() (hidden <a> click, same
+   page, no new tab) + toastLink('Opening Teams to call <names>…', 'Teams didn’t open? Use Teams on the web' -> the old
+   https link), 9 s, clickable (.toast.act). Teams still asks "Start call?" - its own, can't be skipped. Calling INSIDE
+   Home-Brace would need Azure Communication Services + IT - not built. Teams showing an old surname (Haley: Microsoft
+   says Haynes 08/12, Teams app showed Gossett) = Teams' own saved copy; sign out/in of Teams. test/chat +6. NEXT STAMP >= hc349.
    PAYROLL "📝 MY NOTES" (LIVE 02/12/2026, prodpatch36 with the no-names sweep hc324; a payroll user - not Heather: "future payroll notes ... a subsection to payroll with a
    'notes for self' ... that whole January paycheck date thing"): payroll.html tab 'notes' for every Payroll user;
    viewMyNotes() add (text + Show it on: any time / pay period CUR..CUR+26), groups Earlier / Coming up / Any time / Done
