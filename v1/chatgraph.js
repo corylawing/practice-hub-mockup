@@ -169,13 +169,26 @@
   const VIDEO_RE=/\.(mp4|m4v|mov|webm|3gp)$/i, IMAGE_RE=/\.(jpe?g|png|gif|heic|webp)$/i;
   /* A group's own notes (Teams writes them): added, taken out / left, renamed. Names are filled in by the page (Teams
      often leaves them blank) from the chat's people. */
+  /* A ROLE'S NAME, NOT A PERSON'S - IN CHAT TOO (08/12/2026, Cory, Heather's chat header "Clovis Treatment Coordinator": "Thats not
+     right, and I've said a few time I don't want that anywhere"). Microsoft names some mailboxes after the role; the staff list
+     says who it is (user.js staffName - the 12/11 rule: only when the two names share no word, CLINIC logins keep theirs).
+     Fixed where the email is known (a chat's people, people search, a lookup by email) and remembered by Microsoft id, so a
+     message, a reaction or a group note from that person shows the same name. */
+  const FIXED={};
+  function nameOf(email, name, id){
+    let n=''; try{ n=(P().staffName && P().staffName(lc(email), name)) || ''; }catch(_){}
+    if(n && id) FIXED[id]=n;
+    if(n) try{ P().namesNote && P().namesNote(id, String(name||''), n); }catch(_){}
+    return n || (id && FIXED[id]) || String(name||'');
+  }
+  const byId=(id, name)=>(id && FIXED[String(id)]) || (P().knownName ? P().knownName(String(id||''), String(name||'')) : String(name||''));
   function mapEvent(m){
     const d=(m && m.eventDetail) || {}, t=String(d['@odata.type']||'');
     const kind=/membersAdded/i.test(t) ? 'added' : /membersDeleted|membersLeft/i.test(t) ? 'removed' : /chatRenamed/i.test(t) ? 'renamed' : '';
     if(!kind) return null;
     const by=(d.initiator && d.initiator.user) || {};
-    return {id:m.id, at:Date.parse(m.createdDateTime)||0, system:true, kind, by:{id:String(by.id||''), name:String(by.displayName||'')},
-      who:(d.members||[]).map(x=>({id:String((x && x.id)||''), name:String((x && x.displayName)||'')})), topic:String(d.chatDisplayName||'')};
+    return {id:m.id, at:Date.parse(m.createdDateTime)||0, system:true, kind, by:{id:String(by.id||''), name:byId(by.id, by.displayName)},
+      who:(d.members||[]).map(x=>({id:String((x && x.id)||''), name:byId(x && x.id, x && x.displayName)})), topic:String(d.chatDisplayName||'')};
   }
   function mapMessage(m, meId){
     if(m && m.messageType==='systemEventMessage') return mapEvent(m);
@@ -188,7 +201,7 @@
         files.push({id:a.id, name, url:a.contentUrl, video:VIDEO_RE.test(name), image:IMAGE_RE.test(name)});
       } else if(a && /card/i.test(a.contentType||'')) p.text=(p.text?p.text+'\n':'')+'(A card - open it in Teams to see it)';
     });
-    return {id:m.id, at:Date.parse(m.createdDateTime)||0, fromId:fromU ? fromU.id : '', from:(fromU && fromU.displayName) || 'Someone',
+    return {id:m.id, at:Date.parse(m.createdDateTime)||0, fromId:fromU ? fromU.id : '', from:(fromU && byId(fromU.id, fromU.displayName)) || 'Someone',
       mine:!!(fromU && fromU.id===meId), deleted:!!m.deletedDateTime, edited:!!m.lastEditedDateTime,
       text:m.deletedDateTime ? 'This message was deleted.' : p.text, images:m.deletedDateTime?[]:p.images, files:m.deletedDateTime?[]:files,
       rich:m.deletedDateTime ? '' : richOf(m.body), reactions:m.deletedDateTime ? [] : reactionsOf(m.reactions)};
@@ -197,7 +210,7 @@
   function mapChat(c, meId){
     if(!c || (c.chatType!=='oneOnOne' && c.chatType!=='group')) return null;
     if(c.viewpoint && c.viewpoint.isHidden) return null;
-    const people=(c.members||[]).map(x=>({id:x.userId||'', name:x.displayName||'', email:lc(x.email), mid:x.id||''}));
+    const people=(c.members||[]).map(x=>({id:x.userId||'', name:nameOf(x.email, x.displayName||'', x.userId||''), email:lc(x.email), mid:x.id||''}));
     const others=people.filter(x=>x.id!==meId);
     const name=c.topic || others.map(x=>x.name).filter(Boolean).join(', ') || 'Chat';
     const lp=c.lastMessagePreview||null, lpFrom=lp && lp.from && lp.from.user;
@@ -208,7 +221,7 @@
     let pv='';
     if(lp){ const pp=parts(lp.body); pv=pp.text || (pp.images.length ? '📷 Photo' : /attachment/i.test((lp.body&&lp.body.content)||'') ? '📎 File' : ''); }
     return {id:c.id, type:c.chatType==='oneOnOne'?'person':'group', name, topic:c.topic||'', people, webUrl:c.webUrl||'',
-      last:{at, text:pv, mine:fromMe, from:(lpFrom && lpFrom.displayName)||'', id:lp?lp.id:''}, read, unread};
+      last:{at, text:pv, mine:fromMe, from:(lpFrom && byId(lpFrom.id, lpFrom.displayName))||'', id:lp?lp.id:''}, read, unread};
   }
 
   /* ---------------- chats ---------------- */
@@ -341,7 +354,7 @@
     let j;
     try{ j=await call('GET', '/users?$top=15&$select=id,displayName,mail,userPrincipalName,jobTitle&$filter='+encodeURIComponent(f)); }
     catch(e){ if(e && (e.status===403 || /Authorization_RequestDenied|privileges/i.test(String(e.code||'')+' '+e.message))) return searchTeamList(q); throw e; }
-    return (j.value||[]).filter(u=>u && (CHAT_GUESTS || !/#EXT#/i.test(u.userPrincipalName||''))).map(u=>({id:u.id, name:u.displayName||'', email:lc(u.mail||u.userPrincipalName), title:u.jobTitle||''}));
+    return (j.value||[]).filter(u=>u && (CHAT_GUESTS || !/#EXT#/i.test(u.userPrincipalName||''))).map(u=>({id:u.id, name:nameOf(u.mail||u.userPrincipalName, u.displayName||'', u.id), email:lc(u.mail||u.userPrincipalName), title:u.jobTitle||''}));
   }
   /* A GUEST CAN'T LIST THE DIRECTORY (02/12/2026, the Las Cruces guests: Microsoft lets a guest look someone up by email
      but not search names) - so for them the search runs on Home-Brace's own team list (names + work emails) and each
@@ -356,11 +369,11 @@
   }
   async function userById(id){
     const u=await call('GET', '/users/'+encodeURIComponent(String(id||''))+'?$select=id,displayName');
-    return {id:u.id, name:u.displayName||''};
+    return {id:u.id, name:byId(u.id, u.displayName)};
   }
   async function userByEmail(email){
     const u=await call('GET', '/users/'+encodeURIComponent(lc(email))+'?$select=id,displayName,mail,userPrincipalName');
-    return {id:u.id, name:u.displayName||'', email:lc(u.mail||u.userPrincipalName)};
+    return {id:u.id, name:nameOf(u.mail||u.userPrincipalName, u.displayName||'', u.id), email:lc(u.mail||u.userPrincipalName)};
   }
 
   /* ---------------- sending ---------------- */
@@ -409,7 +422,7 @@
   const REACT_NAMES={like:'👍', heart:'❤️', laugh:'😆', surprised:'😮', sad:'😢', angry:'😡'};
   function reactionsOf(list){
     return (Array.isArray(list) ? list : []).map(r=>{ const t=String((r && r.reactionType)||''), u=(r && r.user && r.user.user) || {};
-      return {emoji:REACT_NAMES[t.toLowerCase()] || t, raw:t, userId:String(u.id||''), name:String((r && r.displayName)||u.displayName||'')}; }).filter(r=>r.emoji && r.emoji.length<=16);
+      return {emoji:REACT_NAMES[t.toLowerCase()] || t, raw:t, userId:String(u.id||''), name:byId(u.id, (r && r.displayName)||u.displayName||'')}; }).filter(r=>r.emoji && r.emoji.length<=16);
   }
   /* A classic six's old name (👍 -> like). Only a fallback now: Microsoft refuses the names on setReaction ("Unicode 'like' in the
      payload is not supported", Cory 20/11/2026) and wants the emoji itself. */

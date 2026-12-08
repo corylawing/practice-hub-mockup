@@ -51,11 +51,24 @@ function closeSame(mid) {
   })).catch(() => {});
 }
 
+/* A ROLE'S NAME, NOT A PERSON'S (08/12/2026, Cory: "I don't want that anywhere"): a chat alert's title is the sender's Microsoft
+   name, and some mailboxes are named after the role ("Clovis Treatment Coordinator"). The pages keep this device's list of
+   those names and the person on the staff list (user.js ph_names -> cache store ph-badge / ph-names); a chat alert's title
+   on it is swapped for the person. Anything not on it is left as it came. */
+function personTitle(m) {
+  if (!m || m.tag !== 'hb-chat' || !m.title || !self.caches) return Promise.resolve(m);
+  return caches.open(BADGE).then(c => c.match('ph-names').then(r => r ? r.json() : {})).then(map => {
+    const n = map && typeof map === 'object' && map[m.title];
+    if (typeof n === 'string' && n.trim()) m.title = n.slice(0, 80);
+    return m;
+  }).catch(() => m);
+}
+
 self.addEventListener('push', e => {
   let m = {};
   try { m = e.data ? e.data.json() : {}; } catch (_) { m = { body: e.data ? e.data.text() : '' }; }
   const mid = typeof m.mid === 'string' ? m.mid.slice(0, 120) : '';
-  e.waitUntil(seenBefore(mid).then(again => (again ? closeSame(mid) : Promise.resolve()).then(() => Promise.all([
+  e.waitUntil(personTitle(m).then(() => seenBefore(mid)).then(again => (again ? closeSame(mid) : Promise.resolve()).then(() => Promise.all([
     again ? null : badgeAdd(),
     self.registration.showNotification(m.title || 'Home-Brace', {
       body: m.body || '', icon: '../assets/icons/icon-192.png',

@@ -45,7 +45,23 @@ t('"Reply to Maya…", "Reply to Dr. Nair…" - never "Reply to Dr.…"', R.firs
 
 const SHOW=fnOf(U,'chatPopShow'), REPLY=fnOf(U,'chatPopReply'), CHECK=fnOf(U,'chatUnreadCheck'), LAY=fnOf(U,'chatPopLayout');
 t('found by the chat count’s own check (every minute on screen, 1.5 s after a chat alert), so it works with alerts off',
-  /chatPopShow\(chatPopPick\(j\.value\|\|\[\], PROFILE\.id, chatPopSeen\(\), Date\.now\(\)\)\);/.test(CHECK));
+  /chatPopShow\(chatPopPick\(j\.value\|\|\[\], PROFILE\.id, chatPopSeen\(\), Date\.now\(\)\)\.map\(p=>Object\.assign\(p, \{who:knownName\(p\.uid, p\.who\)\}\)\)\);/.test(CHECK));
+/* 08/12/2026, Cory: "In chat its saying Treatment Coordinator and not their name? ... I don't want that anywhere" */
+{ const NN={}; let store='{}', cached=null;
+  const ctx={localStorage:{getItem:k=>k==='ph_names'?store:null, setItem:(k,v)=>{ if(k==='ph_names') store=v; }}, window:{}, caches:null};
+  const src=['namesGet','namesSave','namesNote','knownName'].map(n=>fnOf(U,n)).join('\n');
+  const f=new Function('localStorage','window','NAMES_KEY', src+'\nreturn {namesNote, knownName, namesGet};');
+  const L=f(ctx.localStorage, ctx.window, 'ph_names');
+  L.namesNote('u1', 'Clovis Treatment Coordinator', 'Latricia Sanchez');
+  t('a role’s mailbox: the pop-up card shows the person on the staff list, by Microsoft id or by Microsoft’s name',
+    L.knownName('u1', 'Clovis Treatment Coordinator')==='Latricia Sanchez' && L.knownName('', 'Clovis Treatment Coordinator')==='Latricia Sanchez' && L.knownName('u9', 'Heather Beal')==='Heather Beal');
+  t('...each card carries the sender’s Microsoft id for it', /uid:String\(from\.id\)/.test(fnOf(U,'chatPopPick')));
+  const SW=require('fs').readFileSync(require('path').join(__dirname,'..','v1','sw.js'),'utf8');
+  t('...and the phone alert’s title too (the service worker reads the same list from the cache store)',
+    /function personTitle\(m\)/.test(SW) && /e\.waitUntil\(personTitle\(m\)\.then\(\(\) => seenBefore\(mid\)\)/.test(SW) && /c\.put\('ph-names'/.test(fnOf(U,'namesSave')));
+  const CGs=require('fs').readFileSync(require('path').join(__dirname,'..','v1','chatgraph.js'),'utf8');
+  t('...and Chat itself: a chat’s people, the sender of each message, reactions and people search use the staff list’s name',
+    /name:nameOf\(x\.email, x\.displayName\|\|'', x\.userId\|\|''\)/.test(CGs) && /from:\(fromU && byId\(fromU\.id, fromU\.displayName\)\)/.test(CGs) && /name:byId\(u\.id, \(r && r\.displayName\)/.test(CGs) && /name:nameOf\(u\.mail\|\|u\.userPrincipalName, u\.displayName/.test(CGs)); }
 t('computers only (a phone has its own alert and the bottom bar); never on the chat page; never on top of another pop-up',
   /matchMedia\('\(min-width:761px\)'\)/.test(SHOW) && /chat\\\.html\$\/\.test\(location\.pathname\)\) return;/.test(SHOW) && /#ph-chathint, #ph-party, \.phfb-ov/.test(SHOW) && /@media \(max-width:760px\)\{#ph-pops\{display:none\}\}/.test(U));
 t('it never takes the cursor: nothing is focused when a card appears', !/\.focus\(\)/.test(SHOW.replace("try{ ta.focus(); }catch(_){}", '')));

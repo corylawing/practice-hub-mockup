@@ -561,6 +561,16 @@ that Heather sent"; "use her excels for the backfill as much as we can and ortho
    'Worth a conversation' at the bottom of the page? I want to see the stats above that." overviewHTML builds that card into tk and
    adds it after the office table (status, headline, tiles, streaks, table, then Worth a conversation); the tour walks the table
    first. Checked on screen desktop + phone (no sideways scroll). NEXT STAMP >= hc347.
+   hc347 (SANDBOX 08/12/2026 - live is hc346): A ROLE'S NAME, NOT A PERSON'S - IN CHAT, POP-UPS AND PHONE ALERTS. Cory (Heather's
+   chat header "Clovis Treatment Coordinator"): "Thats not right, and I've said a few time I don't want that anywhere." The 12/11
+   rule (user.js staffName) only named the signed-in person. Now: chatgraph.js nameOf(email, msName, id) for a chat's people,
+   people search and lookups by email (staffName, remembered by id = FIXED); byId() for message senders, reactions, group
+   notes, last-message 'from'. chat.html: waits for the staff list (max 4 s) before the first list; dress() takes the chat's
+   person's name; ME = staffName. user.js ph_names {byId, byMs, at}: namesRefresh() once a day per device (Graph $batch over
+   the staff list's emails, User.ReadBasic.All - checked live read-only 08/12: 34 emails, 200s) + namesNote() from Chat;
+   pop-up cards: knownName(uid, who). sw.js personTitle(): a chat alert's title (tag hb-chat) swapped via cache store
+   ph-badge/ph-names (byMs) - the server push still sends Microsoft's name. 6 change (4 TC mailboxes, Lubbock Marketing,
+   Financial Coordinator Lubbock); CLINIC logins keep theirs (12/11 decision). test/chatpop +4. NEXT STAMP >= hc348.
    PAYROLL "📝 MY NOTES" (LIVE 02/12/2026, prodpatch36 with the no-names sweep hc324; a payroll user - not Heather: "future payroll notes ... a subsection to payroll with a
    'notes for self' ... that whole January paycheck date thing"): payroll.html tab 'notes' for every Payroll user;
    viewMyNotes() add (text + Show it on: any time / pay period CUR..CUR+26), groups Earlier / Coming up / Any time / Done
