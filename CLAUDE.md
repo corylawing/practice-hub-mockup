@@ -577,7 +577,11 @@ that Heather sent"; "use her excels for the backfill as much as we can and ortho
    page, no new tab) + toastLink('Opening Teams to call <names>…', 'Teams didn’t open? Use Teams on the web' -> the old
    https link), 9 s, clickable (.toast.act). Teams still asks "Start call?" - its own, can't be skipped. Calling INSIDE
    Home-Brace would need Azure Communication Services + IT - not built. Teams showing an old surname (Haley: Microsoft
-   says Haynes 08/12, Teams app showed Gossett) = Teams' own saved copy; sign out/in of Teams. test/chat +6. NEXT STAMP >= hc349.
+   says Haynes 08/12, Teams app showed Gossett) = Teams' own saved copy; sign out/in of Teams. test/chat +6.
+   hc349 (08/12/2026, with hc347+hc348): CLINIC LOGINS SHOW THE PERSON. Cory: "Always the person name ... I've said this
+   before". user.js staffName: the /clinic/ exception removed - Lubbock Clinic, CL Clinic, SA clinic -> the person on the
+   staff list for that address (Shayna, Monika, Klorissa). RULE: never a role's, mailbox's or clinic's name anywhere - always
+   the person. test/peoplekey updated. NEXT STAMP >= hc350.
    PAYROLL "📝 MY NOTES" (LIVE 02/12/2026, prodpatch36 with the no-names sweep hc324; a payroll user - not Heather: "future payroll notes ... a subsection to payroll with a
    'notes for self' ... that whole January paycheck date thing"): payroll.html tab 'notes' for every Payroll user;
    viewMyNotes() add (text + Show it on: any time / pay period CUR..CUR+26), groups Earlier / Coming up / Any time / Done

@@ -181,7 +181,7 @@ function roleName(){
         const C2=load({});
         return C2.PH.rosterReady.then(function(){
         C2.PH.setProfile(profile('Carlsbad Clinic', 'gabriela@farnsworthorthodontics.com'));
-        t('a clinic login keeps its own name even when the staff list has its address (likely shared)', C2.PH.name(C2.PH.me())==='Carlsbad Clinic');
+        t('a clinic login shows the person the staff list has for its address (Cory 08/12: "Always the person name")', C2.PH.name(C2.PH.me())==='Gabriela Garrison');
         const kel=rows.find(r=>/"Kel"/.test(r.name)), ovr={}; ovr[PH.personKey(kel)]={email:'kel.desk@example.com'};
         const D=load({ ph_people: JSON.stringify(ovr) });
         return D.PH.rosterReady.then(function(){

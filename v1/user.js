@@ -436,12 +436,11 @@
      is - it's theirs, maybe newer than the list. A nickname in quotes or brackets is the first name ("Haley Gossett");
      a leading "Dr." is left off so it never becomes the first name. Only the NAME changes - who they are,
      their teams and offices are worked out exactly as before. '' = keep Microsoft's name.
-     A CLINIC login keeps its own name (Cory checked the live list 12/11 - "Lubbock Clinic", "CL Clinic", "SA clinic"
-     each sit on one person's staff-list row, but a clinic login is likely shared at the front desk, and one person's
-     name on everyone's saves would be wrong). */
+     A CLINIC login shows its person too (08/12/2026, Cory: "Always the person name ... I've said this before"). From
+     12/11 to 08/12 "Lubbock Clinic", "CL Clinic" and "SA clinic" kept the clinic's name (thought to be shared at the
+     front desk); each sits on one person's staff-list row, and that person's name is the one shown now. */
   function staffName(mail, msName){
     const m=String(mail||'').toLowerCase().trim();
-    if(/\bclinic\b/i.test(String(msName||''))) return '';
     /* A NAME ADMIN CHANGED wins over Microsoft's (01/12/2026, Cory: "not rely on microsoft") - found by email, or by the
        Microsoft name for the staff who have no email on the list. Shown the same way (nickname first, no "Dr."). */
     const own=(m && (rosterFor(m) || rosterByAdminMail(m))) || rosterByName(msName), set=own && overrideForRow(own);
