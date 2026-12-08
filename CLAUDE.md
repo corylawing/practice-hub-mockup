@@ -590,7 +590,8 @@ that Heather sent"; "use her excels for the backfill as much as we can and ortho
    /users/{id}?$select=mail (User.ReadBasic.All, remembered) then PH_STORE.getAll([ph_face_<em>, ph_me_<em>]) - getAll, NOT
    get (get keeps the whole row in localStorage); admin face wins; kept in ph_faces/ph_photos as loadPhotos does. Initials
    until then / without a photo. Also: a pop-up reply's phone alert title = staffName (was Microsoft's role name).
-   test/chatpop +9. Checked on screen (sandbox, made-up photo). NEXT STAMP >= hc351.
+   test/chatpop +9. Checked on screen (sandbox, made-up photo). hc350 LIVE 08/12/2026 (prodpatch56; live == e9965f2 checked
+   first; after: 90 files match, server UP). NEXT STAMP >= hc351.
    PAYROLL "📝 MY NOTES" (LIVE 02/12/2026, prodpatch36 with the no-names sweep hc324; a payroll user - not Heather: "future payroll notes ... a subsection to payroll with a
    'notes for self' ... that whole January paycheck date thing"): payroll.html tab 'notes' for every Payroll user;
    viewMyNotes() add (text + Show it on: any time / pay period CUR..CUR+26), groups Earlier / Coming up / Any time / Done
