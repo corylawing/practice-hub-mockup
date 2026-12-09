@@ -592,6 +592,18 @@ that Heather sent"; "use her excels for the backfill as much as we can and ortho
    until then / without a photo. Also: a pop-up reply's phone alert title = staffName (was Microsoft's role name).
    test/chatpop +9. Checked on screen (sandbox, made-up photo). hc350 LIVE 08/12/2026 (prodpatch56; live == e9965f2 checked
    first; after: 90 files match, server UP). NEXT STAMP >= hc351.
+   IMPORT GOALS MOCK-UP (SANDBOX 09/12/2026, v1/goals-import-mockup.html - not linked anywhere, made-up numbers). Leadership
+   built "2027 Production Goals v1" outside Home-Brace (6 tabs: Summary, Monthly Plan, Historical Data, Assumptions, Promo
+   Planning, Minimum Prod; Cory's Mac only, real figures - never commit). Its 2026 rows = Heather's dashboard (Medicaid
+   offices = TC + Medicaid; "Cruces - Legacy" = Cruces (FFO) tab). The layout upload can't take it. Cory: "make the excel
+   upload ... a bit intelligent" + "walk them through to match it" -> mock-up: 1 File (year found) -> 2 Offices (matched to
+   Admin's list; unknown = "Which office is this?" + best guess; totals skipped; remember for next year) -> 3 Rows (goal,
+   stretch, case fee: guess + the file's own numbers, Yes / Pick another row; production days NEVER from a file - the
+   Schedule, Cory 09/12) -> 4 Check & save per office (now vs file, blue = changes, TC/Medicaid split, "Worth a look":
+   0 days vs the Schedule, #DIV/0!, Medicaid). Waiting: Cory/Heather's OK on the mock-up; Heather+Jessica on the Medicaid
+   split (A: total kept, Medicaid usual share, TC the rest / B: they send Medicaid goals) and Legacy = FFO. Live check
+   09/12 (read-only): the Schedule has Cruces FFO 4 + LCO 7 days in Mar/Apr 2027 (their sheet: 0). Delete the mock-up
+   page when the real import is built.
    PAYROLL "📝 MY NOTES" (LIVE 02/12/2026, prodpatch36 with the no-names sweep hc324; a payroll user - not Heather: "future payroll notes ... a subsection to payroll with a
    'notes for self' ... that whole January paycheck date thing"): payroll.html tab 'notes' for every Payroll user;
    viewMyNotes() add (text + Show it on: any time / pay period CUR..CUR+26), groups Earlier / Coming up / Any time / Done
