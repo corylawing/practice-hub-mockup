@@ -57,7 +57,7 @@ t('months step across the year', R.shiftMonth('2026-12', 1)==='2027-01' && R.shi
 /* The counted results - counts only, never names or amounts */
 const status={v:1, p:{'2026-24':{sent:{carlsbad:'2026-11-16T15:00:00Z', hobbs:'2026-11-17T19:00:00Z'}, entered:'2026-11-18T15:00:00Z'},
   '2026-25':{sent:{carlsbad:'2026-11-30T16:00:00Z'}}, '2026-23':{sent:{hobbs:'2026-10-20T15:00:00Z'}}}};
-t('payroll: sheets sent in the month (October\'s left out)', R.paySheets(status, YM)===3);
+t('payroll: each office that sent payroll in the month, once (two payrolls = still 2 offices; October\'s left out)', R.paySheets(status, YM)===2);
 t('payroll: nothing stored = 0', R.paySheets(null, YM)===0);
 const tasks=[{v:1, t:{a:{at:'2026-11-03T15:00:00Z', to:{x:{d:'2026-11-04T15:00:00Z'}, y:{d:''}, z:{d:'2026-11-05T15:00:00Z', gone:'2026-11-05T16:00:00Z'}}},
   b:{at:'2026-10-28T15:00:00Z', to:{x:{d:'2026-11-02T15:00:00Z'}}}}}, {v:1, t:{c:{at:'2026-11-10T15:00:00Z', to:{y:{d:'2026-11-11T15:00:00Z'}}}}}];

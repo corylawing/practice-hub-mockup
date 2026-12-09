@@ -639,6 +639,18 @@ that Heather sent"; "use her excels for the backfill as much as we can and ortho
    OrthoFi only for Carlsbad, Clovis, Hobbs, Lubbock, San Angelo -> "· 5 of 8 offices". Typed npe (Heather) != any OrthoFi
    count exactly (bh.kept 6 of 15 office-months), hence one source both years. A month still going: "vs Dec 2025 once Dec
    is over". The Year tab's last-year arrows still read ph_monthly_<y-1> (empty for 2025).
+   hc355 (SANDBOX 09/12/2026, waits for "deploy"): (1) VALUE SECTION PAYROLL = EACH OFFICE ONCE A MONTH (Cory: "13 Payroll
+   sheets to 8 in the value section"; Nov had 2 payrolls: 8 sheets Nov 16-17 + 5 on Nov 30, 3 more Dec 1 -> review.js
+   paySheets() counts the offices that sent payroll in the month, a Set; sandbox sample 16 -> 8). (2) DOCUMENTS RENAME
+   (Heather: "Is there a way to rename the documents uploaded in Home Brace? ... OMs who uploaded documents and I would like
+   to name them appropriately"; Cory: build it): docs.js rename(item, typed) + renameTo() - FILES ONLY (never a folder: see
+   the Payroll "Heather" note), fenced to inside Home-Brace Documents, ending kept (.pdf stays .pdf, typed ending not
+   doubled), one PATCH {name} ?conflictBehavior=fail (a taken name is refused - nothing replaced), same item id = same
+   place, versions, link, "who can see it". documents.html: Rename button (managers; also in Sensitive Material) between
+   Move and Replace; dialog = name box without the ending + ".pdf" beside it; Enter renames; unchanged name just closes.
+   Nothing in the app finds a Documents FILE by name (Payroll/TC are other bases). Tests: docs.test.js 6d2 (13).
+   Checked locally with a pretend SharePoint, desktop + phone (Word rows wrap Remove to a 2nd line on a phone - fine).
+   NEXT STAMP >= hc356.
    PAYROLL "📝 MY NOTES" (LIVE 02/12/2026, prodpatch36 with the no-names sweep hc324; a payroll user - not Heather: "future payroll notes ... a subsection to payroll with a
    'notes for self' ... that whole January paycheck date thing"): payroll.html tab 'notes' for every Payroll user;
    viewMyNotes() add (text + Show it on: any time / pay period CUR..CUR+26), groups Earlier / Coming up / Any time / Done

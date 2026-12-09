@@ -95,6 +95,13 @@ function SharePoint(){
       const id=String(sp.next++); sp.sessions[id]={parent:m[1], name:m[2], got:0, total:0, pieces:0};
       sp.pendingTotal=id; return resp(200,{uploadUrl:'https://upload.test/s/'+id});
     }
+    if((m=/^\/drives\/D1\/items\/([^/:]+)$/.exec(p)) && method==='PATCH' && JSON.parse(o.body).name!==undefined){   // a rename: new name, same item
+      const it=sp.items[m[1]]; if(!it || gone(it)) return resp(404,{error:{message:'itemNotFound'}});
+      if(q.get('@microsoft.graph.conflictBehavior')!=='fail') return resp(400,{error:{message:'expected fail'}});
+      const nm=JSON.parse(o.body).name, par=sp.items[it.parent];
+      if(kids(par).some(c=>c!==it && c.name.toLowerCase()===nm.toLowerCase())) return resp(409,{error:{code:'nameAlreadyExists',message:'exists'}});
+      it.name=nm; return resp(200, view(it));
+    }
     if((m=/^\/drives\/D1\/items\/([^/:]+)$/.exec(p)) && method==='PATCH'){                       // a move: new parent, same item
       const it=sp.items[m[1]]; if(!it || gone(it)) return resp(404,{error:{message:'itemNotFound'}});
       const b=JSON.parse(o.body), to=b.parentReference && sp.items[b.parentReference.id];
@@ -351,6 +358,37 @@ const calls=(sp,re,method)=>sp.calls.filter(c=>re.test(c.url)&&(!method||c.metho
     e=await tryMove(w4now(), D.path('Employee Forms'));
     t('a name already taken there is refused - nothing renamed or replaced', e && e.exists && !!sp.find('Home-Brace Documents/Policies & Handbook/New Mexico New Hire/W-4.pdf'));
     t('moving never deletes', !calls(sp,/./,'DELETE').length); }
+
+  /* 6d2. RENAME (09/12/2026 - Heather: rename what office managers uploaded): ONE file, same item (same place,
+          versions, who can see it), same ending. Only inside Home-Brace Documents, never a folder, never over another file. */
+  { const sp=SharePoint(), {D}=load(sp);
+    const base=sp.add(sp.root,'Home-Brace Documents',true), emp=sp.add(base,'Employee Forms',true);
+    const scan=sp.add(emp,'Scan_0012.pdf',false,{size:500}); sp.add(emp,'W-4.pdf',false);
+    const other=sp.add(sp.root,'Accounting',true), acc=sp.add(other,'Budget.pdf',false);
+    const r=await D.rename(sp.view(scan), 'New Hire Checklist');
+    t('rename: the same file gets the new name, its ending kept', r.id===scan.id && sp.items[scan.id].name==='New Hire Checklist.pdf' && emp.children.length===2);
+    await D.rename(sp.view(sp.items[scan.id]), 'New Hire Checklist 2026.PDF');
+    t('...typing the ending too doesn\u2019t double it', sp.items[scan.id].name==='New Hire Checklist 2026.pdf');
+    await D.rename(sp.view(sp.items[scan.id]), 'Pay: Rules / 2026?');
+    t('...characters SharePoint refuses become dashes', sp.items[scan.id].name==='Pay- Rules - 2026-.pdf');
+    t('renameTo keeps the ending whatever is typed', D.renameTo('a.docx','Offer Letter')==='Offer Letter.docx' && D.renameTo('a.docx','Offer Letter.docx')==='Offer Letter.docx' && D.renameTo('a.pdf','Offer.docx')==='Offer.docx.pdf' && D.renameTo('README','Notes')==='Notes');
+    t('renameTo: nothing typed = no name', D.renameTo('a.pdf','   ')==='' && D.renameTo('a.pdf','.pdf')==='' && D.renameTo('a.pdf',' ... ')==='');
+    const sent=()=>sp.calls.filter(c=>c.method!=='GET').length; let n0;
+    const tryRen=async(item,nm)=>{ n0=sent(); try{ await D.rename(item,nm); return null; }catch(x){ return x; } };
+    let e=await tryRen(sp.view(sp.items[scan.id]), 'w-4');
+    t('a name already used in that folder is refused - nothing replaced', e && e.exists && sp.items[scan.id].name==='Pay- Rules - 2026-.pdf' && !!sp.find('Home-Brace Documents/Employee Forms/W-4.pdf'));
+    e=await tryRen(sp.view(emp), 'Staff Forms');
+    t('a folder is never renamed', e && e.fenced && sent()===n0 && emp.name==='Employee Forms');
+    e=await tryRen(sp.view(acc), 'Budget 2027');
+    t('a file outside Home-Brace Documents is never renamed', e && e.fenced && sent()===n0 && acc.name==='Budget.pdf');
+    e=await tryRen({id:'OD1', name:'Dash.xlsx', parentReference:{driveId:'HEATHER-OD', path:'/drive/root:/Documents'}}, 'Dash 2');
+    t('a file in someone\u2019s OneDrive is never renamed from here', e && e.fenced && sent()===n0);
+    e=await tryRen(sp.view(sp.items[scan.id]), '  ');
+    t('an empty name sends nothing', e && e.empty && sent()===n0);
+    e=await tryRen(sp.view(sp.items[scan.id]), 'Pay- Rules - 2026-');
+    t('the same name sends nothing', e && e.same && sent()===n0);
+    t('rename never deletes, never moves, always asks SharePoint to fail on a clash',
+      !calls(sp,/./,'DELETE').length && calls(sp,/./,'PATCH').every(c=>/conflictBehavior=fail/.test(c.url) && !/parentReference/.test(c.body))); }
 
   /* 6e. EDIT RIGHTS FOLLOW TEAMS & ACCESS (07/10): one named person, Edit, on Home-Brace
          Documents or a folder inside it; taken back the same way - nothing else touched. */

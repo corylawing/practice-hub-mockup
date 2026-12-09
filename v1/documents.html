@@ -221,6 +221,9 @@
   .lv-warn{background:#FFF6E5;color:#7a4b00;border:1px solid #f0d9a8;border-radius:10px;padding:11px 14px;font-size:13.5px;margin-top:8px;line-height:1.5}
   .lv-bad{background:#FDECEC;color:#8a1c1c;border:1px solid #f3c4c4;border-radius:10px;padding:11px 14px;font-size:13.5px;margin-top:8px;line-height:1.5}
   .lv-input{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;font-size:14px;font-family:inherit}
+  .lv-ren{display:flex;align-items:center;gap:8px}
+  .lv-ren .lv-input{flex:1;min-width:0;font-size:16px}
+  .lv-ren-end{font-weight:600;color:var(--muted,#5B6B7F);white-space:nowrap}
   .lv-input:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 3px rgba(20,155,150,.15)}
   .lv-row{display:flex;gap:8px}
   .lv-found{display:flex;gap:11px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:11px 13px;margin-top:10px;font-weight:600;color:var(--navy)}
@@ -237,11 +240,11 @@
   }
 
 </style>
-<script src="user.js?v=hc354"></script>
+<script src="user.js?v=hc355"></script>
   <script src="https://cdn.jsdelivr.net/npm/@azure/msal-browser@3.30.0/lib/msal-browser.min.js"></script>
-  <script src="store.js?v=hc354"></script>
-  <script src="gate.js?v=hc354"></script>
-  <script src="docs.js?v=hc354"></script>
+  <script src="store.js?v=hc355"></script>
+  <script src="gate.js?v=hc355"></script>
+  <script src="docs.js?v=hc355"></script>
 </head>
 <body>
 <div class="ribbon">PROTOTYPE — Documents. You see only the folders your role, location &amp; team allow. Files open on the Microsoft drive.</div>
@@ -674,7 +677,7 @@
         '<span class="nm"><a href="'+escH(openUrl(f.webUrl))+'" target="_blank" rel="noopener"'+wordA(f)+'>'+escH(f.name)+'</a><span class="lv-meta">'+escH(whenBy(f))+'</span></span>'+
         audChip(f.id)+'<a class="sp" href="'+escH(openUrl(f.webUrl))+'" target="_blank" rel="noopener"'+wordA(f)+'>Open ↗</a>'+
         (ctx.canEdit && wordA(f) ? '<a class="sp" href="'+escH(safeUrl(f.webUrl))+'" target="_blank" rel="noopener" title="Opens it in Word to change it - it’s locked for moving or removing while it’s open">Edit ↗</a>' : '')+
-        (ctx.canManage?(ctx.sensitive?'':'<button class="lv-rm lv-rep"'+attr('act','aud')+attr('id',f.id)+attr('k',ctx.k)+attr('sub',ctx.sub)+attr('path',path)+attr('name',f.name)+attr('kind','file')+'>Access</button>'+'<button class="lv-rm lv-rep"'+attr('act','mv')+attr('path',path)+attr('id',f.id)+attr('k',ctx.k)+attr('sub',ctx.sub)+'>Move</button>')+'<button class="lv-rm lv-rep"'+attr('act','rep')+attr('path',path)+attr('id',f.id)+attr('k',ctx.k)+attr('sub',ctx.sub)+'>Replace</button>'+
+        (ctx.canManage?(ctx.sensitive?'':'<button class="lv-rm lv-rep"'+attr('act','aud')+attr('id',f.id)+attr('k',ctx.k)+attr('sub',ctx.sub)+attr('path',path)+attr('name',f.name)+attr('kind','file')+'>Access</button>'+'<button class="lv-rm lv-rep"'+attr('act','mv')+attr('path',path)+attr('id',f.id)+attr('k',ctx.k)+attr('sub',ctx.sub)+'>Move</button>')+'<button class="lv-rm lv-rep"'+attr('act','ren')+attr('path',path)+attr('id',f.id)+attr('k',ctx.k)+attr('sub',ctx.sub)+'>Rename</button>'+'<button class="lv-rm lv-rep"'+attr('act','rep')+attr('path',path)+attr('id',f.id)+attr('k',ctx.k)+attr('sub',ctx.sub)+'>Replace</button>'+
           '<button class="lv-rm"'+attr('act','rm')+attr('path',path)+attr('id',f.id)+'>Remove</button>':'')+'</div>');
     });
     if(!rows.length) return depth ? '<div class="lv-msg"'+pad+'>Empty folder.</div>' : '';
@@ -855,6 +858,18 @@
           whoSentence(d.aud,d.what,where(d)));
       return;
     }
+    if(d.kind==='ren'){
+      const it=d.item, end=renEnd(it.name);
+      card.innerHTML=top('Rename \u201c'+escH(it.name)+'\u201d')+'<div class="dm-body">'+
+        '<div class="afield"><label for="lvRenName">New name</label><div class="lv-ren"><input class="lv-input" id="lvRenName" value="'+escH(d.name)+'" maxlength="190" autocomplete="off" spellcheck="true">'+
+          (end?'<span class="lv-ren-end">'+escH(end)+'</span>':'')+'</div></div>'+
+        (d.err?'<div class="lv-bad">'+escH(d.err)+'</div>':'')+
+        '<div class="lv-note" style="font-size:13.5px">It stays in the same place, keeps its history and who can see it'+(end?', and stays a '+escH(end)+' file':'')+'.</div>'+
+        '</div>'+foot('<button class="simbtn"'+attr('act','close')+'>Cancel</button><button class="addbtn"'+attr('act','ren-go')+(d.busy?' disabled':'')+'>'+(d.busy?'Renaming\u2026':'Rename')+'</button>');
+      const i=el('lvRenName'); if(i){ i.addEventListener('input',()=>{ d.name=i.value; d.err=''; }); i.addEventListener('keydown',e=>{ if(e.key==='Enter') renGo(); });
+        if(!d.busy){ i.focus(); i.select(); } }
+      return;
+    }
     if(d.kind==='rep'){
       const it=d.item, x=extOf(it.name);
       if(d.stage==='busy'){
@@ -1026,6 +1041,26 @@
     const sr=secRoot(k,sub); if(!sr || sr.cap!=='manage') return;
     openDlg({kind:'rep',s:sr.s,r:sr.r,k,at:inRoot(sr.r,path),path,item:it,file:null,err:'',stage:'pick'});
   }
+  /* RENAME ONE FILE (09/12/2026 - Heather: rename what office managers uploaded). Managers only, files only; the
+     ending (.pdf) is shown beside the box and always kept. docs.js fences it to inside Home-Brace Documents and
+     refuses a name already used in that folder. */
+  function renEnd(n){ const s=String(n||''), i=s.lastIndexOf('.'); return i>0 && s.length-i<=10 ? s.slice(i) : ''; }
+  function renOpen(path,id,k,sub){
+    const it=itemIn(path,id); if(!it || it.folder) return;
+    const sr=secRoot(k,sub); if(!sr || sr.cap!=='manage') return;
+    const end=renEnd(it.name);
+    openDlg({kind:'ren',s:sr.s,r:sr.r,k,path,item:it,name:end?it.name.slice(0,-end.length):it.name,err:'',busy:false});
+  }
+  function renGo(){
+    const d=DLG; if(!d || d.kind!=='ren' || d.busy) return;
+    const inp=el('lvRenName'); d.name=inp ? inp.value : (d.name||'');
+    const want=PH_DOCS.renameTo(d.item.name, d.name);
+    if(!want){ d.err='Type the new name.'; drawDlg(); return; }
+    if(want===d.item.name){ closeLive(); return; }                       // nothing changed - just close
+    d.busy=true; d.err=''; drawDlg();
+    PH_DOCS.rename(d.item, d.name).then(()=>{ d.busy=false; forget(d.path); closeLive(); liveRender(); },
+      e=>{ d.busy=false; d.err=(e&&e.message)||'That didn\u2019t work. Nothing was renamed.'; if(DLG===d) drawDlg(); });
+  }
   function repChoose(f){
     const d=DLG; if(!d || d.kind!=='rep' || d.stage==='busy') return;
     d.file=f;
@@ -1061,7 +1096,7 @@
       e=>{ d.busy=false; d.err=(e&&e.message)||'That didn’t work.'; drawDlg(); });
   }
   function closeLive(){
-    if(DLG && (((DLG.kind==='add' || DLG.kind==='rep') && DLG.stage==='busy') || (DLG.kind==='move' && DLG.busy))) return false;   // never walk away mid-way
+    if(DLG && (((DLG.kind==='add' || DLG.kind==='rep') && DLG.stage==='busy') || ((DLG.kind==='move' || DLG.kind==='ren') && DLG.busy))) return false;   // never walk away mid-way
     DLG=null; el('docmodal').classList.remove('open'); return true;
   }
 
@@ -1077,6 +1112,7 @@
     if(act==='link'){ const sr=secRoot(b.dataset.k,b.dataset.sub); if(sr && canAddAt(sr.cap) && !sr.s.sensitive) openDlg({kind:'link',s:sr.s,r:sr.r,k:b.dataset.k,url:'',item:null,shared:null,aud:{mode:'all',teams:[],offices:[]},err:''}); return; }
     if(act==='rm'){ rmOpen(b.dataset.path,b.dataset.id); return; }
     if(act==='rep'){ repOpen(b.dataset.path,b.dataset.id,b.dataset.k,b.dataset.sub); return; }
+    if(act==='ren'){ renOpen(b.dataset.path,b.dataset.id,b.dataset.k,b.dataset.sub); return; }
     if(act==='mv'){ moveOpen(b.dataset.path,b.dataset.id,b.dataset.k,b.dataset.sub); return; }
     if(act==='aud'){ audOpen(b.dataset.id,b.dataset.k,b.dataset.sub,b.dataset.path,b.dataset.name,b.dataset.kind); return; }
     if(act==='unlink'){ const l=LINKS.find(x=>x&&x.id===b.dataset.id); if(l) openDlg({kind:'unlink',link:l,err:''}); return; }
@@ -1090,6 +1126,7 @@
     if(act==='upload'){ uploadGo(); return; }
     if(act==='rep-pick'){ const i=el('lvRepFile'); if(i) i.click(); return; }
     if(act==='rep-go'){ repGo(); return; }
+    if(act==='ren-go'){ renGo(); return; }
     if(act==='aud-save'){ audSave(); return; }
     if(act==='mv-pick'){ if(!b.disabled){ d.pick=b.value; drawDlg(); } return; }
     if(act==='mv-go'){ moveGo(); return; }
@@ -1157,7 +1194,7 @@ document.addEventListener('ph-identity',function(){
   });
 });
 PH.nav('documents');PH.dechrome();document.addEventListener('ph-signed-in',function(){PH.mount();PH.dechrome();if(PH.reloadPeople)PH.reloadPeople();if(PH.reloadAccess)PH.reloadAccess();});</script>
-<script src="tour.js?v=hc354"></script>
+<script src="tour.js?v=hc355"></script>
 <script>
 Tour.init([
   {sel:'.crumb', title:'Everything in one place', body:'This replaces \u201cwho has the latest copy?\u201d. Every policy, form and office file lives here \u2014 and people only ever see the folders meant for them.'},

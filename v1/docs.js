@@ -18,7 +18,7 @@
        "policy 1.pdf". Nothing here sends "replace". The one way a file's content changes
        is Replace, which a manager chooses for ONE file and confirms: it writes a new
        VERSION of that file, and SharePoint keeps the old one in its version history.
-     - Rename anything. Move only when a manager chooses it for one item - move() below,
+     - Rename on its own. Move or rename only when a manager chooses it for one item - move() and rename() below,
        fenced at both ends to inside Home-Brace Documents.
      - Touch anything outside Home-Brace Documents. remove() is the one destructive call
        and it is fenced to items inside that folder; Microsoft moves them to the site's
@@ -452,6 +452,37 @@
             throw e;
           });
       }); });
+    });
+  }
+
+  /* RENAME ONE FILE (09/12/2026 - Heather: "Is there a way to rename the documents uploaded in Home Brace? ... I have
+     OMs who uploaded documents and I would like to name them appropriately."). A manager picks ONE file and types the
+     new name. It is the SAME item afterwards - same folder, link, version history and "who can see it" (all kept by
+     its id). Fenced like replace(): only a FILE inside Home-Brace Documents (folders are never renamed - see the
+     Payroll "Heather" note in CLAUDE.md). The ending stays: a .pdf stays a .pdf whatever is typed, so the name never
+     lies about what is inside. A name already taken in that folder is refused (conflictBehavior=fail) - nothing is
+     ever replaced. */
+  function renameTo(oldName, typed){
+    var x = ext(oldName), dot = String(oldName || '').lastIndexOf('.'), end = x ? String(oldName).slice(dot) : '';
+    var b = String(typed == null ? '' : typed).replace(/\s+/g, ' ').trim();
+    if(x && b.toLowerCase().slice(-(x.length + 1)) === '.' + x) b = b.slice(0, -(x.length + 1)).trim();
+    if(!b.replace(/[.\s]+/g, '')) return '';
+    b = clean(b);
+    if(end && b.length + end.length > 200) b = b.slice(0, 200 - end.length);
+    return b + end;
+  }
+  function rename(item, typed){
+    return drive().then(function(d){
+      if(!item || !item.id || item.folder || !insideBase(item, d.id))
+        throw fail(0, 'Only a file inside \u201c' + BASE + '\u201d can be renamed from Home-Brace.', { fenced: true });
+      var name = renameTo(item.name, typed);
+      if(!name) throw fail(0, 'Type the new name.', { empty: true });
+      if(name === item.name) throw fail(0, 'That\u2019s already its name.', { same: true });
+      return retry(function(){ return api('PATCH', '/drives/' + d.id + '/items/' + item.id + '?@microsoft.graph.conflictBehavior=fail', { name: name }); })
+        .catch(function(e){
+          if(e.status === 409) throw fail(409, 'There\u2019s already a file called \u201c' + name + '\u201d in that folder. Pick another name.', { exists: true });
+          throw e;
+        });
     });
   }
 
@@ -1006,7 +1037,7 @@
     BASE: BASE, clean: clean, path: path, under: under, shareId: shareId,
     drive: drive, item: itemAt, list: list, ensureFolder: ensureFolder, newFolder: newFolder,
     upload: upload, uploadAll: uploadAll, fromInput: fromInput, fromDrop: fromDrop,
-    tally: tally, remove: remove, replace: replace, move: move, insideBase: insideBase,
+    tally: tally, remove: remove, replace: replace, move: move, rename: rename, renameTo: renameTo, insideBase: insideBase,
     isLocked: isLocked, grantEdit: grantEdit, revokeEdit: revokeEdit,
     TC_BASE: TC_BASE, tcFolder: tcFolder, tcLocked: tcLocked, tcGrant: tcGrant, tcRevoke: tcRevoke, tcPlan: tcPlan,
     tcSync: tcSync, tcRecord: tcRecord, unreadForSync: unreadForSync, syncBlocked: syncBlocked,

@@ -131,10 +131,12 @@
   }
   /* ---------- the results Home-Brace counts itself ---------- */
   const inMonth=(iso, ym)=>{ if(!iso) return false; const d=new Date(iso); return !isNaN(d) && isoDay(d).slice(0,7)===ym; };
+  /* Each office once a month (09/12/2026, Cory: "13 Payroll sheets to 8" - November had two payrolls, 8 sheets mid-month
+     + 5 on the 30th; counted once per office that sent payroll in the month). */
   function paySheets(status, ym){
-    let n=0; const p=(status && status.p) || {};
-    Object.keys(p).forEach(k=>{ const s=(p[k] && p[k].sent) || {}; Object.keys(s).forEach(o=>{ if(inMonth(s[o], ym)) n++; }); });
-    return n;
+    const offs=new Set(), p=(status && status.p) || {};
+    Object.keys(p).forEach(k=>{ const s=(p[k] && p[k].sent) || {}; Object.keys(s).forEach(o=>{ if(inMonth(s[o], ym)) offs.add(o); }); });
+    return offs.size;
   }
   function tasksDone(rows, ym){
     let done=0, given=0;
@@ -232,7 +234,7 @@
     sc.src=me_ ? me_.getAttribute('src').replace(/user\.js/, name) : name; sc.onload=()=>ok(true); sc.onerror=()=>ok(false); document.head.appendChild(sc); }); }
   const CACHE={};
   function loadMetrics(ym, today){
-    if(!live()) return Promise.resolve({paySheets:16, consults:214, missed:23, wonBack:9, found:3, foundLogged:11, tasksDone:23, prodDays:96, offices:8, celebrations:11, sample:true});
+    if(!live()) return Promise.resolve({paySheets:8, consults:214, missed:23, wonBack:9, found:3, foundLogged:11, tasksDone:23, prodDays:96, offices:8, celebrations:11, sample:true});
     if(CACHE[ym] && Date.now()-CACHE[ym].at<10*60e3) return CACHE[ym].p;
     const S=global.PH_STORE, P=global.PH, out={offices:(P.officeNames ? P.officeNames() : []).length}, y=ym.slice(0,4);
     const first=ym+'-01', lastD=isoDay(new Date(+y, +ym.slice(5,7), 0)), last=lastD<today ? lastD : today;
