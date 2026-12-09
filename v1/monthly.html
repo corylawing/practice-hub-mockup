@@ -190,7 +190,7 @@
   .yfin{margin-top:10px}
   .yfin .tablewrap td:first-child{text-align:left}
   /* on a phone the table slides sideways: the office names stay put */
-  @media(max-width:820px){ .yfin .tablewrap table{border-collapse:separate;border-spacing:0} .yfin .tablewrap th:first-child,.yfin .tablewrap td:first-child{position:sticky;left:0;z-index:1;background:#fff;box-shadow:1px 0 0 #e8edf2} .yfin .tablewrap th:first-child{background:#fafbfc;z-index:2} .yfin .tablewrap tr.tot td:first-child{background:#f3f6f9} }
+  @media(max-width:820px){ .yfin .otab table{border-collapse:separate;border-spacing:0} .yfin .otab th:first-child,.yfin .otab td:first-child{position:sticky;left:0;z-index:1;background:#fff;box-shadow:1px 0 0 #e8edf2} .yfin .otab th:first-child{background:#fafbfc;z-index:2} .yfin .otab tr.tot td:first-child{background:#f3f6f9} }
   .tiles.t4{grid-template-columns:repeat(4,1fr)}
   @media(max-width:820px){ .tiles.t4{grid-template-columns:repeat(2,1fr)} }
   @media(max-width:820px){ .hgrid{grid-template-columns:1fr} }
@@ -799,13 +799,14 @@
   /* EACH OFFICE for the period picked: a month is that month; a quarter or year adds up what flows (production, starts,
      exams...), takes each office's latest balance in it (A/R, active patients, delinquent %), averages OECD, and works
      the percentages out of the totals - the way the tiles above it do for the whole practice. */
-  function offWin(o, y, A, B){
+  function offWin(o, y, A, B, bm){                        // bm(k): the month the tile above takes a balance from (all offices)
     const FLOWS=['gp','gc','adj','np','disc','starts','rip','npe','dbc','dbp','cmfa','appts','mds','mda','mdd','mdb','mdp','mdc'];
-    const vs=[]; for(let m=A;m<=B;m++){ if(isFuture(y,m)) continue; const v=valsOf(o,y,m); if(v) vs.push(Object.assign({}, v, M.calc(v), arView(v))); }
+    const vs=[]; for(let m=A;m<=B;m++){ if(isFuture(y,m)) continue; const v=valsOf(o,y,m); if(v) vs.push(Object.assign({_m:m}, v, M.calc(v), arView(v))); }
     if(!vs.length) return null;
     const got=k=>vs.map(v=>v[k]).filter(x=>x!=null && isFinite(x));
     const sum=k=>{ const xs=got(k); return xs.length ? xs.reduce((a,b)=>a+b,0) : null; };
-    const last=k=>{ for(let i=vs.length-1;i>=0;i--){ const x=vs[i][k]; if(x!=null && isFinite(x)) return x; } return null; };
+    const last=k=>{ const mm=bm && bm(k); if(mm){ const v=vs.find(x=>x._m===mm), x=v && v[k]; return x!=null && isFinite(x) ? x : null; }
+      for(let i=vs.length-1;i>=0;i--){ const x=vs[i][k]; if(x!=null && isFinite(x)) return x; } return null; };
     const avg=k=>{ const xs=got(k); return xs.length ? xs.reduce((a,b)=>a+b,0)/xs.length : null; };
     const w={}; FLOWS.forEach(k=>{ w[k]=sum(k); }); ['ar_tot','ar_pd','ar_91','act','delpct'].forEach(k=>{ w[k]=last(k); }); w.oecd=avg('oecd');
     const pc=(a,b)=>a!=null && b ? a/b*100 : null;
@@ -813,11 +814,22 @@
     return w;
   }
   /* end offWin */
+  /* A BALANCE (A/R, active patients, delinquent %) for all offices over a quarter / year (review 09/12/2026): the latest
+     month EVERY office that has it in the period has it - OrthoFi fills five offices' A/R every night and the other three
+     type theirs at month end, so mid-December "end of Dec" counted five offices. No such month: the latest any office has. */
+  function balMonth(offs, A, B, has){
+    const mine=offs.filter(o=>{ for(let m=A;m<=B;m++) if(has(o,m)) return true; return false; });
+    if(!mine.length) return null;
+    for(let m=B;m>=A;m--) if(mine.every(o=>has(o,m))) return m;
+    for(let m=B;m>=A;m--) if(mine.some(o=>has(o,m))) return m;
+    return null;
+  }
+  /* end balMonth */
   /* one block's office table: a row per office (press it to open that office), then the block's own total */
-  function offTable(offs, cols, y, A, B, tot){
+  function offTable(offs, cols, y, A, B, tot, bm){
     // office names go in data-o: inside an onclick's quotes an apostrophe broke the button (21/11/2026, code review)
-    let h='<div class="tablewrap"><table><thead><tr><th>Office</th>'+cols.map(c=>'<th>'+c.n+(c.sub ? '<small>'+c.sub+'</small>' : '')+'</th>').join('')+'</tr></thead><tbody>';
-    offs.forEach(o=>{ const w=offWin(o,y,A,B)||{};
+    let h='<div class="tablewrap otab"><table><thead><tr><th>Office</th>'+cols.map(c=>'<th>'+c.n+(c.sub ? '<small>'+c.sub+'</small>' : '')+'</th>').join('')+'</tr></thead><tbody>';
+    offs.forEach(o=>{ const w=offWin(o,y,A,B,bm)||{};
       h+='<tr class="click" data-o="'+esc(o)+'" onclick="MONTHLY.open(this.dataset.o)" title="Open '+esc(o)+'"><td>'+opill(o)+'</td>'+cols.map(c=>c.cell(w)).join('')+'</tr>'; });
     if(tot) h+='<tr class="tot"><td>'+esc(tot.n)+'</td>'+cols.map(c=>c.cell(tot.v||{})).join('')+'</tr>';
     return h+'</tbody></table></div>';
@@ -1020,7 +1032,9 @@
      Cory: "Results is fine"). RP = which; the ‹ › arrows step by it. The month (and so the quarter) is MO, shared with
      the One office tab; the tab's own key stays 'year' (links like monthly.html#year keep working). */
   const RPS=[['month','Month'],['quarter','Quarter'],['year','Year']];
-  let RP='year'; try{ const v=localStorage.getItem('ph_monthly_rp'); if(RPS.some(x=>x[0]===v)) RP=v; }catch(_){}
+  /* opens on Month (last month) - the Summary is "an exec summary of the previous month" (Jessica, 09/12/2026); a new key so
+     the Year most people had left Results on isn't carried over; what a person picks after is remembered */
+  let RP='month'; try{ const v=localStorage.getItem('ph_monthly_per'); if(RPS.some(x=>x[0]===v)) RP=v; }catch(_){}
   const qOf=m=>Math.ceil(m/3);
   /* the months [a..b] Results is showing */
   const win=()=>RP==='month' ? {a:MO, b:MO} : RP==='quarter' ? {a:qOf(MO)*3-2, b:qOf(MO)*3} : {a:1, b:12};
@@ -1170,7 +1184,9 @@
     const has=k=>rows.some(r=>r && r[k]!=null);
     const tot=(k,last)=>{ const xs=rows.slice(A-1, Math.min(B, last||12)).map(r=>r && r[k]).filter(x=>x!=null); return xs.length ? xs.reduce((a,b)=>a+b,0) : null; };
     const avg=k=>{ const xs=rows.filter((r,i)=>inW(i)).map(r=>r && r[k]).filter(x=>x!=null); return xs.length ? xs.reduce((a,b)=>a+b,0)/xs.length : null; };
-    const latest=k=>{ for(let i=B-1;i>=A-1;i--){ const x=rows[i] && rows[i][k]; if(x!=null) return {v:x, m:i+1}; } return null; };
+    const ovm=(o,m)=>{ if(isFuture(y,m)) return null; const v=valsOf(o,y,m); return v ? Object.assign({}, v, M.calc(v), arView(v)) : null; };
+    const balM=k=>all ? balMonth(offs, A, B, (o,m)=>{ const v=ovm(o,m); return !!v && v[k]!=null && isFinite(v[k]); }) : null;
+    const latest=k=>{ const bm=balM(k); if(bm){ const x=rows[bm-1] && rows[bm-1][k]; return x!=null ? {v:x, m:bm} : null; } for(let i=B-1;i>=A-1;i--){ const x=rows[i] && rows[i][k]; if(x!=null) return {v:x, m:i+1}; } return null; };
     const before=(k,m)=>{ for(let i=m-2;i>=0;i--){ const x=rows[i] && rows[i][k]; if(x!=null) return {v:x, m:i+1}; } return null; };
     const pc=(a,b)=>a!=null && b ? a/b*100 : null;
     /* against the same FINISHED months last year (a month still going isn't compared) */
@@ -1243,7 +1259,7 @@
     if(ARV==='both') arCols.push(col('delpct','%','Delinquent %',{grp:'Against target'}));
     const arT=[tcol('Total outstanding','',td$('ar_tot')), tcol('Past due','',td$('ar_pd')), tcol('91+ days','',td$('ar_91'))];
     if(ARV==='both') arT.push(tcol('Delinquent %','target '+goalTxt('del'),tdG('del','delpct')));
-    h+=folds(each ? fold('o_ar', 'Each office', offTable(offs, arT, y, A, B, {n:'All offices', v:{ar_tot:lt&&lt.v, ar_pd:lpd&&lpd.v, ar_91:l91&&l91.v, delpct:ld&&ld.v}})) : '',
+    h+=folds(each ? fold('o_ar', 'Each office', offTable(offs, arT, y, A, B, {n:'All offices', v:{ar_tot:lt&&lt.v, ar_pd:lpd&&lpd.v, ar_91:l91&&l91.v, delpct:ld&&ld.v}}, balM)) : '',
       fold('m_ar', 'Month by month', arChart+mby(arCols, ARV==='both')+(ARV==='both' && hasOld ? '<p class="ynote">Total outstanding includes the old system’s A/R; the ages are OrthoFi’s.</p>' : '')))+'</section>';
 
     /* 3. PRACTICE HEALTH - one small card per number */
@@ -1284,7 +1300,7 @@
       card('Comfort %', fmt('%',pc(tot('cmfa'),tot('appts'))), 'comfort appts ÷ kept clinical appts', 'cmfpct', '%', true)+
       card('New patient exams', fmt('#',tot('npe')), yr+' · also tracked', 'npe', '#')+'</div>'+
       (!M.tracked('act', y, A) ? '<p class="ynote">Active patients, debonds, OECD and comfort % start with the '+esc(M.sinceTxt('act'))+' report. Each office types them from its practice software: the old monthly sheets didn’t have them, and OrthoFi doesn’t keep braces-off dates or appointments — so earlier months stay empty.</p>' : '');
-    h+=folds(each ? fold('o_ph', 'Each office', offTable(offs, PHT, y, A, B, {n:'All offices', v:PHV})) : '',
+    h+=folds(each ? fold('o_ph', 'Each office', offTable(offs, PHT, y, A, B, {n:'All offices', v:PHV}, balM)) : '',
       fold('m_ph', 'Month by month', phCards+mby([col('act','#','Active patients',{grp:'Practice health'}), col('starts','#','New starts'), col('rip','#','RIP sold'), col('dbc','#','Comprehensive debonds'), col('dbp','#','Phase I debonds'),
              col('oecd','%','OECD'), col('cmfpct','%','Comfort %'), col('npe','#','New patient exams',{grp:'Also tracked'})], false)))+'</section>';
 
@@ -1565,7 +1581,7 @@
       else { const p=step(Y,MO,n); if(isFuture(p.y,p.m)) return; Y=p.y; MO=p.m; } render(); },
     /* Results: Month / Quarter / Year (the month stays the one picked - a quarter or year is the one it's in) */
     pick, unpick, goTo, askOpen, askSend, askUse, askKeep, askCancel, pickYear(n){ PICKY=Math.min(NOW_Y, (PICKY===null ? Y : PICKY)+n); drawPick(); },
-    rp(k){ if(!RPS.some(x=>x[0]===k)) return; RP=k; if(Y>NOW_Y || isFuture(Y,MO)){ Y=LM.y; MO=LM.m; } try{ localStorage.setItem('ph_monthly_rp', k); }catch(_){} render(); },
+    rp(k){ if(!RPS.some(x=>x[0]===k)) return; RP=k; if(Y>NOW_Y || isFuture(Y,MO)){ Y=LM.y; MO=LM.m; } try{ localStorage.setItem('ph_monthly_per', k); }catch(_){} render(); },
     open(o){ if(busy()) return; OFF=o; TAB='office'; SENDASK=false; EDIT={}; CORRECT={}; render(); window.scrollTo({top:0, behavior:'smooth'}); },
     office(o){ if(busy()) return; if(Object.keys(EDIT).length && !confirmLeave()) return; OFF=o; EDIT={}; CORRECT={}; SENDASK=false; render(); },
     all(){ SHOWALL=!SHOWALL; render(); },

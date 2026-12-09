@@ -696,7 +696,12 @@ that Heather sent"; "use her excels for the backfill as much as we can and ortho
    (Production Dashboard actual vs its "last year"; quarter/year: the finished months, "vs Oct–Nov 2025"); New patient
    exams with the same month last year. GONE: overviewHTML, the dollar banner ("$78k more production needed"), the six
    Overview tiles, "On a roll" strip + table flame (the office banner stays), A/R ratio everywhere (calc + goals.ratio
-   kept). Phone: the office column stays pinned while a table scrolls sideways. Tests: monthly 118, codereview-mkt 27.
+   kept). Phone: the office column of the office tables stays pinned while it scrolls sideways (.otab only - the months
+   sheet keeps its shaded rows). FINAL REVIEW FIXES (fresh reviewer): (a) BALANCES for all offices over a quarter / year =
+   balMonth(): the latest month EVERY office with the balance has it (OrthoFi fills 5 offices' A/R nightly, 3 type at month
+   end - mid-December "end of Dec" counted 5); the office rows take the SAME month (offWin bm), so rows add up to the tile.
+   (b) the Summary OPENS ON MONTH (last month): period key renamed ph_monthly_rp -> ph_monthly_per so the Year people left
+   Results on isn't carried over; picks after are remembered. Tests: monthly 123, codereview-mkt 27.
    PAYROLL "📝 MY NOTES" (LIVE 02/12/2026, prodpatch36 with the no-names sweep hc324; a payroll user - not Heather: "future payroll notes ... a subsection to payroll with a
    'notes for self' ... that whole January paycheck date thing"): payroll.html tab 'notes' for every Payroll user;
    viewMyNotes() add (text + Show it on: any time / pay period CUR..CUR+26), groups Earlier / Coming up / Any time / Done

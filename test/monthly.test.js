@@ -258,10 +258,10 @@ console.log(ok.map(s=>'  PASS  '+s).join('\n'));
 { const H=require('fs').readFileSync(require('path').join(__dirname,'..','v1','monthly.html'),'utf8');
   t('Summary (was Results): Month / Quarter / Year buttons (remembered on this device); ‹ › step by the period picked',
     /t\.push\(\['year','Summary'\]\)/.test(H) && !/'Year sheet'\]/.test(H) && /const RPS=\[\['month','Month'\],\['quarter','Quarter'\],\['year','Year'\]\];/.test(H) &&
-    /localStorage\.setItem\('ph_monthly_rp', k\)/.test(H) && /else if\(TAB==='year' && RP==='quarter'\)\{ const p=step\(Y, qOf\(MO\)\*3-2, 3\*n\);/.test(H) &&
+    /localStorage\.setItem\('ph_monthly_per', k\)/.test(H) && /else if\(TAB==='year' && RP==='quarter'\)\{ const p=step\(Y, qOf\(MO\)\*3-2, 3\*n\);/.test(H) &&
     /const big=rp==='year' \? Y : rp==='quarter' \? 'Q'\+qOf\(MO\)\+' '\+Y : M\.MONTHS\[MO-1\]\+' '\+Y;/.test(H));
   t('...the tiles add up / average / take the latest inside the period; last year is the same months; the charts show the year with the period picked out',
-    /const tot=\(k,last\)=>\{ const xs=rows\.slice\(A-1, Math\.min\(B, last\|\|12\)\)/.test(H) && /const latest=k=>\{ for\(let i=B-1;i>=A-1;i--\)/.test(H) &&
+    /const tot=\(k,last\)=>\{ const xs=rows\.slice\(A-1, Math\.min\(B, last\|\|12\)\)/.test(H) && /const latest=k=>\{ const bm=balM\(k\); if\(bm\)\{ const x=rows\[bm-1\] && rows\[bm-1\]\[k\]; return x!=null \? \{v:x, m:bm\} : null; \} for\(let i=B-1;i>=A-1;i--\)/.test(H) &&
     /prevRows\.slice\(A-1,done\)/.test(H) && /focusBand\(opt\.focus, L, cw, T, H-B\+20\)/.test(H) && /\{focus, label:'Gross production and collections by month'/.test(H));
   t('...% of production goal under Gross production: the Production Dashboard goal, finished months only, offices with both; nothing read = no line',
     /tile\('Gross production', fmt\('\$',gp,true\), \[goalLine\(y, all \? offs : \[OFF\], A, B\)/.test(H) && /if\(isOpen\(y,m\) \|\| isFuture\(y,m\)\) continue;/.test(H) &&
@@ -309,9 +309,34 @@ console.log(ok.map(s=>'  PASS  '+s).join('\n'));
   const ctx={M, valsOf:(o,y,m)=>o==='X' ? data[m]||null : null, isFuture:(y,m)=>m>3, arView:v=>({ar_tot:v.ar_tot}), Object, Math};
   let w={}, one={}, none=1; try{ vm.createContext(ctx); vm.runInContext(src+';this.offWin=offWin;', ctx);
     w=ctx.offWin('X',2026,1,3); one=ctx.offWin('X',2026,2,2); none=ctx.offWin('Z',2026,1,3); }catch(_){}
+  /* review 09/12: a balance in an office row is taken at the month the tile above uses (bm), so the rows add up to it */
+  let at1={}; try{ at1=ctx.offWin('X',2026,1,3,k=>k==='ar_tot' ? 1 : null); }catch(_){}
+  t('...given the tile\'s month for a balance, the office row uses that month (A/R end of Jan = 500), the rest as before',
+    at1.ar_tot===500 && at1.act===12 && at1.gp===300);
   t('each office for a quarter / year: flows add up, balances are the latest month, OECD averages, the % from the totals; no numbers = nothing',
     w.gp===300 && w.gc===270 && w.starts===7 && w.ar_tot===450 && w.act===12 && w.oecd===9 && Math.abs(w.colpct-300/270*100)<1e-9 &&
     Math.abs(w.adjpct-6)<1e-9 && Math.abs(w.cmfpct-10)<1e-9 && one.gp===200 && one.ar_tot===450 && none===null); }
+/* A BALANCE FOR ALL OFFICES OVER A QUARTER / YEAR (review 09/12/2026): the latest month every office that has it has it -
+   five offices' A/R comes from OrthoFi every night, three type theirs at month end, so "end of Dec" mid-December counted
+   five offices and the rows under it didn't add up */
+{ const src=P.slice(P.indexOf('function balMonth('), P.indexOf('/* end balMonth */'));
+  const has={A:[10,11,12], B:[10,11], C:[]};               // office -> months it has the balance
+  const ctx={}; let full=0, any=0, one=0, none=1;
+  try{ vm.createContext(ctx); vm.runInContext(src+';this.balMonth=balMonth;', ctx);
+    full=ctx.balMonth(['A','B','C'], 10, 12, (o,m)=>has[o].indexOf(m)>=0);
+    any=ctx.balMonth(['A','B'], 10, 12, (o,m)=>(o==='A' && m===12) || (o==='B' && m===10));
+    one=ctx.balMonth(['A'], 11, 11, (o,m)=>has[o].indexOf(m)>=0);
+    none=ctx.balMonth(['C'], 10, 12, (o,m)=>has[o].indexOf(m)>=0); }catch(_){}
+  t('all offices, a quarter: a balance is the latest month every office with it has it (Nov, not December so far); none full = the latest any has; a month = that month',
+    full===11 && any===12 && one===11 && none===null);
+  t('...the Summary uses it for the tiles and the office rows (both offices tables and the "All offices" row)',
+    /const balM=k=>all \? balMonth\(offs, A, B,/.test(P) && /offTable\(offs, arT, y, A, B, \{n:'All offices'[^\n]*\}, balM\)/.test(P) && /offTable\(offs, PHT, y, A, B, \{n:'All offices', v:PHV\}, balM\)/.test(P)); }
+/* THE SUMMARY OPENS ON LAST MONTH (review 09/12/2026): Jessica's "exec summary of the previous month" - the reports-in line,
+   the numbers that look wrong and Worth a conversation only show for a month, and Results had remembered Year for most */
+t('the Summary opens on Month (last month) the first time; what a person picks after is remembered (a new key, so an old "Year" is not)',
+  /let RP='month'; try\{ const v=localStorage\.getItem\('ph_monthly_per'\);/.test(P) && !/getItem\('ph_monthly_rp'\)/.test(P));
+t('on a phone only the office tables pin the office column - the months sheet keeps its shaded quarter / target rows',
+  /class="tablewrap otab"/.test(P) && /\.yfin \.otab th:first-child,\.yfin \.otab td:first-child\{position:sticky/.test(P) && !/\.yfin \.tablewrap th:first-child/.test(P));
 /* PRODUCED + NEW PATIENT EXAMS vs THE SAME MONTH LAST YEAR (Cory 09/12/2026: "Oct 2025 compared to Oct 2026") */
 { const ov=P.slice(P.indexOf('function yearHTML'), P.indexOf('function sheet('));
   t('the Gross production and New patient exams tiles compare with the same month last year (the Summary\'s month); production for a quarter / year too',
