@@ -2150,7 +2150,7 @@
       if(!to.length) return;
       const meName=staffName(String(PROFILE.mail||PROFILE.userPrincipalName||'').toLowerCase(), PROFILE.displayName) || String(PROFILE.displayName||'').trim() || 'Home-Brace';
       return alertsReady().then(function(A){ if(!A || !A.ON || !A.sendTo) return;
-        return A.sendTo(to, {title:p.group ? meName+' · '+(p.topic||'Group chat') : meName, body:text.slice(0,140), url:A.here('chat.html')+'#chat='+encodeURIComponent(p.chat), tag:'hb-chat', mid:String(j.id||'')}); });
+        return A.sendTo(to, {title:p.group ? meName+' · '+(p.topic||'Group chat') : meName, body:text.slice(0,140), url:A.here('chat.html')+'#chat='+encodeURIComponent(p.chat), tag:A.chatTag ? A.chatTag(p.chat) : 'hb-chat', mid:String(j.id||'')}); });
     }).catch(function(){});
   }
   /* the sandbox: one made-up message to try it (nothing is sent anywhere) */
@@ -2171,7 +2171,7 @@
     document.addEventListener('visibilitychange', function(){ if(document.visibilityState==='visible') chatUnreadCheck(); });
     window.addEventListener('focus', chatUnreadCheck);
     try{ if(navigator.serviceWorker) navigator.serviceWorker.addEventListener('message', function(e){ const d=e.data||{};
-      if(d.type==='ph-alert' && d.message && d.message.tag==='hb-chat') setTimeout(chatUnreadCheck, 1500); }); }catch(_){}
+      if(d.type==='ph-alert' && d.message && /^hb-chat/.test(String(d.message.tag||''))) setTimeout(chatUnreadCheck, 1500); }); }catch(_){}
     chatUnreadCheck();
   }
   function bell(){

@@ -166,9 +166,9 @@ t('junk is refused', !W.okEndpoint('not a url') && !W.okEndpoint(''));
     const p2=W.send(A, {title:'x', mid:'m4'}, vk, S, f);
     t('the first copy never got there (network): the second copy is sent', (await p1)==='threw' && (await p2).status===201 && posts.length===2);
     posts=[]; const k=[...W._once.keys()].find(x=>/phone-a\nm1$/.test(x));
-    W._once.delete(k); W._once.set(k, {at:Date.now()-11*60e3, p:Promise.resolve({status:201})});   // sent 11 minutes ago
+    W._once.delete(k); W._once.set(k, {at:Date.now()-31*60e3, p:Promise.resolve({status:201})});   // sent 31 minutes ago
     await W.send(A, {title:'Quinn', body:'hi', mid:'m1'}, vk, S, f);
-    t('after 10 minutes it is forgotten (memory stays small)', posts.length===1);
+    t('after 30 minutes it is forgotten (memory stays small)', posts.length===1);
     W._once.clear(); for(let i=0;i<2100;i++) W._once.set('e'+i, {at:Date.now(), p:Promise.resolve({status:201})});
     await W.send(A, {title:'x', mid:'m9'}, vk, S, f);
     t('it never remembers more than 2000', W._once.size<=2000);

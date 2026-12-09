@@ -11,6 +11,7 @@
 const fs = require('fs'), path = require('path');
 const { send, okEndpoint } = require('../webpush');
 const { verify } = require('../idtoken');
+const D = require('../diag');
 
 const ORIGINS = ['https://corylawing.github.io', 'http://localhost:8790', 'https://kind-hill-00da87410.3.azurestaticapps.net'];
 const SUBJECT = 'https://corylawing.github.io/practice-hub-mockup/';
@@ -36,8 +37,10 @@ module.exports = async function (context, req) {
   let b;
   try { b = typeof req.body === 'string' ? JSON.parse(req.body) : (req.body && typeof req.body === 'object' ? req.body : JSON.parse(req.rawBody || '{}')); }
   catch (_) { return reply(400, { ok: false, error: 'not JSON' }); }
+  const t0 = Date.now();
   try { await verify(b && b.idt); }
-  catch (e) { return reply(401, { ok: false, signin: true, error: clip(e && e.message, 80) }); }
+  catch (e) { D.log({ k: 'push', st: 401, tag: clip(b && b.tag, 20), mid: D.h6(b && b.mid) }); return reply(401, { ok: false, signin: true, error: clip(e && e.message, 80) }); }
+  if (b && b.diag === true) return reply(200, { ok: true, diag: D.dump() });       // the flight recorder (../diag.js), signed-in only
   const sub = b && b.sub;
   if (!sub || !okEndpoint(sub.endpoint) || !sub.keys || !sub.keys.p256dh || !sub.keys.auth) return reply(400, { ok: false, error: 'bad subscription' });
   const message = { title: clip(b.title || 'Home-Brace', 80), body: clip(b.body, 240),
@@ -48,6 +51,7 @@ module.exports = async function (context, req) {
   if (delay) await sleep(delay * 1000);
   try {
     const r = await send(sub, message, key, key.subject || SUBJECT);
-    return reply(r.status < 300 ? 200 : 502, { ok: r.status < 300, status: r.status, gone: r.gone });
-  } catch (e) { return reply(500, { ok: false, error: clip(e && e.message, 120) }); }
+    D.log({ k: 'push', st: r.status, once: !!r.once, tag: message.tag.slice(0, 20), mid: D.h6(message.mid), ep: D.h6(sub.endpoint), ms: Date.now() - t0 });
+    return reply(r.status < 300 ? 200 : 502, { ok: r.status < 300, status: r.status, gone: r.gone, copy: D.COPY });
+  } catch (e) { D.log({ k: 'push', st: 0, err: clip(e && e.message, 40), mid: D.h6(message.mid), ep: D.h6(sub.endpoint) }); return reply(500, { ok: false, error: clip(e && e.message, 120) }); }
 };

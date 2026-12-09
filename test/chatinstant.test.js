@@ -52,9 +52,16 @@ const message=(fromId, name, html, extra)=>Object.assign({id:'1', messageType:'m
   r=await post([n(message('u-q','Quinn Quill','<p>See you at <b>3</b> &amp; bring the forms</p>'))]);
   t('note: a message from someone else -> ONE alert to that device: who, the words, opens that chat, the message id (one alert per message - sw.js)',
     r.status===202 && sent.length===1 && sent[0].sub.endpoint===SUB.endpoint && sent[0].msg.title==='Quinn Quill' && sent[0].msg.body==='See you at 3 & bring the forms' &&
-    sent[0].msg.url==='/v1/chat.html#chat='+encodeURIComponent('19:abc@thread.v2') && sent[0].msg.tag==='hb-chat' && sent[0].msg.mid==='1');
+    sent[0].msg.url==='/v1/chat.html#chat='+encodeURIComponent('19:abc@thread.v2') && sent[0].msg.tag===K_.chatTag('19:abc@thread.v2') && /^hb-chat-[0-9a-z]+$/.test(sent[0].msg.tag) && sent[0].msg.mid==='1');
   await post([n(message('u-me','Priya Tatum','my own words'))]);
   t('note: their OWN message -> no alert', sent.length===0);
+  /* 09/12/2026: Microsoft's held-back notices (up to 4 h) and second tries reached phones long after Home-Brace's own alert */
+  const D=require('../api-push/diag');
+  await post([n(message('u-q','Quinn Quill','from this morning', {id:'old1', createdDateTime:new Date(Date.now()-31*60e3).toISOString()}))]);
+  t('note: a message over 30 minutes old (Microsoft catching up) -> no alert, noted as old', sent.length===0 && D._ring.some(e=>e.k==='note' && e.st==='old' && e.age>=31*60));
+  await post([n(message('u-q','Quinn Quill','a few minutes late', {id:'late1', createdDateTime:new Date(Date.now()-5*60e3).toISOString()}))]);
+  t('note: a few minutes late still alerts', sent.length===1);
+  t('flight recorder: no names, no words - only scrambles, times and answers', !JSON.stringify(D._ring).match(/Quinn|morning|late|u-q/));
   await post([n(message('u-q','Quinn Quill','hi'), {clientState:'wrong'})]);
   t('note: a wrong check value (not Microsoft about this link) -> nothing', sent.length===0);
   const bad=n(message('u-q','Quinn Quill','hi')); bad.encryptedContent.dataSignature='AAAA';
@@ -106,6 +113,12 @@ const message=(fromId, name, html, extra)=>Object.assign({id:'1', messageType:'m
     vm.createContext(w); vm.runInContext(SRC, w);
     return {A:w.PH_ALERTS, LS, calls, timers, heard, db:w._db};
   }
+  /* 09/12/2026: the sender stays awake while Home-Brace is open - a knock every few minutes, empty, nothing done with it */
+  { const k=page({}); const a=await k.A.warmServer(), b=await k.A.warmServer();
+    const knocks=k.calls.filter(c=>c.url===LIVE+'/api/chatnote');
+    t('keep awake: one empty knock at the sender, not again within 4 minutes', a==='knocked' && b==='fine' && knocks.length===1 && knocks[0].method==='POST' && knocks[0].body==='');
+    sent.length=0; const r0=await run(note, {method:'POST', query:{}, body:''});
+    t('keep awake: the sender answers an empty knock at once and sends nothing', r0.status===202 && sent.length===0); }
   let p=page({});
   let x=await p.A.chatLink();
   const made=p.calls.find(c=>/\/subscriptions$/.test(c.url)), mb=made && JSON.parse(made.body);
@@ -203,7 +216,7 @@ const message=(fromId, name, html, extra)=>Object.assign({id:'1', messageType:'m
   { const PUSH=fs.readFileSync(path.join(API,'push','index.js'),'utf8'), CH=fs.readFileSync(path.join(__dirname,'..','v1','chat.html'),'utf8');
     t('sender: passes the message id on (capped)', /if \(b\.mid\) message\.mid = clip\(b\.mid, 120\);/.test(PUSH));
     t('chat page: every message and forward alerts with its id, to every device (no more skipping the instant-link phone)',
-      /tag:'hb-chat', mid:String\(mid\|\|''\)\}\)\.catch/.test(CH) && /\(m\.text\|\|''\), got\.id\|\|''\);/.test(CH) && /text, \(sent && sent\.id\)\|\|''\);/.test(CH) && !/skipInstant/.test(CH+SRC)); }
+      /tag:A\.chatTag \? A\.chatTag\(c\.id\) : 'hb-chat', mid:String\(mid\|\|''\)\}\)\.catch/.test(CH) && /\(m\.text\|\|''\), got\.id\|\|''\);/.test(CH) && /text, \(sent && sent\.id\)\|\|''\);/.test(CH) && !/skipInstant/.test(CH+SRC)); }
 
   const AL=SRC, U=fs.readFileSync(path.join(__dirname,'..','v1','user.js'),'utf8');
   t('page: turning alerts off removes the link first; turning them on makes it; every page keeps it up for a pilot member',

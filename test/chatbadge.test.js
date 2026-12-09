@@ -27,7 +27,7 @@ const fnOf=(src,name)=>{ const i=src.indexOf('function '+name+'('); if(i<0) retu
     /if\(env\(\)!=='live' \|\| !chatPilotMe\(\) \|\| \/chat\\\.html\$\/\.test\(location\.pathname\)/.test(fnOf(U,'chatUnreadCheck')) && /let n=env\(\)==='live' \? 0 : 3;/.test(fnOf(U,'chatBadge')));
   t('checked when the page opens, every minute while it’s on screen, on coming back, and 1.5 s after a chat alert reaches this device',
     /cuT=setInterval\(chatUnreadCheck, 60000\);/.test(fnOf(U,'chatUnreadStart')) && /visibilitychange/.test(fnOf(U,'chatUnreadStart')) && /window\.addEventListener\('focus', chatUnreadCheck\);/.test(fnOf(U,'chatUnreadStart')) &&
-    /d\.type==='ph-alert' && d\.message && d\.message\.tag==='hb-chat'\) setTimeout\(chatUnreadCheck, 1500\)/.test(fnOf(U,'chatUnreadStart')) && /chatUnreadStart\(\); \} \}\); \}/.test(U));
+    /d\.type==='ph-alert' && d\.message && \/\^hb-chat\/\.test\(String\(d\.message\.tag\|\|''\)\)\) setTimeout\(chatUnreadCheck, 1500\)/.test(fnOf(U,'chatUnreadStart')) && /chatUnreadStart\(\); \} \}\); \}/.test(U));
   t('…and never while the page is in the background', /document\.visibilityState!=='visible'\) return;/.test(fnOf(U,'chatUnreadCheck')));
   /* THE RED NUMBER ON THE APP ICON (20/11/2026, Cory: Android shows it for a chat message, his iPhone doesn't) */
   { const SW=fs.readFileSync(path.join(__dirname,'..','v1','sw.js'),'utf8'), store={}, badges=[], L={};

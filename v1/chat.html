@@ -386,13 +386,13 @@
   .lb .lbnav.p{left:14px}.lb .lbnav.n{right:14px}
   .lb .lbnav[hidden]{display:none}
 </style>
-<script src="user.js?v=hc355"></script>
+<script src="user.js?v=hc356"></script>
   <script src="https://cdn.jsdelivr.net/npm/@azure/msal-browser@3.30.0/lib/msal-browser.min.js"></script>
-  <script src="store.js?v=hc355"></script>
-  <script src="gate.js?v=hc355"></script>
-  <script src="_staff.js?v=hc355"></script>
-  <script src="alerts.js?v=hc355"></script>
-  <script src="chatgraph.js?v=hc355"></script>
+  <script src="store.js?v=hc356"></script>
+  <script src="gate.js?v=hc356"></script>
+  <script src="_staff.js?v=hc356"></script>
+  <script src="alerts.js?v=hc356"></script>
+  <script src="chatgraph.js?v=hc356"></script>
 </head>
 <body>
 <div class="ribbon" id="ribbon">MOCK-UP for Heather and Dr. Jae — made-up people, messages and videos. Nothing is sent anywhere.</div>
@@ -751,7 +751,7 @@
   function emoLoad(){
     if(window.PH_EMOJI) return Promise.resolve(window.PH_EMOJI);
     if(emoP) return emoP;
-    emoP=new Promise((res, rej)=>{ const sc=document.createElement('script'); sc.src='emoji.js?v=hc355'; sc.async=true;
+    emoP=new Promise((res, rej)=>{ const sc=document.createElement('script'); sc.src='emoji.js?v=hc356'; sc.async=true;
       sc.onload=()=>window.PH_EMOJI ? res(window.PH_EMOJI) : rej(new Error('no emoji')); sc.onerror=()=>{ emoP=null; sc.remove(); rej(new Error('no emoji')); };
       document.head.appendChild(sc); });
     return emoP;
@@ -987,6 +987,8 @@
     if(REALCHAT && c){
       if(!c.loaded) loadChat(c);
       if(had || show!==false) readIt(c, true);
+      /* the alert for a message sent here goes the moment it's sent (alerts.js warmDevices, 09/12/2026) */
+      const A=window.PH_ALERTS; if(A && A.warmDevices) A.warmDevices((c.people||[]).filter(p=>p.id!==MEID && p.email).map(p=>p.email));
     }
   }
 
@@ -1399,7 +1401,7 @@
     if(CG.TEST){ const ok=CG.testers().map(t=>t.email); to=to.filter(e=>ok.indexOf(e)>=0); }
     if(!to.length) return;
     A.sendTo(to, {title:c.type==='person' ? ME : ME+' · '+c.name, body:kind==='video' ? '🎥 Sent a video' : kind==='photo' ? '📷 Sent a photo' : kind==='file' ? String(text).slice(0,140) : String(text).slice(0,140),
-      url:A.here('chat.html')+'#chat='+encodeURIComponent(c.id), tag:'hb-chat', mid:String(mid||'')}).catch(()=>{});
+      url:A.here('chat.html')+'#chat='+encodeURIComponent(c.id), tag:A.chatTag ? A.chatTag(c.id) : 'hb-chat', mid:String(mid||'')}).catch(()=>{});
   }
   /* Microsoft said no - in words. Before IT approves Chat.ReadWrite this is what shows. */
   function problem(e){

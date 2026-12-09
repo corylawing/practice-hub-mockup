@@ -70,7 +70,7 @@ t('the newest card is full, the others one line each (click to open) - unless on
 t('remembered per chat on this device, so a card never comes back on the next page', /chatPopMark\(p\.chat, p\.at\)/.test(SHOW) && /localStorage\.setItem\(POP_KEY/.test(fnOf(U,'chatPopMark')));
 t('the reply: sent as them (their own sign-in), the chat marked read, the others get the usual chat alert with the message id',
   /PH_AUTH\.tokenFor\(\['Chat\.ReadWrite'\]\)/.test(REPLY) && /\/messages', \{method:'POST'/.test(REPLY) && /content:esc\(text\)\.replace/.test(REPLY) &&
-  /\/markChatReadForUser'/.test(REPLY) && /tag:'hb-chat', mid:String\(j\.id\|\|''\)/.test(REPLY) && /x\.userId!==PROFILE\.id && x\.email/.test(REPLY));
+  /\/markChatReadForUser'/.test(REPLY) && /tag:A\.chatTag \? A\.chatTag\(p\.chat\) : 'hb-chat', mid:String\(j\.id\|\|''\)/.test(REPLY) && /x\.userId!==PROFILE\.id && x\.email/.test(REPLY));
 t('a reply that fails says so and keeps the words (try again)', /'Not sent'\+/.test(SHOW) && /btn\.disabled=false; ta\.disabled=false;/.test(SHOW));
 t('sandbox: one made-up message to try it, and nothing is really sent', /if\(env\(\)!=='live'\)\{ await new Promise/.test(REPLY) && /Sent \(sandbox - nothing really sent\)/.test(SHOW) && /who:'Maya Chen'/.test(fnOf(U,'chatPopDemo')));
 

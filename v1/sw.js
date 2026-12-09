@@ -56,7 +56,7 @@ function closeSame(mid) {
    those names and the person on the staff list (user.js ph_names -> cache store ph-badge / ph-names); a chat alert's title
    on it is swapped for the person. Anything not on it is left as it came. */
 function personTitle(m) {
-  if (!m || m.tag !== 'hb-chat' || !m.title || !self.caches) return Promise.resolve(m);
+  if (!m || !/^hb-chat/.test(String(m.tag || '')) || !m.title || !self.caches) return Promise.resolve(m);   // 'hb-chat' or a chat's own 'hb-chat-…' (09/12/2026)
   return caches.open(BADGE).then(c => c.match('ph-names').then(r => r ? r.json() : {})).then(map => {
     const n = map && typeof map === 'object' && map[m.title];
     if (typeof n === 'string' && n.trim()) m.title = n.slice(0, 80);

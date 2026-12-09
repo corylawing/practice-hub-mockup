@@ -650,7 +650,29 @@ that Heather sent"; "use her excels for the backfill as much as we can and ortho
    Move and Replace; dialog = name box without the ending + ".pdf" beside it; Enter renames; unchanged name just closes.
    Nothing in the app finds a Documents FILE by name (Payroll/TC are other bases). Tests: docs.test.js 6d2 (13).
    Checked locally with a pretend SharePoint, desktop + phone (Word rows wrap Remove to a 2nd line on a phone - fine).
-   NEXT STAMP >= hc356.
+   NEXT STAMP >= hc357 (hc356 = alerts made steady, below).
+   hc356 (SANDBOX 09/12/2026, waits for "deploy"; api-push changes ship only with the production deploy): ALERTS MADE STEADY
+   (Cory: "I keep receiving double notifications" + "Heathers notifications are hit or miss ... make it stable", then
+   "What about heathers issue thats the main one"). EVIDENCE (read-only, 09/12): Cory = 1 device (iPhone) + 1 Microsoft
+   link (…4fa349, matches); Heather = Android phone + Windows computer (Chrome, fcm), both with links; chat member emails
+   == device-record keys for all pilot people (not the cause). /api/push same-mid pairs from one client: 201 then 200 x3
+   (the server's send-once works on a warm copy). Microsoft docs (change-notifications-delivery-webhooks / -lifecycle):
+   answer within 3 s or it retries (up to 4 h, backoff); >10% over 3 s in 10 min = "slow" (new notices held 10 min),
+   >15% over 10 s = "drop" (lost); an expired link token = notices held, then sent once renewed (late backlog).
+   CAUSES + FIXES: (1) every chat alert had ONE tag 'hb-chat' -> on Android/Windows each new chat alert REPLACED the
+   last (3 people writing = 1 alert) -> per-conversation tag 'hb-chat-'+djb2(chatId) base36 (alerts.js chatTag ==
+   chatkeys.js chatTag; sw.js/user.js accept /^hb-chat/). (2) a Home-Brace chat alert read each person's devices from
+   SharePoint AFTER sending - a phone put away / page closed in that 1-2 s dropped it -> alerts.js warmDevices() (chat.html
+   openChat) keeps the lists (5 min fresh, used up to 30 min); sendTo fires known devices at once (keepalive), then reads
+   fresh and adds only new devices. (3) a sleeping sender answers Microsoft late (slow/drop/retry) -> every live page knocks
+   (empty POST /api/chatnote, 202, nothing done) at most every 4 min via keepAwake (warmServer); chatnote waits 1.5 s for
+   sends (was 2.5). (4) late Microsoft notices (backlog after a paused link, retries) re-alerted messages Home-Brace had
+   already alerted (an iPhone can't merge) -> chatnote: no alert for a message older than 30 min (STALE_S, noted 'old');
+   webpush send-once window 10 -> 30 min. (5) FLIGHT RECORDER api-push/diag.js: last 400 events per server copy (push /
+   note / life / answer / hello: status, once, age, ms, 6-char hashes only, link-id tails) - read: POST /api/push
+   {idt, diag:true} (signed in). LEFT (can't be fixed with the person's own sign-in): a message typed in the TEAMS APP
+   while none of that person's Home-Brace pages has been open for ~1 h (link paused) doesn't alert - only an app-level
+   (application permission, Microsoft protected-API approval) link would. Tests: alerts 42, chatinstant 54, push 48.
    PAYROLL "📝 MY NOTES" (LIVE 02/12/2026, prodpatch36 with the no-names sweep hc324; a payroll user - not Heather: "future payroll notes ... a subsection to payroll with a
    'notes for self' ... that whole January paycheck date thing"): payroll.html tab 'notes' for every Payroll user;
    viewMyNotes() add (text + Show it on: any time / pay period CUR..CUR+26), groups Earlier / Coming up / Any time / Done

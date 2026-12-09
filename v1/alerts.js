@@ -177,29 +177,53 @@
      people with no devices are simply skipped (they haven't turned alerts on anywhere). Every device, every time:
      chat alerts no longer skip a device with Microsoft's instant link (02/12/2026 - a paused link left it with nothing;
      the phone now shows one alert per chat message itself, sw.js). */
+  /* READY BEFORE THE MESSAGE GOES (09/12/2026, Cory: Heather's alerts are "hit or miss" - "thats the main one"). A chat
+     alert used to wait for each person's device list to be read from SharePoint AFTER the message was sent - a second or
+     two in which a phone put away right after Send (or a page closed) dropped the alert for good. Now the chat page reads
+     the lists when a conversation opens (warmDevices) and keeps them here; sendTo fires every known device at once
+     (keepalive), and then still reads the lists fresh to catch a device added since. */
+  const DEVCACHE=new Map(), WARM_MS=5*60e3, CACHE_MS=30*60e3;
+  function warmDevices(emails){
+    const S=store(); if(!ON || !S) return Promise.resolve();
+    const now=Date.now();
+    idToken();                                                                      // the sign-in ready too
+    return Promise.all([...new Set((emails||[]).map(lc).filter(Boolean))].map(em=>{
+      const c=DEVCACHE.get(em); if(c && now-c.at<WARM_MS) return null;
+      return Promise.resolve(S.get(keyFor(em))).then(rec=>{ if(!(S.readFailed && S.readFailed(keyFor(em)))) DEVCACHE.set(em, {at:Date.now(), rec}); }, ()=>{});
+    }));
+  }
   async function sendTo(emails, msg){
     const out={people:0, devices:0, sent:0, gone:0, failed:[]}, S=store();
     if(!ON || !S) return out;
     const list=[...new Set((emails||[]).map(lc).filter(Boolean))];
     if(!list.length) return out;
     const idt=await idToken();
+    const done=new Map();                                                           // email -> endpoints already sent to
+    const one=async (em, d)=>{
+      out.devices++;
+      try{
+        const j=await post(d.s, msg, idt);
+        if(j.gone){ out.gone++; DEVCACHE.delete(em); await S.update(keyFor(em), cur=>dropDevice(cur, d.s.endpoint)).catch(()=>null); }
+        else if(j.httpOk && j.ok) out.sent++;
+        else out.failed.push(em+': '+(j.signin ? 'signin' : (j.error || ('status '+(j.status||'?')))));
+      }catch(e){ out.failed.push(em+': '+((e && e.message) || 'network')); }
+    };
+    const early=[];
+    list.forEach(em=>{ const c=DEVCACHE.get(em); if(!c || Date.now()-c.at>CACHE_MS) return;
+      const ds=devices(c.rec); if(ds.length) out.people++;
+      done.set(em, new Set(ds.map(d=>d.s.endpoint)));
+      ds.forEach(d=>early.push(one(em, d))); });
     /* Everyone at once (21/11/2026, code review): one by one, 8 offices' senders took 10-25 s - long enough for the person
        whose visit sends a payroll reminder to move on and cut the rest off. A device list that couldn't be READ is a
        failure, not "no devices" (PH_STORE.get never throws - it hands back the local copy). */
     await Promise.all(list.map(async em=>{
       const rec=await Promise.resolve(S.get(keyFor(em))).catch(()=>null);
-      if(S.readFailed && S.readFailed(keyFor(em))){ out.failed.push(em+': couldn’t read their devices'); return; }
-      const ds=devices(rec); if(ds.length) out.people++;
-      await Promise.all(ds.map(async d=>{
-        out.devices++;
-        try{
-          const j=await post(d.s, msg, idt);
-          if(j.gone){ out.gone++; await S.update(keyFor(em), cur=>dropDevice(cur, d.s.endpoint)).catch(()=>null); }
-          else if(j.httpOk && j.ok) out.sent++;
-          else out.failed.push(em+': '+(j.signin ? 'signin' : (j.error || ('status '+(j.status||'?')))));
-        }catch(e){ out.failed.push(em+': '+((e && e.message) || 'network')); }
-      }));
-    }));
+      if(S.readFailed && S.readFailed(keyFor(em))){ if(!done.has(em)) out.failed.push(em+': couldn’t read their devices'); return; }
+      DEVCACHE.set(em, {at:Date.now(), rec});
+      const had=done.get(em), ds=devices(rec).filter(d=>!(had && had.has(d.s.endpoint)));
+      if(!had && ds.length) out.people++;
+      await Promise.all(ds.map(d=>one(em, d)));
+    }).concat(early));
     return out;
   }
   /* INSTANT CHAT ALERTS (18/11/2026, Cory: "build instant chat alerts") - the server side is api-push/chatkeys.js.
@@ -305,7 +329,18 @@
       .then(x=>{ awakeBusy=null; return x; });
     return awakeBusy;
   }
-  function keepAwake(){ return Promise.all([chatLink(), linksAwake()]); }
+  /* THE ALERT SENDER STAYS AWAKE (09/12/2026, Heather's alerts "hit or miss"). Microsoft wants an answer to each chat
+     notice within 3 seconds; a sender that has gone to sleep takes longer to wake, and Microsoft then sends the notice
+     again, holds the next ones back 10 minutes, or drops them (learn.microsoft.com/graph/change-notifications-delivery-
+     webhooks: "slow" / "drop"). So while Home-Brace is open anywhere, a page knocks once every few minutes - an empty
+     request the sender answers at once and does nothing with. */
+  let warmAt=0;
+  function warmServer(){
+    if(!LIVE || Date.now()-warmAt<4*60e3) return Promise.resolve('fine');
+    warmAt=Date.now();
+    return fetch(location.origin+'/api/chatnote', {method:'POST', headers:{'Content-Type':'text/plain'}, body:''}).then(()=>'knocked', ()=>'failed');
+  }
+  function keepAwake(){ return Promise.all([chatLink(), linksAwake(), warmServer()]); }
   /* every 5 minutes while a page is open (each does something only once 45 minutes have passed), and on coming back */
   function awakeStart(){
     if(awakeT || !LIVE || !CHAT_INSTANT) return;
@@ -317,11 +352,21 @@
     try{ const A=global.PH_AUTH; if(A && A.tokenFor) await graph('DELETE', '/subscriptions/'+encodeURIComponent(cur.id), null, await A.tokenFor(['Chat.ReadWrite'])); }catch(_){}
   }
   const here=p=>new URL(p, location.href).pathname;          // the path an alert opens, on this site
+  /* ONE ALERT PER CONVERSATION (09/12/2026, Cory: Heather's alerts are "hit or miss"). Every chat alert used the one tag
+     'hb-chat', so on an Android phone or a computer each new chat alert REPLACED the last one: three people writing while
+     she was busy left one alert. Now the tag is per chat ('hb-chat-' + a short scramble of the chat's id): each
+     conversation keeps its own alert, and a newer message in the same chat - or the same message arriving the other way
+     - updates it. The very same scramble is made by the sender (api-push/chatkeys.js chatTag). */
+  function chatTag(chatId){
+    const s=String(chatId||''); if(!s) return 'hb-chat';
+    let h=5381; for(let i=0;i<s.length;i++) h=((h<<5)+h+s.charCodeAt(i))>>>0;
+    return 'hb-chat-'+h.toString(36);
+  }
   if(supported()){
     refresh();
     document.addEventListener('ph-signed-in', ()=>{ refresh(); });   // the shared copy can only be written once signed in
     document.addEventListener('ph-identity', ()=>{ if(LIVE) keepAwake(); });   // the pilot list has landed: make / renew / remove the instant link; keep all theirs awake
   }
-  global.PH_ALERTS={state, enable, disable, send, sendTo, saved, here, refresh, chatLink, chatUnlink, linksAwake, keepAwake, AWAKE, CHAT_INSTANT, IOS, INSTALLED, KIND, ON, supported,
+  global.PH_ALERTS={state, enable, disable, send, sendTo, warmDevices, saved, here, chatTag, refresh, chatLink, chatUnlink, linksAwake, keepAwake, warmServer, AWAKE, CHAT_INSTANT, IOS, INSTALLED, KIND, ON, supported,
     _rec:{keyFor, devices, addDevice, dropDevice, tidyDevices, MAX_DEVICES, STALE_DAYS}};
 })(window);

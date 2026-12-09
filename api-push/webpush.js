@@ -66,11 +66,11 @@ async function sendNow(sub, message, keys, subject, fetchImpl) {
    since 02/12 BOTH are sent on purpose: skipping the instant-link devices is what made Heather miss alerts when Microsoft
    paused a link. The phone was meant to show the second copy quietly in place of the first (sw.js), but an iPhone doesn't
    replace an alert with the same tag (WebKit bugs 258922, 319860), so it showed two. Here: the same message (mid) to the
-   same device (endpoint) within 10 minutes is sent once - and only once it ARRIVED: a second copy waits for the first,
+   same device (endpoint) within 30 minutes (10 until 09/12/2026) is sent once - and only once it ARRIVED: a second copy waits for the first,
    and is sent after all if the first failed. Nobody is ever skipped; alerts without a mid (payroll, tasks...) are untouched.
    Remembered in this server's memory only (a copy of the server that starts fresh simply sends - the phone's own check,
    sw.js, then keeps it to one alert on the screen). */
-const ONCE = new Map(), ONCE_MS = 10 * 60 * 1000, ONCE_MAX = 2000;
+const ONCE = new Map(), ONCE_MS = 30 * 60 * 1000, ONCE_MAX = 2000;            // 30 min (09/12/2026): as long as chatnote still alerts a message (STALE_S)
 function send(sub, message, keys, subject, fetchImpl) {
   const mid = message && typeof message.mid === 'string' ? message.mid : '', ep = sub && typeof sub.endpoint === 'string' ? sub.endpoint : '';
   if (!mid || !ep) return sendNow(sub, message, keys, subject, fetchImpl);

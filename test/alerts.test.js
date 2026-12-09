@@ -39,6 +39,13 @@ function load(opts){
 }
 
 (async ()=>{
+  /* ---- 0. One alert per conversation (09/12/2026): the page and the sender make the very same tag ---- */
+  {
+    const {A}=load(), K=require('../api-push/chatkeys');
+    const ids=['19:abc@thread.v2', '19:8f2c1e4a-1b2c-4d5e-9f00-aa11bb22cc33_5d6e7f80-9a0b-4c1d-8e2f-334455667788@unq.gbl.spaces', '19:x'];
+    t('chat tag: the page and the server agree for every chat', ids.every(id=>A.chatTag(id)===K.chatTag(id)));
+    t('chat tag: one per conversation, short, and still starts hb-chat', new Set(ids.map(A.chatTag)).size===3 && ids.every(id=>/^hb-chat-[0-9a-z]{1,7}$/.test(A.chatTag(id))) && A.chatTag('')==='hb-chat');
+  }
   /* ---- 1. The device record ---- */
   {
     const {A}=load(), R=A._rec;
@@ -83,6 +90,25 @@ function load(opts){
       posted.length===2 && out.devices===2 && posted.every(p=>p.b.mid==='m-1'));
     posted.length=0; await A.sendTo(['quinn.quill@farnsworthorthodontics.com'], {title:'Task', tag:'hb-task'});
     t('...every other kind of alert still goes to every device', posted.length===2);
+  }
+  /* ---- 1b. Ready before the message goes (09/12/2026, Heather's alerts "hit or miss"): the lists are read when the chat
+         opens, so the alerts leave the moment the message is sent - not after a SharePoint read a closing phone cuts off ---- */
+  {
+    const {A, S, posted}=load(), R=A._rec, em='quinn.quill@farnsworthorthodontics.com';
+    await S.set(R.keyFor(em), R.addDevice(R.addDevice(undefined, sub(1), 'iPhone', 'a'), sub(2), 'Mac', 'b'));
+    await A.warmDevices([em]);
+    await S.set(R.keyFor(em), R.addDevice(await S.get(R.keyFor(em)), sub(3), 'Android phone', 'c'));   // a phone turned on since
+    const get=S.get; let release=null; S.get=k=>new Promise(r=>{ release=()=>r(get(k)); });            // SharePoint slow right now
+    const p=A.sendTo([em], {title:'Quinn', tag:'hb-chat-x', mid:'m-9'});
+    await new Promise(r=>setTimeout(r, 20));
+    t('prepared: every known device is alerted at once, before the list is read again', posted.length===2 && posted.every(x=>x.b.mid==='m-9'));
+    release(); const out=await p;
+    t('...then the fresh list adds only the new phone - nobody gets it twice', posted.length===3 && new Set(posted.map(x=>x.b.sub.endpoint)).size===3 && out.devices===3 && out.sent===3 && out.people===1);
+    S.get=get;
+    const {A:A2, S:S2, posted:p2}=load(), em2='avery.brooks@farnsworthorthodontics.com';
+    await S2.set(A2._rec.keyFor(em2), A2._rec.addDevice(undefined, sub(4), 'iPhone', 'a'));
+    await A2.sendTo([em2], {title:'Avery', tag:'hb-chat-y', mid:'m-1'});
+    t('not prepared: it still reads the list and sends, as before', p2.length===1);
   }
   /* ---- 2. sendTo(): one alert per device, with the sign-in ---- */
   {

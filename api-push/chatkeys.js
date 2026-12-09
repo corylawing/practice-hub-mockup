@@ -81,5 +81,11 @@ function preview(m) {
   return t.length > 140 ? t.slice(0, 139) + '…' : t;
 }
 
-module.exports = { keys, alertKey, seal, open, clientState, decrypt, preview, b64u, unb64u, TENANT, SUBJECT,
+/* a chat's own alert tag - the same scramble the pages make (v1/alerts.js chatTag, 09/12/2026): one alert per conversation */
+function chatTag(chatId) {
+  const s = String(chatId || ''); if (!s) return 'hb-chat';
+  let h = 5381; for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) >>> 0;
+  return 'hb-chat-' + h.toString(36);
+}
+module.exports = { keys, alertKey, seal, open, clientState, decrypt, preview, chatTag, b64u, unb64u, TENANT, SUBJECT,
   _set(k) { cache = k; } };
