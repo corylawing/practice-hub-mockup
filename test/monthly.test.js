@@ -2,7 +2,7 @@
        node test/monthly.test.js
    Heather's email 2 is the list; the old Excel's ratios and goals row are the maths; OrthoFi fills its numbers in every
    night and never over a number a person typed. Made-up numbers only. */
-const fs=require('fs'), path=require('path');
+const fs=require('fs'), path=require('path'), vm=require('vm');
 require(path.join(__dirname,'..','v1','monthly.js'));
 const M=globalThis.PH_MONTHLY;
 const read=f=>fs.readFileSync(path.join(__dirname,'..','v1',f),'utf8');
@@ -178,8 +178,10 @@ const RUN={'2025-12':ON, '2026-1':ON, '2026-2':ON, '2026-3':OFFC, '2026-4':ON}, 
 t('a streak counts back month by month, across the new year, and stops at a miss or an empty month',
   M.streak(at, 2026, 2)===3 && M.streak(at, 2026, 3)===0 && M.streak(at, 2026, 4)===1 && M.streak(at, 2026, 5)===0);
 t('milestones that burst: 3, 6, 12, 24 months', JSON.stringify(M.MILESTONES)==='[3,6,12,24]');
-t('the page: an "On a roll" strip (longest first, a run that ended this month said), a flame in the table, a banner on the office - motion art, still for "less motion"',
-  /<b>On a roll<\/b>/.test(P) && /run ended in '/.test(P) && /class="skmini"/.test(P) && /class="skban"/.test(P) && /@keyframes fl-flick/.test(P) && /@keyframes fl-ember/.test(P) &&
+/* 09/12/2026: the "On a roll" strip and the flame in the Overview's table left with the Overview (the Summary, Jessica +
+   Heather); the banner on the office stays */
+t('the page: a banner on the office for a run - motion art, still for "less motion"',
+  /class="skban"/.test(P) && /@keyframes fl-flick/.test(P) && /@keyframes fl-ember/.test(P) &&
   /function freshMilestone\(o, y, m, n\)/.test(P) && /\.flame svg,\.flame svg \.in,\.flame \.em,\.streaks::before,\.burst i\{animation:none!important\}/.test(P));
 t('a month still going counts the run up to the month before', /function runAt\(o, y, m\)\{ const p=isOpen\(y,m\) \? step\(y,m,-1\) : \{y,m\};/.test(P));
 
@@ -227,7 +229,7 @@ console.log(ok.map(s=>'  PASS  '+s).join('\n'));
 /* OFFICE MANAGERS (30/11/2026, Cory: "extremely good ux ... easy to use for the OMs") */
 { const H=fs.readFileSync(path.join(__dirname,'..','v1','monthly.html'),'utf8');
   t('whoever fills in their own office (not the whole report) opens on My report, every time', /else if\(at\('edit'\) && !at\('manage'\) && WHO\.offices!=='all'\) TAB='office';/.test(H));
-  t('...unless a link asked for a tab (monthly.html#year, or #results)', /if\(\['overview','office','year','settings','results'\]\.indexOf\(hz\)>=0\) TAB=hz==='results' \? 'year' : hz;\s*\/\*[\s\S]*?\*\/\s*else if/.test(H));
+  t('...unless a link asked for a tab (monthly.html#year, #results or #overview - all three are the Summary now)', /if\(\['overview','office','year','settings','results'\]\.indexOf\(hz\)>=0\) TAB=\(hz==='results' \|\| hz==='overview'\) \? 'year' : hz;\s*\/\*[\s\S]*?\*\/\s*else if/.test(H));
   t('three steps until the report is sent: type, check, send', /if\(typ && s!=='sent' && s!=='final'\) h\+='<ol class="steps"/.test(H) && /Type the yellow boxes/.test(H) && /Send the report/.test(H)); }
 /* BACKFILL + NOT REPORTING YET (30/11/2026, Cory: "use her excels for the backfill as much as we can"; "I want those past
    monthly reports and data in there") */
@@ -250,13 +252,12 @@ console.log(ok.map(s=>'  PASS  '+s).join('\n'));
   t('Collection % on the page: the year tile is production ÷ collections, the target reads "110% or over", one box in Settings, its band runs to the top',
     /const colY=pc\(gp,gc\)/.test(H) && /colD=pc\(gpD,gcD\), colP=pc\(ptot\('gp'\),ptot\('gc'\)\)/.test(H) && /M\.OR_OVER\[k\] \? g\[0\]\+'% or over'/.test(H) &&
     /how:'Produced ÷ collected'/.test(H) && /'<span class="soft">or over<\/span><\/div>'/.test(H) && /if\(M\.OR_OVER\[k\]\) g\[1\]=g\[0\]=v;/.test(H) && /const top=opts\.over \? 0 : Yv\(band\[1\]\)/.test(H));
-  t('...the overview headline is the production gap, never "still to collect"',
-    /short\+=SET\.goals\.col\[0\]\/100\*x\.v\.gc-x\.v\.gp/.test(H) && /more production needed to reach the/.test(H) && !/still to collect/.test(H) && !/Collected ÷ produced/.test(H)); }
+  t('...never "still to collect" or collected ÷ produced anywhere', !/still to collect/.test(H) && !/Collected ÷ produced/.test(H)); }
 /* RESULTS (01/12/2026, the practice's notes via Cory: "Gross Production % to goal (small below it)" / "Year or Monthly,
    you should be able to select a month" / "Monthly Quarterly Annually Filters as well" / rename the Year sheet - "Results is fine") */
 { const H=require('fs').readFileSync(require('path').join(__dirname,'..','v1','monthly.html'),'utf8');
-  t('Results: the Year sheet is called Results; Month / Quarter / Year buttons (remembered on this device); ‹ › step by the period picked',
-    /t\.push\(\['year','Results'\]\)/.test(H) && !/'Year sheet'\]/.test(H) && /const RPS=\[\['month','Month'\],\['quarter','Quarter'\],\['year','Year'\]\];/.test(H) &&
+  t('Summary (was Results): Month / Quarter / Year buttons (remembered on this device); ‹ › step by the period picked',
+    /t\.push\(\['year','Summary'\]\)/.test(H) && !/'Year sheet'\]/.test(H) && /const RPS=\[\['month','Month'\],\['quarter','Quarter'\],\['year','Year'\]\];/.test(H) &&
     /localStorage\.setItem\('ph_monthly_rp', k\)/.test(H) && /else if\(TAB==='year' && RP==='quarter'\)\{ const p=step\(Y, qOf\(MO\)\*3-2, 3\*n\);/.test(H) &&
     /const big=rp==='year' \? Y : rp==='quarter' \? 'Q'\+qOf\(MO\)\+' '\+Y : M\.MONTHS\[MO-1\]\+' '\+Y;/.test(H));
   t('...the tiles add up / average / take the latest inside the period; last year is the same months; the charts show the year with the period picked out',
@@ -287,16 +288,37 @@ console.log(ok.map(s=>'  PASS  '+s).join('\n'));
   t('...Heather sees it on the number (Use it -> typed from then on / Keep OrthoFi\u2019s, both noted) and on the Overview until settled',
     /onclick="MONTHLY\.askUse\(/.test(H) && /x\.v\[k\]=a\.v; x\.src\[k\]='typed';/.test(H) && /kept OrthoFi’s '/.test(H) && /an office says '\+\(asks\.length===1\?'looks':'look'\)\+' wrong<\/b>'/.test(H)); }
 /* Heather 07/12/2026: "Could you put the 'Worth a conversation' at the bottom of the page? I want to see the stats above that." */
-{ const H=require('fs').readFileSync(require('path').join(__dirname,'..','v1','monthly.html'),'utf8'), ov=H.slice(H.indexOf('function overviewHTML'), H.indexOf('const tile=(k,v,d)'));
-  t('Overview: the numbers first (tiles, every office side by side), Worth a conversation at the bottom',
-    ov.indexOf('<div class="tiles">') < ov.indexOf('<div class="tablewrap">') && /return h\+'<\/tbody><\/table><\/div>'\+tk\+'<\/div>';/.test(ov) && !/h\+='<div class="card"><h2>Worth a conversation/.test(ov));
-  t('...and the tour walks it in that order', H.indexOf("title:'Every office side by side'") < H.indexOf("title:'Worth a conversation'")); }
+/* ONE SUMMARY PAGE (09/12/2026). Jessica: "combine the overview and results pages ... Think of it as an exec summary of the
+   previous month's performance"; Heather: "make the stuff in B collapsible so it looks like A but if I press an arrow it drops
+   down the B information"; Cory: "They will want the Quarter Month or Year ability for sure". */
+{ const H=P, Y=H.slice(H.indexOf('function yearHTML'), H.indexOf('function sheet('));
+  t('Summary: Overview and Results are one tab (One office / My report and Settings stay)',
+    /t\.push\(\['year','Summary'\]\)/.test(H) && !/\['overview','Overview'\]/.test(H) && !/function overviewHTML/.test(H));
+  t('...a remembered Overview tab opens the Summary', /if\(TAB==='overview'\) TAB='year';/.test(H));
+  t('...whoever sees many offices opens on all of them together', /OFF=offs\.length>1 \? '__all' : offs\[0\]/.test(Y) && /if\(t==='year' && TAB!=='year' && myOffices\(\)\.length>1\) OFF='__all';/.test(H));
+  t('...four blocks, each with an "Each office" arrow (all offices only) and a "Month by month" arrow, closed until pressed, remembered on the device',
+    ['pc','ar','ph','md'].every(k=>Y.indexOf("fold('o_"+k+"'")>=0 && Y.indexOf("fold('m_"+k+"'")>=0) &&
+    /const fold=\(key, label, inner\)=>'<details class="yfold"'\+\(YOPEN\[key\]\?' open':''\)/.test(Y) && /const each=all && offs\.length>1;/.test(Y));
+  t('...Medicaid lists only the Medicaid offices', /const medOffs=offs\.filter\(o=>SET\.medicaid\.indexOf\(o\)>=0\)/.test(Y));
+  t('...the dollar banner and "On a roll" are gone; "Worth a conversation" comes after the blocks (a month of all offices)',
+    !/more production needed to reach the/.test(H) && !/On a roll/.test(H) && Y.indexOf('talkHTML(')>Y.indexOf("fold('m_md'") && /if\(RP==='month' && all\) h\+=talkHTML\(offs, y, A\);/.test(Y));
+  t('...the reports-in line and the numbers an office says look wrong on top (a month of all offices)', /if\(RP==='month' && all\) h\+=topHTML\(offs, y, A\);/.test(Y) && /function topHTML\(offs, y, m\)/.test(H));
+  t('...the tour walks it in order', H.indexOf("title:'Four blocks'")>0 && H.indexOf("title:'Four blocks'") < H.indexOf("title:'Worth a conversation'") && !/title:'The gap, in dollars'/.test(H)); }
+{ const src=P.slice(P.indexOf('function offWin('), P.indexOf('/* end offWin */'));
+  const data={1:{gp:100,gc:90,adj:-8,np:92,ar_tot:500,act:10,oecd:8,starts:3,cmfa:5,appts:50}, 2:{gp:200,gc:180,adj:-10,np:190,ar_tot:450,act:12,oecd:10,starts:4,cmfa:5,appts:50}};
+  const ctx={M, valsOf:(o,y,m)=>o==='X' ? data[m]||null : null, isFuture:(y,m)=>m>3, arView:v=>({ar_tot:v.ar_tot}), Object, Math};
+  let w={}, one={}, none=1; try{ vm.createContext(ctx); vm.runInContext(src+';this.offWin=offWin;', ctx);
+    w=ctx.offWin('X',2026,1,3); one=ctx.offWin('X',2026,2,2); none=ctx.offWin('Z',2026,1,3); }catch(_){}
+  t('each office for a quarter / year: flows add up, balances are the latest month, OECD averages, the % from the totals; no numbers = nothing',
+    w.gp===300 && w.gc===270 && w.starts===7 && w.ar_tot===450 && w.act===12 && w.oecd===9 && Math.abs(w.colpct-300/270*100)<1e-9 &&
+    Math.abs(w.adjpct-6)<1e-9 && Math.abs(w.cmfpct-10)<1e-9 && one.gp===200 && one.ar_tot===450 && none===null); }
 /* PRODUCED + NEW PATIENT EXAMS vs THE SAME MONTH LAST YEAR (Cory 09/12/2026: "Oct 2025 compared to Oct 2026") */
-{ const ov=P.slice(P.indexOf('function overviewHTML'), P.indexOf('function overviewHTML')+9000);
-  t('the Produced and New patient exams tiles compare with the same month last year, not the month before',
-    /tile\('Produced', fmt\('\$',T\.gp,true\), yoyTxt\(open \? null : lyProduced\(offs,y,m\)/.test(ov) && /tile\('New patient exams', fmt\('#',T\.npe\), yoyTxt\(open \? null : lyExams\(offs,y,m\)/.test(ov) && !/function delta\(/.test(P));
+{ const ov=P.slice(P.indexOf('function yearHTML'), P.indexOf('function sheet('));
+  t('the Gross production and New patient exams tiles compare with the same month last year (the Summary\'s month); production for a quarter / year too',
+    /const gpLY=RP!=='month' && !nDone \? '' : yoyTxt\(going && RP==='month' \? null : lyProduced\(sel,y,A,B\), y, A, sel\.length, going && RP==='month', pLbl\)/.test(ov) &&
+    /const npeLY=RP==='month' \? yoyTxt\(going \? null : lyExams\(sel,y,A\), y, A, sel\.length, going\) : ''/.test(ov) && !/function delta\(/.test(P));
   t('...labelled with last year ("vs Nov 2025"), a month still going is not compared, and fewer offices are said',
-    /const lbl=MON\[m-1\]\+' '\+\(y-1\)/.test(P) && /once '\+MON\[m-1\]\+' is over/.test(P) && /\+' of '\+total\+' offices/.test(P));
+    /const lbl0=MON\[m-1\]\+' '\+\(y-1\), lbl=plbl \|\| lbl0;/.test(P) && /once '\+MON\[m-1\]\+' is over/.test(P) && /\+' of '\+total\+' offices/.test(P));
   t('...Produced: the dashboard\'s actual vs its "last year" (one source both years); exams: OrthoFi kept exams both years',
     /now:D\[o\]\.act\[m-1\], was:D\[o\]\.ly\[m-1\]/.test(P) && /x\.way==='bh\.kept'/.test(P) && /bh\(y\), bh\(y-1\)/.test(P)); }
 /* A/R RATIO OUT (09/12/2026, Jessica: "can you please get rid of AR Ratio that doesn't make sense") - nowhere a person
