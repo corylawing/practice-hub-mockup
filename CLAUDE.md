@@ -628,7 +628,8 @@ that Heather sent"; "use her excels for the backfill as much as we can and ortho
    saved.xlsx" by Cory Lawing 15:16:50-15:17:08Z -> reload + read back: goal, stretch, case fee = file for all 8,
    Medicaid goal 0 x12 (Carlsbad, Clovis, Hobbs, Cruces LCO). Replaced Jessica Lynch's 03/11 Plan-the-year saves for
    Carlsbad + Clovis (Undo in History brings them back). Answers NOT saved to ph_prod_import (next file asks Legacy once).
-   MONTHLY REPORT TILES vs THE SAME MONTH LAST YEAR (hc354, 09/12/2026; Cory: "compare to the corresponding month of the
+   MONTHLY REPORT TILES vs THE SAME MONTH LAST YEAR (hc354 LIVE 09/12/2026, prodpatch60; live == 48847d1 checked first;
+   after: 91 files match, server UP; live read: Nov "▲ 26% vs Nov 2025" / exams "▼ 1% · 5 of 8 offices", Oct ▲ 6% / ▼ 26%; Cory: "compare to the corresponding month of the
    previous year instead of the month prior ... Oct 2025 compared to Oct 2026", then "Once fixed push to deploy you don't
    have to ask"). ph_monthly_2025 does NOT exist (the Monthly Report starts 2026; Heather's monitor reports are 2026 only).
    Produced %: PH_PROD.dashboardData(y) act vs ly (Heather's production workbook both years, all 8 offices; loaded with the
