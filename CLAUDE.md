@@ -594,7 +594,7 @@ that Heather sent"; "use her excels for the backfill as much as we can and ortho
    get (get keeps the whole row in localStorage); admin face wins; kept in ph_faces/ph_photos as loadPhotos does. Initials
    until then / without a photo. Also: a pop-up reply's phone alert title = staffName (was Microsoft's role name).
    test/chatpop +9. Checked on screen (sandbox, made-up photo). hc350 LIVE 08/12/2026 (prodpatch56; live == e9965f2 checked
-   first; after: 90 files match, server UP). NEXT STAMP >= hc354 (hc352 = no Medicaid goal, live; hc353 = OrthoFi question reworded, live).
+   first; after: 90 files match, server UP). NEXT STAMP >= hc355 (hc354 = Monthly tiles vs last year).
    IMPORT GOALS FROM A SPREADSHEET (hc351 LIVE 09/12/2026, prodpatch57; live == 1be3dd0 checked first; after: 91 files
    match, server UP; Cory: "build it" after the mock-up, then "deploy"). NO goals loaded yet - the screen only.
    Leadership built "2027 Production Goals v1" outside Home-Brace (6 tabs: Summary, Monthly Plan, Historical Data,
@@ -628,6 +628,16 @@ that Heather sent"; "use her excels for the backfill as much as we can and ortho
    saved.xlsx" by Cory Lawing 15:16:50-15:17:08Z -> reload + read back: goal, stretch, case fee = file for all 8,
    Medicaid goal 0 x12 (Carlsbad, Clovis, Hobbs, Cruces LCO). Replaced Jessica Lynch's 03/11 Plan-the-year saves for
    Carlsbad + Clovis (Undo in History brings them back). Answers NOT saved to ph_prod_import (next file asks Legacy once).
+   MONTHLY REPORT TILES vs THE SAME MONTH LAST YEAR (hc354, 09/12/2026; Cory: "compare to the corresponding month of the
+   previous year instead of the month prior ... Oct 2025 compared to Oct 2026", then "Once fixed push to deploy you don't
+   have to ask"). ph_monthly_2025 does NOT exist (the Monthly Report starts 2026; Heather's monitor reports are 2026 only).
+   Produced %: PH_PROD.dashboardData(y) act vs ly (Heather's production workbook both years, all 8 offices; loaded with the
+   goals in loadGoals -> DLY). Live check 09/12: dashboard act == Produced (gp) to the dollar for the non-Medicaid offices;
+   Medicaid offices differ a little (the dashboard's Medicaid row != mdp). New patient exams %: OrthoFi business-health
+   keptNewPatientExam this month vs the same month last year (bh.kept both years, lyExams/examsFor, LIVE only); 2025 is in
+   OrthoFi only for Carlsbad, Clovis, Hobbs, Lubbock, San Angelo -> "· 5 of 8 offices". Typed npe (Heather) != any OrthoFi
+   count exactly (bh.kept 6 of 15 office-months), hence one source both years. A month still going: "vs Dec 2025 once Dec
+   is over". The Year tab's last-year arrows still read ph_monthly_<y-1> (empty for 2025).
    PAYROLL "📝 MY NOTES" (LIVE 02/12/2026, prodpatch36 with the no-names sweep hc324; a payroll user - not Heather: "future payroll notes ... a subsection to payroll with a
    'notes for self' ... that whole January paycheck date thing"): payroll.html tab 'notes' for every Payroll user;
    viewMyNotes() add (text + Show it on: any time / pay period CUR..CUR+26), groups Earlier / Coming up / Any time / Done

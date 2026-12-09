@@ -394,13 +394,13 @@
   }
   @media (prefers-reduced-motion: reduce){ *,*::before,*::after{animation-duration:.01ms !important;transition-duration:.01ms !important} }
 </style>
-<script src="user.js?v=hc353"></script>
+<script src="user.js?v=hc354"></script>
   <script src="https://cdn.jsdelivr.net/npm/@azure/msal-browser@3.30.0/lib/msal-browser.min.js"></script>
-  <script src="store.js?v=hc353"></script>
-  <script src="gate.js?v=hc353"></script>
-  <script src="prodbook.js?v=hc353"></script>
-  <script src="monthly.js?v=hc353"></script>
-  <script src="orthofi.js?v=hc353"></script>
+  <script src="store.js?v=hc354"></script>
+  <script src="gate.js?v=hc354"></script>
+  <script src="prodbook.js?v=hc354"></script>
+  <script src="monthly.js?v=hc354"></script>
+  <script src="orthofi.js?v=hc354"></script>
 </head>
 <body>
 <div class="ribbon">MOCK-UP for Heather — made-up numbers. Try it as an office manager first, then as Heather.</div>
@@ -599,9 +599,38 @@
   function stChip(r,y,m,plain,o){ const s=M.status(r,y,m,SET,NOW,o ? firstOf(o) : null); let t=STATUS[s];
     if(s==='sent' && r.sent && !plain) t='Sent '+day(r.sent.at); if(s==='final' && r.final) t='✓ Final';
     return '<span class="st '+(s||'none')+'">'+t+'</span>'; }
-  function delta(cur, prev, t){ if(cur==null || prev==null || !prev) return '';
-    const p=(cur-prev)/Math.abs(prev)*100; if(Math.abs(p)<0.5) return '<span class="soft">same as '+MON[step(Y,MO,-1).m-1]+'</span>';
-    return '<span class="'+(p>0?'up':'down')+'">'+(p>0?'▲ ':'▼ ')+Math.abs(p).toFixed(0)+'%</span> <span class="soft">vs '+MON[step(Y,MO,-1).m-1]+'</span>'; }
+  /* PRODUCED AND NEW PATIENT EXAMS AGAINST THE SAME MONTH LAST YEAR (09/12/2026, Cory: "compare to the corresponding month
+     of the previous year instead of the month prior ... Oct 2025 compared to Oct 2026"). The Monthly Report holds no 2025,
+     so each side comes from one place, both years:
+     - Produced: the Production Dashboard's own actual and "last year" rows (Heather's numbers, all 8 offices; its 2026
+       actual = Produced to the dollar for the offices without Medicaid - live check 09/12).
+     - New patient exams: OrthoFi's kept new patient exams (business health), this year's month and last year's - only
+       the offices on OrthoFi then (2025: Carlsbad, Clovis, Hobbs, Lubbock, San Angelo), said under the number.
+     A month still going isn't compared (as the Year tab). r: null = still loading, {none} = nothing to compare. */
+  function yoyTxt(r, y, m, total, open){ const lbl=MON[m-1]+' '+(y-1);
+    if(open) return '<span class="soft">vs '+lbl+' once '+MON[m-1]+' is over</span>';
+    if(r===null) return '';
+    if(r.none) return '<span class="soft">no '+lbl+' to compare</span>';
+    const few=r.n<total ? '<span class="soft"> · '+r.n+' of '+total+' offices</span>' : '';
+    if(Math.abs(r.pct)<0.5) return '<span class="soft">same as '+lbl+'</span>'+few;
+    return '<span class="'+(r.pct>0?'up':'down')+'">'+(r.pct>0?'▲ ':'▼ ')+Math.abs(r.pct).toFixed(0)+'%</span> <span class="soft">vs '+lbl+'</span>'+few; }
+  const sumYoy=(offs, get)=>{ let a=0, b=0, n=0; offs.forEach(o=>{ const x=get(o); if(x && x.now>0 && x.was>0){ a+=x.now; b+=x.was; n++; } }); return n ? {pct:(a-b)/b*100, n} : {none:true}; };
+  function lyProduced(offs, y, m){ const D=DLY[y]; if(!D || D==='loading'){ loadGoals(y); return null; } if(typeof D!=='object') return {none:true};
+    return sumYoy(offs, o=>D[o] && {now:D[o].act[m-1], was:D[o].ly[m-1]}); }
+  function lyExams(offs, y, m){
+    if(!LIVE || !OFMAP || !window.PH_ORTHOFI) return {none:true};
+    const k=y+'-'+m, c=NPEY[k];
+    if(c===undefined){ NPEY[k]='loading'; examsFor(y, m).then(r=>{ NPEY[k]=r || 'none'; if(TAB==='overview') render(); }, ()=>{ NPEY[k]='none'; if(TAB==='overview') render(); }); return null; }
+    if(c==='loading') return null; if(typeof c!=='object') return {none:true};
+    return sumYoy(offs, o=>c[o]); }
+  async function examsFor(y, m){
+    const O=PH_ORTHOFI, offices=[...new Set(Object.values(OFMAP.map||{}))], locs=[...new Set(offices.reduce((a,o)=>a.concat(O.locsOf(OFMAP, o)), []))];
+    if(!locs.length) return null;
+    const bh=yy=>O.ask(Object.assign({ask:'sum', locs}, O.plan(yy, m).find(q=>q.id==='bh')));
+    const [now, was]=await Promise.all([bh(y), bh(y-1)]);
+    const kept=(ans, o)=>{ const w=(O.ways({bh:ans}, O.locsOf(OFMAP, o), {}).npe||[]).find(x=>x.way==='bh.kept'); return w ? w.v : null; };
+    const out={}; offices.forEach(o=>{ out[o]={now:kept(now, o), was:kept(was, o)}; }); return out;
+  }
   function opill(o){ const c=PH.colorForOffice(o)||{}; return '<span class="opill"><i style="background:'+esc(c.dot||'#94a3b8')+'"></i>'+esc(o)+'</span>'; }
   function toast(t){ const d=document.createElement('div'); d.className='toast'; d.textContent=t; document.body.appendChild(d); setTimeout(()=>d.remove(), 2600); }
 
@@ -725,7 +754,7 @@
       '<span class="soft">'+fin+' final · '+sent+(at('manage')?' waiting for you':' sent, not final yet')+' · due '+due.getDate()+' '+MON[due.getMonth()]+'</span>'+
       (late.length ? '<span class="st late">Late: '+late.map(x=>esc(x.o)).join(', ')+'</span>' : '')+
       (seesMany() ? '<button class="btn ghost" style="margin-left:auto" onclick="MONTHLY.copy()">📋 Copy the summary</button>' : '')+'</div>';
-    const T=offTotals(offs,y,m), PT=offTotals(offs,p.y,p.m);
+    const T=offTotals(offs,y,m);
     if(!T){ return h+'<div class="empty">No numbers for '+M.MONTHS[m-1]+' '+y+' yet.</div></div>'; }
     const c=M.calc(T);
     /* the size of it, said once: the production the offices under target would have needed to reach it (Collection % is
@@ -737,12 +766,12 @@
                  : '<div class="headline ok"><div class="big">✓</div><div><b>Every office produced at least '+SET.goals.col[0]+'% of what it collected in '+M.MONTHS[m-1]+'.</b><p>Collection % is on target everywhere this month.</p></div></div>';
     }
     h+='<div class="tiles">'+
-      tile('Produced', fmt('$',T.gp,true), delta(T.gp, PT&&PT.gp))+
+      tile('Produced', fmt('$',T.gp,true), yoyTxt(open ? null : lyProduced(offs,y,m), y, m, offs.length, open))+
       tile('Collected', fmt('$',T.gc,true), (c.colpct!=null?'Collection % '+fmt('%',c.colpct)+' ':'')+toneChip('col',c.colpct))+
       tile('Adjustments', fmt('%',c.adjpct), toneChip('adj',c.adjpct)+' <span class="soft">target '+goalTxt('adj')+'</span>')+
       tile('A/R ratio', fmt('x',c.ratio), fmt('$',T.ar,true)+' owed '+toneChip('ratio',c.ratio))+
       tile('Late over 30 days', fmt('%',c.delpct), toneChip('del',c.delpct)+' <span class="soft">target '+goalTxt('del')+'</span>')+
-      tile('New patient exams', fmt('#',T.npe), delta(T.npe, PT&&PT.npe))+'</div>';
+      tile('New patient exams', fmt('#',T.npe), yoyTxt(open ? null : lyExams(offs,y,m), y, m, offs.length, open))+'</div>';
     /* ON A ROLL - every office on a run of 2+, longest first; a run of 3+ that ended this month is said too */
     const runs=offs.map(o=>({o, n:runAt(o,y,m)})), pr=step(y,m,-1);
     const rolling=runs.filter(r=>r.n>=2).sort((a,b)=>b.n-a.n || a.o.localeCompare(b.o));
@@ -1074,7 +1103,7 @@
      production: their gross production ÷ their goals. Read once per year per page (PH_PROD.dashboardData = Home-Brace's
      numbers, or her Excel while that's still the source); the sandbox uses the dashboard's made-up sample. Nothing read
      (no access, no goals that year) = no line, never a guess. */
-  const GOALS={}, SCRIPTS={};
+  const GOALS={}, SCRIPTS={}, DLY={}, NPEY={};
   function needScript(f, glob){
     if(window[glob]) return Promise.resolve();
     const v=((document.querySelector('script[src*="monthly.js?v="]')||{}).src||'').match(/v=([^&]+)/);
@@ -1083,7 +1112,10 @@
   function loadGoals(y){
     if(GOALS[y]) return; GOALS[y]='loading';
     const pick=d=>{ const out={}; Object.keys((d && d.offices)||{}).forEach(o=>{ const g=d.offices[o] && d.offices[o].goal; if(Array.isArray(g)) out[o]=g.map(v=>typeof v==='number' && isFinite(v) && v>0 ? v : null); }); return Object.keys(out).length ? out : null; };
-    const done=g=>{ GOALS[y]=g || 'none'; if(g && TAB==='year') render(); };
+    /* and the dashboard's actual + "last year" rows, for the month's ↑/↓ against last year (lyProduced) */
+    const pickLY=d=>{ const out={}; Object.keys((d && d.offices)||{}).forEach(o=>{ const x=d.offices[o]||{}; if(Array.isArray(x.act) && Array.isArray(x.ly)) out[o]={act:x.act, ly:x.ly}; }); return Object.keys(out).length ? out : null; };
+    DLY[y]='loading';
+    const done=(g, l)=>{ GOALS[y]=g || 'none'; DLY[y]=l || 'none'; if((g && TAB==='year') || (l && TAB==='overview')) render(); };
     const get=!LIVE
       ? needScript('workbook.js','PH_WB').then(()=>y===NOW_Y && PH_WB.demo ? PH_WB.demo(NOW) : null)
       : needScript('workbook.js','PH_WB').then(()=>needScript('prodstore.js','PH_PROD')).then(()=>PH_PROD.mode()).then(md=>{
@@ -1091,7 +1123,7 @@
           if(y!==NOW_Y || !(PH.WORKBOOK && PH.WORKBOOK.item) || !window.PH_AUTH) return null;
           return PH_WB.load(PH_AUTH.graph, PH.WORKBOOK.drive, PH.WORKBOOK.item);
         });
-    get.then(d=>done(pick(d)), ()=>done(null));
+    get.then(d=>done(pick(d), pickLY(d)), ()=>done(null, null));
   }
   function goalLine(y, offs, A, B){
     const G=GOALS[y]; if(!G){ loadGoals(y); return ''; } if(typeof G!=='object') return '';
@@ -1528,7 +1560,7 @@
 })();
 </script>
 <script>PH.nav('monthly');PH.dechrome();document.addEventListener('ph-signed-in',function(){PH.mount();PH.dechrome();if(PH.reloadPeople)PH.reloadPeople();if(PH.reloadAccess)PH.reloadAccess();});</script>
-<script src="tour.js?v=hc353"></script>
+<script src="tour.js?v=hc354"></script>
 <script>
 Tour.init([
   {sel:'.statusline, .openbanner', title:'Who has sent it', body:'Every office’s report for the month, in one line: final, waiting for you, or late. No chasing eight Excel files.'},

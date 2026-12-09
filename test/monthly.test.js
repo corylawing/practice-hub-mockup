@@ -291,6 +291,14 @@ console.log(ok.map(s=>'  PASS  '+s).join('\n'));
   t('Overview: the numbers first (tiles, every office side by side), Worth a conversation at the bottom',
     ov.indexOf('<div class="tiles">') < ov.indexOf('<div class="tablewrap">') && /return h\+'<\/tbody><\/table><\/div>'\+tk\+'<\/div>';/.test(ov) && !/h\+='<div class="card"><h2>Worth a conversation/.test(ov));
   t('...and the tour walks it in that order', H.indexOf("title:'Every office side by side'") < H.indexOf("title:'Worth a conversation'")); }
+/* PRODUCED + NEW PATIENT EXAMS vs THE SAME MONTH LAST YEAR (Cory 09/12/2026: "Oct 2025 compared to Oct 2026") */
+{ const ov=P.slice(P.indexOf('function overviewHTML'), P.indexOf('function overviewHTML')+9000);
+  t('the Produced and New patient exams tiles compare with the same month last year, not the month before',
+    /tile\('Produced', fmt\('\$',T\.gp,true\), yoyTxt\(open \? null : lyProduced\(offs,y,m\)/.test(ov) && /tile\('New patient exams', fmt\('#',T\.npe\), yoyTxt\(open \? null : lyExams\(offs,y,m\)/.test(ov) && !/function delta\(/.test(P));
+  t('...labelled with last year ("vs Nov 2025"), a month still going is not compared, and fewer offices are said',
+    /const lbl=MON\[m-1\]\+' '\+\(y-1\)/.test(P) && /once '\+MON\[m-1\]\+' is over/.test(P) && /\+' of '\+total\+' offices/.test(P));
+  t('...Produced: the dashboard\'s actual vs its "last year" (one source both years); exams: OrthoFi kept exams both years',
+    /now:D\[o\]\.act\[m-1\], was:D\[o\]\.ly\[m-1\]/.test(P) && /x\.way==='bh\.kept'/.test(P) && /bh\(y\), bh\(y-1\)/.test(P)); }
 if(bad.length) console.log(bad.map(s=>'  FAIL  '+s).join('\n'));
 console.log('\n'+ok.length+' passed, '+bad.length+' failed');
 process.exit(bad.length?1:0);
