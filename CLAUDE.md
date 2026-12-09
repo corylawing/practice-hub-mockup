@@ -591,8 +591,9 @@ that Heather sent"; "use her excels for the backfill as much as we can and ortho
    get (get keeps the whole row in localStorage); admin face wins; kept in ph_faces/ph_photos as loadPhotos does. Initials
    until then / without a photo. Also: a pop-up reply's phone alert title = staffName (was Microsoft's role name).
    test/chatpop +9. Checked on screen (sandbox, made-up photo). hc350 LIVE 08/12/2026 (prodpatch56; live == e9965f2 checked
-   first; after: 90 files match, server UP). NEXT STAMP >= hc352 (hc351 = goals import, sandbox).
-   IMPORT GOALS FROM A SPREADSHEET (BUILT hc351, SANDBOX 09/12/2026 - NOT LIVE; Cory: "build it" after the mock-up).
+   first; after: 90 files match, server UP). NEXT STAMP >= hc352 (hc351 = goals import, live).
+   IMPORT GOALS FROM A SPREADSHEET (hc351 LIVE 09/12/2026, prodpatch57; live == 1be3dd0 checked first; after: 91 files
+   match, server UP; Cory: "build it" after the mock-up, then "deploy"). NO goals loaded yet - the screen only.
    Leadership built "2027 Production Goals v1" outside Home-Brace (6 tabs: Summary, Monthly Plan, Historical Data,
    Assumptions, Promo Planning, Minimum Prod; Cory's Mac only, real figures - never commit). Its 2026 rows = Heather's
    dashboard (Medicaid offices = TC + Medicaid). v1/goalsimport.js (PH_GIMPORT) in Admin -> Production data -> Plan the year,
