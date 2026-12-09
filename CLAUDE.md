@@ -679,7 +679,8 @@ that Heather sent"; "use her excels for the backfill as much as we can and ortho
    while none of that person's Home-Brace pages has been open for ~1 h (link paused) doesn't alert - only an app-level
    (application permission, Microsoft protected-API approval) link would. Cory 09/12: NO request to IT/Adam for it - don't offer again;
    watching for doubles/misses instead (when he reports one: read the recorder for that time). Tests: alerts 42, chatinstant 54, push 48.
-   hc357 (sandbox 09/12/2026; Cory "Buiilt it and deploy"): MONTHLY REPORT SUMMARY = OVERVIEW + RESULTS IN ONE TAB
+   hc357 (LIVE 09/12/2026, prodpatch62 - Cory "Buiilt it and deploy"; live == e0c2b04 checked first, 90 files; after: 90
+   match 558f4dd, stamp hc357, 403, no phone field, knock 202): MONTHLY REPORT SUMMARY = OVERVIEW + RESULTS IN ONE TAB
    (Jessica: "combine the overview and results pages ... Think of it as an exec summary of the previous month's
    performance" + "get rid of AR Ratio"; mock-ups A (whole practice) / B (office by office) sent; Heather: "make the stuff
    in B collapsible so it looks like A but if I press an arrow it drops down the B information"; Cory: "They will want the
