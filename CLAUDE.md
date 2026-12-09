@@ -650,7 +650,7 @@ that Heather sent"; "use her excels for the backfill as much as we can and ortho
    Move and Replace; dialog = name box without the ending + ".pdf" beside it; Enter renames; unchanged name just closes.
    Nothing in the app finds a Documents FILE by name (Payroll/TC are other bases). Tests: docs.test.js 6d2 (13).
    Checked locally with a pretend SharePoint, desktop + phone (Word rows wrap Remove to a 2nd line on a phone - fine).
-   NEXT STAMP >= hc357 (hc356 = alerts made steady, below).
+   NEXT STAMP >= hc358 (hc357 = the Monthly Report's Summary, below; hc356 = alerts made steady).
    hc356 (LIVE 09/12/2026, prodpatch61 - Cory "deploy"; live == 6555ede checked first, 91 files; after: 91 match, server UP,
    403, no phone, knock 202 in 0.23 s, recorder answers (copy 61f7ac from 20:22Z), fresh page alerts.js hc356 chatTag ==
    server chatTag): ALERTS MADE STEADY
@@ -679,6 +679,24 @@ that Heather sent"; "use her excels for the backfill as much as we can and ortho
    while none of that person's Home-Brace pages has been open for ~1 h (link paused) doesn't alert - only an app-level
    (application permission, Microsoft protected-API approval) link would. Cory 09/12: NO request to IT/Adam for it - don't offer again;
    watching for doubles/misses instead (when he reports one: read the recorder for that time). Tests: alerts 42, chatinstant 54, push 48.
+   hc357 (sandbox 09/12/2026; Cory "Buiilt it and deploy"): MONTHLY REPORT SUMMARY = OVERVIEW + RESULTS IN ONE TAB
+   (Jessica: "combine the overview and results pages ... Think of it as an exec summary of the previous month's
+   performance" + "get rid of AR Ratio"; mock-ups A (whole practice) / B (office by office) sent; Heather: "make the stuff
+   in B collapsible so it looks like A but if I press an arrow it drops down the B information"; Cory: "They will want the
+   Quarter Month or Year Ability for sure"). Spec docs/superpowers/specs/2026-12-09-monthly-summary-design.md, plan
+   .../plans/2026-12-09-monthly-summary.md. WHAT: tabs = Summary (first for whoever sees many offices; after My report for
+   an office manager) / One office or My report / Settings; old links #overview, #results, a remembered 'overview' all open
+   the Summary; coming to the tab = All offices together (if more than one). yearHTML IS the Summary: Month / Quarter / Year
+   + office chips stay; four blocks (Production & collections, A/R, Practice health, Medicaid - Medicaid offices only) with
+   the practice tiles, then arrows (<details class="yfold">, remembered per device in YOPEN): "Each office" (all offices
+   only; offTable() rows via offWin(o,y,A,B): flows add up, balances = latest month, OECD averages, % from the totals; a
+   total row = the tiles; press a row = open that office) and "Month by month" (the charts + the months sheet). Practice
+   health now has tiles too (charts moved under its arrow). Month of all offices only: the asks + reports-in line on top
+   (topHTML), Worth a conversation at the bottom (talkHTML). Gross production tile compares with the same month last year
+   (Production Dashboard actual vs its "last year"; quarter/year: the finished months, "vs Oct–Nov 2025"); New patient
+   exams with the same month last year. GONE: overviewHTML, the dollar banner ("$78k more production needed"), the six
+   Overview tiles, "On a roll" strip + table flame (the office banner stays), A/R ratio everywhere (calc + goals.ratio
+   kept). Phone: the office column stays pinned while a table scrolls sideways. Tests: monthly 118, codereview-mkt 27.
    PAYROLL "📝 MY NOTES" (LIVE 02/12/2026, prodpatch36 with the no-names sweep hc324; a payroll user - not Heather: "future payroll notes ... a subsection to payroll with a
    'notes for self' ... that whole January paycheck date thing"): payroll.html tab 'notes' for every Payroll user;
    viewMyNotes() add (text + Show it on: any time / pay period CUR..CUR+26), groups Earlier / Coming up / Any time / Done
