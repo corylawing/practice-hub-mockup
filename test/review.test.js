@@ -162,8 +162,8 @@ t('no <input type="month"> (Safari types it)', !/type="month"/.test(src));
   t('found who started: only the ones the TC marked found, started this month', R.foundStarts(F, YM)===1);
   t('found this month (marked when logged), started or not', R.foundLogged(F, YM)===2);
   const tch=fs.readFileSync(path.join(__dirname,'..','v1','tc.html'),'utf8');
-  t('the consult asks "Found from the OrthoFi check?"', /Found from the OrthoFi check\?/.test(tch) && /yesNo\('found', r\.found\)/.test(tch));
+  t('the consult asks "Logging this late because of the OrthoFi check?" and says what it means', /Logging this late because of the OrthoFi check\?/.test(tch) && /Usually <b>No<\/b>/.test(tch) && /yesNo\('found', r\.found\)/.test(tch));
   t('saving stamps when and who (and clears them on No)', /if\(r\.found==='Yes'\)\{ if\(!r\.foundAt\)\{ r\.foundAt=today\(\); r\.foundBy=myMail\(\)\|\|myName\(\); \} \}/.test(tch) && /else \{ delete r\.foundAt; delete r\.foundBy; \}/.test(tch));
-  t('the OrthoFi check tells TCs how to count one', /Found one in OrthoFi\?/.test(tch));
+  t('the OrthoFi check tells TCs how to count one', /Found the patient who wasn’t logged\?/.test(tch));
 }
 console.log(pass+' passed, '+fail+' failed'); if(fail) process.exit(1);

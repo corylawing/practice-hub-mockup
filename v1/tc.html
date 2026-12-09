@@ -398,15 +398,15 @@
     *,*::before,*::after{animation-duration:.01ms !important;transition-duration:.01ms !important}
   }
 </style>
-<script src="user.js?v=hc352"></script>
+<script src="user.js?v=hc353"></script>
   <script src="https://cdn.jsdelivr.net/npm/@azure/msal-browser@3.30.0/lib/msal-browser.min.js"></script>
-  <script src="store.js?v=hc352"></script>
-  <script src="gate.js?v=hc352"></script>
-  <script src="_staff.js?v=hc352"></script>
-  <script src="tc.js?v=hc352"></script>
-  <script src="tcstore.js?v=hc352"></script>
-  <script src="orthofi.js?v=hc352"></script>
-  <script src="schedrec.js?v=hc352"></script>
+  <script src="store.js?v=hc353"></script>
+  <script src="gate.js?v=hc353"></script>
+  <script src="_staff.js?v=hc353"></script>
+  <script src="tc.js?v=hc353"></script>
+  <script src="tcstore.js?v=hc353"></script>
+  <script src="orthofi.js?v=hc353"></script>
+  <script src="schedrec.js?v=hc353"></script>
 </head>
 <body>
 <div class="ribbon">SANDBOX — made-up patients. Use “Try it as” to see it as a TC, an office manager or Selene.</div>
@@ -1032,7 +1032,7 @@
     const pill=(o,l)=>{ const d=l-o; return d===0 ? '<span class="ofpill ok">✓ All logged</span>' : d<0 ? '<span class="ofpill neg">'+(-d)+' not logged</span>' : '<span class="ofpill pos">'+d+' more than OrthoFi</span>'; };
     const when=esc(fmtM(month))+(sp.open?' · through '+esc(fmtS(sp.last)):'');
     let h='<div class="card ofcheck"><div class="ofhead"><h2>Logged vs OrthoFi</h2><span class="small muted">'+when+(sample?' · sample OrthoFi numbers (sandbox)':'')+'</span></div>'+
-      '<p class="sub">New-patient exams kept in OrthoFi next to the consults logged here - a check that catches anything missed. The TC Tracker stays the place to log. <b>Found one in OrthoFi?</b> Log it and answer <b>“Found from the OrthoFi check: Yes”</b> - it counts as found by Home-Brace.</p>';
+      '<p class="sub">New-patient exams kept in OrthoFi next to the consults logged here - a check that catches anything missed. The TC Tracker stays the place to log. <b>Found the patient who wasn’t logged?</b> Log the consult and answer <b>Yes</b> to “Logging this late because of the OrthoFi check?” - if they start, it counts as found by Home-Brace.</p>';
     if(ready.length>1){
       const O=sum(ready.map(o=>lined[o].o),'ex'), L=sum(ready.map(o=>lined[o].l),'ex'), share=O?Math.min(100, Math.round(L/O*100)):0;
       h+='<div class="ofsum"><div><b>'+O+'</b> exams in OrthoFi · <b>'+L+'</b> logged'+(L<O?' · <span class="negt">'+(O-L)+' not logged</span>':L>O?' · <span class="post">'+(L-O)+' more than OrthoFi</span>':' · <span class="okt">all logged</span>')+'</div>'+
@@ -1372,7 +1372,9 @@
       /* FOUND BY HOME-BRACE (26/11/2026, Cory: "build the found tag"): OrthoFi only ever sends Home-Brace totals, so the TC
          says when this patient is one the "Logged vs OrthoFi" check showed as never logged. Kept on the consult (found,
          foundAt, foundBy); the Monthly review counts the ones who start - money that would otherwise have been lost. */
-      '<div class="fld full"><label>Found from the OrthoFi check? <span class="small muted">An exam OrthoFi had that was never logged here</span></label>'+(ro?'<b>'+(r.found==='Yes'?'🔎 Yes - found by Home-Brace':'No')+'</b>':yesNo('found', r.found))+'</div>'+
+      '<div class="fld full"><label>Logging this late because of the OrthoFi check?</label>'+
+        // 09/12/2026, Heather + Selene didn't know what "Found from the OrthoFi check?" meant - Cory: "We are not explaining what it is"
+        (ro?'':'<span class="small muted">Usually <b>No</b>. <b>Yes</b> only when the “Logged vs OrthoFi” box showed a consult that was never logged, and this is that patient. If they start, the Monthly review counts them as found by Home-Brace.</span>')+(ro?'<b>'+(r.found==='Yes'?'🔎 Yes - found by Home-Brace':'No')+'</b>':yesNo('found', r.found))+'</div>'+
       (r.office && tcs.length?'<div class="fld"><label>TC</label><select'+attr('in','rec')+attr('f','tc')+(ro?' disabled':'')+'>'+tcs.map(x=>'<option'+(x.name===r.tc?' selected':'')+'>'+esc(x.name)+'</option>').join('')+'</select></div>':'')+
       '</div></div>';
     h+='<div class="grp"><div class="gl">Outcome</div>'+(ro?ocBadge(r.outcome):
@@ -1782,7 +1784,7 @@
 })();
 </script>
 <script>PH.nav('tc');PH.dechrome();document.addEventListener('ph-signed-in',function(){PH.mount();PH.dechrome();if(PH.reloadPeople)PH.reloadPeople();if(PH.reloadAccess)PH.reloadAccess();if(window.TCPAGE)TCPAGE.identity();});document.addEventListener('ph-identity',function(){if(window.TCPAGE)TCPAGE.identity();});</script>
-<script src="tour.js?v=hc352"></script>
+<script src="tour.js?v=hc353"></script>
 <script>
 Tour.init([
   {sel:'#offbar', title:'Your office', body:'You see the offices you work at. Admins, executives and leadership see every office and can pick one.'},
