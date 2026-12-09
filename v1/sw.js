@@ -64,18 +64,27 @@ function personTitle(m) {
   }).catch(() => m);
 }
 
+/* ONE AT A TIME (09/12/2026, Cory: double alerts, both "now" - while a copy arriving 10 minutes later DID replace the first
+   on his iPhone). Two copies arriving together were handled side by side: the second looked for the first to close it
+   before the phone had put the first on the screen, found nothing, and both stayed. Now each alert waits until the one
+   before it is on the screen (never more than 3 seconds, so one stuck alert can't hold the rest back). */
+let QUEUE = Promise.resolve();
 self.addEventListener('push', e => {
   let m = {};
   try { m = e.data ? e.data.json() : {}; } catch (_) { m = { body: e.data ? e.data.text() : '' }; }
   const mid = typeof m.mid === 'string' ? m.mid.slice(0, 120) : '';
-  e.waitUntil(personTitle(m).then(() => seenBefore(mid)).then(again => (again ? closeSame(mid) : Promise.resolve()).then(() => Promise.all([
+  const run = () => personTitle(m).then(() => seenBefore(mid)).then(again => (again ? closeSame(mid) : Promise.resolve()).then(() => Promise.all([
     again ? null : badgeAdd(),
     self.registration.showNotification(m.title || 'Home-Brace', {
       body: m.body || '', icon: '../assets/icons/icon-192.png',
       tag: m.tag || undefined, renotify: !again && !!m.tag, silent: again, data: { url: m.url || '', mid: mid } }),
     again ? null : self.clients.matchAll({ type: 'window', includeUncontrolled: true })
       .then(list => list.forEach(c => c.postMessage({ type: 'ph-alert', message: m })))
-  ]))));
+  ])));
+  const before = Promise.race([QUEUE, new Promise(r => setTimeout(r, 3000))]);
+  const mine = before.then(run, run);
+  QUEUE = mine.catch(() => {});
+  e.waitUntil(mine);
 });
 
 self.addEventListener('notificationclick', e => {

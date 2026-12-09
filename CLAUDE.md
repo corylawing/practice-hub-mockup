@@ -670,7 +670,10 @@ that Heather sent"; "use her excels for the backfill as much as we can and ortho
    already alerted (an iPhone can't merge) -> chatnote: no alert for a message older than 30 min (STALE_S, noted 'old');
    webpush send-once window 10 -> 30 min. (5) FLIGHT RECORDER api-push/diag.js: last 400 events per server copy (push /
    note / life / answer / hello: status, once, age, ms, 6-char hashes only, link-id tails) - read: POST /api/push
-   {idt, diag:true} (signed in). LEFT (can't be fixed with the person's own sign-in): a message typed in the TEAMS APP
+   {idt, diag:true} (signed in). (6) CORY'S iPHONE TEST 09/12 21:04/21:15 CET: same mid 10.5 min apart (server sent both,
+   201/201) -> copy 2 REPLACED copy 1 (sw.js closeSame works on his iPhone, after the worker slept). So his doubles "both
+   now" = two copies arriving TOGETHER: the second looked for the first before the phone had shown it -> sw.js handles
+   pushes ONE AT A TIME (QUEUE; each waits for the one before, max 3 s). Test written first, failed, then passed. LEFT (can't be fixed with the person's own sign-in): a message typed in the TEAMS APP
    while none of that person's Home-Brace pages has been open for ~1 h (link paused) doesn't alert - only an app-level
    (application permission, Microsoft protected-API approval) link would. Tests: alerts 42, chatinstant 54, push 48.
    PAYROLL "📝 MY NOTES" (LIVE 02/12/2026, prodpatch36 with the no-names sweep hc324; a payroll user - not Heather: "future payroll notes ... a subsection to payroll with a

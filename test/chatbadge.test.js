@@ -35,7 +35,7 @@ const fnOf=(src,name)=>{ const i=src.indexOf('function '+name+'('); if(i<0) retu
     class Resp{ constructor(b){ this.b=b; } text(){ return Promise.resolve(this.b); } }
     const self={ addEventListener:(n,f)=>{ L[n]=f; }, navigator:{ setAppBadge:n=>{ badges.push(n); return Promise.resolve(); } }, caches,
       registration:{ showNotification:()=>Promise.resolve(), scope:'https://x/v1/' }, clients:{ matchAll:()=>Promise.resolve([]), claim:()=>Promise.resolve() }, skipWaiting:()=>{} };
-    require('vm').runInNewContext(SW, { self, caches, Response:Resp, Promise, URL, console, Math, String, parseInt });
+    require('vm').runInNewContext(SW, { self, caches, Response:Resp, Promise, URL, console, Math, String, parseInt, setTimeout });
     const push=async()=>{ let w; L.push({ data:{ json:()=>({title:'Quinn', body:'hi', tag:'hb-chat'}) }, waitUntil:p=>{ w=p; } }); await w; };
     await push(); await push();
     t('each alert adds one to the app icon’s number (an iPhone only shows what the app sets)', JSON.stringify(badges)==='[1,2]');

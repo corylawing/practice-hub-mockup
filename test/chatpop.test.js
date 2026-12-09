@@ -58,7 +58,7 @@ t('found by the chat count’s own check (every minute on screen, 1.5 s after a 
   t('...each card carries the sender’s Microsoft id for it', /uid:String\(from\.id\)/.test(fnOf(U,'chatPopPick')));
   const SW=require('fs').readFileSync(require('path').join(__dirname,'..','v1','sw.js'),'utf8');
   t('...and the phone alert’s title too (the service worker reads the same list from the cache store)',
-    /function personTitle\(m\)/.test(SW) && /e\.waitUntil\(personTitle\(m\)\.then\(\(\) => seenBefore\(mid\)\)/.test(SW) && /c\.put\('ph-names'/.test(fnOf(U,'namesSave')));
+    /function personTitle\(m\)/.test(SW) && /const run = \(\) => personTitle\(m\)\.then\(\(\) => seenBefore\(mid\)\)/.test(SW) && /e\.waitUntil\(mine\)/.test(SW) && /c\.put\('ph-names'/.test(fnOf(U,'namesSave')));
   const CGs=require('fs').readFileSync(require('path').join(__dirname,'..','v1','chatgraph.js'),'utf8');
   t('...and Chat itself: a chat’s people, the sender of each message, reactions and people search use the staff list’s name',
     /name:nameOf\(x\.email, x\.displayName\|\|'', x\.userId\|\|''\)/.test(CGs) && /from:\(fromU && byId\(fromU\.id, fromU\.displayName\)\)/.test(CGs) && /name:byId\(u\.id, \(r && r\.displayName\)/.test(CGs) && /name:nameOf\(u\.mail\|\|u\.userPrincipalName, u\.displayName/.test(CGs)); }
