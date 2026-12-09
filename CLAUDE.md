@@ -591,7 +591,7 @@ that Heather sent"; "use her excels for the backfill as much as we can and ortho
    get (get keeps the whole row in localStorage); admin face wins; kept in ph_faces/ph_photos as loadPhotos does. Initials
    until then / without a photo. Also: a pop-up reply's phone alert title = staffName (was Microsoft's role name).
    test/chatpop +9. Checked on screen (sandbox, made-up photo). hc350 LIVE 08/12/2026 (prodpatch56; live == e9965f2 checked
-   first; after: 90 files match, server UP). NEXT STAMP >= hc353 (hc351 = goals import, live; hc352 = no Medicaid goal, sandbox).
+   first; after: 90 files match, server UP). NEXT STAMP >= hc353 (hc352 = no Medicaid goal, live).
    IMPORT GOALS FROM A SPREADSHEET (hc351 LIVE 09/12/2026, prodpatch57; live == 1be3dd0 checked first; after: 91 files
    match, server UP; Cory: "build it" after the mock-up, then "deploy"). NO goals loaded yet - the screen only.
    Leadership built "2027 Production Goals v1" outside Home-Brace (6 tabs: Summary, Monthly Plan, Historical Data,
@@ -616,7 +616,8 @@ that Heather sent"; "use her excels for the backfill as much as we can and ortho
    (read-only): the Schedule has Cruces FFO 4 + LCO 7 days in Mar/Apr 2027 (their sheet: 0). Loading the REAL 2027 goals
    on the live site = a live data write: Cory's yes, office by office in the screen, after "deploy".
    HEATHER ANSWERED 09/12 (via Cory): "No medicaid goal" (everyone cares about the end result; the sheet's Medicaid
-   column is history for anticipating) and "Legacy is Cruces FFO". hc352 (SANDBOX): split() = whole goal in the TC goal,
+   column is history for anticipating) and "Legacy is Cruces FFO". hc352 LIVE 09/12 (prodpatch58; live == 48b1ff7 checked
+   first; after: 91 files match, server UP; the live screen re-reading the 2027 file finds 0 changes in all 8): split() = whole goal in the TC goal,
    Medicaid goal $0 (total = the file's goal; the dashboard only ever shows the total). 2027 GOALS LOADED LIVE 09/12/2026
    (Cory: "Can you just put the 2027 data in automatically?"): Cory's live Admin in Safari, the file read by the page's
    own PH_GIMPORT + Heather's rule inline, dry run (8 offices, total = file every month, days untouched) -> per office a
