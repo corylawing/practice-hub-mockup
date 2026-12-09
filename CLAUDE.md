@@ -677,7 +677,8 @@ that Heather sent"; "use her excels for the backfill as much as we can and ortho
    now" = two copies arriving TOGETHER: the second looked for the first before the phone had shown it -> sw.js handles
    pushes ONE AT A TIME (QUEUE; each waits for the one before, max 3 s). Test written first, failed, then passed. LEFT (can't be fixed with the person's own sign-in): a message typed in the TEAMS APP
    while none of that person's Home-Brace pages has been open for ~1 h (link paused) doesn't alert - only an app-level
-   (application permission, Microsoft protected-API approval) link would. Tests: alerts 42, chatinstant 54, push 48.
+   (application permission, Microsoft protected-API approval) link would. Cory 09/12: NO request to IT/Adam for it - don't offer again;
+   watching for doubles/misses instead (when he reports one: read the recorder for that time). Tests: alerts 42, chatinstant 54, push 48.
    PAYROLL "📝 MY NOTES" (LIVE 02/12/2026, prodpatch36 with the no-names sweep hc324; a payroll user - not Heather: "future payroll notes ... a subsection to payroll with a
    'notes for self' ... that whole January paycheck date thing"): payroll.html tab 'notes' for every Payroll user;
    viewMyNotes() add (text + Show it on: any time / pay period CUR..CUR+26), groups Earlier / Coming up / Any time / Done
