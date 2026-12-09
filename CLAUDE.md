@@ -95,7 +95,7 @@ production books must be on Home-Brace mode) AND it read - never a false zero (p
 tasks/birthdays (own cards - no double data). Counts only; consults/month counts kept 5/30 min in sessionStorage.
 Lazy-loads schedrec / tcstore+tc / workbook+prodbook+prodstore. Sandbox: made-up per persona. test/yourday.test.js.
 FOUND BY HOME-BRACE (hc276, Cory "build the found tag"): the Log/Edit consult form asks "Found from the OrthoFi check?"
-[REWORDED hc353 SANDBOX 09/12/2026: Heather + Selene asked what it meant; Cory: "We are not explaining what it is" -> label
+[REWORDED hc353, LIVE 09/12/2026 (prodpatch59; live == 0c6a4f1 checked first; after: 91 files match, server UP; Cory "Put it in production"): Heather + Selene asked what it meant; Cory: "We are not explaining what it is" -> label
 "Logging this late because of the OrthoFi check?" + a help line "Usually No. Yes only when the Logged vs OrthoFi box showed
 a consult that was never logged, and this is that patient..."; the OrthoFi check card points to the same words. r.found unchanged.]
 (Yes/No, r.found); Save stamps foundAt (practice day) + foundBy, clears both on No. OrthoFi only sends Home-Brace TOTALS,
@@ -594,7 +594,7 @@ that Heather sent"; "use her excels for the backfill as much as we can and ortho
    get (get keeps the whole row in localStorage); admin face wins; kept in ph_faces/ph_photos as loadPhotos does. Initials
    until then / without a photo. Also: a pop-up reply's phone alert title = staffName (was Microsoft's role name).
    test/chatpop +9. Checked on screen (sandbox, made-up photo). hc350 LIVE 08/12/2026 (prodpatch56; live == e9965f2 checked
-   first; after: 90 files match, server UP). NEXT STAMP >= hc354 (hc352 = no Medicaid goal, live; hc353 = OrthoFi question reworded, sandbox).
+   first; after: 90 files match, server UP). NEXT STAMP >= hc354 (hc352 = no Medicaid goal, live; hc353 = OrthoFi question reworded, live).
    IMPORT GOALS FROM A SPREADSHEET (hc351 LIVE 09/12/2026, prodpatch57; live == 1be3dd0 checked first; after: 91 files
    match, server UP; Cory: "build it" after the mock-up, then "deploy"). NO goals loaded yet - the screen only.
    Leadership built "2027 Production Goals v1" outside Home-Brace (6 tabs: Summary, Monthly Plan, Historical Data,
