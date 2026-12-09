@@ -19,9 +19,10 @@
    Saving is Plan the year's own save (prodstore planSave), office by office: one History entry each, with
    Undo. A month's goal from the file is a dollar goal typed over her formula, which stays underneath; a month
    already equal to the file is left exactly as it is (importing the same file twice changes nothing).
-   MEDICAID offices: the file has one goal (TC + Medicaid). The total is kept exactly, the Medicaid goal keeps
-   its share of the goal as it is now, and the TC goal is the rest - split(), one place to change if Heather
-   wants it another way (asked 09/12/2026).
+   MEDICAID offices: the file has one goal (TC + Medicaid). Heather, 09/12/2026: "Everyone just cares about the end
+   result. Doesn't matter if they get there through Medicaid or regular production. No medicaid goal." So the
+   whole goal goes in the TC goal and the Medicaid goal is $0 - the total (TC + Medicaid, all the dashboard
+   shows) is the file's goal exactly. split() is the one place to change if that changes.
    Answers are remembered for next year's file (PH_STORE 'ph_prod_import'), the year in row names as {Y}.
 
    The reading and matching work in node too (test/goalsimport.test.js). */
@@ -223,28 +224,19 @@
   }
 
   /* ------------------------------------------------------------------ into Plan the year */
-  /* A Medicaid office's one goal: the total kept exactly, the Medicaid goal at its share as it is now. */
-  function split(total, tcNow, mdNow, share){
-    var sh = isNum(tcNow) && isNum(mdNow) && tcNow + mdNow > 0 ? mdNow / (tcNow + mdNow) : share;
-    if(!isNum(sh) || sh < 0 || sh > 1) sh = 0;
-    var md = r2(total * sh); return {tc:r2(total - md), md:md};
-  }
-  function usualShare(model){
-    var t = 0, m = 0, R = model.rows;
-    for(var i = 0; i < 12; i++){ var a = R.tc && R.tc.months[i].value, b = R.md && R.md.months[i].value; if(isNum(a) && isNum(b)){ t += a; m += b; } }
-    if(t + m > 0) return m / (t + m);
-    var lt = 0, lm = 0; (model.ly || []).forEach(function(v, j){ var x = model.lyMed && model.lyMed[j]; if(isNum(v) && isNum(x)){ lt += v; lm += x; } });
-    return lt + lm > 0 ? lm / (lt + lm) : null;
-  }
+  /* A Medicaid office's one goal: no Medicaid goal (Heather, 09/12/2026) - all of it in the TC goal, Medicaid $0. */
+  function split(total){ return {tc:r2(total), md:0}; }
   /* file: {goal:[12]|null, stretch:[12]|null, fee:number|null} -> the plan for planSave. A month the file has no
      number for, or already equal to the file, is left exactly as it is. Production days are never in it. */
   function planFor(model, file){
-    var R = model.rows, med = !!(model.med && R.md && R.tc), share = med ? usualShare(model) : null;
+    var R = model.rows, med = !!(model.med && R.md && R.tc);
     var nul = function(){ return [null,null,null,null,null,null,null,null,null,null,null,null]; };
     var same = function(a, b){ return isNum(a) && isNum(b) && Math.abs(a - b) < 0.005; };
     var plan = {tc:nul(), md:med ? nul() : null, stretch:nul(), stretchBase:'goal'}, goalRow = med && R.total ? R.total : R.tc;
-    if(file.goal && R.tc) file.goal.forEach(function(v, i){ if(!isNum(v) || same(goalRow && goalRow.months[i].value, v)) return;
-      if(med){ var s = split(v, R.tc.months[i].value, R.md.months[i].value, share); plan.tc[i] = {amount:s.tc}; plan.md[i] = {amount:s.md}; }
+    if(file.goal && R.tc) file.goal.forEach(function(v, i){ if(!isNum(v)) return;
+      if(med){ var s = split(v); if(same(R.tc.months[i].value, s.tc) && same(R.md.months[i].value, s.md)) return;
+        plan.tc[i] = {amount:s.tc}; plan.md[i] = {amount:s.md}; return; }
+      if(same(goalRow && goalRow.months[i].value, v)) return;
       else plan.tc[i] = {amount:r2(v)}; });
     if(file.stretch && R.stretch) file.stretch.forEach(function(v, i){ if(isNum(v) && !same(R.stretch.months[i].value, v)) plan.stretch[i] = {amount:r2(v)}; });
     if(isNum(file.fee) && !(model.fee && same(model.fee.value, file.fee))) plan.fee = r2(file.fee);
@@ -528,7 +520,7 @@
   }
   function looksFor(o, X){
     var m = X.model, f = X.file, out = [], R = m.rows, med = !!(m.med && R.md);
-    if(med && f.goal){ var sh = usualShare(m); out.push('<b>'+esc(o)+' takes Medicaid.</b> The file has one goal for each month, so the total is kept exactly: the Medicaid goal keeps its share of the goal as it is now'+(isNum(sh) ? ' (about '+Math.round(sh * 100)+'%)' : '')+', and the TC goal is the rest.'); }
+    if(med && f.goal) out.push('<b>'+esc(o)+' takes Medicaid.</b> There’s no separate Medicaid goal: the whole goal goes in the TC goal and the Medicaid goal is $0. The office’s goal is the file’s goal exactly.');
     var miss = function(a){ return a ? a.map(function(v, i){ return isNum(v) ? null : MONTH[i] + (isErr(v) ? ' (' + v + ')' : ''); }).filter(Boolean) : []; };
     var gm = miss(f.goal), sm = miss(f.stretch);
     if(f.goal && gm.length) out.push('No goal in the file for '+andList(gm.map(esc))+'. Home-Brace keeps the goal it has for '+(gm.length > 1 ? 'those months' : 'that month')+'.');
@@ -628,6 +620,6 @@
   global.PH_GIMPORT = {open:open, paint:paint, isOpen:isOpen, close:close,
     // the reading and matching, for the tests
     scan:scan, choices:choices, fileYear:fileYear, matchOffices:matchOffices, resolve:resolve, guess:guess, rowScore:rowScore,
-    valueFor:valueFor, split:split, usualShare:usualShare, planFor:planFor, sameWord:sameWord, norm:norm, yearless:yearless, MEMKEY:MEMKEY};
+    valueFor:valueFor, split:split, planFor:planFor, sameWord:sameWord, norm:norm, yearless:yearless, MEMKEY:MEMKEY};
   if(typeof module !== 'undefined' && module.exports) module.exports = global.PH_GIMPORT;
 })(typeof window !== 'undefined' ? window : globalThis);

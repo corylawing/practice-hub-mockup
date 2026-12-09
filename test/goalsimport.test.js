@@ -87,8 +87,8 @@ function goalsFile(Y, opts){
   t('once answered, other spellings in other tabs find it: "Legacy FLCO", "FOLC", "Legacy"', ['Cruces - Legacy FLCO','Cruces - FOLC','Cruces - Legacy'].every(l=>GI.resolve(l, A8, HB8, WB.TABS)==='Cruces FFO'));
   t('...and nothing else: "Cruces - LCO" stays LCO, "All locations" is skipped', GI.resolve('Cruces - LCO', A8, HB8, WB.TABS)==='Cruces LCO' && GI.resolve('All locations', A8, HB8, WB.TABS)==='');
   t('remembered from last year\'s file', GI.matchOffices(['Cruces - Legacy FOLC'], HB8, WB.TABS, {'cruces legacy folc':'Cruces FFO'})[0].how==='remembered');
-  const sp=GI.split(100000.25, 80000, 20000, null);
-  t('a Medicaid office: the total is kept exactly, Medicaid at its share as it is now', near(sp.tc+sp.md, 100000.25) && near(sp.md, 20000.05));
+  const sp=GI.split(100000.25);
+  t('a Medicaid office: no Medicaid goal (Heather) - all of it in the TC goal, Medicaid $0', near(sp.tc, 100000.25) && sp.md===0);
 
   /* 1. Reading a sheet laid out its own way */
   await P.copyFromBytes(workbook(2026,{typedGoal:true}), {how:'upload', name:'2026.xlsx'});
@@ -116,10 +116,11 @@ function goalsFile(Y, opts){
   const file=o=>({goal:GI.valueFor(g('goal'),o,A,offices,WB.TABS), stretch:GI.valueFor(g('stretch'),o,A,offices,WB.TABS), fee:GI.valueFor(g('fee'),o,A,offices,WB.TABS)});
   const mC=await P.planModel(2026,'Carlsbad'), planC=GI.planFor(mC, file('Carlsbad'));
   t('Carlsbad (Medicaid): TC + Medicaid = the file\'s goal to the cent, every month', planC.tc.every((x,i)=>x && near(x.amount+planC.md[i].amount, CG(i))));
-  t('...the Medicaid goal keeps its share as it is now', near(planC.md[1].amount/CG(1), mC.rows.md.months[1].value/(mC.rows.tc.months[1].value+mC.rows.md.months[1].value)));
+  t('...all of it in the TC goal, the Medicaid goal $0', planC.tc.every((x,i)=>near(x.amount, CG(i))) && planC.md.every(x=>x && x.amount===0));
   t('production days are never in it', planC.days===undefined && planC.fee===5300);
   const pv=await P.planSave(2026,'Carlsbad',planC,{preview:true});
   t('the preview: the goal and stretch are the file\'s', pv.months.every((x,i)=>near(x.goal, CG(i)) && near(x.stretch, Math.round(CG(i)*1.1))) && !pv.blocked);
+  t('...TC goal = the goal, Medicaid goal = $0', pv.months.every((x,i)=>near(x.tc, CG(i)) && x.md===0));
   const days0=JSON.stringify(DB['ph_prod_data_2026'].data['Carlsbad (FFO)']).match(/"[B-M]21":\d+/g);
   const sv=await P.planSave(2026,'Carlsbad',planC,{file:'2026 goals (made up).xlsx'});
   const lg=(await P.log(2026))[0];
