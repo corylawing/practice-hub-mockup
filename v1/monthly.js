@@ -233,10 +233,7 @@
       const g=goals.adj, usd=r2(-v.adj - g[1]/100*v.gp);
       out.push({k:'adj', tone:'bad', usd, text:'Adjustments were '+c.adjpct.toFixed(1)+'% of production — about '+money(usd)+' more than the '+g[1]+'% target allows.'});
     }
-    if(c.ratio!==null){ const g=goals.ratio, w=onGoal('ratio', c.ratio, goals);
-      if(w==='hi'){ const usd=r2(v.ar - g[1]*v.gp); out.push({k:'ratio', tone:'watch', usd, text:'A/R is '+c.ratio.toFixed(1)+'× a month’s production (target '+g[0]+'–'+g[1]+'×) — about '+money(usd)+' more owed than the target.'}); }
-      else if(w==='lo') out.push({k:'ratio', tone:'watch', usd:0, text:'A/R is '+c.ratio.toFixed(1)+'× a month’s production, under the '+g[0]+'× target — fewer contracts on the books than usual?'});
-    }
+    /* no A/R-ratio line (09/12/2026, Jessica: "get rid of AR Ratio that doesn't make sense") - calc() still works it out */
     if(c.delpct!==null && tone('del', c.delpct, goals)==='bad'){
       out.push({k:'del', tone:'bad', usd:0, text:c.delpct.toFixed(1)+'% of accounts are more than 30 days late ('+v.deln+' of '+v.arn+') — target is under '+goals.del[1]+'%.'});
     }

@@ -299,6 +299,14 @@ console.log(ok.map(s=>'  PASS  '+s).join('\n'));
     /const lbl=MON\[m-1\]\+' '\+\(y-1\)/.test(P) && /once '\+MON\[m-1\]\+' is over/.test(P) && /\+' of '\+total\+' offices/.test(P));
   t('...Produced: the dashboard\'s actual vs its "last year" (one source both years); exams: OrthoFi kept exams both years',
     /now:D\[o\]\.act\[m-1\], was:D\[o\]\.ly\[m-1\]/.test(P) && /x\.way==='bh\.kept'/.test(P) && /bh\(y\), bh\(y-1\)/.test(P)); }
+/* A/R RATIO OUT (09/12/2026, Jessica: "can you please get rid of AR Ratio that doesn't make sense") - nowhere a person
+   reads it; the number itself is still worked out (M.calc) and a stored target still reads */
+{ const far=M.insights({gp:100000, gc:95000, adj:-8000, np:92000, ar:2000000, arn:100, deln:5}, {goals:M.DEF_GOALS}),
+        low=M.insights({gp:100000, gc:95000, adj:-8000, np:92000, ar:100000, arn:100, deln:5}, {goals:M.DEF_GOALS});
+  t('A/R ratio: no "Worth a conversation" line about it, however far outside the old range', !far.concat(low).some(i=>i.k==='ratio') && !far.concat(low).some(i=>/× a month’s production/.test(i.text)));
+  t('...not on the page: no tile, column, glance row, months column, summary words or Settings target',
+    !/A\/R ratio/.test(P) && !/\{k:'ratio', n:/.test(P) && !/cell\('ratio'/.test(P) && !/goalTxt\('ratio'\)/.test(P) && !/col\('ratio'/.test(P));
+  t('...the number is still worked out and a stored target still reads', M.calc({gp:100, ar:600}).ratio===6 && M.cleanSettings({goals:{ratio:[5,6]}}).goals.ratio.join()==='5,6'); }
 if(bad.length) console.log(bad.map(s=>'  FAIL  '+s).join('\n'));
 console.log('\n'+ok.length+' passed, '+bad.length+' failed');
 process.exit(bad.length?1:0);

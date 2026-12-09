@@ -769,7 +769,6 @@
       tile('Produced', fmt('$',T.gp,true), yoyTxt(open ? null : lyProduced(offs,y,m), y, m, offs.length, open))+
       tile('Collected', fmt('$',T.gc,true), (c.colpct!=null?'Collection % '+fmt('%',c.colpct)+' ':'')+toneChip('col',c.colpct))+
       tile('Adjustments', fmt('%',c.adjpct), toneChip('adj',c.adjpct)+' <span class="soft">target '+goalTxt('adj')+'</span>')+
-      tile('A/R ratio', fmt('x',c.ratio), fmt('$',T.ar,true)+' owed '+toneChip('ratio',c.ratio))+
       tile('Late over 30 days', fmt('%',c.delpct), toneChip('del',c.delpct)+' <span class="soft">target '+goalTxt('del')+'</span>')+
       tile('New patient exams', fmt('#',T.npe), yoyTxt(open ? null : lyExams(offs,y,m), y, m, offs.length, open))+'</div>';
     /* ON A ROLL - every office on a run of 2+, longest first; a run of 3+ that ended this month is said too */
@@ -797,13 +796,13 @@
     tk+='</div>';
     /* every office side by side */
     // office names go in data-o: inside an onclick's quotes an apostrophe broke the button (21/11/2026, code review)
-    h+='<div class="tablewrap"><table><thead><tr><th>Office</th><th>Report</th><th>Produced</th><th>Collected</th><th>Collection %<small>target '+goalTxt('col')+'</small></th><th>Adjustment %<small>target '+goalTxt('adj')+'</small></th><th>A/R ratio<small>target '+goalTxt('ratio')+'</small></th><th>Late 30+ %<small>target '+goalTxt('del')+'</small></th><th>NP exams</th><th>Collection %, 6 months</th></tr></thead><tbody>';
+    h+='<div class="tablewrap"><table><thead><tr><th>Office</th><th>Report</th><th>Produced</th><th>Collected</th><th>Collection %<small>target '+goalTxt('col')+'</small></th><th>Adjustment %<small>target '+goalTxt('adj')+'</small></th><th>Late 30+ %<small>target '+goalTxt('del')+'</small></th><th>NP exams</th><th>Collection %, 6 months</th></tr></thead><tbody>';
     rows.forEach(x=>{ const v=x.v||{}, cc=M.calc(v), r=x.r;
       const ser=[]; for(let i=5;i>=0;i--){ const q=step(y,m,-i); const vv=valsOf(x.o,q.y,q.m); ser.push(vv?M.calc(vv).colpct:null); }
       const rn=runAt(x.o,y,m);
       h+='<tr class="click" data-o="'+esc(x.o)+'" onclick="MONTHLY.open(this.dataset.o)"><td>'+opill(x.o)+(rn>=2?'<span class="skmini" title="'+rn+' months in a row on every target">'+flame()+rn+'</span>':'')+'</td><td>'+stChip(r,y,m,false,x.o)+'</td><td>'+fmt('$',v.gp)+'</td><td>'+fmt('$',v.gc)+'</td>'+
-        cell('col',cc.colpct,'%')+cell('adj',cc.adjpct,'%')+cell('ratio',cc.ratio,'x')+cell('del',cc.delpct,'%')+'<td>'+fmt('#',v.npe)+'</td><td style="width:130px">'+spark(ser, SET.goals.col, {w:120,h:26,label:'Collection % for 6 months', over:true})+'</td></tr>'; });
-    h+='<tr class="tot"><td>Whole practice</td><td></td><td>'+fmt('$',T.gp)+'</td><td>'+fmt('$',T.gc)+'</td>'+cell('col',c.colpct,'%')+cell('adj',c.adjpct,'%')+cell('ratio',c.ratio,'x')+cell('del',c.delpct,'%')+'<td>'+fmt('#',T.npe)+'</td><td></td></tr>';
+        cell('col',cc.colpct,'%')+cell('adj',cc.adjpct,'%')+cell('del',cc.delpct,'%')+'<td>'+fmt('#',v.npe)+'</td><td style="width:130px">'+spark(ser, SET.goals.col, {w:120,h:26,label:'Collection % for 6 months', over:true})+'</td></tr>'; });
+    h+='<tr class="tot"><td>Whole practice</td><td></td><td>'+fmt('$',T.gp)+'</td><td>'+fmt('$',T.gc)+'</td>'+cell('col',c.colpct,'%')+cell('adj',c.adjpct,'%')+cell('del',c.delpct,'%')+'<td>'+fmt('#',T.npe)+'</td><td></td></tr>';
     return h+'</tbody></table></div>'+tk+'</div>';
   }
   const tile=(k,v,d)=>'<div class="tile"><span class="k">'+k+'</span><span class="v">'+v+'</span><span class="d">'+(d||'&nbsp;')+'</span></div>';
@@ -814,7 +813,7 @@
     const offs=myOffices(), y=Y, m=MO, p=step(y,m,-1), T=offTotals(offs,y,m); if(!T) return '';
     const c=M.calc(T), L=[];
     L.push('Monthly Report — '+M.MONTHS[m-1]+' '+y+' ('+offs.length+' offices)','');
-    L.push('Whole practice: produced '+fmt('$',T.gp)+', collected '+fmt('$',T.gc)+' (Collection % '+fmt('%',c.colpct)+', production ÷ collections; target '+goalTxt('col')+'). Adjustments '+fmt('%',c.adjpct)+' (target '+goalTxt('adj')+'). A/R '+fmt('x',c.ratio)+' (target '+goalTxt('ratio')+'). Late over 30 days '+fmt('%',c.delpct)+'. New patient exams '+fmt('#',T.npe)+'.');
+    L.push('Whole practice: produced '+fmt('$',T.gp)+', collected '+fmt('$',T.gc)+' (Collection % '+fmt('%',c.colpct)+', production ÷ collections; target '+goalTxt('col')+'). Adjustments '+fmt('%',c.adjpct)+' (target '+goalTxt('adj')+'). Late over 30 days '+fmt('%',c.delpct)+'. New patient exams '+fmt('#',T.npe)+'.');
     const talk=[]; offs.forEach(o=>{ const v=valsOf(o,y,m); if(!v) return; M.insights(v,{goals:SET.goals, prev:valsOf(o,p.y,p.m), hist:histOf(o,y,m,3)}).filter(i=>i.tone==='bad'||i.tone==='watch').forEach(i=>talk.push(Object.assign({o}, i))); });
     talk.sort(M.byWeight);
     if(talk.length){ L.push('','Worth a conversation:'); talk.slice(0,10).forEach(t=>L.push('• '+t.o+' — '+t.text)); }
@@ -862,7 +861,7 @@
     /* the last 12 months */
     const series=k=>{ const a=[]; for(let i=11;i>=0;i--){ const q=step(y,m,-i), v=valsOf(o,q.y,q.m); a.push(v ? (k in M.BY ? v[k] : M.calc(v)[k]) : null); } return a; };
     const first=step(y,m,-11);
-    const SM=[['Gross production','gp','$',null],['Collection %','colpct','%','col'],['Adjustment %','adjpct','%','adj'],['A/R ratio','ratio','x','ratio'],['Late over 30 days','delpct','%','del'],['New patient exams','npe','#',null]];
+    const SM=[['Gross production','gp','$',null],['Collection %','colpct','%','col'],['Adjustment %','adjpct','%','adj'],['Late over 30 days','delpct','%','del'],['New patient exams','npe','#',null]];
     h+='<h2 style="font-size:16px;color:var(--navy);margin:22px 0 10px">The last 12 months <span class="soft" style="font-weight:500;font-size:13px">— the green band is the target</span></h2><div class="smalls">'+
       SM.map(x=>{ const a=series(x[1]), last=a[a.length-1]; return '<div class="sm"><div class="k">'+x[0]+'</div><div class="v">'+fmt(x[2],last)+'</div>'+spark(a, x[3]?SET.goals[x[3]]:null, {label:x[0]+' for 12 months', over:!!M.OR_OVER[x[3]]})+
         '<div class="ax"><span>'+MON[first.m-1]+' '+String(first.y).slice(2)+'</span><span>'+MON[m-1]+' '+String(y).slice(2)+'</span></div></div>'; }).join('')+'</div>';
@@ -975,7 +974,7 @@
     const row=(name,val,t,gk)=>{ const G=SET.goals[gk], w=Math.max(G[1]-G[0], 0.5), lo=Math.max(0, Math.min(G[0]-w*2.5, val==null?G[0]:val-w*0.5)), hi=Math.max(G[1]+w*2.5, val==null?G[1]:val+w*0.5), X=x=>(x-lo)/(hi-lo)*100;
       return '<div class="gl"><span class="k">'+name+'</span><span class="v">'+fmt(t,val)+'</span><span class="g">target '+goalTxt(gk)+' '+toneChip(gk,val)+'</span><span></span>'+
         '<div class="gbar"><span class="band" style="left:'+X(G[0])+'%;width:'+((M.OR_OVER[gk] ? 100 : X(G[1]))-X(G[0]))+'%"></span>'+(val!=null?'<span class="pin" style="left:'+Math.max(0,Math.min(100,X(val)))+'%"></span>':'')+'</div></div>'; };
-    let h=row('Collection %',c.colpct,'%','col')+row('Adjustment %',c.adjpct,'%','adj')+row('A/R ratio',c.ratio,'x','ratio')+row('Late over 30 days',c.delpct,'%','del');
+    let h=row('Collection %',c.colpct,'%','col')+row('Adjustment %',c.adjpct,'%','adj')+row('Late over 30 days',c.delpct,'%','del');
     const ins=M.insights(v,{goals:SET.goals, prev:valsOf(OFF,p.y,p.m), hist:histOf(OFF,Y,MO,3)}).filter(i=>!(i.k==='col' && i.tone==='good'));
     h+= ins.length ? '<ul class="ins">'+ins.map(i=>'<li class="t-'+i.tone+'"><span class="ico">'+ICON[i.tone]+'</span><span>'+esc(i.text)+'</span></li>').join('')+'</ul>' : '<div class="note">Everything with a target is on target.</div>';
     g.innerHTML=h;
@@ -993,7 +992,7 @@
        Production/Collections - Gross production, Gross collections, Collections % | Production adjustments ($ and %),
          Net production, Contract discounts ($ and %) ("Kinda group the two subgroups together")
        Accounts Receivable - Past due, Total outstanding, Current, 31-60, 61-90, 91+; Patient + insurance / Patient /
-         Insurance ("can you toggle between patient and insurance"); A/R ratio and Delinquent % kept with their targets
+         Insurance ("can you toggle between patient and insurance"); Delinquent % kept with its target (the A/R-to-production ratio is gone, Jessica 09/12/2026)
        Practice Health - Active patients, New starts, RIP sold, Comprehensive debonds, Phase I debonds, OECD, Comfort %
          (only the %: "no need to show those appt totals just the %"); new patient exams kept at the end
      Each part: a few tiles for the year (or the latest month-end for balances), then its own month table. Medicaid and
@@ -1193,7 +1192,7 @@
              col('adj','$','Adjustments $',{grp:'Adjustments, net & discounts'}), col('adjpct','%','Adjustments %'), col('np','$','Net production'), col('disc','$','Contract discounts $'), col('discpct','%','Contract discounts %')], true)+'</section>';
 
     /* 2. ACCOUNTS RECEIVABLE */
-    const lt=latest('ar_tot'), lpd=latest('ar_pd'), l91=latest('ar_91'), lr=latest('ratio'), ld=latest('delpct');
+    const lt=latest('ar_tot'), lpd=latest('ar_pd'), l91=latest('ar_91'), ld=latest('delpct');
     const aged=has('ar_cur') || has('ar_31');
     const asOf=x=>x ? 'end of '+MON[x.m-1] : '';
     const seg=(k,t)=>'<button class="'+(ARV===k?'on':'')+'" aria-pressed="'+(ARV===k)+'" onclick="MONTHLY.arv(\''+k+'\')">'+t+'</button>';
@@ -1203,13 +1202,13 @@
       '<div class="tiles">'+tile('Total outstanding', fmt('$',lt&&lt.v,true), asOf(lt), '', lt ? since(lt, before('ar_tot', lt.m), false) : '')+
         tile('Past due', fmt('$',lpd&&lpd.v,true), lpd&&lt&&lt.v ? fmt('%',lpd.v/lt.v*100)+' of outstanding' : (aged?asOf(lpd):'from OrthoFi - coming'), '', lpd ? since(lpd, before('ar_pd', lpd.m), false) : '')+
         tile('91+ days', fmt('$',l91&&l91.v,true), l91&&lt&&lt.v ? fmt('%',l91.v/lt.v*100)+' of outstanding' : (aged?asOf(l91):'from OrthoFi - coming'), '', l91 ? since(l91, before('ar_91', l91.m), false) : '')+
-        (ARV==='both' ? tile('A/R ratio', fmt('x',lr&&lr.v), '<span class="nw">target '+goalTxt('ratio')+'</span>', tn('ratio',lr&&lr.v))+tile('Delinquent %', fmt('%',ld&&ld.v), '<span class="nw">target '+goalTxt('del')+'</span>', tn('del',ld&&ld.v)) : '')+'</div>'+
+        (ARV==='both' ? tile('Delinquent %', fmt('%',ld&&ld.v), '<span class="nw">target '+goalTxt('del')+'</span>', tn('del',ld&&ld.v)) : '')+'</div>'+
       (aged ? '<div class="ysub">Past due at each month’s end, by age</div>'+monthBars(y, rows, AGE, {focus, stacked:true, label:'Past-due A/R by age at each month end',
           tipMore:r=>'<div class="tsub">Past due <b>'+fmt('$',r.ar_pd)+'</b> · current <b>'+fmt('$',r.ar_cur)+'</b> · outstanding <b>'+fmt('$',r.ar_tot)+'</b></div>'})+
           '<p class="ynote">Oldest on top. A bar growing — or more red in it — means old money is building up. Current (not yet past due) is in the tile above and the months.</p>'
-        : '<p class="note" style="margin:0 0 10px">The ages (current, 31–60, 61–90, 91+) and the patient / insurance split come from OrthoFi. They fill in once they’re matched to the practice’s own A/R aging report'+(ARV==='both'?' — total outstanding, the A/R ratio and delinquent % are already here.':'.')+'</p>');
+        : '<p class="note" style="margin:0 0 10px">The ages (current, 31–60, 61–90, 91+) and the patient / insurance split come from OrthoFi. They fill in once they’re matched to the practice’s own A/R aging report'+(ARV==='both'?' — total outstanding and delinquent % are already here.':'.')+'</p>');
     const arCols=[col('ar_pd','$','Past due',{grp:'Accounts receivable'}), col('ar_tot','$','Total outstanding'), col('ar_cur','$','Current'), col('ar_31','$','31–60 days past due'), col('ar_61','$','61–90 days past due'), col('ar_91','$','91+ days past due')];
-    if(ARV==='both') arCols.push(col('ratio','x','A/R ratio',{grp:'Against target'}), col('delpct','%','Delinquent %'));
+    if(ARV==='both') arCols.push(col('delpct','%','Delinquent %',{grp:'Against target'}));
     h+=months('ar', arCols, ARV==='both')+(ARV==='both' && hasOld ? '<p class="ynote">Total outstanding includes the old system’s A/R; the ages are OrthoFi’s.</p>' : '')+'</section>';
 
     /* 3. PRACTICE HEALTH - one small card per number */
@@ -1266,15 +1265,16 @@
     Rr.months.forEach((mo,i)=>{ h+= isFuture(y,mo.m) ? '<tr><td>'+M.MONTHS[mo.m-1]+'</td>'+cols.map((c,j)=>'<td class="future'+(gs[j]?' gs':'')+'">—</td>').join('')+'</tr>' : line(M.MONTHS[mo.m-1]+(isOpen(y,mo.m)?' <span class="st open">so far</span>':''), mo.v);
       if(i%3===2) h+=line(['1st','2nd','3rd','4th'][Math.floor(i/3)]+' quarter average', Rr.quarters[Math.floor(i/3)].v, 'q'); });
     h+=line('Year to date', Rr.ytd, 'tot')+line(y+' average', Rr.avg, 'q');
-    if(withGoals) h+='<tr class="goals"><td>Targets</td>'+cols.map((c,j)=>'<td'+(gs[j]?' class="gs"':'')+'>'+(c.goal ? goalTxt(c.goal)+(c.goal==='ratio'?' production':'') : '')+'</td>').join('')+'</tr>';
+    if(withGoals) h+='<tr class="goals"><td>Targets</td>'+cols.map((c,j)=>'<td'+(gs[j]?' class="gs"':'')+'>'+(c.goal ? goalTxt(c.goal) : '')+'</td>').join('')+'</tr>';
     return h+'</tbody></table></div>';
   }
+  const SHOWN_CALC=M.CALC.filter(c=>c.k!=='ratio');         // the A/R-to-production ratio is worked out but never shown (Jessica 09/12/2026)
   function csv(){
     const offs=myOffices(), all=OFF==='__all', y=Y, cols=M.FIELDS.filter(f=>(!f.medicaid || (all ? true : SET.medicaid.indexOf(OFF)>=0)) && (!f.oldsys || (all ? true : SET.oldsys.indexOf(OFF)>=0)));
     const q=s=>'"'+String(s).replace(/"/g,'""')+'"';
-    const lines=[[q('Month')].concat(cols.map(c=>q(c.n)), M.CALC.map(c=>q(c.n))).join(',')];
+    const lines=[[q('Month')].concat(cols.map(c=>q(c.n)), SHOWN_CALC.map(c=>q(c.n))).join(',')];
     for(let m=1;m<=12;m++){ const v=all ? offTotals(offs,y,m) : valsOf(OFF,y,m); if(!v) continue; const c=M.calc(v);
-      lines.push([q(M.MONTHS[m-1]+' '+y)].concat(cols.map(f=>v[f.k]==null?'':v[f.k]), M.CALC.map(k=>c[k.k]==null?'':c[k.k])).join(',')); }
+      lines.push([q(M.MONTHS[m-1]+' '+y)].concat(cols.map(f=>v[f.k]==null?'':v[f.k]), SHOWN_CALC.map(k=>c[k.k]==null?'':c[k.k])).join(',')); }
     const blob=new Blob([lines.join('\r\n')], {type:'text/csv'}), a=document.createElement('a');
     a.href=URL.createObjectURL(blob); a.download='Monthly Report '+(all?'All offices':OFF)+' '+y+'.csv'; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 500);
   }
@@ -1285,7 +1285,6 @@
   const TGT=[
     {k:'col',   n:'Collection %',      how:'Produced ÷ collected',                unit:'%',  step:0.5, ex:'Under this number is “Off target”.'},
     {k:'adj',   n:'Adjustment %',      how:'Written off ÷ produced',              unit:'%',  step:0.5, ex:'More than the second number is “Off target”.'},
-    {k:'ratio', n:'A/R ratio',         how:'Owed ÷ a month’s production',         unit:'×',  step:0.1, ex:'Outside the range is worth a look either way.'},
     {k:'del',   n:'Late over 30 days', how:'Late accounts ÷ accounts receivable', unit:'%',  step:0.5, ex:'More than the second number is “Off target”.'}];
   const ord=n=>n+(n%10===1&&n!==11?'st':n%10===2&&n!==12?'nd':n%10===3&&n!==13?'rd':'th');
   function settingsHTML(){
