@@ -639,7 +639,7 @@ that Heather sent"; "use her excels for the backfill as much as we can and ortho
    OrthoFi only for Carlsbad, Clovis, Hobbs, Lubbock, San Angelo -> "· 5 of 8 offices". Typed npe (Heather) != any OrthoFi
    count exactly (bh.kept 6 of 15 office-months), hence one source both years. A month still going: "vs Dec 2025 once Dec
    is over". The Year tab's last-year arrows still read ph_monthly_<y-1> (empty for 2025).
-   hc355 (SANDBOX 09/12/2026, waits for "deploy"): (1) VALUE SECTION PAYROLL = EACH OFFICE ONCE A MONTH (Cory: "13 Payroll
+   hc355 (LIVE 09/12/2026 with hc356, prodpatch61): (1) VALUE SECTION PAYROLL = EACH OFFICE ONCE A MONTH (Cory: "13 Payroll
    sheets to 8 in the value section"; Nov had 2 payrolls: 8 sheets Nov 16-17 + 5 on Nov 30, 3 more Dec 1 -> review.js
    paySheets() counts the offices that sent payroll in the month, a Set; sandbox sample 16 -> 8). (2) DOCUMENTS RENAME
    (Heather: "Is there a way to rename the documents uploaded in Home Brace? ... OMs who uploaded documents and I would like
@@ -651,7 +651,9 @@ that Heather sent"; "use her excels for the backfill as much as we can and ortho
    Nothing in the app finds a Documents FILE by name (Payroll/TC are other bases). Tests: docs.test.js 6d2 (13).
    Checked locally with a pretend SharePoint, desktop + phone (Word rows wrap Remove to a 2nd line on a phone - fine).
    NEXT STAMP >= hc357 (hc356 = alerts made steady, below).
-   hc356 (SANDBOX 09/12/2026, waits for "deploy"; api-push changes ship only with the production deploy): ALERTS MADE STEADY
+   hc356 (LIVE 09/12/2026, prodpatch61 - Cory "deploy"; live == 6555ede checked first, 91 files; after: 91 match, server UP,
+   403, no phone, knock 202 in 0.23 s, recorder answers (copy 61f7ac from 20:22Z), fresh page alerts.js hc356 chatTag ==
+   server chatTag): ALERTS MADE STEADY
    (Cory: "I keep receiving double notifications" + "Heathers notifications are hit or miss ... make it stable", then
    "What about heathers issue thats the main one"). EVIDENCE (read-only, 09/12): Cory = 1 device (iPhone) + 1 Microsoft
    link (…4fa349, matches); Heather = Android phone + Windows computer (Chrome, fcm), both with links; chat member emails
