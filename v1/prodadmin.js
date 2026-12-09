@@ -19,6 +19,7 @@
   var FY = null, FT = null, FM = null, FQ = '', FED = null, FMSG = null, fTimer = null, fLoading = false;   // Formulas
   var PCOV = null;   // {office: [12 x true when the Schedule decides that month's production days]}
   var OLDY = false, PSERR = '', PY = null, PO = null, PM = null, PD = null, PDIRTY = false, PPREV = null, PERR = '', PMSG = null, POPEN = {}, pTimer = null, pLoading = false, ADV = false;   // Plan, Advanced
+  var GIMP = false;   // Plan the year: importing goals from a spreadsheet (goalsimport.js, 09/12/2026)
 
   var CSS = '.pd{display:flex;flex-direction:column;gap:16px}'+
     '.pd .card{padding:18px}.pd h2{margin:0 0 4px;font-size:17px;color:var(--navy)}.pd .sub{margin:0 0 12px;color:var(--soft);font-size:13.5px;max-width:72ch}'+
@@ -139,6 +140,7 @@
     h += advHTML();
     if(open) h += '<div class="card"><h2>'+esc(open)+' — history of changes</h2><p class="sub">Newest first: every change, who made it, and where it came from.</p>'+logHTML(open)+'</div>';
     host.innerHTML = h + '</div>';
+    var gel = GIMP && global.PH_GIMPORT && host.querySelector('[data-gimp]'); if(gel) global.PH_GIMPORT.paint(gel);
   }
   /* ---------- the switch: where the dashboard and Enter Production get their numbers ---------- */
   function switchHTML(){
@@ -330,6 +332,10 @@
     if(MODE && MODE.source !== 'homebrace' && IDX.source && +IDX.source.year === +PY)
       h += '<div class="stat warn" style="margin:6px 0 10px"><span>⚠️</span><span class="grow">'+esc(PY)+' is still copied from the production Excel, so its next save puts those goals back. Plan here a year that isn’t kept in Excel'+(Y.list.indexOf(Y.next) >= 0 ? ' ('+Y.next+')' : '')+', or after the switch.</span></div>';
     h += '<div class="plstep">Step 2 · Plan each office <span style="text-transform:none;letter-spacing:0;font-weight:600">- change it any time; every save can be undone</span></div>';
+    if(global.PH_GIMPORT){
+      if(GIMP && global.PH_GIMPORT.isOpen()) return h + '<div data-gimp style="margin-top:6px"></div></div>';
+      h += '<div class="muted" style="font-size:13px;margin:-2px 0 10px">Goals already in a spreadsheet? <button type="button" class="pllink" style="margin:0" data-pd="gimp">Import them from the spreadsheet</button></div>';
+    }
     if(!PM || PM.year !== +PY || (PO && PM.office !== PO)){ if(!pLoading) setTimeout(pLoad, 0); return h + '<div class="muted">Loading…</div></div>'; }
     if(PM.err) return h + '<div class="stat warn"><span>⚠️</span><span class="grow">'+esc(PM.err)+'</span></div></div>';
     h += '<div class="ploffs">'+PM.offices.map(function(o){ var done = PM.planned && PM.planned[o];
@@ -725,7 +731,7 @@
         : f.how === 'office' ? (f.removed ? esc(f.office)+' taken out' : esc(f.office)+' added - set up like '+esc(f.like))+by
         : f.how === 'goals' ? 'Goals'+by+(f.office ? ' — '+esc(f.office) : '')
         : f.how === 'formulas' ? (f.undo ? 'A formula change undone' : 'Formulas changed')+by+(f.tab ? ' — '+esc(f.tab) : '')
-        : f.how === 'plan' ? (f.undo ? 'A plan change undone' : 'Plan saved')+by+(f.office ? ' — '+esc(f.office) : '')
+        : f.how === 'plan' ? (f.undo ? 'A plan change undone' : f.file ? 'Goals imported from “'+esc(f.file)+'”' : 'Plan saved')+by+(f.office ? ' — '+esc(f.office) : '')
         : f.how === 'start' ? 'Started from '+esc(f.fromYear)+by
         : f.how === 'lastyear' ? esc(f.fromYear)+' numbers saved later, carried into “last year”'+by
         : 'Copied from the production Excel'+(f.modified ? ' (saved '+when(f.modified)+(f.by ? ' by '+esc(f.by) : '')+')' : ''))+'</div>';
@@ -817,6 +823,13 @@
       P().setMode({mirror:!(MODE && MODE.mirror)}).then(function(){ busy = ''; return refresh(); }, function(err){ busy = ''; say('warn','⚠️',esc(err.message||err)); render(); });
     }
     if(act === 'plyear'){ if(PDIRTY){ PERR = 'Save or discard '+PM.office+'’s changes first.'; pPaint(); return; } PY = +b.dataset.y; PM = null; PMSG = null; PERR = ''; render(); return; }
+    if(act === 'gimp' && global.PH_GIMPORT){
+      if(PDIRTY && PM){ PERR = 'Save or discard '+PM.office+'’s changes first.'; pPaint(); return; }
+      var setUp = Object.keys(IDX.years).map(Number).filter(function(y){ var Y = plYears(); return Y && Y.list.indexOf(y) >= 0; });
+      global.PH_GIMPORT.open({years:setUp, year:+PY,
+        onSaved:function(){ LOGS = {}; },
+        onClose:function(){ GIMP = false; PM = null; PMSG = null; LOGS = {}; render(); }});
+      GIMP = true; render(); return; }
     if(act === 'ploff'){ plGo(b.dataset.o); return; }
     if(act === 'plopen'){ POPEN[b.dataset.k] = !POPEN[b.dataset.k]; render(); return; }
     if(act === 'plsave'){ plSave(); return; }

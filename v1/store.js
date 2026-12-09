@@ -1164,7 +1164,7 @@
   function recordName(k){
     var m, NAMES = {ph_sched2:'Doctor schedule (to 2027)', ph_docs:'Doctor list', ph_people:'People settings', ph_access:'Teams & access',
       ph_roster:'Staff roster', ph_roster_extra:'Staff added / removed', ph_locations:'Offices', ph_activity:'Notifications',
-      ph_mktg:'Marketing board', ph_prodaudit:'Production entries — who and when', ph_prod_index:'Production years', ph_teams:'Teams'};
+      ph_mktg:'Marketing board', ph_prodaudit:'Production entries — who and when', ph_prod_index:'Production years', ph_prod_import:'Goals import — answers remembered', ph_teams:'Teams'};
     if(NAMES[k]) return NAMES[k];
     if((m = /^ph_prod_log_(\d{4})$/.exec(k))) return 'Production history ' + m[1];
     if((m = /^ph_sched_(\d{4})$/.exec(k))) return 'Doctor schedule ' + m[1];

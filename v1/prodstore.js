@@ -829,7 +829,9 @@
       var offices = Object.keys(global.PH_WB.TABS).filter(function(o){ return tpl.sheets[global.PH_WB.TABS[o]]; });
       return log(year).then(function(L){
         var planned = {};
-        L.forEach(function(e){ var f = e.from || {}; if(f.how === 'plan' && !f.undo && f.office && !planned[f.office]) planned[f.office] = {at:e.at, by:f.by || ''}; });
+        // a save that was undone doesn't count (09/12/2026: an import saved, then undone, still showed ✓)
+        var undone = {}; L.forEach(function(e){ if(e.from && e.from.undo) undone[e.from.undo] = 1; });
+        L.forEach(function(e){ var f = e.from || {}; if(f.how === 'plan' && !f.undo && !undone[e.at] && f.office && !planned[f.office]) planned[f.office] = {at:e.at, by:f.by || ''}; });
         return {year:+year, office:officeName, tab:G.tab, med:G.med, offices:offices, planned:planned,
                 rows:{tc:row('tc'), md:row('md'), total:row('total'), stretch:row('stretch'), days:row('days')},
                 ly:series(R.lyNet && R.lyNet.row), lyMed:series(R.lyMed && R.lyMed.row), lyDays:series(lyDaysRow),
@@ -905,7 +907,8 @@
       if(R.days && plan.days) plan.days.forEach(function(v, i){ if(v === undefined) return; edits.push({cell:MONTHS12[i] + R.days.row, d:v === '' || v == null ? null : num(v, 'Production days')}); });
       var put = function(field, v){ if(v === undefined) return; var c = cellFor(tpl, officeName, field, 0, year).cell; edits.push({cell:c, d:v === '' || v == null ? null : num(v, 'A case fee')}); };
       put('afee', plan.fee); if(G.med) put('fee', plan.mdFee);
-      return fxApply(year, x, G.tab, edits, opts, {how:'plan', office:officeName}).then(function(out){
+      // opts.file: the goals came from a spreadsheet (goalsimport.js, 09/12/2026) - History says which
+      return fxApply(year, x, G.tab, edits, opts, Object.assign({how:'plan', office:officeName}, opts.file ? {file:String(opts.file).slice(0, 120)} : {})).then(function(out){
         var ev = out.ev, v = function(r, col){ if(!r) return null; var z = ev.value(G.tab, col + r.row); return typeof z === 'number' ? z : null; };
         out.months = MONTHS12.map(function(col){ return {goal:v(G.med && R.total ? R.total : R.tc, col), stretch:v(R.stretch, col), tc:v(R.tc, col), md:v(R.md, col)}; });
         delete out.ev; return out;

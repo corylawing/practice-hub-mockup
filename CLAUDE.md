@@ -591,19 +591,29 @@ that Heather sent"; "use her excels for the backfill as much as we can and ortho
    get (get keeps the whole row in localStorage); admin face wins; kept in ph_faces/ph_photos as loadPhotos does. Initials
    until then / without a photo. Also: a pop-up reply's phone alert title = staffName (was Microsoft's role name).
    test/chatpop +9. Checked on screen (sandbox, made-up photo). hc350 LIVE 08/12/2026 (prodpatch56; live == e9965f2 checked
-   first; after: 90 files match, server UP). NEXT STAMP >= hc351.
-   IMPORT GOALS MOCK-UP (SANDBOX 09/12/2026, v1/goals-import-mockup.html - not linked anywhere, made-up numbers). Leadership
-   built "2027 Production Goals v1" outside Home-Brace (6 tabs: Summary, Monthly Plan, Historical Data, Assumptions, Promo
-   Planning, Minimum Prod; Cory's Mac only, real figures - never commit). Its 2026 rows = Heather's dashboard (Medicaid
-   offices = TC + Medicaid; "Cruces - Legacy" = Cruces (FFO) tab). The layout upload can't take it. Cory: "make the excel
-   upload ... a bit intelligent" + "walk them through to match it" -> mock-up: 1 File (year found) -> 2 Offices (matched to
-   Admin's list; unknown = "Which office is this?" + best guess; totals skipped; remember for next year) -> 3 Rows (goal,
-   stretch, case fee: guess + the file's own numbers, Yes / Pick another row; production days NEVER from a file - the
-   Schedule, Cory 09/12) -> 4 Check & save per office (now vs file, blue = changes, TC/Medicaid split, "Worth a look":
-   0 days vs the Schedule, #DIV/0!, Medicaid). Waiting: Cory/Heather's OK on the mock-up; Heather+Jessica on the Medicaid
-   split (A: total kept, Medicaid usual share, TC the rest / B: they send Medicaid goals) and Legacy = FFO. Live check
-   09/12 (read-only): the Schedule has Cruces FFO 4 + LCO 7 days in Mar/Apr 2027 (their sheet: 0). Delete the mock-up
-   page when the real import is built.
+   first; after: 90 files match, server UP). NEXT STAMP >= hc352 (hc351 = goals import, sandbox).
+   IMPORT GOALS FROM A SPREADSHEET (BUILT hc351, SANDBOX 09/12/2026 - NOT LIVE; Cory: "build it" after the mock-up).
+   Leadership built "2027 Production Goals v1" outside Home-Brace (6 tabs: Summary, Monthly Plan, Historical Data,
+   Assumptions, Promo Planning, Minimum Prod; Cory's Mac only, real figures - never commit). Its 2026 rows = Heather's
+   dashboard (Medicaid offices = TC + Medicaid). v1/goalsimport.js (PH_GIMPORT) in Admin -> Production data -> Plan the year,
+   under Step 2: "Import them from the spreadsheet" opens the walk-through IN the card (prodadmin GIMP flag; after each
+   render prodadmin calls PH_GIMPORT.paint([data-gimp])). Reads by WORDS: a month-header row (Jan..Dec) = a table; office
+   column = the left column most like Admin's offices (the year's own list); metric = the other left column or the table's
+   title; one-number tables (case fee) = a heading row over an office column. 1 File (year = latest year in a goal row;
+   only set-up years) -> 2 Offices (same / close / total skipped / ASK with best guess; answers by normalised name) ->
+   3 Rows (rowScore guesses + the file's numbers, Yes / Pick another row; production days NEVER from a file - Cory 09/12)
+   -> 4 Check & save per office (planFor -> planSave preview; blue = changes; "Worth a look": Medicaid split, missing /
+   #DIV/0! months kept, $0 goal or 0 days vs Home-Brace's days). Save = planSave(year, office, plan, {file}) -> History
+   "Goals imported from “file”", Undo = formulaUndo. A file month equal to Home-Brace is left as is (re-import = 0 changes).
+   MEDICAID: total kept exactly, Medicaid keeps its current share, TC = rest (split()) - STILL WAITING on Heather+Jessica
+   (A as built / B: they send Medicaid goals). Other spellings of an answered name are found (sameWord: same letters any
+   order, or 1 letter off): the real file has "Cruces - Legacy FOLC" (plan tab), "Legacy FLCO" (fee), "FOLC" (days) - all
+   Cruces FFO once answered. Remembered in PH_STORE 'ph_prod_import' {offices, rows (year as yyyy)}. Read-only node run
+   on the real file 09/12: guesses right (2027 committed goal / 2027 stretch goal / Assumptions 2027 Assumed Case Fee), 7
+   offices same, Combined skipped, only Legacy FOLC asked (guess Cruces FFO), 12 months + fee for all 8. Also fixed:
+   planModel's ✓ planned ignores a save that was undone. test/goalsimport (33). Mock-up page deleted. Live check 09/12
+   (read-only): the Schedule has Cruces FFO 4 + LCO 7 days in Mar/Apr 2027 (their sheet: 0). Loading the REAL 2027 goals
+   on the live site = a live data write: Cory's yes, office by office in the screen, after "deploy".
    PAYROLL "📝 MY NOTES" (LIVE 02/12/2026, prodpatch36 with the no-names sweep hc324; a payroll user - not Heather: "future payroll notes ... a subsection to payroll with a
    'notes for self' ... that whole January paycheck date thing"): payroll.html tab 'notes' for every Payroll user;
    viewMyNotes() add (text + Show it on: any time / pay period CUR..CUR+26), groups Earlier / Coming up / Any time / Done
