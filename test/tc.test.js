@@ -196,6 +196,42 @@ const C=[
   t('Last day of a month', TC.lastDayOf('2026-02')==='2026-02-28' && TC.lastDayOf('2028-02')==='2028-02-29');
 }
 
+/* ---------- Consult slots only on DOCTOR days (11/12/2026) ----------
+   Selene: "Carlsbad works 11 days 8 slots each day wouldn't that be 88 slots not 160?" - the slots went to every day
+   the office was open, Yellow Dot days (open, no doctor) included: 20 x 8 = 160. Now the same rule as production
+   days (proddays.js): a day gets slots when the Schedule has a doctor there. A day the Schedule hasn't filled in yet
+   keeps the usual number; a day changed by hand still wins. Made-up month, Carlsbad's December 2026 shape. */
+{
+  const sched={}, put=(d,c)=>{ sched[d]={Carlsbad:c, Hobbs:{ps:[1]}}; };
+  ['01','02','07','10','15','22','28','29','31'].forEach(d=>put('2026-12-'+d, {ydot:true}));            // 9 Yellow Dot days
+  ['04','24','25'].forEach(d=>put('2026-12-'+d, {closed:true}));                                       // 3 closed
+  ['03','08','09','11','14','16','17','18','21','23','30'].forEach((d,i)=>put('2026-12-'+d, i%2?{ps:[0,2]}:{p:1}));   // 11 doctor days
+  const hours=[1,1,1,1,1], rec={usual:8};
+  t('slotDayFrom exists (consult slots follow the doctor days)', typeof TC.slotDayFrom==='function');
+  const sd=TC.slotDayFrom ? TC.slotDayFrom('Carlsbad', hours, sched) : ()=>true;
+  t('Selene’s Carlsbad: 11 doctor days x 8 = 88 slots, not 160', TC.slotsInMonth(rec, '2026-12', sd)===88);
+  t('...a Yellow Dot day (no doctor) gets no slots', sd('2026-12-07')===false && TC.slotsOn(rec, '2026-12-07', sd)===0);
+  t('...a doctor day gets the usual number (one doctor or two)', TC.slotsOn(rec, '2026-12-03', sd)===8 && TC.slotsOn(rec, '2026-12-08', sd)===8);
+  t('...a Closed day and the weekend still get none', sd('2026-12-24')===false && sd('2026-12-05')===false);
+  t('...the office being open is still told apart (consults on a Yellow Dot day show, the day isn’t "closed")', TC.openFrom('Carlsbad', hours, sched)('2026-12-07')===true);
+  const s2={'2026-12-03':{Carlsbad:{event:'Virtual Promo Day'}}, '2026-12-08':{Carlsbad:{event:'Lunch & learn', ps:[1]}}};
+  const sd2=TC.slotDayFrom ? TC.slotDayFrom('Carlsbad', hours, s2) : ()=>true;
+  t('A day with only a special event (no doctor) gets none; an event WITH a doctor gets the usual', sd2('2026-12-03')===false && sd2('2026-12-08')===true);
+  t('A day the Schedule hasn’t filled in yet keeps the usual number', sd2('2026-12-09')===true && TC.slotsOn(rec, '2026-12-09', sd2)===8);
+  const sd3=TC.slotDayFrom ? TC.slotDayFrom('Carlsbad', hours, null) : ()=>false;
+  t('The Schedule didn’t read: every open weekday, as before (never a month of zero slots by mistake)', sd3('2026-12-07')===true && sd3('2026-12-05')===false);
+  t('A Yellow Dot day the TC set by hand still counts', TC.slotsOn({usual:8, days:{'2026-12-07':6}}, '2026-12-07', sd)===6);
+  t('Follows any office by name - Hobbs’ doctor that day isn’t Carlsbad’s', TC.slotDayFrom && TC.slotDayFrom('Hobbs', hours, sched)('2026-12-07')===true);
+  const HT=require('fs').readFileSync(require('path').join(__dirname,'..','v1','tc.html'),'utf8');
+  t('the page counts slots on doctor days everywhere (Today, Numbers, By office, Slots tab, a day’s dialog)',
+    /const slotsOn=d=>inView\(\)\.reduce\(\(a,o\)=>a\+TC\.slotsOn\(SLOTS\[o\]\|\|\{\}, d, slotDayFn\(o\)/.test(HT) &&
+    /const slotsMonth=ym=>inView\(\)\.reduce\(\(a,o\)=>a\+TC\.slotsInMonth\(SLOTS\[o\]\|\|\{\}, ym, slotDayFn\(o\)/.test(HT) &&
+    !/TC\.slots(On|InMonth)\([^)]*isOpenFn/.test(HT));
+  t('the Slots tab says it in words: doctor days get the number, Yellow Dot days say "No doctor"',
+    /Every day the Schedule has a doctor at/.test(HT) && /No doctor/.test(HT) && !/Usual slots on an open day/.test(HT));
+  t('the change is listed for Selene (WHAT_CHANGED)', TC.WHAT_CHANGED.some(s=>/doctor/i.test(s) && /Yellow Dot/.test(s)));
+}
+
 /* ---------- Where it is kept ---------- */
 {
   t('One record per office per month', TC.logKey('San Angelo', '2026-10')==='ph_tclog_san-angelo_2026-10');

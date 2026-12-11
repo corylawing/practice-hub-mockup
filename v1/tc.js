@@ -79,7 +79,8 @@
       'even after starting, unless someone changed the consult’s Outcome - which would also change that month’s results.',
     '"Missing outcome" counts consults from earlier days only. In the sheet today’s afternoon consults, '+
       'and any entered ahead of time, counted as missing before they had happened.',
-    'Consult slots: an office sets its usual number once and every open day gets it; a TC changes only the odd day. '+
+    'Consult slots: an office sets its usual number once and every day the Schedule has a doctor there gets it '+
+      '(Yellow Dot and closed days get none); a TC changes only the odd day. '+
       'In the sheet a TC picked 8, 9 or 10 for every working day at the start of each month.',
     'New follow-up status "Rebooked", for a no-show who books another consult. The sheet had no word for it, '+
       'so the no-show stayed on the queue or had to be marked declined.'
@@ -504,6 +505,22 @@
       return !(c && c.closed);
     };
   }
+  /* Consult slots go to the days a DOCTOR is in (Selene, 11/12/2026: "Carlsbad works 11 days 8 slots each day wouldn't
+     that be 88 slots not 160?" - every open day used to get them, Yellow Dot days included). The production days' rule
+     (proddays.js): open (above), not a Yellow Dot day, and a doctor on the Schedule - a day with only a special event
+     ("Virtual Promo Day") has none. A day the Schedule hasn't filled in yet keeps the usual number, and when the
+     Schedule didn't read at all it is every open weekday, as before - never a month of zero slots by mistake. */
+  function slotDayFrom(officeName, hours, sched){
+    const open=openFrom(officeName, hours, sched);
+    return function(date){
+      if(!open(date)) return false;
+      const c=sched && sched[date] && sched[date][officeName];
+      if(!c) return true;
+      if(c.ydot) return false;
+      const docs=Array.isArray(c.ps) ? c.ps.length : (c.p!=null ? 1 : 0);
+      return docs>0 || !c.event;
+    };
+  }
 
   /* ---------- where it is kept ----------
      One record per office per month of the consult date, so each office's TC writes only
@@ -733,7 +750,7 @@
     PAYERS, DEFAULT_MEDICAID, medicaidOffices, takesMedicaid, payerOf, patientKey, startOf, patients, conversion, earlierExam,
     iso, parse, addDays, addMonths, daysBetween, monthOf, inMonth, monthDays, shiftMonth,
     action, daysWaiting, setOutcome, DO, monthStats, openWork, dailyView, yearTotals, callList,
-    slotsOn, slotsInMonth, usualOn, setUsual, lastDayOf, openFrom, slug, LOG_PREFIX, logKey, slotsKey, LISTS_KEY, newId, consultsFrom, mergeConsult, mergeCalls,
+    slotsOn, slotsInMonth, usualOn, setUsual, lastDayOf, openFrom, slotDayFrom, slug, LOG_PREFIX, logKey, slotsKey, LISTS_KEY, newId, consultsFrom, mergeConsult, mergeCalls,
     SHEET_COLS, csv, demo, live, talkText, joinTalk, talkError, cleanCalls, addCall, callLine, TARGETS, targetTone, targets
   };
   global.TC=TC;

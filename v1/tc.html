@@ -390,23 +390,26 @@
     .talk{padding:8px 15px;font-size:14px}
     .dm{padding:0}
     .dmc{border-radius:0;min-height:100%}
-    .day{min-height:58px;padding:5px}
+    .day{min-height:58px;padding:5px 3px}
     .day .s{font-size:16px}
+    /* "Closed" / "No doctor" were cut off in a 29px-wide box: a little more width for the month, smaller words (11/12/2026) */
+    .cal{gap:3px;margin:0 -10px}
+    .day.closed .s{font-size:10.5px;line-height:1.15}
     .day .b{display:none}
   }
   @media (prefers-reduced-motion: reduce){
     *,*::before,*::after{animation-duration:.01ms !important;transition-duration:.01ms !important}
   }
 </style>
-<script src="user.js?v=hc357"></script>
+<script src="user.js?v=hc358"></script>
   <script src="https://cdn.jsdelivr.net/npm/@azure/msal-browser@3.30.0/lib/msal-browser.min.js"></script>
-  <script src="store.js?v=hc357"></script>
-  <script src="gate.js?v=hc357"></script>
-  <script src="_staff.js?v=hc357"></script>
-  <script src="tc.js?v=hc357"></script>
-  <script src="tcstore.js?v=hc357"></script>
-  <script src="orthofi.js?v=hc357"></script>
-  <script src="schedrec.js?v=hc357"></script>
+  <script src="store.js?v=hc358"></script>
+  <script src="gate.js?v=hc358"></script>
+  <script src="_staff.js?v=hc358"></script>
+  <script src="tc.js?v=hc358"></script>
+  <script src="tcstore.js?v=hc358"></script>
+  <script src="orthofi.js?v=hc358"></script>
+  <script src="schedrec.js?v=hc358"></script>
 </head>
 <body>
 <div class="ribbon">SANDBOX — made-up patients. Use “Try it as” to see it as a TC, an office manager or Selene.</div>
@@ -531,10 +534,17 @@
     if(!openFns[o]){ const loc=(PH.locations()||[]).find(l=>l.n===o)||{}; openFns[o]=TC.openFrom(o, loc.hours, SCHED); }
     return openFns[o];
   }
+  /* Consult slots go only to the days a doctor is on the Schedule (tc.js slotDayFrom; Selene 11/12/2026). isOpenFn stays
+     "is the office open" - a Yellow Dot day is open (consults logged then still show), it just has no slots. */
+  const slotDayFns={};
+  function slotDayFn(o){
+    if(!slotDayFns[o]){ const loc=(PH.locations()||[]).find(l=>l.n===o)||{}; slotDayFns[o]=TC.slotDayFrom(o, loc.hours, SCHED); }
+    return slotDayFns[o];
+  }
   // The usual number reaches a month once it has arrived (tc.js slotsOn).
   const until=()=>TC.lastDayOf(TC.monthOf(today()));
-  const slotsOn=d=>inView().reduce((a,o)=>a+TC.slotsOn(SLOTS[o]||{}, d, isOpenFn(o), until()),0);
-  const slotsMonth=ym=>inView().reduce((a,o)=>a+TC.slotsInMonth(SLOTS[o]||{}, ym, isOpenFn(o), until()),0);
+  const slotsOn=d=>inView().reduce((a,o)=>a+TC.slotsOn(SLOTS[o]||{}, d, slotDayFn(o), until()),0);
+  const slotsMonth=ym=>inView().reduce((a,o)=>a+TC.slotsInMonth(SLOTS[o]||{}, ym, slotDayFn(o), until()),0);
   function localRecords(prefix){
     const out={};
     try{
@@ -604,7 +614,7 @@
         LISTS=Object.assign({}, TC.DEFAULT_LISTS, (Li && typeof Li==='object')?Li:{});
         LISTS_BAD=!!(PH_STORE.readFailed && PH_STORE.readFailed(TC.LISTS_KEY));
         SCHED=(Sc && typeof Sc==='object')?Sc:null;
-        Object.keys(openFns).forEach(k=>delete openFns[k]);
+        Object.keys(openFns).forEach(k=>delete openFns[k]); Object.keys(slotDayFns).forEach(k=>delete slotDayFns[k]);
         loaded=true; loadErr=''; render();
       }, e=>{
         if(quiet && loaded && !loadErr){ toast('Couldn’t check for new consults just now - this is what was read earlier.', true); return; }
@@ -773,10 +783,11 @@
     let h='<div class="stack">';
     const noUsual=inView().some(o=>!TC.usualOn(SLOTS[o]||{}, d) && !((SLOTS[o]||{}).days||{})[d]);
     const closedToday=!slots && inView().every(o=>!isOpenFn(o)(d));
+    const noDoctor=!slots && !closedToday && inView().every(o=>!isOpenFn(o)(d) || !slotDayFn(o)(d));
     h+=dayBar(d);
     h+='<div class="todayhead"><div><h2>'+(isT?'Today · ':'')+esc(fmtD(d))+'</h2><div class="capline">'+
       (slots?'<b>'+list.length+'</b> of <b>'+slots+'</b> consult slots booked':'<b>'+list.length+'</b> consult'+(list.length===1?'':'s')+(isT?' today':''))+
-      (slots?'':closedToday?(isT?' · closed today on the Schedule':' · closed that day on the Schedule'):noUsual?' · <button class="link" data-act="tab" data-v="slots">set your usual slots</button>':'')+'</div></div>'+
+      (slots?'':closedToday?(isT?' · closed today on the Schedule':' · closed that day on the Schedule'):noDoctor?' · no doctor on the Schedule, so no consult slots':noUsual?' · <button class="link" data-act="tab" data-v="slots">set your usual slots</button>':'')+'</div></div>'+
       (canEdit()?'<button class="btn big" data-act="new">＋ Log a consult</button>':'')+'</div>';
     if(missing.length) h+='<div class="note warn">⚠️ <b>'+missing.length+' earlier consult'+(missing.length===1?' has':'s have')+' no outcome.</b> '+
       missing.slice(0,4).map(r=>'<button class="link"'+attr('act','open')+attr('id',r.id)+'>'+esc(r.name)+' ('+esc(fmtS(r.date))+')</button>').join(', ')+(missing.length>4?' …':'')+'</div>';
@@ -1168,7 +1179,7 @@
     const boxOffs=everyOffice ? allOffices() : (inView().length>1 ? inView() : []);
     if(boxOffs.length>1){
       const src=everyOffice ? EVERY : list, k=everyOffice ? null : keep, mine=myOffices(), opk={};
-      const rows=boxOffs.map(o=>{ const Lo=src.filter(r=>r.office===o), sl=TC.slotsInMonth(SLOTS[o]||{}, month, isOpenFn(o), until()), p=opk[o]||(opk[o]=TC.patients(Lo));
+      const rows=boxOffs.map(o=>{ const Lo=src.filter(r=>r.office===o), sl=TC.slotsInMonth(SLOTS[o]||{}, month, slotDayFn(o), until()), p=opk[o]||(opk[o]=TC.patients(Lo));
         return {o, own:mine.indexOf(o)>=0, t:TC.targets(Lo, month, sl, d, k, p), ow:TC.openWork(k ? Lo.filter(k) : Lo, d)}; });
       const opens=x=>!everyOffice || (x.own && mine.length>1);
       h+='<div class="card"><div class="chd"><h2>By office</h2><span class="sub">'+esc(fmtM(month))+(everyOffice ? ' &middot; every office, rates only — no patient details' : (tcFilter ? ' · '+esc(tcFilter) : ''))+'</span></div>'+
@@ -1209,7 +1220,7 @@
     }
     /* 7. HOW EACH NUMBER IS COUNTED - Selene's definitions, and what's different from the old spreadsheet */
     h+='<details class="card"><summary>How each number is counted</summary><dl class="howc" style="margin-top:10px">'+
-      '<dt>Consult slot fill</dt><dd>Booked consults ÷ available consult slots, same dates. Cancelled and rescheduled consults free their slot. Example: 85 booked of 100 = 85%.</dd>'+
+      '<dt>Consult slot fill</dt><dd>Booked consults ÷ available consult slots, same dates. Slots = the usual number on each day the Schedule has a doctor (Slots tab); Yellow Dot and closed days have none. Cancelled and rescheduled consults free their slot. Example: 85 booked of 100 = 85%.</dd>'+
       '<dt>Private-pay conversion</dt><dd>Private-pay exams that month, each patient once, no Medicaid or observation — how many started within 30 days of the exam. Exams from the last 30 days can still start, so a month that is still going can rise. Example: 30 of 40 = 75%.</dd>'+
       '<dt>Same-day contracts</dt><dd>Eligible completed consults (private pay, not observation) — how many signed on the consult day. Example: 12 of 30 = 40%.</dd>'+
       '<dt>No-show rate</dt><dd>Consults due by today — how many were missed without notice. Cancellations and reschedules made ahead are left out. Example: 4 of 50 = 8%.</dd>'+
@@ -1227,23 +1238,23 @@
       return '<div class="empty">Slots are set per office. Pick an office above.<div class="row" style="justify-content:center;margin-top:12px">'+
         myOffices().map(o=>'<button class="btn ghost sm"'+attr('act','office')+attr('v',o)+'>'+esc(o)+'</button>').join('')+'</div></div>';
     }
-    const o=inView()[0], rec=SLOTS[o]||{}, open=isOpenFn(o), d=today(), ed=canEdit(), u=until(), usual=Number(rec.usual)||TC.usualOn(rec, d);
+    const o=inView()[0], rec=SLOTS[o]||{}, open=isOpenFn(o), sd=slotDayFn(o), d=today(), ed=canEdit(), u=until(), usual=Number(rec.usual)||TC.usualOn(rec, d);
     const days=TC.monthDays(month), first=TC.parse(days[0]).getDay(), lead=(first+6)%7;   // Monday first
     const booked=dt=>scoped().filter(r=>r.date===dt).length;
-    let h='<div class="stack"><div class="card"><h2>Usual slots on an open day</h2><p class="sub">Set it once. Every day '+esc(o)+' is open gets this number &mdash; change a day below only when it’s different. Days the Schedule marks closed get none.</p>'+
+    let h='<div class="stack"><div class="card"><h2>Usual slots on a doctor day</h2><p class="sub">Set it once. Every day the Schedule has a doctor at '+esc(o)+' gets this number &mdash; change a day below only when it’s different. Yellow Dot days (no doctor) and closed days get none.</p>'+
       '<div class="chips">'+TC.SLOT_CHOICES.map(n=>'<button class="chip'+(usual===n?' on':'')+'"'+(ed?attr('act','usual')+attr('v',n):' disabled')+'>'+n+' slots</button>').join('')+
       (usual && TC.SLOT_CHOICES.indexOf(usual)<0?'<span class="chip on">'+esc(usual)+' slots</span>':'')+
       (ed?'<button class="chip"'+attr('act','usual-other')+'>Other…</button>':'')+'</div>'+
       (!usual?'<div class="note warn" style="margin-top:10px">No usual number yet, so capacity shows blank. Pick one above.</div>':'')+
       '<p class="small muted" style="margin:10px 0 0">Changing it counts from today &mdash; days already gone keep their number. A new month picks it up on the 1st.</p></div>';
-    h+='<div class="card"><div class="tools" style="margin-bottom:10px">'+mpick()+'<span class="grow"></span><span class="small muted"><b style="color:var(--navy)">'+TC.slotsInMonth(rec, month, open, u)+'</b> slots · <b style="color:var(--navy)">'+scoped().filter(r=>TC.inMonth(r.date, month)).length+'</b> booked</span></div>'+
+    h+='<div class="card"><div class="tools" style="margin-bottom:10px">'+mpick()+'<span class="grow"></span><span class="small muted"><b style="color:var(--navy)">'+TC.slotsInMonth(rec, month, sd, u)+'</b> slots · <b style="color:var(--navy)">'+scoped().filter(r=>TC.inMonth(r.date, month)).length+'</b> booked</span></div>'+
       '<div class="cal">'+['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(x=>'<div class="dow">'+x+'</div>').join('')+
       '<div class="day blank"></div>'.repeat(lead)+
-      days.map(dt=>{ const n=TC.slotsOn(rec, dt, open, u), changed=rec.days && Object.prototype.hasOwnProperty.call(rec.days, dt), b=booked(dt);
-        const label=n?n:(!changed && dt>u && open(dt))?'—':'Closed';
-        return '<button class="day'+(n?'':' closed')+(changed?' changed':'')+(dt===d?' today':'')+'"'+(ed?attr('act','day')+attr('v',dt):' disabled')+' aria-label="'+esc(fmtD(dt)+': '+(n?n+' slots':label==='—'?'not set yet':'closed'))+'">'+
+      days.map(dt=>{ const n=TC.slotsOn(rec, dt, sd, u), changed=rec.days && Object.prototype.hasOwnProperty.call(rec.days, dt), b=booked(dt);
+        const label=n?n:(!changed && dt>u && sd(dt))?'—':(!changed && open(dt) && !sd(dt))?'No doctor':'Closed';
+        return '<button class="day'+(n?'':' closed')+(changed?' changed':'')+(dt===d?' today':'')+'"'+(ed?attr('act','day')+attr('v',dt):' disabled')+' aria-label="'+esc(fmtD(dt)+': '+(n?n+' slots':label==='—'?'not set yet':label==='No doctor'?'no doctor on the Schedule, no slots':'closed'))+'">'+
           '<span class="d">'+(+dt.slice(8))+'</span><span class="s">'+label+'</span>'+(b?'<span class="b">'+b+' booked</span>':'')+'</button>'; }).join('')+'</div>'+
-      '<p class="small muted" style="margin:10px 0 0">A teal outline means the day was changed by hand. “—” is a month that hasn’t started: it gets the usual number on the 1st.'+(ed?' Tap a day to change it.':'')+'</p></div></div>';
+      '<p class="small muted" style="margin:10px 0 0">A teal outline means the day was changed by hand. “—” is a month that hasn’t started: it gets the usual number on the 1st. “No doctor” is a Yellow Dot day on the Schedule'+(ed?' - if you do see consults that day, tap it to give it slots. Tap any day to change it.':'.')+'</p></div></div>';
     return h;
   }
 
@@ -1504,14 +1515,14 @@
     return h;
   }
   function slotDlg(){
-    const d=DLG, rec=SLOTS[d.office]||{}, cur=TC.slotsOn(rec, d.date, isOpenFn(d.office), until());
+    const d=DLG, rec=SLOTS[d.office]||{}, cur=TC.slotsOn(rec, d.date, slotDayFn(d.office), until());
     let h=top(esc(fmtD(d.date))+' · '+esc(d.office))+'<div class="dm-body">';
     if(d.err) h+='<div class="err">'+esc(d.err)+'</div>';
     h+='<div class="q lab2">Consult slots this day</div><div class="chips">'+
       '<button class="chip'+(cur===0?' on':'')+'"'+attr('act','slot-set')+attr('v','0')+'>Closed</button>'+
       TC.SLOT_CHOICES.map(n=>'<button class="chip'+(cur===n?' on':'')+'"'+attr('act','slot-set')+attr('v',n)+'>'+n+'</button>').join('')+
       '<input type="number" min="0" max="40" style="width:90px;padding:6px 10px;border:1px solid var(--line);border-radius:999px;font:inherit" placeholder="Other"'+attr('in','dlg')+attr('f','other')+' aria-label="Other number"></div>';
-    if(rec.days && Object.prototype.hasOwnProperty.call(rec.days, d.date)) h+='<button class="link" data-act="slot-reset">↺ Back to the usual ('+(isOpenFn(d.office)(d.date)?(d.date>until()?'set on the 1st':TC.usualOn(rec, d.date)+' slots'):'closed')+')</button>';
+    if(rec.days && Object.prototype.hasOwnProperty.call(rec.days, d.date)) h+='<button class="link" data-act="slot-reset">↺ Back to the usual ('+(slotDayFn(d.office)(d.date)?(d.date>until()?'set on the 1st':TC.usualOn(rec, d.date)+' slots'):isOpenFn(d.office)(d.date)?'no doctor, no slots':'closed')+')</button>';
     h+='</div><div class="dm-foot"><button class="btn ghost" data-act="close">Cancel</button><button class="btn" data-act="slot-other">Save other number</button></div>';
     return h;
   }
@@ -1673,13 +1684,13 @@
       return;
     }
     if(act==='fu-save'){ if(TALK){ const d0=DLG; talkFinish().then(()=>{ if(DLG===d0) saveFu(); }); return; } saveFu(); return; }
-    if(act==='usual'){ const o=inView()[0]; saveSlots(o, s=>{ TC.setUsual(s, Number(v), today()); }).then(()=>{ render(); toast('✓ '+v+' slots on an open day'); }, e=>toast('It didn’t save: '+e.message, true)); return; }
+    if(act==='usual'){ const o=inView()[0]; saveSlots(o, s=>{ TC.setUsual(s, Number(v), today()); }).then(()=>{ render(); toast('✓ '+v+' slots on a doctor day'); }, e=>toast('It didn’t save: '+e.message, true)); return; }
     if(act==='usual-other'){ const o=inView()[0]; openDlg({kind:'usual', office:o, other:String((SLOTS[o]||{}).usual||'')}); return; }
     if(act==='day'){ openDlg({kind:'slot', office:inView()[0], date:v}); return; }
     if(act==='slot-set'){ setDay(Number(v)); return; }
     if(act==='slot-other'){
       const n=Number(DLG.other); if(!(n>=0 && n<=40) || DLG.other===undefined || DLG.other===''){ DLG.err='Type a number from 0 to 40.'; drawDlg(); return; }
-      if(DLG.kind==='usual'){ const d=DLG; saveSlots(d.office, s=>{ TC.setUsual(s, n, today()); }).then(()=>{ closeDlg(); render(); toast('✓ '+n+' slots on an open day'); }, e=>{ d.err=e.message; drawDlg(); }); return; }
+      if(DLG.kind==='usual'){ const d=DLG; saveSlots(d.office, s=>{ TC.setUsual(s, n, today()); }).then(()=>{ closeDlg(); render(); toast('✓ '+n+' slots on a doctor day'); }, e=>{ d.err=e.message; drawDlg(); }); return; }
       setDay(n); return;
     }
     if(act==='slot-reset'){ const d=DLG; saveSlots(d.office, s=>{ delete s.days[d.date]; }).then(()=>{ closeDlg(); render(); }, e=>{ d.err=e.message; drawDlg(); }); return; }
@@ -1714,7 +1725,7 @@
   function usualDlg(){
     const d=DLG;
     return top('Usual slots · '+esc(d.office))+'<div class="dm-body">'+(d.err?'<div class="err">'+esc(d.err)+'</div>':'')+
-      '<div class="fld"><label>Consult slots on an open day</label><input type="number" min="0" max="40"'+attr('in','dlg')+attr('f','other')+' value="'+esc(d.other||'')+'"></div></div>'+
+      '<div class="fld"><label>Consult slots on a doctor day</label><input type="number" min="0" max="40"'+attr('in','dlg')+attr('f','other')+' value="'+esc(d.other||'')+'"></div></div>'+
       '<div class="dm-foot"><button class="btn ghost" data-act="close">Cancel</button><button class="btn" data-act="slot-other">Save</button></div>';
   }
   function setDay(n){
@@ -1784,7 +1795,7 @@
 })();
 </script>
 <script>PH.nav('tc');PH.dechrome();document.addEventListener('ph-signed-in',function(){PH.mount();PH.dechrome();if(PH.reloadPeople)PH.reloadPeople();if(PH.reloadAccess)PH.reloadAccess();if(window.TCPAGE)TCPAGE.identity();});document.addEventListener('ph-identity',function(){if(window.TCPAGE)TCPAGE.identity();});</script>
-<script src="tour.js?v=hc357"></script>
+<script src="tour.js?v=hc358"></script>
 <script>
 Tour.init([
   {sel:'#offbar', title:'Your office', body:'You see the offices you work at. Admins, executives and leadership see every office and can pick one.'},

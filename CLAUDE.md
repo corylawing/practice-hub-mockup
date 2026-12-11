@@ -703,6 +703,22 @@ that Heather sent"; "use her excels for the backfill as much as we can and ortho
    end - mid-December "end of Dec" counted 5); the office rows take the SAME month (offWin bm), so rows add up to the tile.
    (b) the Summary OPENS ON MONTH (last month): period key renamed ph_monthly_rp -> ph_monthly_per so the Year people left
    Results on isn't carried over; picks after are remembered. Tests: monthly 123, codereview-mkt 27.
+   hc358 (SANDBOX 11/12/2026 - live is hc357; Cory "fix it in the sandbox"): TC CONSULT SLOTS ONLY ON DOCTOR DAYS. Selene: "on
+   the TC tracker for Carlsbad ... 39 booked out of 160 slots but Carlsbad works 11 days 8 slots each day wouldn't that be 88
+   slots not 160?" Checked live read-only (Cory's Safari): Carlsbad Dec = 23 weekdays, 11 doctor days, 9 Yellow Dot, 3 closed;
+   the slots went to every day not marked Closed (tc.js openFrom), Yellow Dot days included -> 20 x 8 = 160. Same at every
+   office using slots (Hobbs 160 vs 88, San Angelo 200 vs 100, Clovis 144 vs 64); our rule since hc76, not her mistake.
+   tc.js slotDayFrom(office, hours, sched) = the production days' rule (proddays.js): open, not Yellow Dot, a doctor on the
+   Schedule (an event-only day = none); a day the Schedule hasn't filled in keeps the usual number; Schedule didn't read =
+   every open weekday as before; a day set by hand still wins. tc.html slotDayFn() for every slot count (Today, Numbers, By
+   office, Slots tab, day dialog); isOpenFn stays "office open" (a Yellow Dot day isn't "closed" - consults logged then still
+   show: 12 of Carlsbad's 39 December consults are on Yellow Dot days, mostly Medicaid, and still count as booked -> 39 of 88).
+   Words: Slots tab "Usual slots on a doctor day", days read "No doctor" (+ how to give one slots), Today "no doctor on the
+   Schedule, so no consult slots", How each number is counted. Phone: the Slots month is a little wider so "Closed" / "No
+   doctor" fit (they were cut off). Past months change too (Carlsbad Nov 132 -> 68). Tests: tc 217. NEXT STAMP >= hc359.
+   HEATHER 11/12 (asked if TCs see consults on Yellow Dot days): "Sometimes on yellows they do vurtual consults so that is
+   correct" - the Schedule is right; Yellow Dot days start with no slots, their consults still count as booked, and a TC
+   gives a virtual-consult Yellow Dot day slots by hand on the Slots tab.
    PAYROLL "📝 MY NOTES" (LIVE 02/12/2026, prodpatch36 with the no-names sweep hc324; a payroll user - not Heather: "future payroll notes ... a subsection to payroll with a
    'notes for self' ... that whole January paycheck date thing"): payroll.html tab 'notes' for every Payroll user;
    viewMyNotes() add (text + Show it on: any time / pay period CUR..CUR+26), groups Earlier / Coming up / Any time / Done
