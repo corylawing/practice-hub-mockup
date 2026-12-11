@@ -594,7 +594,7 @@ that Heather sent"; "use her excels for the backfill as much as we can and ortho
    get (get keeps the whole row in localStorage); admin face wins; kept in ph_faces/ph_photos as loadPhotos does. Initials
    until then / without a photo. Also: a pop-up reply's phone alert title = staffName (was Microsoft's role name).
    test/chatpop +9. Checked on screen (sandbox, made-up photo). hc350 LIVE 08/12/2026 (prodpatch56; live == e9965f2 checked
-   first; after: 90 files match, server UP). NEXT STAMP >= hc355 (hc354 = Monthly tiles vs last year).
+   first; after: 90 files match, server UP). NEXT STAMP >= hc355 (hc354 = Monthly tiles vs last year). [11/12: production = hc358 / prodpatch63, NEXT STAMP >= hc359, next folder prodpatch64]
    IMPORT GOALS FROM A SPREADSHEET (hc351 LIVE 09/12/2026, prodpatch57; live == 1be3dd0 checked first; after: 91 files
    match, server UP; Cory: "build it" after the mock-up, then "deploy"). NO goals loaded yet - the screen only.
    Leadership built "2027 Production Goals v1" outside Home-Brace (6 tabs: Summary, Monthly Plan, Historical Data,
@@ -719,6 +719,9 @@ that Heather sent"; "use her excels for the backfill as much as we can and ortho
    HEATHER 11/12 (asked if TCs see consults on Yellow Dot days): "Sometimes on yellows they do vurtual consults so that is
    correct" - the Schedule is right; Yellow Dot days start with no slots, their consults still count as booked, and a TC
    gives a virtual-consult Yellow Dot day slots by hand on the Slots tab.
+   hc358 LIVE 11/12/2026 (prodpatch63, Cory "Deploy"; live == 558f4dd checked first, 90 files; after: 90 match 7072647, stamp
+   hc358, orthofi 403, chatnote 202, no phone field, private files 404). Live read-only check with the deployed tc.js against
+   the real Schedule: December slots Carlsbad 160 -> 88, Hobbs 160 -> 88, San Angelo 200 -> 100, Clovis 144 -> 64.
    PAYROLL "📝 MY NOTES" (LIVE 02/12/2026, prodpatch36 with the no-names sweep hc324; a payroll user - not Heather: "future payroll notes ... a subsection to payroll with a
    'notes for self' ... that whole January paycheck date thing"): payroll.html tab 'notes' for every Payroll user;
    viewMyNotes() add (text + Show it on: any time / pay period CUR..CUR+26), groups Earlier / Coming up / Any time / Done
