@@ -8,9 +8,10 @@
 
 ## 0. WHERE WE ARE RIGHT NOW (read before anything else)
 
-**CURRENT STATE (11/12/2026): production = hc359 / prodpatch64, code commit `9afca43` (91 files). The sandbox is hc360 =
-production + Payroll "Download for Gusto" (waits for "deploy"). NEXT STAMP >= hc361, next deploy folder prodpatch65.** Newest work (notes after the hc357 entry below): hc358 TC Tracker
-consult slots only on doctor days (Selene); hc359 Production Dashboard starts from OrthoFi (Heather). Both live.
+**CURRENT STATE (11/12/2026): production = hc360 / prodpatch65, code commit `db528f6` (91 files); the sandbox has the same
+code. NEXT STAMP >= hc361, next deploy folder prodpatch66.** Newest work (notes after the hc357 entry below): hc358 TC Tracker
+consult slots only on doctor days (Selene); hc359 Production Dashboard starts from OrthoFi (Heather); hc360 Payroll
+"Download for Gusto". All live.
 
 **BUILD EVERYTHING SCALABLE (Cory 17/11/2026: "Everything we build needs to be scalable to the best that we can do";
 "if the office colors ever change, than it would have to change here. If another office is added it would have to add
@@ -775,6 +776,10 @@ that Heather sent"; "use her excels for the backfill as much as we can and ortho
    Active} - not Admin's Add button, which would have sent everyone "joined Clovis" - read back: staff list 72 -> 73,
    earlier rows + removed + ph_people unchanged. After: 3 on Payroll with no Employee ID (Carlsbad, Cruces LCO, Zihua) -
    list given to Cory for Heather.
+   hc360 LIVE 11/12/2026 (prodpatch65, Cory "Deploy"; live == 9afca43 checked first, 91 files; after: 91 match db528f6, stamp
+   hc360, orthofi 403, chatnote 202, no phone field, private files 404; the deployed payrules.js gustoCode run read-only in
+   Cory's Safari Admin tab over all 72 Payroll people: 3 without an ID (Carlsbad, Cruces LCO, Zihua), Jamy c97977,
+   Trinity 9be296). Still not tried in Gusto itself.
    NEXT STAMP >= hc361.
    PAYROLL "📝 MY NOTES" (LIVE 02/12/2026, prodpatch36 with the no-names sweep hc324; a payroll user - not Heather: "future payroll notes ... a subsection to payroll with a
    'notes for self' ... that whole January paycheck date thing"): payroll.html tab 'notes' for every Payroll user;
