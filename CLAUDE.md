@@ -8,8 +8,8 @@
 
 ## 0. WHERE WE ARE RIGHT NOW (read before anything else)
 
-**CURRENT STATE (11/12/2026): production = hc359 / prodpatch64, code commit `9afca43` (91 files); the sandbox has the same
-code. NEXT STAMP >= hc360, next deploy folder prodpatch65.** Newest work (notes after the hc357 entry below): hc358 TC Tracker
+**CURRENT STATE (11/12/2026): production = hc359 / prodpatch64, code commit `9afca43` (91 files). The sandbox is hc360 =
+production + Payroll "Download for Gusto" (waits for "deploy"). NEXT STAMP >= hc361, next deploy folder prodpatch65.** Newest work (notes after the hc357 entry below): hc358 TC Tracker
 consult slots only on doctor days (Selene); hc359 Production Dashboard starts from OrthoFi (Heather). Both live.
 
 **BUILD EVERYTHING SCALABLE (Cory 17/11/2026: "Everything we build needs to be scalable to the best that we can do";
@@ -747,6 +747,26 @@ that Heather sent"; "use her excels for the backfill as much as we can and ortho
    hc359 LIVE 11/12/2026 (prodpatch64, Cory "Deploy"; live == 7072647 checked first, 90 files; after: 91 match 9afca43, stamp
    hc359, orthofi 403, chatnote 202, no phone field, private files 404; the deployed startsofi.js run read-only in Cory's
    Safari: Dec Carlsbad 7, Clovis 8, Hobbs 10, Lubbock 12, San Angelo 9, Mansfield 13, Cruces LCO 10, Cruces FFO 8).
+   hc360 (SANDBOX 11/12/2026 - live is hc359): PAYROLL "DOWNLOAD FOR GUSTO". Cory: "give Heather the ability to download the
+   Payroll in format for Gusto so she can automatically upload" / "Excel download like we have and also Gusto Format
+   Download" (the practice's payroll software is Gusto). Combined sheet: "⬇ Download for Gusto" beside the Excel one ->
+   dialog: one file per Gusto company = one section (offices entered together = one file), only sent sheets, a Download
+   per company, "Left out: X (no Employee ID / not on the staff list / two people with that name)". Format = Gusto's own
+   "Import payroll data" file (sample: a Clovis timesheet Cory downloaded from Gusto, on his Mac only - real names, never
+   commit): 18 columns in its order, no BOM, CRLF. regular_hours = Regular + ER hours (Heather: "ER hours equal 1 per
+   patient seen and are regular hours"); overtime = OT wk1 + wk2; holiday_hours (someone paid holiday in hours);
+   vacation = PTO; sick; bonus = the row's Total (Gusto has one bonus column); reimbursement = Reimburse; personal_note
+   and title empty; doctors left out (Heather: "leave doctors out"). WORKER CODE = the staff list's Employee ID (Cory:
+   "are you sure we don't have employee id somewhere?" - checked: the list's IDs ARE Gusto's codes, 7 of the 10 in the
+   Clovis file); Admin -> People's Employee ID wins (user.js rosterView now passes it as empAdmin - its own field, empId
+   untouched because celebrations/usage key by it). Payroll person -> staff list by email, else name / _was / nickname
+   (Payroll's own names carry nicknames: 'Alexandra (Lexi)'), one match only. payrules.js GUSTO_COLS, gustoRow, gustoCsv,
+   gustoCode, gustoName, gustoNames; payroll.html gustoRoster (mock-up: made-up codes, the newest person per office has
+   none), gustoFiles, gustoDlg, gustoSave. Live read-only check 11/12 (Cory's Safari): 72 people on Payroll sheets, 5
+   would be left out today (4 on the staff list with no Employee ID, 1 not on the staff list) - list given to Cory.
+   Checked in the mock-up: all 22 Gusto rows = the Excel download's Total, Reimburse, hours. Not yet tried in Gusto
+   itself: the first real upload should be one office, checking Gusto's preview (title is left empty). Tests: paygusto 37.
+   NEXT STAMP >= hc361.
    PAYROLL "📝 MY NOTES" (LIVE 02/12/2026, prodpatch36 with the no-names sweep hc324; a payroll user - not Heather: "future payroll notes ... a subsection to payroll with a
    'notes for self' ... that whole January paycheck date thing"): payroll.html tab 'notes' for every Payroll user;
    viewMyNotes() add (text + Show it on: any time / pay period CUR..CUR+26), groups Earlier / Coming up / Any time / Done

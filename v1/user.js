@@ -304,6 +304,7 @@
       if(typeof o.role==='string') v.role=o.role;
       if(Array.isArray(o.locs)) v.offices=o.locs.slice();
       if(typeof o.email==='string') v.email=o.email;
+      if(typeof o.emp==='string') v.empAdmin=o.emp.trim();   // Admin's Employee ID (= Gusto's worker code, 11/12/2026) - its own field: empId keys celebrations + usage
       if(Array.isArray(o.teams) && o.teams.length) v.teams=o.teams.slice();
       if(o.access && typeof o.access==='object') v.access=Object.assign({}, o.access);   // Admin's per-person levels (the review counts who HAS a tool)
       /* A NAME CHANGED IN ADMIN -> PEOPLE (01/12/2026, Heather: "One of our girls got divorced and wants to update her last

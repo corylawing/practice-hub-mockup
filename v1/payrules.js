@@ -254,8 +254,51 @@
     return from.length ? {rec:Object.assign({}, rec, {offices}), from} : null;
   }
 
+  /* DOWNLOAD FOR GUSTO (11/12/2026). Cory: "give Heather the ability to download the Payroll in format for Gusto so she
+     can automatically upload". The columns are Gusto's own "Import payroll data" file, in its order; one file per Gusto
+     company. Heather 11/12: "ER hours equal 1 per patient seen and are regular hours"; "leave doctors out". Gusto has one
+     bonus column, so it gets the row's Total (the Excel download's Total); personal_note stays empty (Gusto prints it on
+     the pay stub). worker_code = the staff list's Employee ID (Cory: "are you sure we don't have employee id somewhere?"
+     - the list's IDs ARE Gusto's codes); Admin -> People's Employee ID wins (rosterView empAdmin). */
+  const GUSTO_COLS=['last_name','first_name','title','worker_code','regular_hours','overtime_hours','double_overtime_hours',
+    'missed_break_hours','holiday_hours','vacation_hours','sick_hours','bonus','commission','paycheck_tips','cash_tips',
+    'correction_payment','reimbursement','personal_note'];
+  function gustoRow(p, c, code){
+    const h=v=>r2(num(v)), m=v=>num(v) ? r2(num(v)) : '';
+    const v={last_name:String(p.last||'').trim(), first_name:String(p.first||'').trim(), title:'', worker_code:String(code||'').trim(),
+      regular_hours:h(num(c.reg)+num(c.ers)), overtime_hours:h(num(c.ot1)+num(c.ot2)), double_overtime_hours:0, missed_break_hours:0,
+      holiday_hours:h(c.holH), vacation_hours:h(c.pto), sick_hours:h(c.sick), bonus:m(c.total), commission:'', paycheck_tips:'',
+      cash_tips:'', correction_payment:'', reimbursement:h(c.reimb), personal_note:''};
+    return GUSTO_COLS.map(k=>v[k]);
+  }
+  const gustoCell=v=>{ if(typeof v!=='number' && /^[=+\-@]/.test(String(v==null?'':v))) v="'"+v;
+    v=String(v==null?'':v); return /[",\r\n]/.test(v) ? '"'+v.replace(/"/g,'""')+'"' : v; };
+  /* Gusto's own file: no BOM, CRLF, a last CRLF */
+  const gustoCsv=rows=>[GUSTO_COLS].concat(rows||[]).map(r=>r.map(gustoCell).join(',')).join('\r\n')+'\r\n';
+  const gLow=x=>String(x||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z ]/g,' ').replace(/\s+/g,' ').trim();
+  /* every way a name is written: "first last", and "nickname last" when there is one in quotes or brackets; a leading Dr. dropped */
+  function gustoNames(raw){
+    raw=String(raw||''); const nick=((raw.match(/"([^"]*)"/)||raw.match(/\(([^)]*)\)/)||[])[1]||'').trim();
+    const b=gLow(raw.replace(/"[^"]*"|\([^)]*\)/g,' ').replace(/^\s*dr\.?\s+/i,'')).split(' ').filter(Boolean);
+    return b.length ? [b[0]+' '+b.slice(1).join(' ')].concat(nick ? [gLow(nick)+' '+b.slice(1).join(' ')] : []) : [];
+  }
+  /* The staff list row for a payroll person: by email, else by name (one match only - never a guess between two). */
+  function gustoCode(p, roster){
+    const list=(roster||[]).filter(r=>r && typeof r==='object'), em=String(p && p.email || '').trim().toLowerCase();
+    let hit=em ? list.filter(r=>String(r.email||'').trim().toLowerCase()===em) : [];
+    if(!hit.length){ const mine=gustoNames((p && p.first || '')+' '+(p && p.last || ''));
+      hit=list.filter(r=>{ const t=gustoNames(r.name).concat(r._was ? gustoNames(r._was) : []); return mine.some(m=>t.indexOf(m)>=0); }); }
+    if(hit.length>1) return {why:'two'};
+    if(!hit.length) return {why:'none'};
+    const r=hit[0], code=String(typeof r.empAdmin==='string' ? r.empAdmin : (r.empId||'')).trim();
+    return code ? {code, row:r} : {why:'noid', row:r};
+  }
+  /* "Farnsworth Orthodontics, P.C. (Clovis)" + pay day -> "farnsworth-orthodontics-p-c-clovis-timesheet-2026-12-18.csv" (Gusto's style) */
+  const gustoName=(cos, pay)=>(cos||[]).map(c=>String(c||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase()
+    .replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'')).filter(Boolean).join('-')+'-timesheet-'+pay+'.csv';
+
   const api={OFFICES, OFF, OFFEXTRA, BASE_OFFICES, BYS, keyFor, cleanOffices, setOffices, newOffices, syncOffices, OFF_KEY:'ph_pay_offices', SAFE_NAME, RATES, RATE_LIMITS, RATE_KEY:'ph_pay_rates', cleanRates, ratesOn, HOLIDAYS, EDITS, holidaysFor, holidaysThrough, holIn, holDates, cleanEdits, withEdits, setHolidayEdits, HOL_KEY:'ph_pay_holidays', ANCHOR, FIRST, addDays, dow, days, todayISO, workdayBefore, payOf, numberOf, period, currentIndex, indexOfKey,
-    eligibleOn, eligible, HOL_WAIT, addYears, cleanEmp, ptOn, setEmp, num, r2, cutVal, cutBy, otOK, calc, wanted, dropSender};
+    eligibleOn, eligible, HOL_WAIT, addYears, cleanEmp, ptOn, setEmp, num, r2, cutVal, cutBy, otOK, calc, wanted, dropSender, GUSTO_COLS, gustoRow, gustoCsv, gustoCode, gustoName, gustoNames};
   global.PAYRULES=api;
   if(typeof module!=='undefined' && module.exports) module.exports=api;
 })(typeof window!=='undefined' ? window : globalThis);

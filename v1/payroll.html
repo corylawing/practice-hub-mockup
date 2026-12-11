@@ -101,6 +101,7 @@
   .note.info{background:var(--blue-soft);border:1px solid #c3ddf2;color:#14496c}
   .note.good{background:var(--good-soft);border:1px solid #bfe3cf;color:#1d6b47}
   .note.warn{background:var(--amber-soft);border:1px solid #f3d7a6;color:#7a4b00}
+  .gco{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px}
   .pill{display:inline-block;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:700;white-space:nowrap}
   .p-done{background:var(--good-soft);color:#1d6b47}
   .p-go{background:var(--amber-soft);color:#7a4b00}
@@ -319,15 +320,15 @@
     .perhead .when{font-size:17px}
   }
 </style>
-<script src="user.js?v=hc359"></script>
+<script src="user.js?v=hc360"></script>
   <script src="https://cdn.jsdelivr.net/npm/@azure/msal-browser@3.30.0/lib/msal-browser.min.js"></script>
-  <script src="store.js?v=hc359"></script>
-  <script src="gate.js?v=hc359"></script>
-  <script src="alerts.js?v=hc359"></script>
-  <script src="_staff.js?v=hc359"></script>
-  <script src="payrules.js?v=hc359"></script>
-  <script src="paystore.js?v=hc359"></script>
-  <script src="docs.js?v=hc359"></script>
+  <script src="store.js?v=hc360"></script>
+  <script src="gate.js?v=hc360"></script>
+  <script src="alerts.js?v=hc360"></script>
+  <script src="_staff.js?v=hc360"></script>
+  <script src="payrules.js?v=hc360"></script>
+  <script src="paystore.js?v=hc360"></script>
+  <script src="docs.js?v=hc360"></script>
 </head>
 <body>
 <div class="ribbon">MOCK-UP for Heather — made-up people and amounts. Try it as the Carlsbad TC first, then as Heather.</div>
@@ -1426,6 +1427,7 @@
         :'<div class="note good">Nothing unusual so far.</div>')+'</div>';
     h+='<div class="card"><div class="row" style="margin-bottom:10px"><div class="grow"><h2>Combined sheet</h2><div class="small muted">Laid out like your main Excel: one company at a time with its own column headings, the same sums for every row, overtime split by week the way the payroll software asks for it.</div></div>'+
       '<button class="btn ghost sm" data-act="csv">⬇ Download for Excel</button>'+
+      '<button class="btn ghost sm" data-act="gusto">⬇ Download for Gusto</button>'+
       (R().ro || n===NEXT ? '' : e?'<button class="btn ghost sm" data-act="reopen">Reopen</button>':'<button class="btn sm" data-act="enter"'+(sent<OFFICES.length?' title="Some offices haven’t sent yet"':'')+'>'+(enteredCount(n)?'Mark the rest as entered':'Mark all as entered in payroll')+'</button>')+'</div>'+combined(n)+'</div>';
     return h+'</div>';
   }
@@ -1928,6 +1930,52 @@
     document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },500);
   }
 
+  /* ---------- DOWNLOAD FOR GUSTO (11/12/2026) ----------
+     Cory: "Excel download like we have and also Gusto Format Download". One file per Gusto company = one section of the
+     combined sheet (offices entered together = one file), only sheets that were sent, doctors left out (Heather: "leave
+     doctors out"). The columns and the worker code: payrules.js gustoRow / gustoCode (the staff list's Employee ID). */
+  function gustoRoster(){
+    if(LIVEPAY) return (PH.rosterView && PH.rosterView())||[];
+    /* the mock-up: made-up codes for the made-up people, except the newest at each office (a new hire with no ID yet) */
+    const newest={}; everyone().forEach(p=>{ const o=p.offices[0]; if(!newest[o] || String(p.start||'')>String(newest[o].start||'')) newest[o]=p; });
+    const code=id=>{ let h=5381; String(id).split('').forEach(ch=>{ h=((h*33)^ch.charCodeAt(0))>>>0; }); return ('00000'+h.toString(36)).slice(-6); };
+    return everyone().map(p=>({name:p.first+' '+p.last, email:p.email||'', empId:newest[p.offices[0]]===p ? '' : code('demo'+p.id)}));
+  }
+  function gustoFiles(n){
+    const pr=P(n), roster=gustoRoster();
+    return sections().map(ks=>{
+      const sent=ks.filter(k=>get(n,k).status==='sent'), notSent=ks.filter(k=>sent.indexOf(k)<0), rows=[], missing=[];
+      if(sent.length) combEntries(n, sent).forEach(en=>{ const g=PR.gustoCode(en.p, roster);
+        if(!g.code){ missing.push({p:en.p, why:g.why}); return; }
+        rows.push({p:en.p, code:g.code, line:PR.gustoRow(en.p, entryCalc(n, pr, en).c, g.code)}); });
+      const cos=ks.map(k=>OFF[k].co);
+      return {ks, cos, name:PR.gustoName(cos, pr.pay), rows, missing, notSent, csv:PR.gustoCsv(rows.map(r=>r.line))};
+    });
+  }
+  let GFILES=[];
+  function gustoDlg(){
+    const files=GFILES=gustoFiles(per), pr=P(per), nm=p=>esc(String(p.first||'')+' '+String(p.last||''));
+    const why={none:'not on the staff list', noid:'no Employee ID', two:'two people on the staff list with that name'};
+    const admin=!!(window.PH && PH.isAdmin && PH.isAdmin());
+    openDlg(top('Download for Gusto · '+esc(lab(per)))+'<div class="dm-body">'+
+      '<p class="small muted" style="margin:0 0 12px">One file per company, in Gusto’s own layout. In Gusto: <b>Run payroll</b> → that company’s payroll → <b>Import payroll data</b> → choose the file. Paid '+esc(fmt(pr.pay,{year:'numeric'}))+'.</p>'+
+      files.map((f,i)=>'<div class="gco">'+
+        '<div class="row" style="align-items:center"><div class="grow"><b>'+esc(f.cos.join(' + '))+'</b>'+
+          '<div class="small muted">'+esc(f.ks.map(k=>OFF[k].n).join(' + '))+' · '+(f.rows.length ? f.rows.length+(f.rows.length===1?' person':' people') : f.notSent.length===f.ks.length ? 'not sent yet' : 'nobody to send')+'</div></div>'+
+          (f.rows.length ? '<button class="btn sm" data-act="gustodl" data-v="'+i+'">⬇ Download</button>' : '')+'</div>'+
+        (f.notSent.length && f.notSent.length<f.ks.length ? '<div class="small muted" style="margin-top:6px">Not sent yet: '+esc(f.notSent.map(k=>OFF[k].n).join(', '))+' — not in the file.</div>' : '')+
+        (f.missing.length ? '<div class="note warn" style="margin-top:8px;font-size:13px">Left out: '+f.missing.map(m=>'<b>'+nm(m.p)+'</b> ('+why[m.why]+')').join(', ')+
+          '. Put their Employee ID (their code in Gusto) in '+(admin ? '<a href="admin.html" style="color:inherit;font-weight:700">Admin → People → Employee ID</a>' : 'Admin → People → Employee ID')+', then download again.</div>' : '')+
+      '</div>').join('')+
+      '</div><div class="dm-foot"><button class="btn ghost" data-act="close">Close</button></div>', true);
+  }
+  function gustoSave(i){
+    const f=GFILES[+i]; if(!f || !f.rows.length) return;
+    const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([f.csv],{type:'text/csv;charset=utf-8'})); a.download=f.name;
+    document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },500);
+    toast('Downloaded — upload it in Gusto: Import payroll data');
+  }
+
   /* ---------- typing in the sheet: save, re-add, re-check - without redrawing what you're typing in ---------- */
   function onField(t, redraw){
     const o=R().office, n=per, s=mine(n,o), pid=t.dataset.p, f=t.dataset.f, x=s.rows[pid]=s.rows[pid]||blank();
@@ -2140,6 +2188,8 @@
       return;
     }
     if(act==='csv'){ csv(per); toast('Downloaded — opens in Excel'); return; }
+    if(act==='gusto'){ gustoDlg(); return; }
+    if(act==='gustodl'){ gustoSave(v); return; }
     /* Entered: one office (the tick), the rest at once (offices already ticked keep their own time), or reopen them all.
        The bell's "entered" (ph_pay_status) follows the whole pay period. */
     if(act==='enter' || act==='reopen' || act==='entoff'){
@@ -2717,7 +2767,7 @@
 })();
 </script>
 <script>PH.nav('payroll');PH.dechrome();document.addEventListener('ph-signed-in',function(){PH.mount();PH.dechrome();if(PH.reloadPeople)PH.reloadPeople();if(PH.reloadAccess)PH.reloadAccess();});</script>
-<script src="tour.js?v=hc359"></script>
+<script src="tour.js?v=hc360"></script>
 <script>
 Tour.init([
   ...((window.PH && PH.isLive && PH.isLive()) || (()=>{ try{ return localStorage.getItem('ph_pay_real')==='1'; }catch(_){ return false; } })() ? [] : [{sel:'#persona', title:'A mock-up', body:'Made-up people and amounts. Start as the <b>Carlsbad TC</b>, who sends Carlsbad’s sheet, then switch to <b>Heather</b>.'}]),
