@@ -766,6 +766,15 @@ that Heather sent"; "use her excels for the backfill as much as we can and ortho
    would be left out today (4 on the staff list with no Employee ID, 1 not on the staff list) - list given to Cory.
    Checked in the mock-up: all 22 Gusto rows = the Excel download's Total, Reimburse, hours. Not yet tried in Gusto
    itself: the first real upload should be one office, checking Gusto's preview (title is left empty). Tests: paygusto 37.
+   LIVE DATA 11/12/2026 (Cory: "Yes add them"): the two Clovis codes from Gusto's file. (1) Jamy Aguilar (added in Admin,
+   slot name:jamy aguilar): Employee ID c97977 through Admin's own editor (AD.profile + setField('emp') + saveUser) in
+   Cory's Safari Admin tab - read back: ph_people 30 -> 31 slots, only hers new (same teams/office/role as the list),
+   ph_roster_extra unchanged; bell "Access changed" to admins only. Her list row was NOT changed (an empId there would
+   move her personKey). (2) Trinity Moccabee (on Clovis Payroll, not on the staff list): added via PH.saveRosterExtra
+   with Admin's own row shape {name, role 'Clinical Asst', email '', empId '9be296', offices Clovis, teams Staff,
+   Active} - not Admin's Add button, which would have sent everyone "joined Clovis" - read back: staff list 72 -> 73,
+   earlier rows + removed + ph_people unchanged. After: 3 on Payroll with no Employee ID (Carlsbad, Cruces LCO, Zihua) -
+   list given to Cory for Heather.
    NEXT STAMP >= hc361.
    PAYROLL "📝 MY NOTES" (LIVE 02/12/2026, prodpatch36 with the no-names sweep hc324; a payroll user - not Heather: "future payroll notes ... a subsection to payroll with a
    'notes for self' ... that whole January paycheck date thing"): payroll.html tab 'notes' for every Payroll user;
