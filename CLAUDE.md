@@ -8,6 +8,10 @@
 
 ## 0. WHERE WE ARE RIGHT NOW (read before anything else)
 
+**CURRENT STATE (11/12/2026): production = hc359 / prodpatch64, code commit `9afca43` (91 files); the sandbox has the same
+code. NEXT STAMP >= hc360, next deploy folder prodpatch65.** Newest work (notes after the hc357 entry below): hc358 TC Tracker
+consult slots only on doctor days (Selene); hc359 Production Dashboard starts from OrthoFi (Heather). Both live.
+
 **BUILD EVERYTHING SCALABLE (Cory 17/11/2026: "Everything we build needs to be scalable to the best that we can do";
 "if the office colors ever change, than it would have to change here. If another office is added it would have to add
 to the entire workflow").** Never hard-code offices, their colors, years, rates or people - read the one place the
@@ -594,7 +598,7 @@ that Heather sent"; "use her excels for the backfill as much as we can and ortho
    get (get keeps the whole row in localStorage); admin face wins; kept in ph_faces/ph_photos as loadPhotos does. Initials
    until then / without a photo. Also: a pop-up reply's phone alert title = staffName (was Microsoft's role name).
    test/chatpop +9. Checked on screen (sandbox, made-up photo). hc350 LIVE 08/12/2026 (prodpatch56; live == e9965f2 checked
-   first; after: 90 files match, server UP). NEXT STAMP >= hc355 (hc354 = Monthly tiles vs last year). [11/12: production = hc359 / prodpatch64, NEXT STAMP >= hc360, next folder prodpatch65]
+   first; after: 90 files match, server UP). NEXT STAMP >= hc355 (hc354 = Monthly tiles vs last year).
    IMPORT GOALS FROM A SPREADSHEET (hc351 LIVE 09/12/2026, prodpatch57; live == 1be3dd0 checked first; after: 91 files
    match, server UP; Cory: "build it" after the mock-up, then "deploy"). NO goals loaded yet - the screen only.
    Leadership built "2027 Production Goals v1" outside Home-Brace (6 tabs: Summary, Monthly Plan, Historical Data,
@@ -3280,7 +3284,8 @@ Capacity, Dashboard, Monthly Totals). Cory: sandbox first. New tab `v1/tc.html` 
 `test/tc.test.js` 109): Today (log a consult, one-tap outcome, only the questions that fit), Call list (the sheet's
 "Action needed" formula; buttons fill status/last contact/follow-up complete), Consults (log, edit, move, soft
 delete), Numbers (Dashboard + Monthly Totals formulas cell for cell, plus By office), Slots (usual number per office
-with history + Schedule closed days + per-day overrides). Cory's answers: **all the sheet's patient fields** (name,
+with history + Schedule closed days + per-day overrides; since hc358 only days with a doctor on the Schedule get slots -
+Yellow Dot and closed days get none). Cory's answers: **all the sheet's patient fields** (name,
 DOB, phone, chart #); **TCs + office managers see their own office, Selene/Heather/leadership all** - new access
 column `tc` (none/view/edit/manage; DEPT_CAN + demo personas + admin grid). Deliberate differences from the sheet are
 in `TC.WHAT_CHANGED` (shown on Numbers) - Selene to confirm. Storage: `ph_tclog_<office>_<YYYY-MM>` (one record per
@@ -4511,7 +4516,8 @@ the xlsx was unzipped and the sheet XML parsed directly).
   comparison uses — *not* the adjusted-net row). `goal`, `stretch`, `ly` (2025 net + 2025 Medicaid),
   `days`, `done`.
 - Starts `sGoal` = "Needed Number of Starts per day" × "Number of Production Days (2026)";
-  `sAct` = that goal + their "Current # of Starts Ahead or Behind Goal" row.
+  `sAct` = that goal + their "Current # of Starts Ahead or Behind Goal" row. Since hc359 (11/12/2026) the dashboard lays
+  OrthoFi's count (contracts signed) over `sAct` from November 2026 (v1/startsofi.js); earlier months stay this estimate.
 - **Templates differ per office.** Medicaid offices (Carlsbad, Clovis, Hobbs, Cruces LCO) use
   "2026 Total Production Goal (TC + Medicaid)"; TC-only offices (Lubbock, San Angelo, Mansfield,
   Cruces FFO) use "2026 TC Production Goal". **Match labels flexibly, never fixed row numbers.**
@@ -4857,6 +4863,8 @@ Note Cruces FFO's tab is titled **"CRUCES (LEGACY)"**.
 1. **Starts are reconstructed, not read.** The workbook has **no monthly actual-starts row**.
    The dashboard's headline starts = derived goal + "Current # of Starts (Ahead/Behind) Goal".
    Verified to reproduce their figures exactly, but it is a derivation, not their data.
+   SETTLED 11/12/2026 (Heather: "could we make it the real number?"): from November 2026 the dashboard's starts are
+   OrthoFi's count of contracts signed, no Medicaid starts (hc359); she chose "from now on" - earlier months stay derived.
 2. **Adjusted vs unadjusted production.** The app shows "Actual TC ONLY + Medicaid"; the workbook's
    own YOY growth % uses "TOTAL Adjusted Net Production" (which adds write-offs). Carlsbad February
    differs by $16,042 between the two. Which is "the" number is theirs to decide.
