@@ -722,6 +722,21 @@ that Heather sent"; "use her excels for the backfill as much as we can and ortho
    hc358 LIVE 11/12/2026 (prodpatch63, Cory "Deploy"; live == 558f4dd checked first, 90 files; after: 90 match 7072647, stamp
    hc358, orthofi 403, chatnote 202, no phone field, private files 404). Live read-only check with the deployed tc.js against
    the real Schedule: December slots Carlsbad 160 -> 88, Hobbs 160 -> 88, San Angelo 200 -> 100, Clovis 144 -> 64.
+   hc359 (SANDBOX 11/12/2026 - live is hc358): DASHBOARD STARTS FROM ORTHOFI. Heather: "This starts number is an estimation
+   from when we first started. Now that we have OrthoFi API, could we make it the real number? I had the OM in Hobbs asking
+   why Home Brace said 7 starts but they had 9". The starts were her book's estimate (needed/day x days worked + "Current #
+   of Starts Ahead or Behind" = production ahead/behind / average case fee). Medicaid: "let's do only starts from Orthofi. We
+   do count the medicaid dollars toward the overall goal but not toward their bonus" -> OrthoFi only (it has no Medicaid
+   types; the card's goal is already the private-pay one), goals unchanged. v1/startsofi.js (PH_STARTSOFI): from
+   AUTO.starts.since (Nov 2026) a month's starts = the Monthly Report's rule (ways().starts 'stt.all', every contract signed),
+   asked by the dashboard itself (live only; device cache ph_ofstarts_<ym>: this month 30 min, a finished month 12 h; OrthoFi
+   down = older kept answer, else the estimate stays); offices = the OrthoFi location map. index.html: applyStarts() after
+   load and at the end of takeHB (every repaint), startsWait() (first paint waits <= 6 s), group sOfi, the card footer says
+   "Counted in OrthoFi" / "Estimated from production" / "Nov-Dec counted in OrthoFi · Jan-Oct estimated", the "Where these
+   numbers come from" note; sandbox markDemo only. Read-only live check (Cory's Safari, the new code against real OrthoFi):
+   Nov = the Monthly Report's New starts for all 8; Dec so far Carlsbad 7, Clovis 8, Hobbs 10, Lubbock 12, San Angelo 9,
+   Mansfield 13, Cruces LCO 10, Cruces FFO 8 (the estimate had Clovis 3, San Angelo 4). Spec + plan
+   docs/superpowers/{specs,plans}/2026-12-11-dashboard-starts-orthofi*. Tests: startsofi 34. NEXT STAMP >= hc360.
    PAYROLL "📝 MY NOTES" (LIVE 02/12/2026, prodpatch36 with the no-names sweep hc324; a payroll user - not Heather: "future payroll notes ... a subsection to payroll with a
    'notes for self' ... that whole January paycheck date thing"): payroll.html tab 'notes' for every Payroll user;
    viewMyNotes() add (text + Show it on: any time / pay period CUR..CUR+26), groups Earlier / Coming up / Any time / Done

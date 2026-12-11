@@ -316,18 +316,19 @@
   }
 
 </style>
-<script src="user.js?v=hc358"></script>
-<script src="celebrate.js?v=hc358"></script>
+<script src="user.js?v=hc359"></script>
+<script src="celebrate.js?v=hc359"></script>
   <script src="https://cdn.jsdelivr.net/npm/@azure/msal-browser@3.30.0/lib/msal-browser.min.js"></script>
-  <script src="workbook.js?v=hc358"></script>
-  <script src="store.js?v=hc358"></script>
-  <script src="prodbook.js?v=hc358"></script>
-  <script src="prodstore.js?v=hc358"></script>
-<script src="schedrec.js?v=hc358"></script>
-<script src="proddays.js?v=hc358"></script>
-<script src="orthofi.js?v=hc358"></script>
-<script src="prodofi.js?v=hc358"></script>
-  <script src="gate.js?v=hc358"></script>
+  <script src="workbook.js?v=hc359"></script>
+  <script src="store.js?v=hc359"></script>
+  <script src="prodbook.js?v=hc359"></script>
+  <script src="prodstore.js?v=hc359"></script>
+<script src="schedrec.js?v=hc359"></script>
+<script src="proddays.js?v=hc359"></script>
+<script src="orthofi.js?v=hc359"></script>
+<script src="prodofi.js?v=hc359"></script>
+<script src="startsofi.js?v=hc359"></script>
+  <script src="gate.js?v=hc359"></script>
 </head>
 <body>
 <div class="ribbon">SANDBOX — made-up numbers. The practice’s real workbook is never opened here.</div>
@@ -544,7 +545,7 @@ const OFFICES=[
   }
   function group(list){
     const z=()=>Array(12).fill(0);
-    const G={n:'All Offices',brand:'',act:z(),goal:z(),stretch:z(),ly:z(),sAct:z(),sGoal:z(),lyStarts:z(),days:z(),done:z(),
+    const G={n:'All Offices',brand:'',act:z(),goal:z(),stretch:z(),ly:z(),sAct:z(),sGoal:z(),lyStarts:z(),days:z(),done:z(),sOfi:Array(12).fill(false),
              noGoals:list.some(o=>o.noGoals), hasStarts:list.some(o=>o.hasStarts!==false),
              hasDays:list.some(o=>o.days.some(d=>d>0))};
     // Only roll up months an office actually reported — finished months, plus the one in progress.
@@ -556,6 +557,8 @@ const OFFICES=[
         G.sAct[i]+=(o.sAct[i]||0); G.sGoal[i]+=(o.sGoal[i]||0); G.lyStarts[i]+=(o.lyStarts&&o.lyStarts[i])||0;
         G.days[i]+=o.days[i]; G.done[i]+=o.done[i];
       } });
+    // "Counted in OrthoFi" only where every office in it was (a 9th office OrthoFi doesn't cover keeps it "estimated")
+    for(let i=0;i<12;i++) G.sOfi[i]=list.every(o=>o.sOfi && o.sOfi[i]);
     return G;
   }
   const money=v=>{const s=v<0?'-':'';v=Math.abs(v);
@@ -694,7 +697,8 @@ const OFFICES=[
         pending:pending,
         footer:'<span>'+goalLab+' <b>'+Math.round(st.g)+'</b></span>'+
           '<span>Per day <b>'+st.perDay.toFixed(1)+'</b> vs <b>'+st.needPerDay.toFixed(1)+'</b> needed</span>'+
-          '<span>'+st.days+' days worked</span>'})+
+          '<span>'+st.days+' days worked</span>'+
+          ((o.noGoals||!window.PH_STARTSOFI)?'':'<span style="color:var(--soft)">'+PH_STARTSOFI.label(o.sOfi, st.L)+'</span>')})+
     '</div>';
   }
 
@@ -1056,6 +1060,8 @@ const OFFICES=[
       : 'the practice\u2019s '+LIVE_YEAR+' Production Dashboard workbook on SharePoint \u2014 the hub reads it live, so there is no second copy to keep in sync. ')+
       'A month counts once it has <b>both</b> an actual and a goal (Mansfield has production from '+
       'January but goals from April), and the month in progress is kept separate from the year figure.<br><br>'+
+      '<b>Starts:</b> from November 2026, OrthoFi’s count of contracts signed that month (its Starts report, as in the Monthly Report). '+
+      'Medicaid starts aren’t in it. Earlier months are estimated from production ÷ average case fee.<br><br>'+
       '<b>How the total is built:</b> the hub adds the eight office tabs itself \u2014 it never reads the '+
       'workbook\u2019s own \u201cDashboard\u201d tab \u2014 so each office is counted exactly once, and a '+
       'summing slip on that tab can\u2019t reach these numbers.</div>';
@@ -1194,6 +1200,7 @@ const OFFICES=[
       if(typeof PH_WB==='undefined' || !PH_WB.demo){ banner('<b>Sandbox.</b> Sample numbers are missing.', true); return false; }
       const res=PH_WB.demo();
       OFFICES.forEach(o=>{ const d=res.offices[o.n]; if(d) Object.keys(d).forEach(k=>{ o[k]=d[k]; }); });
+      if(window.PH_STARTSOFI) PH_STARTSOFI.markDemo(OFFICES, LIVE_YEAR);   // the words only - the sandbox never asks OrthoFi
       banner('<span>\u25CF</span><span><b>Sandbox:</b> made-up numbers. The practice\'s real workbook is never opened here.</span>', false);
       return true;
     }
@@ -1227,6 +1234,7 @@ const OFFICES=[
       prodFromOrthofi();
       // Her Excel, while it is still around, is only compared from now on (admins, in the background).
       if(PH.isAdmin && PH.isAdmin()) PH_PROD.syncFromWorkbook({driveId:WB_DRIVE, itemId:WB_ITEM}).catch(function(e){ try{ console.warn('Production compare:', e && e.message || e); }catch(_){} });
+      await startsWait();
       return true;
     }
     banner('Reading the live workbook…');
@@ -1266,6 +1274,7 @@ const OFFICES=[
        failure only shows in Admin -> Production data. Copy-only: her Excel is never written. */
     if(window.PH_PROD && PH.isAdmin && PH.isAdmin())
       PH_PROD.syncFromWorkbook({driveId:WB_DRIVE, itemId:WB_ITEM}).catch(function(e){ try{ console.warn('Production copy:', e && e.message || e); }catch(_){} });
+    await startsWait();
     return true;
   }
 
@@ -1278,7 +1287,19 @@ const OFFICES=[
       OFFICES.push({n, brand:(loc && loc.brand)||'FFO', fee:0, avgFee:0, act:z(), goal:z(), stretch:z(), ly:z(), sAct:z(), sGoal:z(), mdStarts:z(), lyStarts:z(), days:z(), done:z(), hist:{}});
     });
     OFFICES.forEach(o=>{ const d=hb.offices[o.n]; if(d) Object.keys(d).forEach(k=>{ o[k]=d[k]; }); });
+    applyStarts();
   }
+  /* STARTS FROM ORTHOFI (startsofi.js, 11/12/2026 - Heather: "could we make it the real number?"): from November 2026 a
+     month's starts = OrthoFi's count of contracts signed, laid over the estimate after every load / repaint. */
+  let OFI_STARTS=null, BOOTED=false;
+  function applyStarts(){ if(OFI_STARTS && window.PH_STARTSOFI) PH_STARTSOFI.apply(OFFICES, LIVE_YEAR, OFI_STARTS.counts); }
+  function startsOfi(){
+    if(!window.PH_STARTSOFI) return Promise.resolve();
+    return PH_STARTSOFI.load(LIVE_YEAR).then(r=>{ OFI_STARTS=r; applyStarts();
+      if(r.errors.length){ try{ console.warn('Starts from OrthoFi:', r.errors.join('; ')); }catch(_){} } });
+  }
+  /* The first paint waits a few seconds at most; a late answer repaints once the page is up. */
+  async function startsWait(){ const sp=startsOfi(); await Promise.race([sp, new Promise(r=>setTimeout(r, 6000))]); sp.then(()=>{ if(BOOTED) render(); }); }
   /* PRODUCTION DAYS FROM THE SCHEDULE (proddays.js, 16/11/2026): kept in step in the background by anyone who may
      change production numbers or the Schedule; when it changed something, the dashboard repaints with it. */
   function daysFromSchedule(){
@@ -1332,14 +1353,14 @@ const OFFICES=[
 
   // Wait for the workbook before the first paint, so nobody ever sees a screen of zeros.
   const pageDone=()=>{ if(window.PH && PH.loadDone) PH.loadDone('page'); };
-  function boot(){ hydrate().then(()=>{ if(!applyIdentity()) set(saved); }).then(pageDone, pageDone); }
+  function boot(){ hydrate().then(()=>{ if(!applyIdentity()) set(saved); BOOTED=true; }).then(pageDone, pageDone); }
   if(window.PH && PH.loadHold && PH.isLive()) PH.loadHold('page', 'Reading the production numbers…');   // the loading screen stays up until the numbers are in (user.js)
   if(window.PH_AUTH) boot();
   else document.addEventListener('ph-signed-in', boot, {once:true});
 })();
 </script>
 <script>PH.nav('dashboard');PH.dechrome();document.addEventListener('ph-signed-in',function(){PH.mount();PH.dechrome();if(PH.reloadPeople)PH.reloadPeople();if(PH.reloadAccess)PH.reloadAccess();if(window.DASH&&DASH.identity)DASH.identity();});document.addEventListener('ph-identity',function(){if(window.DASH&&DASH.identity)DASH.identity();if(window.DASH&&DASH.loadAudit)DASH.loadAudit();});</script>
-<script src="tour.js?v=hc358"></script>
+<script src="tour.js?v=hc359"></script>
 <script>
 Tour.init([
   {sel:'.viewas', title:'You only see your offices', body:'Everyone can see <b>All Offices</b> \u2014 the practice total as one number. What your location decides is which offices you can <b>open individually</b>. Switch to the Carlsbad manager: she keeps the group total, the leaderboard and Carlsbad, but can\u2019t open the other offices on their own.'},
