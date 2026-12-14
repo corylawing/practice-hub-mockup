@@ -164,6 +164,9 @@
             {way:'wo.nonZero', label:'A/R summary — accounts not zero', v:lastGroup(A.wo, ids, 'nonZeroAccounts')},
             {way:'par.patients', label:'Patients on patient A/R', v:s('par','pat')}, {way:'par.patients.bal', label:'Patients with a balance', v:s('par','patc','bal')},
             {way:'par.patients+iar.rep', label:'Patients with a balance + insurance claims (report statuses)', v:plus(s('par','patc','bal'), s('iar','cnt','rep'))}],
+      /* # of insurance A/R (14/12/2026, Cory: "Separate box"): claims on the insurance A/R list */
+      iarn:[{way:'iar.rep', label:'Insurance claims (OrthoFi report claim statuses)', v:s('iar','cnt','rep')},
+            {way:'iar.bal', label:'Insurance claims with a balance', v:s('iar','cnt','bal')}, {way:'iar.rows', label:'Insurance A/R lines (all, paid ones too)', v:s('iar','n')}],
       deln:[{way:'par.late30', label:'Accounts past due 30+ days', v:s('par','cnt','late30')}, {way:'par.late60', label:'Accounts past due 60+ days', v:s('par','cnt','late60')},
             {way:'par.late10', label:'Accounts past due at all', v:s('par','cnt','late10')},
             {way:'par.pat.late30', label:'Patients past due 30+ days', v:s('par','patc','late30')}, {way:'par.pat.late60', label:'Patients past due 60+ days', v:s('par','patc','late60')},
@@ -249,13 +252,18 @@
      2026. No old-system box: an office whose count differs (old software) presses "Looks wrong?" and Heather decides (Cory
      01/12, Hobbs RIP: "they can just flag as wrong and tell heather so she can update!"). An office is ticked on the
      OrthoFi page only once its own count matches what it typed. */
-  const PROVEN={gp:'bh.production', gc:'cd.collection', adj:'bs.adj', np:'bs.np', ar:'par+iar.rep', arn:'par.rows', ar90:'age.91', disc:'trm.discounts', rip:'misc.rip', deln:'del.d30', starts:'stt.all'};
+  /* iarn (14/12/2026, Cory: "And Number of Insurance A/R (can we get that)" -> "Separate box"): the claims on OrthoFi's own
+     Insurance A/R report (report statuses) - the same claims the proven A/R total (par+iar.rep) adds up. Every line on the
+     list would count paid claims too (1,000+ per office). Heather's sheets never had it, so nothing to prove against: from
+     December 2026. */
+  const PROVEN={gp:'bh.production', gc:'cd.collection', adj:'bs.adj', np:'bs.np', ar:'par+iar.rep', arn:'par.rows', iarn:'iar.rep', ar90:'age.91', disc:'trm.discounts', rip:'misc.rip', deln:'del.d30', starts:'stt.all'};
   const AUTO={gp:{way:'bh.production', check:'bh.production+mdp', lists:['bh'], label:'Gross production', plus:'+ Medicaid + old system, as typed'},
               gc:{way:'cd.collection', check:'cd.collection+mdc', lists:['cd'], label:'Gross collections', plus:'+ Medicaid + old system, as typed'},
               adj:{way:'bs.adj', check:'bs.adj', lists:['adjr','misc','disc','fee','int'], label:'Net production adjustments', plus:'— the Monthly Balance Sheet’s Adjustments Total'},
               np:{way:'bs.np', check:'bs.np+mdp', lists:['bh','adjr','misc','disc','fee','int'], label:'Net production', plus:'(the balance sheet’s Adjusted Production) + Medicaid + old system, as typed'},
               ar:{way:'par+iar.rep', check:'par+iar.rep', lists:['par','iar'], label:'Accounts receivable', plus:'+ old system, as typed'},
               arn:{way:'par.rows', check:'par.rows', lists:['par'], label:'Number of accounts receivable', plus:'— every line on OrthoFi’s Patient A/R list, from December 2026', since:[2026,12]},
+              iarn:{way:'iar.rep', check:'iar.rep', lists:['iar'], label:'Number of insurance A/R', plus:'— the claims on OrthoFi’s Insurance A/R report, from December 2026', since:[2026,12]},
               ar90:{way:'age.91', check:'age.91', lists:['par','iar'], label:'$ 90+ days past due', plus:'— OrthoFi’s patient + insurance A/R over 90 days, + old system, as typed'},
               disc:{way:'trm.discounts', check:'trm.discounts', lists:['trm'], label:'Total discounts', plus:'— OrthoFi’s starts report: discounts on the contracts signed that month'},
               rip:{way:'misc.rip', check:'misc.rip', lists:['ripc'], label:'RIP sold', plus:'— OrthoFi’s “Retainer Insurance Program” additional costs added that month', since:[2026,11]},

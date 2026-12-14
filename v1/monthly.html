@@ -410,13 +410,13 @@
   }
   @media (prefers-reduced-motion: reduce){ *,*::before,*::after{animation-duration:.01ms !important;transition-duration:.01ms !important} }
 </style>
-<script src="user.js?v=hc361"></script>
+<script src="user.js?v=hc362"></script>
   <script src="https://cdn.jsdelivr.net/npm/@azure/msal-browser@3.30.0/lib/msal-browser.min.js"></script>
-  <script src="store.js?v=hc361"></script>
-  <script src="gate.js?v=hc361"></script>
-  <script src="prodbook.js?v=hc361"></script>
-  <script src="monthly.js?v=hc361"></script>
-  <script src="orthofi.js?v=hc361"></script>
+  <script src="store.js?v=hc362"></script>
+  <script src="gate.js?v=hc362"></script>
+  <script src="prodbook.js?v=hc362"></script>
+  <script src="monthly.js?v=hc362"></script>
+  <script src="orthofi.js?v=hc362"></script>
 </head>
 <body>
 <div class="ribbon">MOCK-UP for Heather — made-up numbers. Try it as an office manager first, then as Heather.</div>
@@ -541,6 +541,7 @@
         const v={gp, gc:gp*col, adj:-gp*adjp, ar:full*arx*(0.97+R()*0.06), arn, deln:Math.round(del/100*arn),
                  npe:Math.round((40+R()*70)*frac), act:pts+Math.round((R()-0.5)*30), disc:gp*(0.01+R()*0.02)};
         v.np=v.gp+v.adj; v.ar90=v.ar*(0.012+R()*0.035);
+        v.iarn=Math.round(arn*0.27)+((m*7+i*3)%11);                          // made up: insurance claims owed (no R(): the rest of the story stays the same)
         v.rip=Math.round((4+R()*20)*frac);
         v.starts=Math.round((16+R()*30)*frac);
         /* made up: the A/R by age (patient about four fifths of it) */
@@ -574,7 +575,7 @@
     return M.cleanYear(rec);
   }
   /* the sandbox's made-up years are remade when their story changes (DEMO_V) - real years never */
-  const DEMO_V='9';      // 9: looks like production (30/11/2026) - no 2025, offices' first months, Mansfield no old system      // 7: Jessica's year sheet (new starts, debonds, A/R by age) - 24/11/2026
+  const DEMO_V='10';     // 10: # of insurance A/R from December 2026 (14/12/2026)      // 9: looks like production (30/11/2026) - no 2025, offices' first months, Mansfield no old system      // 7: Jessica's year sheet (new starts, debonds, A/R by age) - 24/11/2026
   async function loadYear(y, fresh){
     if(DATA[y] && !fresh) return DATA[y];
     let rec=null; try{ rec=await PH_STORE.get(M.KEY(y)); }catch(_){}
@@ -860,7 +861,7 @@
   function canType(o,r){ if(!at('edit') || !mine(o) || isOpen(Y,MO) || isFuture(Y,MO)) return false; if(r && r.final && !at('manage')) return false; return true; }
   function officeHTML(){
     const offs=myOffices(); if(!OFF || offs.indexOf(OFF)<0) OFF=offs.find(x=>WHO.offices!=='all' && WHO.offices.indexOf(x)>=0) || offs[0];
-    const o=OFF, y=Y, m=MO, r=recOf(o,y,m)||M.cleanMonth(null), typ=canType(o,r), fields=M.fieldsFor(o,SET), s=M.status(recOf(o,y,m),y,m,SET,NOW,firstOf(o)), due=M.dueDate(y,m,SET);
+    const o=OFF, y=Y, m=MO, r=recOf(o,y,m)||M.cleanMonth(null), typ=canType(o,r), fields=M.fieldsFor(o,SET,y,m), s=M.status(recOf(o,y,m),y,m,SET,NOW,firstOf(o)), due=M.dueDate(y,m,SET);
     let h='';
     if(offs.length>1) h+='<div class="ochips" style="margin-bottom:14px">'+offs.map(x=>'<button class="ochip '+(x===o?'on':'')+'" data-o="'+esc(x)+'" onclick="MONTHLY.office(this.dataset.o)"><i style="background:'+esc((PH.colorForOffice(x)||{}).dot||'#94a3b8')+'"></i>'+esc(x)+'</button>').join('')+'</div>';
     const auto=fields.filter(f=>f.from==='orthofi' && r.src[f.k]==='orthofi').length, toType=fields.filter(f=>!(f.from==='orthofi' && r.src[f.k]==='orthofi')).length;
@@ -1507,7 +1508,7 @@
   async function save(quiet){ const saved=await write((r,e)=>applyEdits(r,e));
     if(saved){ doneEditing(saved); Object.keys(CORRECT).forEach(k=>{ if(EDIT[k]===undefined) delete CORRECT[k]; }); if(!quiet) toast('Saved'); if(typeof PH!=='undefined' && PH.did) PH.did('monthly'); render(); } return !!saved; }
   async function send(force){
-    const r=recOf(OFF,Y,MO)||M.cleanMonth(null), fields=M.fieldsFor(OFF,SET);
+    const r=recOf(OFF,Y,MO)||M.cleanMonth(null), fields=M.fieldsFor(OFF,SET,Y,MO);
     const empty=fields.filter(f=>{ const e=EDIT[f.k]; return e!==undefined ? M.num(e)===null : r.v[f.k]===undefined; });
     if(empty.length && !force){ SENDASK=true; render(); return; }
     SENDASK=false; const mo=MO, saved=await write((x,e)=>{ applyEdits(x,e); x.sent={at:new Date().toISOString(), by:by()}; });
@@ -1627,7 +1628,7 @@
 })();
 </script>
 <script>PH.nav('monthly');PH.dechrome();document.addEventListener('ph-signed-in',function(){PH.mount();PH.dechrome();if(PH.reloadPeople)PH.reloadPeople();if(PH.reloadAccess)PH.reloadAccess();});</script>
-<script src="tour.js?v=hc361"></script>
+<script src="tour.js?v=hc362"></script>
 <script>
 Tour.init([
   {sel:'.statusline, .openbanner', title:'Who has sent it', body:'Every office’s report for the month, in one line: final, waiting for you, or late. No chasing eight Excel files.'},

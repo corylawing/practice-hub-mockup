@@ -26,6 +26,10 @@
     {k:'np',   n:'Net production',                     t:'$', from:'orthofi', flow:true},
     {k:'ar',   n:'Accounts receivable',                t:'$', from:'orthofi'},
     {k:'arn',  n:'Number of accounts receivable',      t:'#', from:'orthofi'},
+    /* 14/12/2026, Cory: "And Number of Insurance A/R (can we get that)" -> "Separate box". The insurance claims still owed on
+       OrthoFi's own Insurance A/R report (its report statuses - the same claims the A/R total already counts). Heather's sheets
+       never had it, so it starts with December 2026 (since): no box on the months before. */
+    {k:'iarn', n:'Number of insurance A/R',            t:'#', from:'orthofi', since:[2026,12]},
     /* Heather 18/11: "Instead of them doing the math to find the percentage. Maybe Home Brace could calculate it" - so the
        COUNT is kept (as the old sheet's column K) and the % of accounts is worked out (CALC delpct, the old L = K/J). */
     {k:'deln', n:'Delinquent accounts past 30 days',   t:'#', from:'orthofi'},
@@ -182,8 +186,9 @@
     const old=Array.isArray(s.oldsys) ? s.oldsys.filter(x=>typeof x==='string' && x.trim()).map(x=>x.trim().slice(0,80)) : DEF_OLDSYS.slice();
     return {medicaid:[...new Set(med)], oldsys:[...new Set(old)], goals:g, due, everyone:s.everyone===true};
   }
-  const fieldsFor=(office, settings)=>FIELDS.filter(f=>!f.auto && (!f.medicaid || ((settings||{}).medicaid||[]).indexOf(office)>=0) &&
-    (!f.oldsys || ((settings||{}).oldsys||[]).indexOf(office)>=0));
+  /* y, m (the report's month): a box that starts later (f.since) isn't on the months before it. No month = every box. */
+  const fieldsFor=(office, settings, y, m)=>FIELDS.filter(f=>!f.auto && (!f.medicaid || ((settings||{}).medicaid||[]).indexOf(office)>=0) &&
+    (!f.oldsys || ((settings||{}).oldsys||[]).indexOf(office)>=0) && (!f.since || !y || y>f.since[0] || (y===f.since[0] && m>=f.since[1])));
   /* the calculated ratios of one month's numbers */
   function calc(v){ const out={}; CALC.forEach(c=>{ const x=c.of(v||{}); out[c.k]=x===null || !isFinite(x) ? null : r2(x); }); return out; }
   /* is a value on goal? 'ok' inside the range, 'hi' above, 'lo' below, '' no goal or no value */
@@ -366,6 +371,7 @@
      report; before that the page says "tracked from November 2026" instead of an empty box that looks broken. */
   /* New starts are NOT here: Heather's sheets have them (Comprehensive + Phase 1 starts) - brought in from her Excel (30/11). */
   const SINCE={act:[2026,11], dbc:[2026,11], dbp:[2026,11], oecd:[2026,11], appts:[2026,11], cmfa:[2026,11], cmfpct:[2026,11]};
+  FIELDS.forEach(f=>{ if(f.since) SINCE[f.k]=f.since; });      // a box with its own start month (iarn: December 2026)
   function tracked(k, y, m){ const s=SINCE[k]; return !s || y>s[0] || (y===s[0] && m>=s[1]); }
   function sinceTxt(k){ const s=SINCE[k]; return s ? MONTHS[s[1]-1]+' '+s[0] : ''; }
   /* the day a month's report is due: settings.due of the next month, end of that day - a business day, Mon-Fri (Cory

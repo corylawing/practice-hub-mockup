@@ -194,7 +194,7 @@ const call=async (body, origin)=>{ const ctx={}; await F(ctx, {method:'POST', he
     const s=T.summarize(rows, 'treatmentCoordinatorName', [{name:'kept', any:[], min:{}, is:{}, eq:{keptExamFlag:['kept exam']}, on:null}]);
     t('per TC: the counts are kept inside each TC’s group too (a TC is staff, never a patient; no patient name comes back)', s.by['11'].groups['Tess Front'].n===2 && s.by['11'].groups['Tess Front'].cnt.kept===1 && s.by['11'].groups['Rae Desk'].cnt.kept===1 && !/Zelda/.test(JSON.stringify(s))); }
   /* 20/11/2026: proven to the dollar (Sept + Oct) - and still nothing fills itself in for an office until it is ticked */
-  t('proven: gross production = business health production, collections = collection details (successful payments), A/R = patient + insurance (report claim statuses) - nothing else', JSON.stringify(O.PROVEN)==='{"gp":"bh.production","gc":"cd.collection","adj":"bs.adj","np":"bs.np","ar":"par+iar.rep","arn":"par.rows","ar90":"age.91","disc":"trm.discounts","rip":"misc.rip","deln":"del.d30","starts":"stt.all"}');
+  t('proven: gross production = business health production, collections = collection details (successful payments), A/R = patient + insurance (report claim statuses) - nothing else', JSON.stringify(O.PROVEN)==='{"gp":"bh.production","gc":"cd.collection","adj":"bs.adj","np":"bs.np","ar":"par+iar.rep","arn":"par.rows","iarn":"iar.rep","ar90":"age.91","disc":"trm.discounts","rip":"misc.rip","deln":"del.d30","starts":"stt.all"}');
   /* NEW STARTS (30/11/2026, Heather): comprehensive + all Phase 2 + re-treatments and limited over $4,500, + Phase 1 */
   { const G=(n,c)=>({n, sum:{}, nz:{}, cnt:c?{over4500:c}:{}});
     const W=O.ways({stt:{rows:12, by:{'11':{n:12, sum:{}, nz:{}, cnt:{}, groups:{'Comprehensive':G(5,5), 'Phase 2':G(2,1), 'Re-Treatment':G(3,1), 'Limited':G(2,0), 'Phase 1':G(4,0)}}}}}, [11], {});
@@ -282,6 +282,21 @@ t('Total discounts (Cory 01/12: "is on the starts report") = discounts on the co
   global.PH_ORTHOFI.ask=async q=>{ askedN.push(q.id+':'+q.locs.join('+')); return q.id==='par' ? par : {rows:0, by:{}}; };
   const nov=await global.PH_ORTHOFI.autoMonth(2026, 11, MAPN), dec=await global.PH_ORTHOFI.autoMonth(2026, 12, MAPN);
   t('...the fill never writes November; December asks only the Patient A/R list and gives the office its count', JSON.stringify(nov.byOffice)==='{}' && JSON.stringify(dec.byOffice)==='{"North":{"arn":5}}' && askedN.join()==='par:11+12');
+  delete global.PH_ORTHOFI.ask; }
+/* # OF INSURANCE A/R (14/12/2026, Cory: "And Number of Insurance A/R (can we get that)" -> "Separate box") - the insurance
+   claims still owed on OrthoFi's Insurance A/R report (its report statuses: the same claims the A/R total already counts) */
+{ const iar={rows:7, by:{'11':{n:5, sum:{outstandingBalance:900}, nz:{}, cnt:{bal:3, rep:2}, csum:{rep:{sum:{outstandingBalance:400}, nz:{}}}, groups:{}},
+                         '12':{n:2, sum:{outstandingBalance:50}, nz:{}, cnt:{bal:1, rep:1}, csum:{rep:{sum:{outstandingBalance:50}, nz:{}}}, groups:{}}}};
+  const W=O.ways({iar}, [11,12]), wv=w=>((W.iarn||[]).find(x=>x.way===w)||{}).v;
+  t('# of insurance A/R = the claims on OrthoFi’s own Insurance A/R report, its locations added up (2 + 1 = 3; paid claims left out)', wv('iar.rep')===3 && wv('iar.rows')===7 && wv('iar.bal')===4 && O.autoParts({iar}, [11,12], ['iarn']).iarn===3);
+  t('...it is the proven way, and the OrthoFi page’s switch for the box (its own box - never added into the patient count)', O.PROVEN.iarn==='iar.rep' && !!O.AUTO.iarn && O.AUTO.iarn.way==='iar.rep' && O.AUTO.iarn.check==='iar.rep' && O.AUTO.iarn.lists.join()==='iar' && O.PROVEN.arn==='par.rows');
+  t('...from December 2026, counted on the month’s last day, not a page-only box', !!O.AUTO.iarn && JSON.stringify(O.AUTO.iarn.since)==='[2026,12]' && !O.AUTO.iarn.page && !O.AUTO.iarn.snapshot &&
+    O.plan(2026, 12, new Date('2027-01-04T12:00:00Z')).find(q=>q.id==='iar').params['as-of-date']==='2026-12-31');
+  t('...the box’s ticks are kept on the OrthoFi page’s record', JSON.stringify(O.cleanMap({map:{'11':'North'}, auto:{iarn:['North']}}).auto)==='{"iarn":["North"]}');
+  const MAPI=O.cleanMap({map:{'11':'North','12':'North'}, auto:{iarn:['North']}}), askedI=[];
+  global.PH_ORTHOFI.ask=async q=>{ askedI.push(q.id+':'+q.locs.join('+')); return q.id==='iar' ? iar : {rows:0, by:{}}; };
+  const nov=await global.PH_ORTHOFI.autoMonth(2026, 11, MAPI), dec=await global.PH_ORTHOFI.autoMonth(2026, 12, MAPI);
+  t('...the fill never writes November; December asks only the Insurance A/R list and gives the office its count', JSON.stringify(nov.byOffice)==='{}' && JSON.stringify(dec.byOffice)==='{"North":{"iarn":3}}' && askedI.join()==='iar:11+12');
   delete global.PH_ORTHOFI.ask; }
 /* RIP (01/12/2026): an "Additional Cost" charge, counted by its name - and only price-list names ever leave the server */
 { const rows=[{practiceLocationId:1, patientId:7, miscellaneousChargeDescription:'Retainer Insurance Program', isConfigured:true, miscellaneousChargeType:'Additional Cost - Included in Primary Contract', miscellaneousChargeAmount:0},

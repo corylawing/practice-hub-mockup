@@ -8,10 +8,11 @@
 
 ## 0. WHERE WE ARE RIGHT NOW (read before anything else)
 
-**CURRENT STATE (14/12/2026): production = hc361 / prodpatch66, code commit `0927923` (91 files); the sandbox has the same
-code. NEXT STAMP >= hc362, next deploy folder prodpatch67.** Newest work (notes after the hc357 entry below): hc358 TC Tracker
-consult slots only on doctor days (Selene); hc359 Production Dashboard starts from OrthoFi (Heather); hc360 Payroll "Download
-for Gusto"; hc361 # of A/R accounts from OrthoFi, switched on for all 8 offices. All live.
+**CURRENT STATE (14/12/2026): production = hc361 / prodpatch66, code commit `0927923` (91 files); the SANDBOX is hc362
+(# of insurance A/R - waits for Cory's "deploy"). NEXT STAMP >= hc363, next deploy folder prodpatch67.** Newest work (notes
+after the hc357 entry below): hc358 TC Tracker consult slots only on doctor days (Selene); hc359 Production Dashboard starts
+from OrthoFi (Heather); hc360 Payroll "Download for Gusto"; hc361 # of A/R accounts from OrthoFi, switched on for all 8
+offices (all live); hc362 # of insurance A/R (sandbox).
 
 **BUILD EVERYTHING SCALABLE (Cory 17/11/2026: "Everything we build needs to be scalable to the best that we can do";
 "if the office colors ever change, than it would have to change here. If another office is added it would have to add
@@ -804,7 +805,20 @@ that Heather sent"; "use her excels for the backfill as much as we can and ortho
    fill happens on the next Monthly Report visit by someone who can type (at most every 3 h per device). Carlsbad, Hobbs and
    both Cruces offices will show ~80-200 fewer accounts than they type -> "Looks wrong?" each month (Cory's rule); their
    Delinquent % reads higher. An OrthoFi page opened BEFORE hc361 would drop auto.arn on its Save (old cleanMap) - reload first.
-   NEXT STAMP >= hc362.
+   hc362 (SANDBOX 14/12/2026 - live is hc361): "# OF INSURANCE A/R" (iarn). Cory: "And Number of Insurance A/R (can we get
+   that)" -> asked separate box or one combined count -> "Separate box". monthly.js FIELDS iarn "Number of insurance A/R"
+   (#, orthofi, month-end, right after arn) with since [2026,12]: fieldsFor(office, settings, y, m) leaves a box out of the
+   months before its own since (no empty box on November or earlier reports, none in the send check); SINCE takes it too
+   (sandbox sample, "tracked from"). No month given = every box, as before. Delinquent % stays patient accounts only (deln/arn).
+   orthofi.js ways iarn: iar.rep (claims in OrthoFi's own Insurance A/R report statuses = the claims the proven A/R total
+   par+iar.rep adds up), iar.bal, iar.rows (every line - paid claims too, 1,000+ per office, not used); PROVEN/AUTO iarn =
+   iar.rep, lists ['iar'], since [2026,12] (December on). Nothing to prove it against: Heather's sheets never had an insurance
+   count. No old-system part (offices flag "Looks wrong?", Cory's rule). Sandbox sample DEMO_V 10 (made-up count, no extra
+   R() so the story numbers don't move). Checked on screen: December report shows it after the patient count, November none
+   (desktop + phone, no sideways scroll); OrthoFi page step 3 lists its switch. Tests: monthly 132, orthofi 114, all green.
+   ON DEPLOY: prodpatch67 (live == 0927923 checked first); switching it on = ph_orthofi.auto.iarn for the offices Cory names
+   (dry run, one guarded save, read back) - his yes in this session. An OrthoFi page opened before hc362 would drop
+   auto.iarn on its Save - reload first. NEXT STAMP >= hc363.
    PAYROLL "📝 MY NOTES" (LIVE 02/12/2026, prodpatch36 with the no-names sweep hc324; a payroll user - not Heather: "future payroll notes ... a subsection to payroll with a
    'notes for self' ... that whole January paycheck date thing"): payroll.html tab 'notes' for every Payroll user;
    viewMyNotes() add (text + Show it on: any time / pay period CUR..CUR+26), groups Earlier / Coming up / Any time / Done

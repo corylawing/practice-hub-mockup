@@ -15,8 +15,8 @@ const HEATHER=['Gross production','Gross collections','Net production adjustment
   'Delinquent accounts past 30 days','$ 90+ days past due','New patient exams','Active patients','Total discounts','RIP sold (Retainer Insurance Program)','Over estimated completion date','Kept clinical appointments','Comfort appointments',
   'Medicaid submissions','Medicaid denials','Medicaid approvals','Medicaid bandings','Medicaid production','Medicaid collections'];
 t('the report asks for Heather’s email 2 plus Jessica’s year sheet (24/11: new starts, comprehensive + Phase I debonds, A/R by age for patient and insurance) - comfort % as its two counts, no case acceptance',
-  M.FIELDS.length===38 && HEATHER.every(n=>M.FIELDS.some(f=>f.n===n)) &&
-  M.FIELDS.filter(f=>HEATHER.indexOf(f.n)<0).map(f=>f.k).join()==='osp,osc,osar,os90,starts,dbc,dbp,pa_tot,pa_cur,pa_31,pa_61,pa_91,ia_tot,ia_cur,ia_31,ia_61,ia_91' && !M.FIELDS.some(f=>/accept/i.test(f.n)));
+  M.FIELDS.length===39 && HEATHER.every(n=>M.FIELDS.some(f=>f.n===n)) &&
+  M.FIELDS.filter(f=>HEATHER.indexOf(f.n)<0).map(f=>f.k).join()==='iarn,osp,osc,osar,os90,starts,dbc,dbp,pa_tot,pa_cur,pa_31,pa_61,pa_91,ia_tot,ia_cur,ia_31,ia_61,ia_91' && !M.FIELDS.some(f=>/accept/i.test(f.n)));
 t('the A/R ages are OrthoFi only: never in an office’s form, never asked for when a report is sent',
   M.FIELDS.filter(f=>/^(pa|ia)_/.test(f.k)).every(f=>f.auto && f.from==='orthofi' && !f.flow) && !M.fieldsFor('Hobbs', M.cleanSettings(null)).some(f=>f.auto));
 t('debonds are typed from the practice software; new starts typed until OrthoFi’s way is proven; discount % worked out from gross production',
@@ -29,8 +29,8 @@ t('new patient exams are typed from the practice software (Heather 21/11: "New P
 t('nobody types a percentage that can be worked out: the delinquent COUNT is kept, the % is calculated (Heather: "Instead of them doing the math")',
   M.BY.deln.t==='#' && !M.BY.del && M.calc({arn:200, deln:12}).delpct===6);
 t('…the 6 Medicaid numbers only for the Medicaid offices (Heather can change which in Settings)',
-  M.fieldsFor('Clovis', M.cleanSettings(null)).length===24 && M.fieldsFor('San Angelo', M.cleanSettings(null)).length===18 &&
-  M.fieldsFor('San Angelo', M.cleanSettings({medicaid:['San Angelo']})).length===24 && M.fieldsFor('Cruces LCO', M.cleanSettings(null)).length===28);
+  M.fieldsFor('Clovis', M.cleanSettings(null)).length===25 && M.fieldsFor('San Angelo', M.cleanSettings(null)).length===19 &&
+  M.fieldsFor('San Angelo', M.cleanSettings({medicaid:['San Angelo']})).length===25 && M.fieldsFor('Cruces LCO', M.cleanSettings(null)).length===29);
 /* 20/11/2026 - the old system (Heather: Mansfield, FOLC and LCO; "The OMs should type that in") */
 t('the 2 old-system boxes only for offices still on an old system: Mansfield, Cruces FFO, Cruces LCO (Heather can change which in Settings)',
   M.fieldsFor('Mansfield', M.cleanSettings(null)).some(f=>f.k==='osp') && M.fieldsFor('Cruces FFO', M.cleanSettings(null)).some(f=>f.k==='osar') &&
@@ -60,6 +60,19 @@ t('the 2 old-system boxes only for offices still on an old system: Mansfield, Cr
   r=M.mergeOrthofi(M.cleanYear({v:1, o:{Mansfield:{'12':{v:{arn:160}, src:{arn:'typed'}}}}}), 'Mansfield', 12, {arn:120}).rec.o.Mansfield['12'];
   t('...a count someone typed (or Heather set after "Looks wrong?") stays; OrthoFi’s is kept beside it', r.v.arn===160 && r.src.arn==='typed' && r.ofv.arn===120);
   t('...no old-system part for it (Cory: offices flag it instead)', !M.PARTS.arn && !M.FIELDS.some(f=>f.oldsys && /account/i.test(f.n))); }
+/* # OF INSURANCE A/R (14/12/2026, Cory: "And Number of Insurance A/R (can we get that)" -> "Separate box") */
+{ const f=M.BY.iarn, S=M.cleanSettings(null), ks=(y,m)=>M.fieldsFor('Hobbs', S, y, m).map(x=>x.k);
+  t('# of insurance A/R is its own box, right after the patient count: a count from OrthoFi, a month-end figure (not added up over a year)',
+    !!f && f.n==='Number of insurance A/R' && f.t==='#' && f.from==='orthofi' && !f.flow && !f.auto && !f.medicaid && !f.oldsys && M.FIELDS.indexOf(f)===M.FIELDS.indexOf(M.BY.arn)+1);
+  t('...it starts with December 2026: no box on November or earlier reports (nothing to type there), there from December on',
+    !!f && JSON.stringify(f.since)==='[2026,12]' && JSON.stringify(M.SINCE.iarn)==='[2026,12]' && !M.tracked('iarn', 2026, 11) && M.tracked('iarn', 2026, 12) && M.tracked('iarn', 2027, 1) &&
+    ks(2026,11).indexOf('iarn')<0 && ks(2026,12).indexOf('iarn')>=0 && ks(2027,3).indexOf('iarn')>=0);
+  t('...the other later lines (active patients, debonds...) can still be typed on past months, as before', ks(2026,10).indexOf('act')>=0 && ks(2026,10).indexOf('dbc')>=0 && ks(2026,11).indexOf('arn')>=0);
+  t('...the report screen and the send check ask for the month’s own boxes', /M\.fieldsFor\(o,SET,y,m\)/.test(P) && /M\.fieldsFor\(OFF,SET,Y,MO\)/.test(P));
+  let r=M.mergeOrthofi(M.cleanYear({v:1, o:{Hobbs:{'12':{v:{arn:580, deln:20}, src:{arn:'orthofi', deln:'orthofi'}}}}}), 'Hobbs', 12, {iarn:160}).rec.o.Hobbs['12'];
+  t('...OrthoFi’s count fills it; the delinquent % stays patient accounts only', r.v.iarn===160 && r.src.iarn==='orthofi' && r.v.arn===580 && near(M.calc(r.v).delpct, 20/580*100));
+  r=M.mergeOrthofi(M.cleanYear({v:1, o:{Hobbs:{'12':{v:{iarn:190}, src:{iarn:'typed'}}}}}), 'Hobbs', 12, {iarn:160}).rec.o.Hobbs['12'];
+  t('...a count someone typed (or Heather set after "Looks wrong?") stays; OrthoFi’s is kept beside it; no old-system part', r.v.iarn===190 && r.src.iarn==='typed' && r.ofv.iarn===160 && !M.PARTS.iarn); }
 
 t('comfort % is worked out: comfort appointments \u00f7 total appointments (Heather: "total appts" and "comfort appts"); LCO has the Medicaid boxes (Heather: "they do need it")', M.calc({appts:800, cmfa:40}).cmfpct===5 && M.calc({cmfa:40}).cmfpct===null);
 
