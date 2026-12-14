@@ -8,10 +8,10 @@
 
 ## 0. WHERE WE ARE RIGHT NOW (read before anything else)
 
-**CURRENT STATE (14/12/2026): production = hc360 / prodpatch65, code commit `db528f6` (91 files). The sandbox is hc361
-(# of A/R accounts from OrthoFi - NOT live, waits for "deploy"). NEXT STAMP >= hc362, next deploy folder prodpatch66.** Newest
-work (notes after the hc357 entry below): hc358 TC Tracker consult slots only on doctor days (Selene); hc359 Production
-Dashboard starts from OrthoFi (Heather); hc360 Payroll "Download for Gusto" - all live; hc361 (sandbox) # of A/R accounts.
+**CURRENT STATE (14/12/2026): production = hc361 / prodpatch66, code commit `0927923` (91 files); the sandbox has the same
+code. NEXT STAMP >= hc362, next deploy folder prodpatch67.** Newest work (notes after the hc357 entry below): hc358 TC Tracker
+consult slots only on doctor days (Selene); hc359 Production Dashboard starts from OrthoFi (Heather); hc360 Payroll "Download
+for Gusto"; hc361 # of A/R accounts from OrthoFi, switched on for all 8 offices. All live.
 
 **BUILD EVERYTHING SCALABLE (Cory 17/11/2026: "Everything we build needs to be scalable to the best that we can do";
 "if the office colors ever change, than it would have to change here. If another office is added it would have to add
@@ -795,7 +795,15 @@ that Heather sent"; "use her excels for the backfill as much as we can and ortho
    Nov, Sep 4 off; Mansfield exact Sep + Oct (Heather's), Nov 1 off (typed by its OM). NO MATCH: Carlsbad and Hobbs (typed
    ~190 more every month - likely Medicaid accounts outside OrthoFi, not proven), Cruces FFO (OrthoFi has a fraction - old
    software), Cruces LCO (exact in Oct only; Sep/Nov include old-software accounts). No other way in ways().arn matches
-   those four either. Nothing ticked - Cory decides which offices. Tests: orthofi 109, monthly 126.
+   those four either. Tests: orthofi 109, monthly 126.
+   hc361 LIVE 14/12/2026 (prodpatch66, Cory "Deploy and tick all 8" in this session; live == db528f6 checked first, 91
+   files; after: 91 match 0927923, stamp hc361, orthofi 403, chatnote 202, no phone field, private files 404). ALL 8 TICKED
+   (Cory, after seeing the table incl. Carlsbad/Hobbs/Cruces: "Swithch on everyone!"): ph_orthofi.auto.arn = the 8 offices -
+   dry run (13 switches x 8, map 9 ids, nothing lost by cleanMap), one guarded PH_STORE.update in Cory's Safari (aborts if
+   any switch or the map changed), read back: arn 8, the 13 others unchanged, map 9, by Cory Lawing 11:21:56Z. The December
+   fill happens on the next Monthly Report visit by someone who can type (at most every 3 h per device). Carlsbad, Hobbs and
+   both Cruces offices will show ~80-200 fewer accounts than they type -> "Looks wrong?" each month (Cory's rule); their
+   Delinquent % reads higher. An OrthoFi page opened BEFORE hc361 would drop auto.arn on its Save (old cleanMap) - reload first.
    NEXT STAMP >= hc362.
    PAYROLL "📝 MY NOTES" (LIVE 02/12/2026, prodpatch36 with the no-names sweep hc324; a payroll user - not Heather: "future payroll notes ... a subsection to payroll with a
    'notes for self' ... that whole January paycheck date thing"): payroll.html tab 'notes' for every Payroll user;
