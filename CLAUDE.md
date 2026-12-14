@@ -8,11 +8,11 @@
 
 ## 0. WHERE WE ARE RIGHT NOW (read before anything else)
 
-**CURRENT STATE (14/12/2026): production = hc361 / prodpatch66, code commit `0927923` (91 files); the SANDBOX is hc362
-(# of insurance A/R - waits for Cory's "deploy"). NEXT STAMP >= hc363, next deploy folder prodpatch67.** Newest work (notes
-after the hc357 entry below): hc358 TC Tracker consult slots only on doctor days (Selene); hc359 Production Dashboard starts
-from OrthoFi (Heather); hc360 Payroll "Download for Gusto"; hc361 # of A/R accounts from OrthoFi, switched on for all 8
-offices (all live); hc362 # of insurance A/R (sandbox).
+**CURRENT STATE (14/12/2026): production = hc362 / prodpatch67, code commit `5748ddf` (91 files); the sandbox has the same
+code. NEXT STAMP >= hc363, next deploy folder prodpatch68.** Newest work (notes after the hc357 entry below): hc358 TC Tracker
+consult slots only on doctor days (Selene); hc359 Production Dashboard starts from OrthoFi (Heather); hc360 Payroll "Download
+for Gusto"; hc361 # of A/R accounts from OrthoFi; hc362 # of insurance A/R from OrthoFi - both switched on for all 8 offices.
+All live. RIP is NOT finished (see the hc362 LIVE note).
 
 **BUILD EVERYTHING SCALABLE (Cory 17/11/2026: "Everything we build needs to be scalable to the best that we can do";
 "if the office colors ever change, than it would have to change here. If another office is added it would have to add
@@ -818,7 +818,20 @@ that Heather sent"; "use her excels for the backfill as much as we can and ortho
    (desktop + phone, no sideways scroll); OrthoFi page step 3 lists its switch. Tests: monthly 132, orthofi 114, all green.
    ON DEPLOY: prodpatch67 (live == 0927923 checked first); switching it on = ph_orthofi.auto.iarn for the offices Cory names
    (dry run, one guarded save, read back) - his yes in this session. An OrthoFi page opened before hc362 would drop
-   auto.iarn on its Save - reload first. NEXT STAMP >= hc363.
+   auto.iarn on its Save - reload first.
+   hc362 LIVE 14/12/2026 (prodpatch67, Cory "Deploy, tick all 8"; live == 0927923 checked first, 91 files). The first run
+   failed at Azure's upload ("Failure during content distribution") and changed nothing (still hc361, server up); the
+   second run deployed. After: 91 match 5748ddf, stamp hc362, orthofi 403, chatnote 202, no phone field, private files 404.
+   ALL 8 TICKED: ph_orthofi.auto.iarn = the 8 offices - dry run (14 switches x 8, map 9, nothing lost by cleanMap), one
+   guarded PH_STORE.update in Cory's Safari, read back: iarn 8, the 14 others unchanged, map 9, by Cory Lawing 12:49:22Z.
+   December fills on the next Monthly Report visit by someone who can type.
+   RIP CHECK 14/12 (Cory: "Did we finish RIP??? I'm not sure"; read-only): NOT finished. November is final everywhere: OrthoFi's
+   number stood where it equalled Heather's (Carlsbad, Mansfield); Heather typed her own for Clovis (after the OM's "Looks
+   wrong?"), Hobbs, San Angelo, Lubbock; Cruces FFO's OM typed hers. Cruces LCO November is still OrthoFi's number although its
+   office manager wrote in the notes that they had one more (a note, not "Looks wrong?") - needs Heather's say before any
+   change to a final month. December is filling with the same OrthoFi way (misc charges "Retainer Insurance Program" created
+   in the month), which missed Heather's count in 5 of 8 offices in November; her answer on how she counts (asked 02/12) never
+   came. NEXT STAMP >= hc363.
    PAYROLL "📝 MY NOTES" (LIVE 02/12/2026, prodpatch36 with the no-names sweep hc324; a payroll user - not Heather: "future payroll notes ... a subsection to payroll with a
    'notes for self' ... that whole January paycheck date thing"): payroll.html tab 'notes' for every Payroll user;
    viewMyNotes() add (text + Show it on: any time / pay period CUR..CUR+26), groups Earlier / Coming up / Any time / Done
