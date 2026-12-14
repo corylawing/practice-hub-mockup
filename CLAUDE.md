@@ -12,7 +12,7 @@
 code. NEXT STAMP >= hc363, next deploy folder prodpatch68.** Newest work (notes after the hc357 entry below): hc358 TC Tracker
 consult slots only on doctor days (Selene); hc359 Production Dashboard starts from OrthoFi (Heather); hc360 Payroll "Download
 for Gusto"; hc361 # of A/R accounts from OrthoFi; hc362 # of insurance A/R from OrthoFi - both switched on for all 8 offices.
-All live. RIP is NOT finished (see the hc362 LIVE note).
+All live. RIP is SETTLED - don't re-ask (see the hc362 LIVE note).
 
 **BUILD EVERYTHING SCALABLE (Cory 17/11/2026: "Everything we build needs to be scalable to the best that we can do";
 "if the office colors ever change, than it would have to change here. If another office is added it would have to add
@@ -825,13 +825,13 @@ that Heather sent"; "use her excels for the backfill as much as we can and ortho
    ALL 8 TICKED: ph_orthofi.auto.iarn = the 8 offices - dry run (14 switches x 8, map 9, nothing lost by cleanMap), one
    guarded PH_STORE.update in Cory's Safari, read back: iarn 8, the 14 others unchanged, map 9, by Cory Lawing 12:49:22Z.
    December fills on the next Monthly Report visit by someone who can type.
-   RIP CHECK 14/12 (Cory: "Did we finish RIP??? I'm not sure"; read-only): NOT finished. November is final everywhere: OrthoFi's
-   number stood where it equalled Heather's (Carlsbad, Mansfield); Heather typed her own for Clovis (after the OM's "Looks
-   wrong?"), Hobbs, San Angelo, Lubbock; Cruces FFO's OM typed hers. Cruces LCO November is still OrthoFi's number although its
-   office manager wrote in the notes that they had one more (a note, not "Looks wrong?") - needs Heather's say before any
-   change to a final month. December is filling with the same OrthoFi way (misc charges "Retainer Insurance Program" created
-   in the month), which missed Heather's count in 5 of 8 offices in November; her answer on how she counts (asked 02/12) never
-   came. NEXT STAMP >= hc363.
+   RIP IS SETTLED - NEVER ASK HEATHER/CORY HOW THEY COUNT IT AGAIN (Cory 14/12: "We have told you many times how we do
+   RIP!"). Their rule: RIP sold = the "Retainer Insurance Program" line item on the contract (ledger > view contract).
+   Home-Brace fills it from OrthoFi; an office whose number differs (Hobbs sells RIP to Medicaid patients outside OrthoFi)
+   presses "Looks wrong?" and Heather updates it (Cory 01/12: "they can just flag as wrong and tell heather so she can
+   update!"). That process ran for November (checked read-only 14/12): Heather set her own numbers where OrthoFi differed.
+   Only loose end: Cruces LCO November - its office manager wrote a note ("We had 7") instead of pressing "Looks wrong?", so
+   it still shows OrthoFi's number (a final month - changed only on Cory's or Heather's word). NEXT STAMP >= hc363.
    PAYROLL "📝 MY NOTES" (LIVE 02/12/2026, prodpatch36 with the no-names sweep hc324; a payroll user - not Heather: "future payroll notes ... a subsection to payroll with a
    'notes for self' ... that whole January paycheck date thing"): payroll.html tab 'notes' for every Payroll user;
    viewMyNotes() add (text + Show it on: any time / pay period CUR..CUR+26), groups Earlier / Coming up / Any time / Done
