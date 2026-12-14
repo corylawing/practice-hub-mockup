@@ -790,8 +790,12 @@ that Heather sent"; "use her excels for the backfill as much as we can and ortho
    picks Use / Keep OrthoFi's. Delinquent % (deln / arn) then divides OrthoFi by OrthoFi. BEFORE TICKING ANY OFFICE: compare
    par.rows with November as typed (5 offices typed by Heather; Mansfield, Cruces LCO, Cruces FFO by their office managers)
    and Heather's Sep/Oct sheets (in the record as "Excel import"); tick only the offices that match
-   (heathers-numbers-are-the-reference). Figures stay out of this public file. The live check waited on Cory
-   signing in again in Safari (his sign-in had run out 14/12). Tests: orthofi 109, monthly 126.
+   (heathers-numbers-are-the-reference). Figures stay out of this public file. CHECKED 14/12 (read-only, Cory's Safari,
+   par.rows vs the record, Sep-Nov): San Angelo exact all 3 months; Lubbock exact Sep + Nov, Oct 1 off; Clovis exact Oct +
+   Nov, Sep 4 off; Mansfield exact Sep + Oct (Heather's), Nov 1 off (typed by its OM). NO MATCH: Carlsbad and Hobbs (typed
+   ~190 more every month - likely Medicaid accounts outside OrthoFi, not proven), Cruces FFO (OrthoFi has a fraction - old
+   software), Cruces LCO (exact in Oct only; Sep/Nov include old-software accounts). No other way in ways().arn matches
+   those four either. Nothing ticked - Cory decides which offices. Tests: orthofi 109, monthly 126.
    NEXT STAMP >= hc362.
    PAYROLL "📝 MY NOTES" (LIVE 02/12/2026, prodpatch36 with the no-names sweep hc324; a payroll user - not Heather: "future payroll notes ... a subsection to payroll with a
    'notes for self' ... that whole January paycheck date thing"): payroll.html tab 'notes' for every Payroll user;
