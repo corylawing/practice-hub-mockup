@@ -54,6 +54,12 @@ t('the 2 old-system boxes only for offices still on an old system: Mansfield, Cr
   t('...net production the same way (OrthoFi’s adjusted production + Medicaid production); adjustments are OrthoFi’s alone', r.v.np===93000 && r.ofp.np===90000 && r.v.adj===-1500);
   r=M.mergeOrthofi(M.cleanYear({v:1, o:{Clovis:{'10':{v:{mdp:5}, src:{mdp:'typed'}, final:{at:'2026-11-06T00:00:00Z', by:'Heather'}}}}}), 'Clovis', 10, {gp:200000}).rec.o.Clovis['10'];
   t('...a month marked final is never touched', r.v.gp===undefined && !r.ofp); }
+/* # OF A/R ACCOUNTS FROM ORTHOFI (14/12/2026, Cory): no old-system box - an office whose count differs presses "Looks wrong?" */
+{ let r=M.mergeOrthofi(M.cleanYear({v:1, o:{Clovis:{'12':{v:{deln:27}, src:{deln:'orthofi'}}}}}), 'Clovis', 12, {arn:540}).rec.o.Clovis['12'];
+  t('# of A/R accounts: OrthoFi’s count fills the box (and the delinquent % works from it)', r.v.arn===540 && r.src.arn==='orthofi' && M.calc(r.v).delpct===27/540*100);
+  r=M.mergeOrthofi(M.cleanYear({v:1, o:{Mansfield:{'12':{v:{arn:160}, src:{arn:'typed'}}}}}), 'Mansfield', 12, {arn:120}).rec.o.Mansfield['12'];
+  t('...a count someone typed (or Heather set after "Looks wrong?") stays; OrthoFi’s is kept beside it', r.v.arn===160 && r.src.arn==='typed' && r.ofv.arn===120);
+  t('...no old-system part for it (Cory: offices flag it instead)', !M.PARTS.arn && !M.FIELDS.some(f=>f.oldsys && /account/i.test(f.n))); }
 
 t('comfort % is worked out: comfort appointments \u00f7 total appointments (Heather: "total appts" and "comfort appts"); LCO has the Medicaid boxes (Heather: "they do need it")', M.calc({appts:800, cmfa:40}).cmfpct===5 && M.calc({cmfa:40}).cmfpct===null);
 

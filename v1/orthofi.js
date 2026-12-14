@@ -244,12 +244,18 @@
   /* rip (01/12/2026, Heather: "RIP is available but the only way she knows how to get it is to go to ledger view contract and
      its in the PDF and its a line item"): it is an OrthoFi "Additional Cost" miscellaneous charge - counted by its name. Not
      a product line (November: only Braces, Invisalign, Interceptive Treatment), so trm.rip found 0. */
-  const PROVEN={gp:'bh.production', gc:'cd.collection', adj:'bs.adj', np:'bs.np', ar:'par+iar.rep', ar90:'age.91', disc:'trm.discounts', rip:'misc.rip', deln:'del.d30', starts:'stt.all'};
+  /* arn (14/12/2026, Cory: "Numbers of Account A/R Patients should update moving forward ... It has to go in and count line
+     per line as well for total count"): every line on OrthoFi's Patient A/R list, on the month's last day - from December
+     2026. No old-system box: an office whose count differs (old software) presses "Looks wrong?" and Heather decides (Cory
+     01/12, Hobbs RIP: "they can just flag as wrong and tell heather so she can update!"). An office is ticked on the
+     OrthoFi page only once its own count matches what it typed. */
+  const PROVEN={gp:'bh.production', gc:'cd.collection', adj:'bs.adj', np:'bs.np', ar:'par+iar.rep', arn:'par.rows', ar90:'age.91', disc:'trm.discounts', rip:'misc.rip', deln:'del.d30', starts:'stt.all'};
   const AUTO={gp:{way:'bh.production', check:'bh.production+mdp', lists:['bh'], label:'Gross production', plus:'+ Medicaid + old system, as typed'},
               gc:{way:'cd.collection', check:'cd.collection+mdc', lists:['cd'], label:'Gross collections', plus:'+ Medicaid + old system, as typed'},
               adj:{way:'bs.adj', check:'bs.adj', lists:['adjr','misc','disc','fee','int'], label:'Net production adjustments', plus:'— the Monthly Balance Sheet’s Adjustments Total'},
               np:{way:'bs.np', check:'bs.np+mdp', lists:['bh','adjr','misc','disc','fee','int'], label:'Net production', plus:'(the balance sheet’s Adjusted Production) + Medicaid + old system, as typed'},
               ar:{way:'par+iar.rep', check:'par+iar.rep', lists:['par','iar'], label:'Accounts receivable', plus:'+ old system, as typed'},
+              arn:{way:'par.rows', check:'par.rows', lists:['par'], label:'Number of accounts receivable', plus:'— every line on OrthoFi’s Patient A/R list, from December 2026', since:[2026,12]},
               ar90:{way:'age.91', check:'age.91', lists:['par','iar'], label:'$ 90+ days past due', plus:'— OrthoFi’s patient + insurance A/R over 90 days, + old system, as typed'},
               disc:{way:'trm.discounts', check:'trm.discounts', lists:['trm'], label:'Total discounts', plus:'— OrthoFi’s starts report: discounts on the contracts signed that month'},
               rip:{way:'misc.rip', check:'misc.rip', lists:['ripc'], label:'RIP sold', plus:'— OrthoFi’s “Retainer Insurance Program” additional costs added that month', since:[2026,11]},

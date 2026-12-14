@@ -8,10 +8,10 @@
 
 ## 0. WHERE WE ARE RIGHT NOW (read before anything else)
 
-**CURRENT STATE (11/12/2026): production = hc360 / prodpatch65, code commit `db528f6` (91 files); the sandbox has the same
-code. NEXT STAMP >= hc361, next deploy folder prodpatch66.** Newest work (notes after the hc357 entry below): hc358 TC Tracker
-consult slots only on doctor days (Selene); hc359 Production Dashboard starts from OrthoFi (Heather); hc360 Payroll
-"Download for Gusto". All live.
+**CURRENT STATE (14/12/2026): production = hc360 / prodpatch65, code commit `db528f6` (91 files). The sandbox is hc361
+(# of A/R accounts from OrthoFi - NOT live, waits for "deploy"). NEXT STAMP >= hc362, next deploy folder prodpatch66.** Newest
+work (notes after the hc357 entry below): hc358 TC Tracker consult slots only on doctor days (Selene); hc359 Production
+Dashboard starts from OrthoFi (Heather); hc360 Payroll "Download for Gusto" - all live; hc361 (sandbox) # of A/R accounts.
 
 **BUILD EVERYTHING SCALABLE (Cory 17/11/2026: "Everything we build needs to be scalable to the best that we can do";
 "if the office colors ever change, than it would have to change here. If another office is added it would have to add
@@ -780,7 +780,19 @@ that Heather sent"; "use her excels for the backfill as much as we can and ortho
    hc360, orthofi 403, chatnote 202, no phone field, private files 404; the deployed payrules.js gustoCode run read-only in
    Cory's Safari Admin tab over all 72 Payroll people: 3 without an ID (Carlsbad, Cruces LCO, Zihua), Jamy c97977,
    Trinity 9be296). Still not tried in Gusto itself.
-   NEXT STAMP >= hc361.
+   hc361 (SANDBOX 14/12/2026 - live is hc360): "# OF A/R ACCOUNTS" (arn) FROM ORTHOFI. Cory (in the dm-cpq session): "Numbers
+   of Account A/R Patients should update moving forward ... It has to go in and count line per line as well for total count";
+   "Don't suggest something different than what we have"; "Don't we do a thing where it fills out but they can flag if its
+   different?" (= "Looks wrong?", hc323). orthofi.js PROVEN.arn + AUTO.arn = 'par.rows' (every line on OrthoFi's Patient A/R
+   list, as of the month's last day; lists ['par']; since [2026,12] = November and before keep what was typed). Ticked office by
+   office on the OrthoFi page (map.auto.arn - NOTHING ticked live yet). No old-system box (Cory's Hobbs/RIP ruling, "they can
+   just flag as wrong and tell heather so she can update!"): Mansfield / Cruces FFO / Cruces LCO press "Looks wrong?", Heather
+   picks Use / Keep OrthoFi's. Delinquent % (deln / arn) then divides OrthoFi by OrthoFi. BEFORE TICKING ANY OFFICE: compare
+   par.rows with November as typed (5 offices typed by Heather; Mansfield, Cruces LCO, Cruces FFO by their office managers)
+   and Heather's Sep/Oct sheets (in the record as "Excel import"); tick only the offices that match
+   (heathers-numbers-are-the-reference). Figures stay out of this public file. The live check waited on Cory
+   signing in again in Safari (his sign-in had run out 14/12). Tests: orthofi 109, monthly 126.
+   NEXT STAMP >= hc362.
    PAYROLL "📝 MY NOTES" (LIVE 02/12/2026, prodpatch36 with the no-names sweep hc324; a payroll user - not Heather: "future payroll notes ... a subsection to payroll with a
    'notes for self' ... that whole January paycheck date thing"): payroll.html tab 'notes' for every Payroll user;
    viewMyNotes() add (text + Show it on: any time / pay period CUR..CUR+26), groups Earlier / Coming up / Any time / Done
