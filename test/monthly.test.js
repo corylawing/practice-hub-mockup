@@ -243,6 +243,14 @@ t('90+ past due = OrthoFi’s part + the old system’s 90+ (typed by Mansfield 
   M.fieldsFor('Cruces LCO', M.cleanSettings(null)).some(f=>f.k==='os90') && !M.fieldsFor('Carlsbad', M.cleanSettings(null)).some(f=>f.k==='os90'));
 { let x=M.mergeOrthofi({v:1, o:{}}, 'Cruces LCO', 11, {ar90:4113.26}, '2026-12-01T06:00:00Z'); const r=x.rec.o['Cruces LCO']['11'];
   t('…OrthoFi’s 90+ lands as its part; the box shows it until the office adds its old system’s', r.ofp.ar90===4113.26 && r.v.ar90===4113.26 && r.src.ar90==='orthofi'); }
+/* 15/12/2026: 90+ days = the whole past due amount of the accounts that late (OrthoFi's Delinquent report) */
+{ const R0={v:1, o:{Carlsbad:{'11':{v:{ar90:100}, src:{ar90:'orthofi'}, ofp:{ar90:100}, final:{at:'2026-12-03T10:00:00Z', by:'Priya Tatum'}}, '12':{v:{ar90:110}, src:{ar90:'orthofi'}, ofp:{ar90:110}}}}};
+  const d=M.mergeOrthofi(R0, 'Carlsbad', 12, {ar90:210.5}, '2026-12-16T12:00:00Z').rec, n=M.mergeOrthofi(d, 'Carlsbad', 11, {ar90:210.5}, '2026-12-16T12:00:00Z');
+  t('the next fill puts December’s 90+ right; a final month (November) is never touched', d.o.Carlsbad['12'].v.ar90===210.5 && n.why==='final' && n.rec.o.Carlsbad['11'].v.ar90===100);
+  const H=require('fs').readFileSync(__dirname+'/../v1/monthly.html','utf8');
+  t('the box says what it counts, where it fills in and where it is typed', /more than 90 days late/.test(M.BY.ar90.help||'') && /f\.say \? '<span class="soft say">'\+esc\(f\.help\)/.test(H) && M.BY.ar90.say===true);
+  const say=M.insights({ar:1000, ar90:80}, {goals:M.DEF_GOALS}).filter(x=>x.k==='ar90');
+  t('“Worth a conversation” says it the same way', say.length===1 && /past due on accounts more than 90 days late/.test(say[0].text)); }
 console.log(ok.map(s=>'  PASS  '+s).join('\n'));
 
 /* OFFICE MANAGERS (30/11/2026, Cory: "extremely good ux ... easy to use for the OMs") */

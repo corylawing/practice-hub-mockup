@@ -33,7 +33,9 @@
     /* Heather 18/11: "Instead of them doing the math to find the percentage. Maybe Home Brace could calculate it" - so the
        COUNT is kept (as the old sheet's column K) and the % of accounts is worked out (CALC delpct, the old L = K/J). */
     {k:'deln', n:'Delinquent accounts past 30 days',   t:'#', from:'orthofi'},
-    {k:'ar90', n:'$ 90+ days past due',                t:'$', from:'orthofi'},
+    /* 15/12/2026: the whole past due amount of the accounts that late (OrthoFi's Delinquent report), not only the money over 90
+       days old (A/R by age shows that) - so the box says which (say: under an OrthoFi-filled number too) */
+    {k:'ar90', n:'$ 90+ days past due',                t:'$', from:'orthofi', say:true, help:'Everything past due on accounts more than 90 days late'},
     /* Heather 21/11/2026: "New Patient exams are pulled from the PMS" - typed by the office, not OrthoFi's */
     {k:'npe',  n:'New patient exams',                  t:'#', from:'pms', flow:true},
     {k:'act',  n:'Active patients',                    t:'#', from:'orthofi'},
@@ -61,7 +63,7 @@
     {k:'osp',  n:'Old system production',              t:'$', from:'pms', flow:true, oldsys:true, help:'From your old practice software — added to OrthoFi’s production'},
     {k:'osc',  n:'Old system collections',             t:'$', from:'pms', flow:true, oldsys:true, help:'From your old practice software — added to OrthoFi’s collections'},
     {k:'osar', n:'Old system A/R',                     t:'$', from:'pms', oldsys:true, help:'From your old practice software — added to OrthoFi’s A/R'},
-    /* 01/12/2026, Cory: "90$ past due why don't we get this" - OrthoFi fills its own (patient + insurance A/R over 90 days),
+    /* 01/12/2026, Cory: "90$ past due why don't we get this" - OrthoFi fills its own (its Delinquent report),
        an office still on its old software adds that system's 90+ here, like A/R */
     {k:'os90', n:'Old system $ 90+ days past due',     t:'$', from:'pms', oldsys:true, help:'From your old practice software — added to OrthoFi’s 90+ days past due'},
     /* JESSICA'S YEAR SHEET (24/11/2026: Production/Collections, Accounts Receivable, Practice Health). New starts (typed
@@ -242,7 +244,7 @@
     if(c.delpct!==null && tone('del', c.delpct, goals)==='bad'){
       out.push({k:'del', tone:'bad', usd:0, text:c.delpct.toFixed(1)+'% of accounts are more than 30 days late ('+v.deln+' of '+v.arn+') — target is under '+goals.del[1]+'%.'});
     }
-    if(v.ar90 && v.ar && v.ar90/v.ar>=0.05) out.push({k:'ar90', tone:'watch', usd:v.ar90, text:money(v.ar90)+' is more than 90 days past due ('+(v.ar90/v.ar*100).toFixed(1)+'% of A/R).'});
+    if(v.ar90 && v.ar && v.ar90/v.ar>=0.05) out.push({k:'ar90', tone:'watch', usd:v.ar90, text:money(v.ar90)+' is past due on accounts more than 90 days late ('+(v.ar90/v.ar*100).toFixed(1)+'% of A/R).'});
     /* three months running: this month's collection % below the last, which was below the one before, and so on */
     /* only worth saying when it is heading somewhere: below the top of the goal now, and down 2 points or more */
     if(c.colpct!==null && hist.length>=2){

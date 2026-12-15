@@ -62,7 +62,7 @@
       {id:'adjr', path:'/v1/practice-locations/adjustments', params:{'created-on-start-date':b.first, 'created-on-end-date':b.last}},
       {id:'pex', path:'/v1/practice-locations/patient-exams', params:{'exam-date-start-date':b.first, 'exam-date-end-date':b.last}, group:'keptExamFlag'},
       /* OrthoFi's delinquent list: TODAY's (it takes no date) - one row per payment plan past due */
-      {id:'del', path:'/v1/practice-locations/delinquent', params:{}, count:[{name:'d30', min:{daysPastDue:30}}, {name:'d1', min:{daysPastDue:1}}]},
+      {id:'del', path:'/v1/practice-locations/delinquent', params:{}, count:[{name:'d30', min:{daysPastDue:30}}, {name:'d1', min:{daysPastDue:1}}, {name:'d91', min:{daysPastDue:91}}]},
       /* THE MONTHLY BALANCE SHEET'S "ADJUSTMENTS TOTAL" (21/11/2026 - Heather's net production adjustments; rebuilt to the
          cent from these lists, San Angelo October): production adjustments (adjr, every type) + additional charges: ad-hoc
          misc charges, less the courtesies given on them, + late fees + NSF fees + interest earned */
@@ -174,7 +174,8 @@
             /* nobody on the delinquent list for an office = 0 late accounts, not "unknown" (Cruces FFO, 21/11/2026) */
             {way:'del.d30', label:'Delinquent list (today) — plans 30+ days', v:z('del','cnt','d30')}, {way:'del.pat30', label:'Delinquent list (today) — patients 30+ days', v:z('del','patc','d30')},
             {way:'del.d1', label:'Delinquent list (today) — plans past due', v:z('del','cnt','d1')}],
-      ar90:[{way:'age.91', label:'Patient + insurance A/R over 90 days (OrthoFi’s own ages)', v:plus(s('par','sum','pastDueOver90Day'), s('iar','csum','rep.dollarsAgedOver_90_Days'))},
+      ar90:[{way:'del.d91', label:'Delinquent list (today) — the whole past due amount of everyone more than 90 days late', v:z('del','csum','d91.pastDueAmount')},
+            {way:'age.91', label:'Patient + insurance A/R over 90 days (only the money that is itself over 90 days old)', v:plus(s('par','sum','pastDueOver90Day'), s('iar','csum','rep.dollarsAgedOver_90_Days'))},
             {way:'par.over90', label:'Patient A/R over 90 days', v:s('par','sum','pastDueOver90Day')},
             {way:'par.90+over90', label:'Patient A/R 90 days + over 90', v:plus(s('par','sum','pastDue90Day'), s('par','sum','pastDueOver90Day'))}],
       npe: [{way:'bh.scheduled', label:'Business health — scheduled new patient exams', v:s('bh','sum','scheduledNewPatientExam')},
@@ -238,10 +239,12 @@
      starts (30/11/2026): HEATHER'S OWN RULE (her email, via Cory) rather than proven to her sheets - the offices typed their own
      ways (Carlsbad put every start in Comprehensive). Checked Sep + Oct: Phase 1 = her sheets in all 16 office-months; the
      whole count = her sheets in 9 of 16 - the other 7 are offices that didn't count by her rule. From November 2026 only. */
-  /* ar90 (01/12/2026): CORY'S RULE, not proven to a sheet - Heather's sheets have no 90+ column and what offices typed for
-     October came from their own software (Hobbs 40,615 vs OrthoFi 27,524; Clovis 3,629 vs 3,656). Cory: OrthoFi fills what it
-     has, an office on its old software adds that system's part (os90), nobody changes OrthoFi's number. = A/R by age's 91+
-     (patient pastDueOver90Day + insurance dollarsAgedOver_90_Days). */
+  /* ar90 (15/12/2026, Cory with OrthoFi's report for Carlsbad: about twice what we showed): = OrthoFi's DELINQUENT report, the
+     WHOLE past due amount of everyone more than 90 days late (daysPastDue 91+), patients only - the same report as deln. Until
+     then it was A/R by age's 91+ (from 01/12): only the slice of money that is itself over 90 days old, + insurance - someone
+     4 months behind at $200 counted $200, not the $800 they owe. Live check 15/12: within 0.1% of his report (run at another
+     time of day) - one more office's report, same day, before production. TODAY's list (no date), so a snapshot like deln.
+     An office still on its old software adds that system's part (os90). */
   /* disc (01/12/2026, Cory: "Total Discounts as well should pull" / "Total discounts is on the starts report"): OrthoFi's starts
      report = the treatments whose contract was signed in the month; its Total discounts = their discounts added up. */
   /* rip (01/12/2026, Heather: "RIP is available but the only way she knows how to get it is to go to ledger view contract and
@@ -256,7 +259,7 @@
      Insurance A/R report (report statuses) - the same claims the proven A/R total (par+iar.rep) adds up. Every line on the
      list would count paid claims too (1,000+ per office). Heather's sheets never had it, so nothing to prove against: from
      December 2026. */
-  const PROVEN={gp:'bh.production', gc:'cd.collection', adj:'bs.adj', np:'bs.np', ar:'par+iar.rep', arn:'par.rows', iarn:'iar.rep', ar90:'age.91', disc:'trm.discounts', rip:'misc.rip', deln:'del.d30', starts:'stt.all'};
+  const PROVEN={gp:'bh.production', gc:'cd.collection', adj:'bs.adj', np:'bs.np', ar:'par+iar.rep', arn:'par.rows', iarn:'iar.rep', ar90:'del.d91', disc:'trm.discounts', rip:'misc.rip', deln:'del.d30', starts:'stt.all'};
   const AUTO={gp:{way:'bh.production', check:'bh.production+mdp', lists:['bh'], label:'Gross production', plus:'+ Medicaid + old system, as typed'},
               gc:{way:'cd.collection', check:'cd.collection+mdc', lists:['cd'], label:'Gross collections', plus:'+ Medicaid + old system, as typed'},
               adj:{way:'bs.adj', check:'bs.adj', lists:['adjr','misc','disc','fee','int'], label:'Net production adjustments', plus:'— the Monthly Balance Sheet’s Adjustments Total'},
@@ -264,7 +267,7 @@
               ar:{way:'par+iar.rep', check:'par+iar.rep', lists:['par','iar'], label:'Accounts receivable', plus:'+ old system, as typed'},
               arn:{way:'par.rows', check:'par.rows', lists:['par'], label:'Number of accounts receivable', plus:'— every line on OrthoFi’s Patient A/R list, from December 2026', since:[2026,12]},
               iarn:{way:'iar.rep', check:'iar.rep', lists:['iar'], label:'Number of insurance A/R', plus:'— the claims on OrthoFi’s Insurance A/R report, from December 2026', since:[2026,12]},
-              ar90:{way:'age.91', check:'age.91', lists:['par','iar'], label:'$ 90+ days past due', plus:'— OrthoFi’s patient + insurance A/R over 90 days, + old system, as typed'},
+              ar90:{way:'del.d91', check:'del.d91', lists:['del'], label:'$ 90+ days past due', plus:'Delinquent report, the whole past due amount of everyone more than 90 days late, + old system, as typed — read on the day it fills in', snapshot:true},
               disc:{way:'trm.discounts', check:'trm.discounts', lists:['trm'], label:'Total discounts', plus:'— OrthoFi’s starts report: discounts on the contracts signed that month'},
               rip:{way:'misc.rip', check:'misc.rip', lists:['ripc'], label:'RIP sold', plus:'— OrthoFi’s “Retainer Insurance Program” additional costs added that month', since:[2026,11]},
               deln:{way:'del.d30', check:'del.d30', lists:['del'], label:'Delinquent accounts past 30 days', plus:'Delinquent report, everyone 30+ days past due — counted on the day it fills in', snapshot:true},
