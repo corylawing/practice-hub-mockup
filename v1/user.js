@@ -174,7 +174,7 @@
     'admin':                      {dashboard:'view',production:'manage',schedule:'edit',marketing:'edit',documents:'manage',team:'view',admin:'manage',tc:'manage',payroll:'manage',meetings:'edit',monthly:'manage',tasks:'manage',objectives:'manage'},
     'executive team':             {dashboard:'view',production:'edit',  schedule:'edit',marketing:'edit',documents:'manage',team:'view',admin:'none',tc:'manage',monthly:'view',tasks:'edit',objectives:'view'},
     'leadership team':            {dashboard:'view',production:'edit',  schedule:'edit',marketing:'edit',documents:'manage',team:'view',admin:'none',tc:'manage',monthly:'view',tasks:'edit',objectives:'view'},
-    'office managers':            {dashboard:'view',production:'edit',  schedule:'edit',marketing:'view',documents:'edit',  team:'view',admin:'none',tc:'view',meetings:'edit',monthly:'edit',tasks:'edit'},
+    'office managers':            {dashboard:'view',production:'edit',  schedule:'edit',marketing:'view',documents:'edit',  team:'view',admin:'none',tc:'view',monthly:'edit',tasks:'edit'},
     'clinic managers':            {dashboard:'view',production:'view',  schedule:'edit',marketing:'view',documents:'edit',  team:'view',admin:'none',tc:'none',tasks:'edit'},
     'doctors':                    {dashboard:'view',production:'none',  schedule:'view',marketing:'none',documents:'view',  team:'view',admin:'none',tc:'none',tasks:'edit',objectives:'view'},
     'tcs':                        {dashboard:'none',production:'none',  schedule:'view',marketing:'none',documents:'add',   team:'view',admin:'none',tc:'edit',monthly:'view'},
@@ -655,7 +655,7 @@
     depts.forEach(d=>{
       let c=accessForTeam(d) || DEPT_CAN[d]; if(!c) return;
       /* MEETINGS (18/11/2026) is newer than the saved Teams & Access grid: until an admin sets that column for a team,
-         the team's starting value counts (Office Managers + Admin can make meetings - Cory: "I believe its office managers"). */
+         the team's starting value counts - only Admin can make meetings to start (15/12/2026, Cory: "I just don't know who"). */
       if(c.meetings===undefined && DEPT_CAN[d] && DEPT_CAN[d].meetings) c=Object.assign({}, c, {meetings:DEPT_CAN[d].meetings});
       /* MONTHLY REPORT (18/11/2026) - the same: newer than the saved grid, so the team's starting value counts until set. */
       if(c.monthly===undefined && DEPT_CAN[d] && DEPT_CAN[d].monthly) c=Object.assign({}, c, {monthly:DEPT_CAN[d].monthly});

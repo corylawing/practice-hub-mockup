@@ -307,26 +307,26 @@
   }
 
 </style>
-<script src="user.js?v=hc366"></script>
+<script src="user.js?v=hc367"></script>
   <script src="https://cdn.jsdelivr.net/npm/@azure/msal-browser@3.30.0/lib/msal-browser.min.js"></script>
-  <script src="_staff.js?v=hc366"></script>
-  <script src="store.js?v=hc366"></script>
-  <script src="gate.js?v=hc366"></script>
-  <script src="docs.js?v=hc366"></script>
-  <script src="seclock.js?v=hc366"></script>
-  <script src="payrules.js?v=hc366"></script>
-  <script src="holidays.js?v=hc366"></script>
-  <script src="workbook.js?v=hc366"></script>
-  <script src="prodbook.js?v=hc366"></script>
-  <script src="party.js?v=hc366"></script>
-  <script src="prodfx.js?v=hc366"></script>
-  <script src="prodstore.js?v=hc366"></script>
-<script src="schedrec.js?v=hc366"></script>
-<script src="proddays.js?v=hc366"></script>
-<script src="goalsimport.js?v=hc366"></script>
-  <script src="prodadmin.js?v=hc366"></script>
-  <script src="yourday.js?v=hc366"></script>
-  <script src="review.js?v=hc366"></script>
+  <script src="_staff.js?v=hc367"></script>
+  <script src="store.js?v=hc367"></script>
+  <script src="gate.js?v=hc367"></script>
+  <script src="docs.js?v=hc367"></script>
+  <script src="seclock.js?v=hc367"></script>
+  <script src="payrules.js?v=hc367"></script>
+  <script src="holidays.js?v=hc367"></script>
+  <script src="workbook.js?v=hc367"></script>
+  <script src="prodbook.js?v=hc367"></script>
+  <script src="party.js?v=hc367"></script>
+  <script src="prodfx.js?v=hc367"></script>
+  <script src="prodstore.js?v=hc367"></script>
+<script src="schedrec.js?v=hc367"></script>
+<script src="proddays.js?v=hc367"></script>
+<script src="goalsimport.js?v=hc367"></script>
+  <script src="prodadmin.js?v=hc367"></script>
+  <script src="yourday.js?v=hc367"></script>
+  <script src="review.js?v=hc367"></script>
 </head>
 <body>
 <div class="ribbon">PROTOTYPE — admin console concept for validation. Real build: people sync from Microsoft 365; access is managed here.</div>
@@ -410,7 +410,7 @@
     ...((window.PH && PH.payOn && !PH.payOn() && !payPreviewFlag()) ? [] : [{k:'payroll',n:'Payroll (every office’s sheets)',s:'Payroll',ic:'💵'}]),
     {k:'marketing',n:'Marketing board',s:'Marketing',ic:'📣'},
     /* MEETINGS (18/11/2026, Cory: "it should be a permission to give to make meetings but I believe its office managers"):
-       everyone who sees the Schedule sees the shared meetings; this column is who can MAKE one (invites go out from them). */
+       everyone who sees the Schedule sees the shared meetings; this column is who can MAKE one (invites go out from them). Only Admin to start (15/12/2026). */
     {k:'meetings',n:'Meetings (make meetings)',s:'Meetings',ic:'🗓️'},
     /* MONTHLY REPORT (18/11/2026): See = read the reports of their offices; Fill in = type and send their offices'
        month; Everything = every office, mark a month final, and the report's settings (Medicaid offices, goals, due day).
@@ -579,7 +579,7 @@
   allSections().forEach(x=>{ if(access['Admin']) access['Admin'][x.k]='manage'; });
   set('Executive Team',{objectives:'view',tasks:'edit',monthly:'view',tc:'manage',production:'manage',dashboard:'manage',schedule:'view',marketing:'view',team:'view',admin:'view',hr:'edit',eom:'manage',officedocs:'view',forms:'view',vendors:'view',filing:'view'});
   set('Leadership Team',{objectives:'view',tasks:'edit',monthly:'view',tc:'manage',production:'manage',dashboard:'edit',schedule:'view',marketing:'view',team:'view',hr:'edit',eom:'edit',officedocs:'view',forms:'view',vendors:'view',filing:'view'});
-  set('Office Managers',{monthly:'edit',meetings:'edit',tc:'view',production:'edit',dashboard:'view',schedule:'edit',marketing:'view',team:'view',hr:'view',eom:'edit',officedocs:'edit',forms:'edit',vendors:'edit',filing:'edit'});
+  set('Office Managers',{monthly:'edit',tc:'view',production:'edit',dashboard:'view',schedule:'edit',marketing:'view',team:'view',hr:'view',eom:'edit',officedocs:'edit',forms:'edit',vendors:'edit',filing:'edit'});
   set('Clinic Managers',{dashboard:'view',schedule:'edit',team:'view',hr:'view',officedocs:'view',forms:'edit'});
   set('TCs',{monthly:'view',tc:'edit',schedule:'view',team:'view',hr:'view',forms:'add'});
   set('Doctors',{objectives:'view',dashboard:'view',schedule:'view',team:'view',hr:'view',forms:'view'});
@@ -2944,7 +2944,7 @@ function sizeWatch(){
   }).catch(()=>{});
 }
 </script>
-<script src="tour.js?v=hc366"></script>
+<script src="tour.js?v=hc367"></script>
 <script>
 Tour.init([
   {sel:'#tabs', title:'This is your control room', body:'Four tabs and you can run the whole hub: <b>People</b>, <b>Teams &amp; Access</b>, <b>Document Sections</b> and <b>Locations</b>. No developer, no consultant.', pre:()=>AD.tab('users')},

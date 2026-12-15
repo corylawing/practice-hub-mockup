@@ -1,4 +1,4 @@
-/* MEETINGS (18/11/2026). SANDBOX ONLY until meetings.js MEET_LIVE is true (one live device: localStorage ph_meet_try=1).
+/* MEETINGS (18/11/2026; on in production 15/12/2026 - meetings.js MEET_LIVE).
        node test/meetings.test.js
    Cory: "connecting their Meeting Calendar ... so they can see Team Meetings and Doctor Schedule", "it should be a
    permission to give to make meetings but I believe its office managers", "It needs to be really easy to switch from
@@ -38,8 +38,7 @@ const fails=async f=>{ try{ await f(); return ''; }catch(e){ return e.message; }
 
 (async ()=>{
   let {M, calls, LS}=load(true, true);
-  t('OFF on the live site (MEET_LIVE false); on in the sandbox; one live device can try it (ph_meet_try = 1)', /const MEET_LIVE=false;/.test(SRC) && M.on()===false &&
-    load(false).M.on()===true && (()=>{ const x=load(true); x.LS.ph_meet_try='1'; return x.M.on(); })());
+  t('on in production and in the sandbox, for everyone', M.on()===true && load(false).M.on()===true);
   const list=await M.list(new Date('2026-11-01T00:00:00Z'), new Date('2026-12-01T00:00:00Z'), 'priya.tatum@'+D);
   t('reads the Home-Brace group’s calendar (found by name, remembered on this device) with the person’s own sign-in - Calendars + Group permissions, nothing else',
     /\/groups\?\$filter=displayName%20eq%20'Home-Brace'/.test(calls.find(c=>c.url && /groups\?/.test(c.url)).url) && /\/groups\/g1\/calendarView\?startDateTime=2026-11-01T00%3A00%3A00\.000Z&endDateTime=2026-12-01/.test(calls.find(c=>c.url && /calendarView/.test(c.url)).url) &&
@@ -81,9 +80,11 @@ const fails=async f=>{ try{ await f(); return ''; }catch(e){ return e.message; }
     /if\(!meetOn\(\) \|\| !canMeet\(\)\) return;/.test(fnOf(SCH,'newMeet')) && /<select id="mwho" multiple data-pick/.test(fnOf(SCH,'newMeet')) && /value="o:'/.test(fnOf(SCH,'newMeet')) && /value="t:'/.test(fnOf(SCH,'newMeet')));
   t('…the meeting’s card: when, where, who made it, who’s going, Join the Teams meeting, Open in Outlook; Change / Cancel only for the one who made it (cancelling asks first)',
     /Join the Teams meeting/.test(fnOf(SCH,'meetShow')) && /Open in Outlook/.test(fnOf(SCH,'meetShow')) && /const mineCan=m\.mine && canMeet\(\);/.test(fnOf(SCH,'meetShow')) && /Everyone invited gets a cancellation/.test(fnOf(SCH,'meetCancelAsk')));
-  t('THE PERMISSION: Teams & Access has "Meetings: Can make"; Office Managers and Admin to start; a saved grid that predates it uses those starting values',
-    /\{k:'meetings',n:'Meetings \(make meetings\)',s:'Meetings',ic:'🗓️'\}/.test(ADM) && /meetings:\['none','edit'\]/.test(ADM) && /set\('Office Managers',\{[^)]*meetings:'edit',/.test(ADM) &&
-    /'office managers':[^\n]*meetings:'edit'[,}]/.test(USER) && /'admin':[^\n]*meetings:'edit'[,}]/.test(USER) && !/'staff':[^\n]*meetings/.test(USER) &&
+  t('someone whose account can’t open the shared calendar reads that in plain words, not Microsoft’s error', (()=>{ const f=new Function('return '+(/const MEET_NO=(\/.*?\/i);/.exec(SCH)||[,'null'])[1])();
+    return !!f && ['403 Access is denied. Check credentials and try again.','Insufficient privileges to complete the operation.','The Home-Brace group calendar wasn’t found in Microsoft 365.'].every(x=>f.test(x)) && !f.test('Failed to fetch') && /Your account can’t open the shared Home-Brace calendar/.test(fnOf(SCH,'meetNote')); })());
+  t('THE PERMISSION: Teams & Access has "Meetings: Can make"; only Admin to start (15/12/2026, Cory: "Viewing and scheduling I just don’t know who") - Heather adds teams there; a saved grid that predates it uses those starting values',
+    /\{k:'meetings',n:'Meetings \(make meetings\)',s:'Meetings',ic:'🗓️'\}/.test(ADM) && /meetings:\['none','edit'\]/.test(ADM) && !/set\('[^']*',\{[^)]*meetings:/.test(ADM) &&
+    !/'office managers':[^\n]*meetings/.test(USER) && /'admin':[^\n]*meetings:'edit'[,}]/.test(USER) && !/'staff':[^\n]*meetings/.test(USER) &&
     /if\(c\.meetings===undefined && DEPT_CAN\[d\] && DEPT_CAN\[d\]\.meetings\) c=Object\.assign\(\{\}, c, \{meetings:DEPT_CAN\[d\]\.meetings\}\);/.test(USER));
 
   console.log(ok.map(s=>'  PASS  '+s).join('\n'));

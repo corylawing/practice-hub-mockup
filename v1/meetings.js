@@ -15,7 +15,7 @@
    SANDBOX / MOCK-UP: made-up meetings kept in this browser (DEMO_KEY); nothing is sent anywhere. */
 (function(global){
   'use strict';
-  const MEET_LIVE=false;                         // the live site: false = no meetings there yet (sandbox first)
+  const MEET_LIVE=true;                          // on for everyone who sees the Schedule (15/12/2026, Cory: "Viewing and scheduling"); false = off again on the live site
   const G='https://graph.microsoft.com/v1.0';
   const EXTRA=['Calendars.ReadWrite','Group.ReadWrite.All'];
   const GROUP_NAME='Home-Brace';

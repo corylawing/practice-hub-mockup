@@ -300,6 +300,8 @@
   .mform label{display:block;font-size:12.5px;font-weight:700;color:var(--navy);margin:12px 0 5px}
   .mform label:first-child{margin-top:0}
   .mform .row2{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:8px}
+  .mform .row2 > label:first-child{margin-top:12px}   /* Day lines up with From and To (15/12/2026) */
+  .mform .row2 input{min-height:40px}
   .mform input[type=date],.mform input[type=time]{width:100%;padding:8px 9px;border:1px solid var(--line);border-radius:9px;font-size:14px;font-family:inherit}
   .mform textarea{width:100%;min-height:70px;padding:9px 11px;border:1px solid var(--line);border-radius:9px;font-size:14px;font-family:inherit;resize:vertical}
   .merr{color:#b42318;font-weight:700;font-size:13px;margin-top:10px}
@@ -381,12 +383,12 @@
   }
 
 </style>
-<script src="user.js?v=hc366"></script>
+<script src="user.js?v=hc367"></script>
   <script src="https://cdn.jsdelivr.net/npm/@azure/msal-browser@3.30.0/lib/msal-browser.min.js"></script>
-  <script src="store.js?v=hc366"></script>
-  <script src="schedrec.js?v=hc366"></script>
-  <script src="gate.js?v=hc366"></script>
-  <script src="meetings.js?v=hc366"></script>
+  <script src="store.js?v=hc367"></script>
+  <script src="schedrec.js?v=hc367"></script>
+  <script src="gate.js?v=hc367"></script>
+  <script src="meetings.js?v=hc367"></script>
 </head>
 <body>
 <div class="ribbon">PROTOTYPE — sample staff schedule for validation. Live version = one Microsoft List the practice maintains.</div>
@@ -1403,7 +1405,7 @@
      Cory: "connecting their Meeting Calendar ... so they can see Team Meetings and Doctor Schedule" and "it should be a
      permission to give to make meetings but I believe its office managers". The Home-Brace group's calendar (meetings.js)
      shows on each day (and as a row on top in Week view) for everyone who sees the Schedule; "Meetings" in Show hides it.
-     ＋ New meeting only for whoever has Meetings = Can make in Admin -> Teams & Access (Office Managers + Admin to start):
+     ＋ New meeting only for whoever has Meetings = Can make in Admin -> Teams & Access (only Admin to start, 15/12/2026):
      a name, the day and time, where, a Teams link (on by default), and who's invited - people, a whole office or a
      team. Microsoft sends the invites and puts it on the shared calendar. The one who made it can change or cancel it. */
   const meetOn=()=>!!(window.PH_MEET && PH_MEET.on());
@@ -1421,13 +1423,14 @@
     MKEY=key; MAT=Date.now();
     PH_MEET.list(r[0], r[1], myMail()).then(list=>{ if(key!==MKEY) return; MEETS=list; MERR=''; MASK=false; meetNote(); redrawBoard(); },
       e=>{ if(key!==MKEY) return; MKEY=''; MEETS=[];
-        const raw=String(((e && e.errorCode)||'')+' '+((e && e.message)||e||''));
+        const raw=String(((e && (e.errorCode||e.status))||'')+' '+((e && e.message)||e||''));
         MASK=/consent|interaction_required|AADSTS65001|InteractionRequired/i.test(raw);
         MERR=/Not signed in yet/.test(raw) ? '' : raw.trim(); meetNote(); redrawBoard(); });
   }
+  const MEET_NO=/\b403\b|access is denied|accessdenied|insufficient privileges|requestdenied|calendar wasn.t found/i;   // not on the calendar (a guest, or not in the Home-Brace group)
   function meetNote(){
     const n=el('meetnote'); if(!n) return;
-    n.innerHTML=!MERR ? '' : '🗓 '+(MASK ? 'Team meetings need one more Microsoft sign-in step.' : 'Couldn’t load the team meetings - '+escH(MERR.slice(0,160)))+
+    n.innerHTML=!MERR ? '' : '🗓 '+(MASK ? 'Team meetings need one more Microsoft sign-in step.' : MEET_NO.test(MERR) ? 'Your account can’t open the shared Home-Brace calendar. Please tell your administrator.' : 'Couldn’t load the team meetings - '+escH(MERR.slice(0,160)))+
       ' <button class="sbtn ghost tiny" onclick="PS.meetAsk()">'+(MASK?'Sign in for meetings':'Try again')+'</button>';
   }
   function meetAsk(){ if(MASK && PH_MEET.ask) PH_MEET.ask().then(()=>loadMeets(true), ()=>{}); else loadMeets(true); }
@@ -1713,7 +1716,7 @@
    machine is missing here until the next page load. */
 document.addEventListener('ph-locations-changed',function(){ if(window.PS&&PS.relocate)PS.relocate(); });
 PH.nav('schedule');PH.dechrome();document.addEventListener('ph-signed-in',function(){PH.mount();PH.dechrome();if(PH.reloadPeople)PH.reloadPeople();if(PH.reloadAccess)PH.reloadAccess();});</script>
-<script src="tour.js?v=hc366"></script>
+<script src="tour.js?v=hc367"></script>
 <script>
 Tour.init([
   {sel:'#viewseg', title:'Week or month', body:'<b>Week</b> is the day-to-day working view. <b>Month</b> shows the whole month at a glance, with every office in its own color.'},
