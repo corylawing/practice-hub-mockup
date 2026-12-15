@@ -8,8 +8,8 @@
 
 ## 0. WHERE WE ARE RIGHT NOW (read before anything else)
 
-**CURRENT STATE (15/12/2026): production = hc365 / prodpatch68, code commit `8ce37f9` (93 files); the sandbox has the same code.
-NEXT STAMP >= hc366, next deploy folder prodpatch69.** Newest work (notes after the hc357 entry below): hc358 TC Tracker
+**CURRENT STATE (15/12/2026): production = hc365 / prodpatch68, code commit `8ce37f9` (93 files); the sandbox is one
+ahead (hc366, the Dashboard's "vs last year"). NEXT STAMP >= hc367, next deploy folder prodpatch69.** Newest work (notes after the hc357 entry below): hc358 TC Tracker
 consult slots only on doctor days (Selene); hc359 Production Dashboard starts from OrthoFi (Heather); hc360 Payroll "Download
 for Gusto"; hc361 # of A/R accounts from OrthoFi; hc362 # of insurance A/R from OrthoFi - both switched on for all 8 offices.
 All live. RIP is SETTLED - don't re-ask (see the hc362 LIVE note).
@@ -861,13 +861,22 @@ that Heather sent"; "use her excels for the backfill as much as we can and ortho
    +21.1% (8 offices), not +26.4%. Now: lyProduced = act + adj vs last year; on the NET production tile, never Gross (no 2025
    gross for Cruces / Mansfield); a month counts only where the office has BOTH years (the Cruces offices have nothing typed
    Jan-Jun 2026 - the Year view counted that as a drop); once last year has its own book (2027), last year = that book's
-   act + adj. STILL MIXED, not changed (asked Cory 15/12): the PRODUCTION DASHBOARD's "vs last year" (index.html stats yoy = act /
+   act + adj. FIXED in hc366 (below), was still mixed: the PRODUCTION DASHBOARD's "vs last year" (index.html stats yoy = act /
    ly, the leaderboard, the KPI) and prodstore createNextYear, which copies TC Net BEFORE write-offs into next year's "last
    year" row (the step-4 assumption above is wrong).
    hc363 + hc364 + hc365 LIVE 15/12/2026 (prodpatch68, Cory "Deploy both fixes to production"; live == 5748ddf checked first, 93 files;
    after: 93 match 8ce37f9, stamp hc365, orthofi 403, chatnote 202, no phone field, private files 404; the deployed growth code run
    read-only on the real data: November +21.1%). No live data written: December's 90+ corrects itself the next time someone who
    can type opens the Monthly Report (at most every 3 h per device); November stays as it was (final).
+   hc366 (SANDBOX 15/12/2026 - live is hc365; Cory "Yes, fix it"): THE PRODUCTION DASHBOARD'S "VS LAST YEAR" THE SAME WAY. index.html
+   VS LAST YEAR block: lyPairs(o) = per month {a: act + adj (write-offs), b: last year}, only months with both; yoyOf(o) = finished
+   months only once more than the month still going is picked (year to date = Jan-Nov, said on screen: "vs last year 105%
+   (Jan-Nov)"); group() adds the pairs office by office (G.pair). Used by the Production gauge, the leaderboard and the month
+   figures ("after write-offs $X, N% of last year"); the grey bars' legend says "after write-offs". Goals, % of goal, headline
+   and bars unchanged. The month still going, on its own, stays "so far" against ALL of last year's month, as before. A past
+   year no longer says "vs last year 0%". lastYearBook(): once Home-Brace keeps last year's book (2026 seen from 2027), last
+   year = that book's act + adj (o.lyBook) - so prodstore createNextYear's before-write-offs copy doesn't matter here. The
+   new code on the real figures (read-only): November 121.1%, Jan-Nov 105.3% = the Monthly Report. Tests: dashyoy 18 (new).
    PAYROLL "📝 MY NOTES" (LIVE 02/12/2026, prodpatch36 with the no-names sweep hc324; a payroll user - not Heather: "future payroll notes ... a subsection to payroll with a
    'notes for self' ... that whole January paycheck date thing"): payroll.html tab 'notes' for every Payroll user;
    viewMyNotes() add (text + Show it on: any time / pay period CUR..CUR+26), groups Earlier / Coming up / Any time / Done

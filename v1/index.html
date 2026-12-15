@@ -316,19 +316,19 @@
   }
 
 </style>
-<script src="user.js?v=hc365"></script>
-<script src="celebrate.js?v=hc365"></script>
+<script src="user.js?v=hc366"></script>
+<script src="celebrate.js?v=hc366"></script>
   <script src="https://cdn.jsdelivr.net/npm/@azure/msal-browser@3.30.0/lib/msal-browser.min.js"></script>
-  <script src="workbook.js?v=hc365"></script>
-  <script src="store.js?v=hc365"></script>
-  <script src="prodbook.js?v=hc365"></script>
-  <script src="prodstore.js?v=hc365"></script>
-<script src="schedrec.js?v=hc365"></script>
-<script src="proddays.js?v=hc365"></script>
-<script src="orthofi.js?v=hc365"></script>
-<script src="prodofi.js?v=hc365"></script>
-<script src="startsofi.js?v=hc365"></script>
-  <script src="gate.js?v=hc365"></script>
+  <script src="workbook.js?v=hc366"></script>
+  <script src="store.js?v=hc366"></script>
+  <script src="prodbook.js?v=hc366"></script>
+  <script src="prodstore.js?v=hc366"></script>
+<script src="schedrec.js?v=hc366"></script>
+<script src="proddays.js?v=hc366"></script>
+<script src="orthofi.js?v=hc366"></script>
+<script src="prodofi.js?v=hc366"></script>
+<script src="startsofi.js?v=hc366"></script>
+  <script src="gate.js?v=hc366"></script>
 </head>
 <body>
 <div class="ribbon">SANDBOX — made-up numbers. The practice’s real workbook is never opened here.</div>
@@ -447,7 +447,7 @@ const OFFICES=[
     const act=h.act||Z(), days=h.days||Z();
     return Object.assign({},o,{
       act:act, days:days, done:days.slice(),        // a past year is finished, so pace = 1
-      sAct:h.sAct||Z(), sGoal:Z(), goal:Z(), stretch:Z(), ly:Z(), lyStarts:Z(), mdStarts:Z(),
+      sAct:h.sAct||Z(), sGoal:Z(), goal:Z(), stretch:Z(), ly:Z(), lyBook:null, lyStarts:Z(), mdStarts:Z(),
       noGoals:true, hasStarts:!!h.sAct, hasDays:days.some(d=>d>0)
     });
   }
@@ -518,18 +518,37 @@ const OFFICES=[
     return o.done[i]/o.days[i];
   }
   const pacedSum=(o,arr,L)=>L.reduce((x,i)=>x+(arr[i]||0)*monthPace(o,i),0);
+  /* VS LAST YEAR (15/12/2026, Cory: "It needs to be correct"). The workbook's "last year" row is AFTER write-offs (2025 = OrthoFi's
+     net to the cent), this year's actual is before them - so this year counts after write-offs here too: the workbook's own
+     "YOY Adjusted % of Growth" row. The goals still use the actual, as they always have. Only months an office has in BOTH years
+     (one that joined in July isn't a drop from January), and only finished months once the month still going is mixed in with
+     them - the same rules as the Monthly Report's "vs <last year>". */
+  const lyOf=(o,i)=>+((o.lyBook||[])[i])>0 ? +o.lyBook[i] : (+((o.ly||[])[i])||0);      // lyBook: last year's own book, when Home-Brace keeps one
+  const lyPairs=o=>o.pair || Array.from({length:12},(_,i)=>(+o.act[i]>0 && lyOf(o,i)>0) ? {a:+o.act[i]+(+((o.adj||[])[i])||0), b:lyOf(o,i)} : {a:0,b:0});
+  const monthOver=i=>LIVE_YEAR<(new Date()).getFullYear() || i<calMonth();
+  function yoyOf(o){
+    if(year!==LIVE_YEAR) return null;
+    const P=lyPairs(o), asked=isMonths() ? period.slice() : isMonth() ? [period] : period==='mtd' ? [curIdx(o)] : P.map((_,i)=>i);
+    const has=asked.filter(i=>P[i] && P[i].b>0).sort((a,b)=>a-b), over=has.filter(monthOver), use=over.length ? over : (period==='ytd' ? [] : has);
+    let a=0, b=0; use.forEach(i=>{ a+=P[i].a; b+=P[i].b; });
+    return b>0 ? {r:a/b, a, b, months:use, cut:use.length<has.length} : null;
+  }
+  /* " · vs last year 121%" - with its months when it covers fewer than the period on screen; nothing to compare = nothing said */
+  function yoyWord(o){ const Y=yoyOf(o); if(!Y) return ''; const m=Y.months;
+    return ' \u00b7 vs last year '+pc(Y.r)+((period==='ytd' || Y.cut) ? ' ('+MO[m[0]]+(m.length>1 ? '\u2013'+MO[m[m.length-1]] : '')+')' : ''); }
+  /* end of VS LAST YEAR */
   function stats(o){
     const L=months(o);
     const a=sum(o.act,L);
     // full goal for every finished month, pro-rated goal for the month in progress
     let g=L.reduce((x,i)=>x+(o.goal[i]||0),0);            // the REAL goal, never scaled
     let s=L.reduce((x,i)=>x+(o.stretch[i]||0),0);
-    let l=L.reduce((x,i)=>x+(o.ly[i]||0),0);
+    const Y=yoyOf(o), l=Y?Y.b:0;                          // last year, for the same months (see VS LAST YEAR)
     const gPace=pacedSum(o,o.goal,L);                     // goal for the days worked (pace only)
     const schd = L.reduce((x,i)=>x+o.days[i],0);
     const comp = L.reduce((x,i)=>x+o.done[i],0);
     const perDay = comp? a/comp : 0, needPerDay = comp? gPace/comp : 0;
-    return {L,a,g,s,l,gPace,perDay,needPerDay,pct:g?a/g:0,spct:s?a/s:0,yoy:l?a/l:0,
+    return {L,a,g,s,l,gPace,perDay,needPerDay,pct:g?a/g:0,spct:s?a/s:0,yoy:Y?Y.r:0,
             vgoal:a-g, vpace:a-gPace, vstretch:a-s,
             share:g?gPace/g:1,
             sched:schd, done:comp,
@@ -545,15 +564,16 @@ const OFFICES=[
   }
   function group(list){
     const z=()=>Array(12).fill(0);
-    const G={n:'All Offices',brand:'',act:z(),goal:z(),stretch:z(),ly:z(),sAct:z(),sGoal:z(),lyStarts:z(),days:z(),done:z(),sOfi:Array(12).fill(false),
+    const G={n:'All Offices',brand:'',act:z(),goal:z(),stretch:z(),ly:z(),sAct:z(),sGoal:z(),lyStarts:z(),days:z(),done:z(),sOfi:Array(12).fill(false), pair:Array.from({length:12},()=>({a:0,b:0})),
              noGoals:list.some(o=>o.noGoals), hasStarts:list.some(o=>o.hasStarts!==false),
              hasDays:list.some(o=>o.days.some(d=>d>0))};
     // Only roll up months an office actually reported — finished months, plus the one in progress.
     // (Summing every office's scheduled days made January look half-worked for the group.)
+    list.forEach(o=>{ const p=lyPairs(o); for(let i=0;i<12;i++){ G.pair[i].a+=p[i].a; G.pair[i].b+=p[i].b; } });      // vs last year: office by office
     list.forEach(o=>{ const L=live(o), p=partial(o);
       for(let i=0;i<12;i++){
         if(L.indexOf(i)<0 && i!==p) continue;
-        G.act[i]+=o.act[i]; G.goal[i]+=o.goal[i]; G.stretch[i]+=o.stretch[i]; G.ly[i]+=o.ly[i];
+        G.act[i]+=o.act[i]; G.goal[i]+=o.goal[i]; G.stretch[i]+=o.stretch[i]; G.ly[i]+=lyOf(o,i);
         G.sAct[i]+=(o.sAct[i]||0); G.sGoal[i]+=(o.sGoal[i]||0); G.lyStarts[i]+=(o.lyStarts&&o.lyStarts[i])||0;
         G.days[i]+=o.days[i]; G.done[i]+=o.done[i];
       } });
@@ -682,7 +702,7 @@ const OFFICES=[
     // was dropped on request (2026-08-17). Stretch stays on production only.
     return '<div class="gauges">'+
       gauge({icon:'\ud83d\udcb0',title:'Production',big:money(t.a),noGoal:!!o.noGoals,
-        sub:(period==='mtd'?monthName(o)+' so far'+dayNote:(isMonth()?MOFULL[period]:'Year so far'))+' \u00b7 vs last year '+pc(t.yoy),
+        sub:(period==='mtd'?monthName(o)+' so far'+dayNote:(isMonth()?MOFULL[period]:'Year so far'))+yoyWord(o),
         pct:t.pct,stretchPct:(t.g?t.s/t.g:0),verdict:pVerdict,
         pending:pending,
         footer:'<span>'+goalLab+' <b>'+money(t.g)+'</b></span><span>Stretch <b>'+money(t.s)+'</b> ('+pc(t.spct)+' there)</span>'+
@@ -856,10 +876,11 @@ const OFFICES=[
   }
   function chart(o){
     const L=plotMonths(o); if(!L.length) return '';
-    let max=0; L.forEach(i=>{max=Math.max(max,o.act[i],o.goal[i],o.stretch[i],o.ly[i]);});
+    let max=0; L.forEach(i=>{max=Math.max(max,o.act[i],o.goal[i],o.stretch[i],lyOf(o,i));});
     max=niceMax(max);
     const best=o.noGoals ? L.reduce((b,i)=>(o.act[i]>o.act[b]?i:b),L[0])
       : L.reduce((b,i)=>((o.goal[i]?o.act[i]/o.goal[i]:0)>(o.goal[b]?o.act[b]/o.goal[b]:0)?i:b),L[0]);
+    const prs=lyPairs(o), fair=i=>(prs[i].b>0 && monthOver(i) && year===LIVE_YEAR) ? ' \u00b7 after write-offs '+full(prs[i].a)+', '+pc(prs[i].a/prs[i].b)+' of last year' : '';
     const cols=L.map(i=>{
       const inProg=o.done[i]>0&&o.done[i]<o.days[i];
       const cls=inProg?'mtd':(o.act[i]>=o.goal[i]?'over':'under');
@@ -867,27 +888,27 @@ const OFFICES=[
       return '<div class="mo'+(i===best?' best':'')+'"><div class="bars">'+
         '<div class="gm" style="bottom:'+h(o.goal[i])+'%"></div>'+
         '<div class="sm" style="bottom:'+h(o.stretch[i])+'%"></div>'+
-        '<div class="bar lyb" style="height:'+h(o.ly[i])+'%" data-t="'+MO[i]+' last year: '+full(o.ly[i])+'"></div>'+
-        '<div class="bar ab '+cls+'" style="height:'+h(o.act[i])+'%" data-t="'+MO[i]+' '+LIVE_YEAR+': '+full(o.act[i])+' \u00b7 main goal '+full(o.goal[i])+' \u00b7 stretch '+full(o.stretch[i])+'">'+
+        '<div class="bar lyb" style="height:'+h(lyOf(o,i))+'%" data-t="'+MO[i]+' last year: '+full(lyOf(o,i))+' after write-offs"></div>'+
+        '<div class="bar ab '+cls+'" style="height:'+h(o.act[i])+'%" data-t="'+MO[i]+' '+LIVE_YEAR+': '+full(o.act[i])+' \u00b7 main goal '+full(o.goal[i])+' \u00b7 stretch '+full(o.stretch[i])+fair(i)+'">'+
           '<span class="bval">'+money(o.act[i])+'</span></div>'+
         '</div><div class="molab">'+MO[i]+(i===best?' \u2605':'')+'</div></div>';
     }).join('');
     // A PHONE: one row per month (see the CSS note above .mlist).
-    let rmax=0; L.forEach(i=>{ rmax=Math.max(rmax,o.act[i]||0,o.goal[i]||0,o.stretch[i]||0,o.ly[i]||0); }); rmax=rmax*1.03||1;   // the rows' own scale
+    let rmax=0; L.forEach(i=>{ rmax=Math.max(rmax,o.act[i]||0,o.goal[i]||0,o.stretch[i]||0,lyOf(o,i)); }); rmax=rmax*1.03||1;   // the rows' own scale
     const rows=L.map(i=>{
       const inProg=o.done[i]>0&&o.done[i]<o.days[i], a=o.act[i], g=o.goal[i], st=o.stretch[i], w=v=>Math.min(100,Math.max(0,(v/rmax)*100));
       return '<div class="mrow'+(i===best?' best':'')+'"><span class="mm">'+MO[i]+(i===best?' \u2605':'')+'</span>'+
-        '<span class="mtrack"><i class="ty '+(inProg?'mtd':a>=g?'over':'under')+'" style="width:'+w(a)+'%"></i><i class="ly" style="width:'+w(o.ly[i])+'%"></i>'+
+        '<span class="mtrack"><i class="ty '+(inProg?'mtd':a>=g?'over':'under')+'" style="width:'+w(a)+'%"></i><i class="ly" style="width:'+w(lyOf(o,i))+'%"></i>'+
           (g?'<i class="tg" style="left:'+w(g)+'%"></i>':'')+(st?'<i class="ts" style="left:'+w(st)+'%"></i>':'')+'</span>'+
         '<span class="mv">'+money(a)+(g?'<small>'+Math.round(a/g*100)+'% of goal</small>':'')+'</span>'+
         '<span class="ro" hidden><b>'+MOFULL[i]+' '+LIVE_YEAR+': '+money(a)+(inProg?' so far':'')+'</b>'+
           (g?' \u00b7 goal '+money(g)+(a>=g?' \u2713':'')+(st?' \u00b7 stretch '+money(st):''):'')+
-          ' \u00b7 '+(LIVE_YEAR-1)+': '+money(o.ly[i])+(i===best?' \u00b7 \u2605 best month':'')+'</span></div>';
+          ' \u00b7 '+(LIVE_YEAR-1)+': '+money(lyOf(o,i))+fair(i)+(i===best?' \u00b7 \u2605 best month':'')+'</span></div>';
     }).join('');
     return '<div class="card" id="bottomchart"><h2>Month by month</h2>'+
       '<div class="sub"><span class="hovnote">Last year beside this year. <b>Dashed</b> = main goal, <b>dotted</b> = stretch. Hover any bar for exact figures.</span><span class="tapnote">This year\u2019s bar, last year\u2019s thin grey one under it. <b>Navy line</b> = main goal, <b>purple dots</b> = stretch. Tap a month for its figures.</span> \u2605 = best month.</div>'+
       chartToggle()+
-      '<div class="legend"><span><i class="sw" style="background:var(--ly)"></i> Last year ('+(LIVE_YEAR-1)+')</span>'+
+      '<div class="legend"><span><i class="sw" style="background:var(--ly)"></i> Last year ('+(LIVE_YEAR-1)+'), after write-offs</span>'+
         '<span><i class="sw" style="background:var(--good)"></i> '+LIVE_YEAR+' at/above goal</span>'+
         '<span><i class="sw" style="background:var(--bad)"></i> '+LIVE_YEAR+' under goal</span>'+
         '<span><i class="swline"></i> Main goal</span><span><i class="swdot"></i> Stretch goal</span></div>'+
@@ -1234,7 +1255,8 @@ const OFFICES=[
       prodFromOrthofi();
       // Her Excel, while it is still around, is only compared from now on (admins, in the background).
       if(PH.isAdmin && PH.isAdmin()) PH_PROD.syncFromWorkbook({driveId:WB_DRIVE, itemId:WB_ITEM}).catch(function(e){ try{ console.warn('Production compare:', e && e.message || e); }catch(_){} });
-      await startsWait();
+      const lyb=lastYearBook();
+      await startsWait(); await lyb;
       return true;
     }
     banner('Reading the live workbook…');
@@ -1280,6 +1302,13 @@ const OFFICES=[
 
   /* Home-Brace's numbers onto the offices - and an office added in Admin -> Production data (17/11/2026) gets its place
      here too, after the 8, its brand from Admin -> Locations. */
+  /* LAST YEAR'S OWN BOOK (2027 against 2026, and on): when Home-Brace keeps it, last year = that book after write-offs. 2025 was
+     never kept, so in 2026 last year is the workbook's "last year" row. */
+  async function lastYearBook(){ try{
+      const ix=await PH_PROD.index(), y=LIVE_YEAR-1; if(!(ix && ix.years && ix.years[y])) return;
+      const d=(await PH_PROD.dashboardData(y)).offices||{};
+      OFFICES.forEach(o=>{ const x=d[o.n]; if(x) o.lyBook=x.act.map((v,i)=>+v>0 ? +v+(+((x.adj||[])[i])||0) : 0); });
+    }catch(e){ try{ console.warn('Last year\u2019s numbers:', (e&&e.message)||e); }catch(_){} } }
   function takeHB(hb){
     Object.keys(hb.offices||{}).forEach(n=>{
       if(OFFICES.some(o=>o.n===n)) return;
@@ -1360,7 +1389,7 @@ const OFFICES=[
 })();
 </script>
 <script>PH.nav('dashboard');PH.dechrome();document.addEventListener('ph-signed-in',function(){PH.mount();PH.dechrome();if(PH.reloadPeople)PH.reloadPeople();if(PH.reloadAccess)PH.reloadAccess();if(window.DASH&&DASH.identity)DASH.identity();});document.addEventListener('ph-identity',function(){if(window.DASH&&DASH.identity)DASH.identity();if(window.DASH&&DASH.loadAudit)DASH.loadAudit();});</script>
-<script src="tour.js?v=hc365"></script>
+<script src="tour.js?v=hc366"></script>
 <script>
 Tour.init([
   {sel:'.viewas', title:'You only see your offices', body:'Everyone can see <b>All Offices</b> \u2014 the practice total as one number. What your location decides is which offices you can <b>open individually</b>. Switch to the Carlsbad manager: she keeps the group total, the leaderboard and Carlsbad, but can\u2019t open the other offices on their own.'},
