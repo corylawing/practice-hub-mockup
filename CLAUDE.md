@@ -8,8 +8,8 @@
 
 ## 0. WHERE WE ARE RIGHT NOW (read before anything else)
 
-**CURRENT STATE (15/12/2026): production = hc365 / prodpatch68, code commit `8ce37f9` (93 files); the sandbox is one
-ahead (hc366, the Dashboard's "vs last year"). NEXT STAMP >= hc367, next deploy folder prodpatch69.** Newest work (notes after the hc357 entry below): hc358 TC Tracker
+**CURRENT STATE (15/12/2026): production = hc366 / prodpatch69, code commit `566921f` (93 files); the sandbox has the same code.
+NEXT STAMP >= hc367, next deploy folder prodpatch70.** Newest work (notes after the hc357 entry below): hc358 TC Tracker
 consult slots only on doctor days (Selene); hc359 Production Dashboard starts from OrthoFi (Heather); hc360 Payroll "Download
 for Gusto"; hc361 # of A/R accounts from OrthoFi; hc362 # of insurance A/R from OrthoFi - both switched on for all 8 offices.
 All live. RIP is SETTLED - don't re-ask (see the hc362 LIVE note).
@@ -868,7 +868,9 @@ that Heather sent"; "use her excels for the backfill as much as we can and ortho
    after: 93 match 8ce37f9, stamp hc365, orthofi 403, chatnote 202, no phone field, private files 404; the deployed growth code run
    read-only on the real data: November +21.1%). No live data written: December's 90+ corrects itself the next time someone who
    can type opens the Monthly Report (at most every 3 h per device); November stays as it was (final).
-   hc366 (SANDBOX 15/12/2026 - live is hc365; Cory "Yes, fix it"): THE PRODUCTION DASHBOARD'S "VS LAST YEAR" THE SAME WAY. index.html
+   hc366 (LIVE 15/12/2026, prodpatch69 - Cory "Yes, deploy"; built in the sandbox first on his "Yes, fix it"; live == 8ce37f9 checked
+   first, 93 files; after: 93 match 566921f, stamp hc366, orthofi 403, chatnote 202, no phone field, private files 404; the
+   deployed code on the real numbers, read-only: November 121.1%, Jan-Nov 105.3%): THE PRODUCTION DASHBOARD'S "VS LAST YEAR" THE SAME WAY. index.html
    VS LAST YEAR block: lyPairs(o) = per month {a: act + adj (write-offs), b: last year}, only months with both; yoyOf(o) = finished
    months only once more than the month still going is picked (year to date = Jan-Nov, said on screen: "vs last year 105%
    (Jan-Nov)"); group() adds the pairs office by office (G.pair). Used by the Production gauge, the leaderboard and the month
