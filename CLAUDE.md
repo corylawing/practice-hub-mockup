@@ -866,8 +866,9 @@ that Heather sent"; "use her excels for the backfill as much as we can and ortho
    year" row (the step-4 assumption above is wrong).
    hc363 + hc364 + hc365 LIVE 15/12/2026 (prodpatch68, Cory "Deploy both fixes to production"; live == 5748ddf checked first, 93 files;
    after: 93 match 8ce37f9, stamp hc365, orthofi 403, chatnote 202, no phone field, private files 404; the deployed growth code run
-   read-only on the real data: November +21.1%). No live data written: December's 90+ corrects itself the next time someone who
-   can type opens the Monthly Report (at most every 3 h per device); November stays as it was (final).
+   read-only on the real data: November +21.1%). December's 90+ FILLED 15/12 19:08Z (Cory:
+   "Please reload the month reports yourself"): dry run -> the page's own fill in Cory's Safari -> read back: only December's ar90
+   in 7 offices changed, exactly the dry run (Cruces FFO was already 0). November stays as it was (final). Heather found this one.
    hc366 (LIVE 15/12/2026, prodpatch69 - Cory "Yes, deploy"; built in the sandbox first on his "Yes, fix it"; live == 8ce37f9 checked
    first, 93 files; after: 93 match 566921f, stamp hc366, orthofi 403, chatnote 202, no phone field, private files 404; the
    deployed code on the real numbers, read-only: November 121.1%, Jan-Nov 105.3%): THE PRODUCTION DASHBOARD'S "VS LAST YEAR" THE SAME WAY. index.html
