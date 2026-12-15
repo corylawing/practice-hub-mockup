@@ -8,8 +8,8 @@
 
 ## 0. WHERE WE ARE RIGHT NOW (read before anything else)
 
-**CURRENT STATE (15/12/2026): production = hc367 / prodpatch70, code commit `3319433` (93 files); the sandbox is one
-ahead (hc368, a next follow-up date for no-shows). NEXT STAMP >= hc369, next deploy folder prodpatch71.** Newest work (notes after the hc357 entry below): hc358 TC Tracker
+**CURRENT STATE (15/12/2026): production = hc368 / prodpatch71, code commit `d7f2211` (93 files); the sandbox has the same code.
+NEXT STAMP >= hc369, next deploy folder prodpatch72.** Newest work (notes after the hc357 entry below): hc358 TC Tracker
 consult slots only on doctor days (Selene); hc359 Production Dashboard starts from OrthoFi (Heather); hc360 Payroll "Download
 for Gusto"; hc361 # of A/R accounts from OrthoFi; hc362 # of insurance A/R from OrthoFi - both switched on for all 8 offices.
 All live. RIP is SETTLED - don't re-ask (see the hc362 LIVE note).
@@ -892,7 +892,8 @@ that Heather sent"; "use her excels for the backfill as much as we can and ortho
    checked first; after: 93 match 3319433, stamp hc367, orthofi 403, chatnote 202, private files 404.
    SELENE 15/12: "once a follow up call is made and we were not able to get a hold of patient can we set another follow up" ->
    already there (Called -> Next follow-up) except NO-SHOWS (Called had no date for them) -> hc368.
-   hc368 (SANDBOX 15/12/2026 - live is hc367; Cory "Yes, build it"): A NEXT FOLLOW-UP DATE FOR NO-SHOWS. Called on a no-show asks
+   hc368 (LIVE 15/12/2026, prodpatch71 - Cory "Yes, deploy"; built in the sandbox first on his "Yes, build it"; live == 3319433 checked
+   first; after: 93 match d7f2211, stamp hc368, orthofi 403, chatnote 202, private files 404): A NEXT FOLLOW-UP DATE FOR NO-SHOWS. Called on a no-show asks
    "Next follow-up" (the same quick dates); a later date = 'No-show - future follow-up' under Coming up later, back in Due now
    on the day; blank = stays in Due now, as before. The consult's own form shows and changes it. tc.js action() / ACTIONS, not in
    DUE; openWork.noShow still counts every open no-show; WHAT_CHANGED says it. A date set this way counts in "Follow-up
