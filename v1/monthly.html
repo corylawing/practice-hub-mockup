@@ -102,6 +102,9 @@
   .tile .v{font-size:24px;font-weight:800;color:var(--navy);line-height:1.15;font-variant-numeric:tabular-nums}
   .tile .d{font-size:12.5px;color:var(--soft);font-variant-numeric:tabular-nums}
   .up{color:var(--good)} .down{color:var(--bad)}
+  .ysrc{display:block;font-size:11.5px;line-height:1.3;color:var(--soft)}
+  .openbanner.early{margin-bottom:14px}
+  .openbanner a{color:inherit;font-weight:700}
 
   /* the gap, said once */
   .headline{display:flex;gap:14px;align-items:flex-start;background:var(--navy);color:#fff;border-radius:var(--radius);padding:16px 18px}
@@ -411,13 +414,13 @@
   }
   @media (prefers-reduced-motion: reduce){ *,*::before,*::after{animation-duration:.01ms !important;transition-duration:.01ms !important} }
 </style>
-<script src="user.js?v=hc363"></script>
+<script src="user.js?v=hc364"></script>
   <script src="https://cdn.jsdelivr.net/npm/@azure/msal-browser@3.30.0/lib/msal-browser.min.js"></script>
-  <script src="store.js?v=hc363"></script>
-  <script src="gate.js?v=hc363"></script>
-  <script src="prodbook.js?v=hc363"></script>
-  <script src="monthly.js?v=hc363"></script>
-  <script src="orthofi.js?v=hc363"></script>
+  <script src="store.js?v=hc364"></script>
+  <script src="gate.js?v=hc364"></script>
+  <script src="prodbook.js?v=hc364"></script>
+  <script src="monthly.js?v=hc364"></script>
+  <script src="orthofi.js?v=hc364"></script>
 </head>
 <body>
 <div class="ribbon">MOCK-UP for Heather — made-up numbers. Try it as an office manager first, then as Heather.</div>
@@ -626,13 +629,16 @@
      - New patient exams: OrthoFi's kept new patient exams (business health), this year's month and last year's - only
        the offices on OrthoFi then (2025: Carlsbad, Clovis, Hobbs, Lubbock, San Angelo), said under the number.
      A month still going isn't compared (as the Year tab). r: null = still loading, {none} = nothing to compare. */
-  function yoyTxt(r, y, m, total, open, plbl){ const lbl0=MON[m-1]+' '+(y-1), lbl=plbl || lbl0;        // plbl: a quarter / year's months ("Oct–Nov 2025")
+  /* src: where BOTH years come from, said under the arrow (15/12/2026, Heather: "How ... does it know its up by 26%. Is it getting
+     the info from Orthofi?") */
+  function yoyTxt(r, y, m, total, open, plbl, src){ const lbl0=MON[m-1]+' '+(y-1), lbl=plbl || lbl0;        // plbl: a quarter / year's months ("Oct–Nov 2025")
     if(open) return '<span class="soft">vs '+lbl+' once '+MON[m-1]+' is over</span>';
     if(r===null) return '';
     if(r.none) return '<span class="soft">no '+lbl+' to compare</span>';
     const few=r.n<total ? '<span class="soft"> · '+r.n+' of '+total+' offices</span>' : '';
-    if(Math.abs(r.pct)<0.5) return '<span class="soft">same as '+lbl+'</span>'+few;
-    return '<span class="'+(r.pct>0?'up':'down')+'">'+(r.pct>0?'▲ ':'▼ ')+Math.abs(r.pct).toFixed(0)+'%</span> <span class="soft">vs '+lbl+'</span>'+few; }
+    const from=src ? '<span class="ysrc">from '+esc(src)+'</span>' : '';
+    if(Math.abs(r.pct)<0.5) return '<span class="soft">same as '+lbl+'</span>'+few+from;
+    return '<span class="'+(r.pct>0?'up':'down')+'">'+(r.pct>0?'▲ ':'▼ ')+Math.abs(r.pct).toFixed(0)+'%</span> <span class="soft">vs '+lbl+'</span>'+few+from; }
   const sumYoy=(offs, get)=>{ let a=0, b=0, n=0; offs.forEach(o=>{ const x=get(o); if(x && x.now>0 && x.was>0){ a+=x.now; b+=x.was; n++; } }); return n ? {pct:(a-b)/b*100, n} : {none:true}; };
   function lyProduced(offs, y, m, b){ const D=DLY[y]; if(!D || D==='loading'){ loadGoals(y); return null; } if(typeof D!=='object') return {none:true};
     /* a quarter / year (09/12/2026): its finished months, against the same months last year */
@@ -1167,6 +1173,12 @@
     const pct=made/goal*100;
     return '<span class="goalpct'+(pct>=100?' good':'')+'" title="Gross production '+esc(fmt('$',made))+' of a production goal of '+esc(fmt('$',goal))+' (finished months)"><b>'+Math.round(pct)+'%</b> of production goal</span>';
   }
+  /* BEFORE THE REPORT BEGAN (15/12/2026, Heather: "I don't see that the numbers are filled in from last year when I scroll back"):
+     the first month any of these offices has a report, worked out from the reports themselves */
+  function notYet(offs, y, B, pname, dash, one){
+    let s=null; offs.forEach(o=>{ const f=firstOf(o); if(f && (!s || f.y<s.y || (f.y===s.y && f.m<s.m))) s=f; });
+    if(!s || y>s.y || (y===s.y && B>=s.m)) return '';
+    return '<div class="openbanner early"><b>Nothing here for '+esc(pname)+'.</b> '+(one ? esc(one)+'’s' : 'The')+' Monthly Report starts in '+M.MONTHS[s.m-1]+' '+s.y+'. Production from before that is on '+(dash ? '<a href="index.html">the Production Dashboard</a>' : 'the Production Dashboard')+'.</div>'; }
   function yearHTML(){
     const offs=myOffices(); if(OFF===null || (OFF!=='__all' && offs.indexOf(OFF)<0) || (OFF==='__all' && offs.length<2)) OFF=offs.length>1 ? '__all' : offs[0];
     const all=OFF==='__all', y=Y, sel=all ? offs : [OFF];
@@ -1219,7 +1231,8 @@
       '<div class="ochips" style="margin-bottom:14px">'+(offs.length>1?'<button class="ochip '+(all?'on':'')+'" onclick="MONTHLY.office(\'__all\')">All offices together</button>':'')+
       offs.map(x=>'<button class="ochip '+(x===OFF?'on':'')+'" data-o="'+esc(x)+'" onclick="MONTHLY.office(this.dataset.o)"><i style="background:'+esc((PH.colorForOffice(x)||{}).dot||'#94a3b8')+'"></i>'+esc(x)+'</button>').join('')+
       '<button class="btn ghost" style="margin-left:auto" onclick="MONTHLY.csv()">⬇ Download for Excel</button></div>';
-    if(RP==='month' && all) h+=topHTML(offs, y, A);
+    const early=notYet(sel, y, B, pname, PH.atLeast('dashboard','view'), all ? '' : OFF);
+    if(early) h+=early; else if(RP==='month' && all) h+=topHTML(offs, y, A);
 
     /* 1. PRODUCTION & COLLECTIONS */
     const gp=tot('gp'), gc=tot('gc'), adj=tot('adj'), np=tot('np'), disc=tot('disc');
@@ -1228,7 +1241,7 @@
     /* gross production against the same month (quarter, year: the same finished months) last year - the Production
        Dashboard's actual and its "last year", one source both years (hc354, Cory: "Oct 2025 compared to Oct 2026") */
     const pLbl=RP==='month' ? '' : span;
-    const gpLY=RP!=='month' && !nDone ? '' : yoyTxt(going && RP==='month' ? null : lyProduced(sel,y,A,B), y, A, sel.length, going && RP==='month', pLbl);
+    const gpLY=RP!=='month' && !nDone ? '' : yoyTxt(going && RP==='month' ? null : lyProduced(sel,y,A,B), y, A, sel.length, going && RP==='month', pLbl, 'the Production Dashboard');
     h+='<section class="ychunk"><div class="yhead"><h2>Production &amp; collections</h2><span class="soft">'+esc(yr)+'</span></div>'+
       '<div class="tiles">'+tile('Gross production', fmt('$',gp,true), [goalLine(y, all ? offs : [OFF], A, B), gpLY || yoy(gpD, ptot('gp'), true)].filter(Boolean).join('<br>'))+tile('Gross collections', fmt('$',gc,true), yoy(gcD, ptot('gc'), true))+
         tile('Collections %', fmt('%',colY), '<span class="nw">target '+goalTxt('col')+'</span>', tn('col',colY), yoy(colD, colP, true, true))+tile('Net production', fmt('$',np,true), yoy(npD, ptot('np'), true))+
@@ -1283,7 +1296,7 @@
         (level ? monthLine(y, rows, k, t, {name:n, focus}) : monthBars(y, rows, [{k, n, c:'var(--teal)'}], {focus, t, w:520, h:170, label:n+' by month'}))+'</div>'; };
     /* the tiles (as the other blocks); the charts are under "Month by month" */
     const phTile=(n, v, sub, k)=>(M.SINCE[k] && !M.tracked(k, y, A) && !has(k)) ? tile(n, '—', 'tracked from '+esc(M.sinceTxt(k))) : tile(n, v, sub);
-    const npeLY=RP==='month' ? yoyTxt(going ? null : lyExams(sel,y,A), y, A, sel.length, going) : '';
+    const npeLY=RP==='month' ? yoyTxt(going ? null : lyExams(sel,y,A), y, A, sel.length, going, '', 'OrthoFi') : '';
     const laSub=la ? asOf(la)+(before('act',la.m) ? ' · '+(la.v-before('act',la.m).v>=0?'↑ ':'↓ ')+Math.abs(Math.round(la.v-before('act',la.m).v))+' since '+MON[before('act',la.m).m-1] : '') : '';
     const phTiles='<div class="tiles t4">'+phTile('Active patients', fmt('#',la&&la.v), laSub, 'act')+phTile('New starts', fmt('#',tot('starts')), yr, 'starts')+
       phTile('New patient exams', fmt('#',tot('npe')), npeLY || yr, 'npe')+phTile('RIP sold', fmt('#',tot('rip')), yr, 'rip')+phTile('Comprehensive debonds', fmt('#',db('dbc')), yr, 'dbc')+
@@ -1630,7 +1643,7 @@
 })();
 </script>
 <script>PH.nav('monthly');PH.dechrome();document.addEventListener('ph-signed-in',function(){PH.mount();PH.dechrome();if(PH.reloadPeople)PH.reloadPeople();if(PH.reloadAccess)PH.reloadAccess();});</script>
-<script src="tour.js?v=hc363"></script>
+<script src="tour.js?v=hc364"></script>
 <script>
 Tour.init([
   {sel:'.statusline, .openbanner', title:'Who has sent it', body:'Every office’s report for the month, in one line: final, waiting for you, or late. No chasing eight Excel files.'},

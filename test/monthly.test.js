@@ -367,10 +367,25 @@ t('on a phone only the office tables pin the office column - the months sheet ke
 /* PRODUCED + NEW PATIENT EXAMS vs THE SAME MONTH LAST YEAR (Cory 09/12/2026: "Oct 2025 compared to Oct 2026") */
 { const ov=P.slice(P.indexOf('function yearHTML'), P.indexOf('function sheet('));
   t('the Gross production and New patient exams tiles compare with the same month last year (the Summary\'s month); production for a quarter / year too',
-    /const gpLY=RP!=='month' && !nDone \? '' : yoyTxt\(going && RP==='month' \? null : lyProduced\(sel,y,A,B\), y, A, sel\.length, going && RP==='month', pLbl\)/.test(ov) &&
-    /const npeLY=RP==='month' \? yoyTxt\(going \? null : lyExams\(sel,y,A\), y, A, sel\.length, going\) : ''/.test(ov) && !/function delta\(/.test(P));
+    /const gpLY=RP!=='month' && !nDone \? '' : yoyTxt\(going && RP==='month' \? null : lyProduced\(sel,y,A,B\), y, A, sel\.length, going && RP==='month', pLbl, 'the Production Dashboard'\)/.test(ov) &&
+    /const npeLY=RP==='month' \? yoyTxt\(going \? null : lyExams\(sel,y,A\), y, A, sel\.length, going, '', 'OrthoFi'\) : ''/.test(ov) && !/function delta\(/.test(P));
   t('...labelled with last year ("vs Nov 2025"), a month still going is not compared, and fewer offices are said',
     /const lbl0=MON\[m-1\]\+' '\+\(y-1\), lbl=plbl \|\| lbl0;/.test(P) && /once '\+MON\[m-1\]\+' is over/.test(P) && /\+' of '\+total\+' offices/.test(P));
+  /* Heather 15/12/2026: "How on gross production for Nov does it know its up by 26%. Is it getting the info from Orthofi? I
+     don't see that the numbers are filled in from last year when I scroll back." - the tile says where; an empty year says why */
+  { const src=P.slice(P.indexOf('function yoyTxt('), P.indexOf('const sumYoy=')), ctx={MON:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'], esc:x=>String(x)}; let f=null;
+    try{ vm.createContext(ctx); vm.runInContext(src+';this.f=yoyTxt;', ctx); f=ctx.f; }catch(_){}
+    const A=f && f({pct:26.4, n:8}, 2026, 11, 8, false, '', 'the Production Dashboard'), B=f && f({pct:0.2, n:8}, 2026, 11, 8, false, '', 'OrthoFi');
+    t('...and says where the comparison comes from, under the arrow', /▲ 26%/.test(A) && /vs Nov 2025/.test(A) && /<span class="ysrc">from the Production Dashboard<\/span>$/.test(A) && /ysrc">from OrthoFi/.test(B));
+    t('...nothing to compare, or a month still going: no source line', !!f && !/ysrc/.test(f({none:true}, 2026, 11, 8, false, '', 'OrthoFi')) && !/ysrc/.test(f(null, 2026, 12, 8, true, '', 'OrthoFi')) && !/ysrc/.test(f({pct:5, n:8}, 2026, 11, 8, false))); }
+  { const src=P.slice(P.indexOf('function notYet('), P.indexOf('function yearHTML('));
+    const first={A:{y:2026,m:1}, B:{y:2026,m:7}, C:null}, ctx={M:{MONTHS:['January','February','March','April','May','June','July','August','September','October','November','December']}, esc:x=>String(x), firstOf:o=>first[o]}; let g=null;
+    try{ vm.createContext(ctx); vm.runInContext(src+';this.g=notYet;', ctx); g=ctx.g; }catch(_){}
+    const all=g && g(['A','B'], 2025, 11, 'November 2025', true);
+    t('scrolling back before the report began says so, and where last year is', /The Monthly Report starts in January 2026/.test(all) && /November 2025/.test(all) && /Production Dashboard/.test(all) && /href="index\.html"/.test(all));
+    t('...one office that began later says its own month; no dashboard access = no link', /B’s Monthly Report starts in July 2026/.test(g && g(['B'], 2026, 6, 'June 2026', false, 'B')) && !/href/.test(g && g(['B'], 2026, 6, 'June 2026', false, 'B')));
+    t('...and says nothing once it has begun, or when nothing has been read', !!g && g(['A','B'], 2026, 1, 'January 2026', true)==='' && g(['C'], 2025, 11, 'November 2025', true)==='');
+    t('...the Summary shows it instead of "0 of 8 reports in"', /const early=notYet\(sel, y, B, pname, /.test(ov) && /if\(early\) h\+=early; else if\(RP==='month' && all\) h\+=topHTML\(offs, y, A\);/.test(ov)); }
   t('...Produced: the dashboard\'s actual vs its "last year" (one source both years); exams: OrthoFi kept exams both years',
     /now:D\[o\]\.act\[m-1\], was:D\[o\]\.ly\[m-1\]/.test(P) && /x\.way==='bh\.kept'/.test(P) && /bh\(y\), bh\(y-1\)/.test(P)); }
 /* A/R RATIO OUT (09/12/2026, Jessica: "can you please get rid of AR Ratio that doesn't make sense") - nowhere a person

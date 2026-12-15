@@ -8,8 +8,8 @@
 
 ## 0. WHERE WE ARE RIGHT NOW (read before anything else)
 
-**CURRENT STATE (15/12/2026): production = hc362 / prodpatch67, code commit `5748ddf` (91 files); the sandbox is hc363
-("$ 90+ days past due" counted OrthoFi's way - waits for "deploy"). NEXT STAMP >= hc364, next deploy folder prodpatch68.** Newest work (notes after the hc357 entry below): hc358 TC Tracker
+**CURRENT STATE (15/12/2026): production = hc362 / prodpatch67, code commit `5748ddf` (91 files); the sandbox is hc364
+(hc363 "$ 90+ days past due" counted OrthoFi's way + hc364 the 26% says its source - both wait for "deploy"). NEXT STAMP >= hc365, next deploy folder prodpatch68.** Newest work (notes after the hc357 entry below): hc358 TC Tracker
 consult slots only on doctor days (Selene); hc359 Production Dashboard starts from OrthoFi (Heather); hc360 Payroll "Download
 for Gusto"; hc361 # of A/R accounts from OrthoFi; hc362 # of insurance A/R from OrthoFi - both switched on for all 8 offices.
 All live. RIP is SETTLED - don't re-ask (see the hc362 LIVE note).
@@ -845,6 +845,13 @@ that Heather sent"; "use her excels for the backfill as much as we can and ortho
    (run at another time?) -> BEFORE PRODUCTION: one more office's report, same day. Tests: orthofi 121, monthly 135.
    WHEN THE MONTHLY REPORT FILLS: only when someone who can type in it opens it (no clock) - on 14/12 the last December change seen
    was 09/12; filled again 15/12 16:10Z (arn + iarn in for all 8). Offered Cory a once-a-day fill from any page - not answered yet.
+   hc364 (SANDBOX 15/12/2026 - live is hc362): THE 26% SAYS WHERE IT COMES FROM. Heather (Summary, November): "How ... does it know its
+   up by 26%. Is it getting the info from Orthofi? I don't see that the numbers are filled in from last year when I scroll back."
+   Answer (checked live, read-only: 26.4%, all 8 offices): the Production Dashboard, both years (its actual vs its "last year",
+   Heather's own production numbers) - not OrthoFi; only New patient exams' % is OrthoFi's. The Monthly Report starts January
+   2026, so 2025 is empty there. Screen: a small line under each arrow ("from the Production Dashboard" / "from OrthoFi": yoyTxt
+   src) and, on a period before any of those offices' first report, "Nothing here for November 2025. The Monthly Report starts in
+   ..." (notYet(), from the reports themselves; per office too) instead of "0 of N reports in". Tests: monthly 141.
    PAYROLL "📝 MY NOTES" (LIVE 02/12/2026, prodpatch36 with the no-names sweep hc324; a payroll user - not Heather: "future payroll notes ... a subsection to payroll with a
    'notes for self' ... that whole January paycheck date thing"): payroll.html tab 'notes' for every Payroll user;
    viewMyNotes() add (text + Show it on: any time / pay period CUR..CUR+26), groups Earlier / Coming up / Any time / Done
