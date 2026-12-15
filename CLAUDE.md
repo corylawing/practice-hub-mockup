@@ -8,8 +8,8 @@
 
 ## 0. WHERE WE ARE RIGHT NOW (read before anything else)
 
-**CURRENT STATE (15/12/2026): production = hc366 / prodpatch69, code commit `566921f` (93 files); the sandbox has the same code.
-NEXT STAMP >= hc367, next deploy folder prodpatch70.** Newest work (notes after the hc357 entry below): hc358 TC Tracker
+**CURRENT STATE (15/12/2026): production = hc367 / prodpatch70, code commit `3319433` (93 files); the sandbox has the same code.
+NEXT STAMP >= hc368, next deploy folder prodpatch71.** Newest work (notes after the hc357 entry below): hc358 TC Tracker
 consult slots only on doctor days (Selene); hc359 Production Dashboard starts from OrthoFi (Heather); hc360 Payroll "Download
 for Gusto"; hc361 # of A/R accounts from OrthoFi; hc362 # of insurance A/R from OrthoFi - both switched on for all 8 offices.
 All live. RIP is SETTLED - don't re-ask (see the hc362 LIVE note).
@@ -880,6 +880,19 @@ that Heather sent"; "use her excels for the backfill as much as we can and ortho
    year no longer says "vs last year 0%". lastYearBook(): once Home-Brace keeps last year's book (2026 seen from 2027), last
    year = that book's act + adj (o.lyBook) - so prodstore createNextYear's before-write-offs copy doesn't matter here. The
    new code on the real figures (read-only): November 121.1%, Jan-Nov 105.3% = the Monthly Report. Tests: dashyoy 18 (new).
+   hc367 (LIVE 15/12/2026, prodpatch70): THE SHARED HOME-BRACE CALENDAR ON THE SCHEDULE (hc200's Meetings view, built 18/11, was
+   still off: MEET_LIVE=true now). Asked for again 15/12 ("I will want the shared home brace calendar visible in Home Brace");
+   Cory, asked "viewing only, or with the New meeting button too?": "Viewing and scheduling I just don't know who." -> everyone
+   who sees the Schedule sees it; SCHEDULING STARTS WITH ADMIN ONLY (Office Managers' starting value taken out of DEPT_CAN and
+   admin.html; no live grid row had the column set) - Heather adds teams in Admin -> Teams & Access -> Meetings = "Can make",
+   no deploy needed. A person whose account can't open the group calendar (a guest, e.g. some at Las Cruces, or not in the
+   group) reads "Your account can't open the shared Home-Brace calendar. Please tell your administrator." Day/From/To boxes
+   lined up. Checked on live read-only with Cory's sign-in: the real calendar reads (7 meetings Dec-Jan). NOT YET TRIED for
+   real: making a meeting (it sends real invites - Cory makes the first one), and anyone else's sign-in. live == 566921f
+   checked first; after: 93 match 3319433, stamp hc367, orthofi 403, chatnote 202, private files 404.
+   SELENE 15/12: "once a follow up call is made and we were not able to get a hold of patient can we set another follow up" ->
+   already there (Called -> Next follow-up) except NO-SHOWS (Called has no date for them; they stay in Due now) - offered to
+   Cory, not built.
    PAYROLL "📝 MY NOTES" (LIVE 02/12/2026, prodpatch36 with the no-names sweep hc324; a payroll user - not Heather: "future payroll notes ... a subsection to payroll with a
    'notes for self' ... that whole January paycheck date thing"): payroll.html tab 'notes' for every Payroll user;
    viewMyNotes() add (text + Show it on: any time / pay period CUR..CUR+26), groups Earlier / Coming up / Any time / Done
