@@ -8,8 +8,8 @@
 
 ## 0. WHERE WE ARE RIGHT NOW (read before anything else)
 
-**CURRENT STATE (15/12/2026): production = hc362 / prodpatch67, code commit `5748ddf` (91 files); the sandbox is hc365
-(hc363-365: "$ 90+ days past due" = OrthoFi's report, growth vs last year after write-offs both years - wait for "deploy"). NEXT STAMP >= hc366, next deploy folder prodpatch68.** Newest work (notes after the hc357 entry below): hc358 TC Tracker
+**CURRENT STATE (15/12/2026): production = hc365 / prodpatch68, code commit `8ce37f9` (93 files); the sandbox has the same code.
+NEXT STAMP >= hc366, next deploy folder prodpatch69.** Newest work (notes after the hc357 entry below): hc358 TC Tracker
 consult slots only on doctor days (Selene); hc359 Production Dashboard starts from OrthoFi (Heather); hc360 Payroll "Download
 for Gusto"; hc361 # of A/R accounts from OrthoFi; hc362 # of insurance A/R from OrthoFi - both switched on for all 8 offices.
 All live. RIP is SETTLED - don't re-ask (see the hc362 LIVE note).
@@ -864,6 +864,10 @@ that Heather sent"; "use her excels for the backfill as much as we can and ortho
    act + adj. STILL MIXED, not changed (asked Cory 15/12): the PRODUCTION DASHBOARD's "vs last year" (index.html stats yoy = act /
    ly, the leaderboard, the KPI) and prodstore createNextYear, which copies TC Net BEFORE write-offs into next year's "last
    year" row (the step-4 assumption above is wrong).
+   hc363 + hc364 + hc365 LIVE 15/12/2026 (prodpatch68, Cory "Deploy both fixes to production"; live == 5748ddf checked first, 93 files;
+   after: 93 match 8ce37f9, stamp hc365, orthofi 403, chatnote 202, no phone field, private files 404; the deployed growth code run
+   read-only on the real data: November +21.1%). No live data written: December's 90+ corrects itself the next time someone who
+   can type opens the Monthly Report (at most every 3 h per device); November stays as it was (final).
    PAYROLL "📝 MY NOTES" (LIVE 02/12/2026, prodpatch36 with the no-names sweep hc324; a payroll user - not Heather: "future payroll notes ... a subsection to payroll with a
    'notes for self' ... that whole January paycheck date thing"): payroll.html tab 'notes' for every Payroll user;
    viewMyNotes() add (text + Show it on: any time / pay period CUR..CUR+26), groups Earlier / Coming up / Any time / Done
