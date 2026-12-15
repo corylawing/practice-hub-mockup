@@ -8,8 +8,8 @@
 
 ## 0. WHERE WE ARE RIGHT NOW (read before anything else)
 
-**CURRENT STATE (15/12/2026): production = hc362 / prodpatch67, code commit `5748ddf` (91 files); the sandbox is hc364
-(hc363 "$ 90+ days past due" counted OrthoFi's way + hc364 the 26% says its source - both wait for "deploy"). NEXT STAMP >= hc365, next deploy folder prodpatch68.** Newest work (notes after the hc357 entry below): hc358 TC Tracker
+**CURRENT STATE (15/12/2026): production = hc362 / prodpatch67, code commit `5748ddf` (91 files); the sandbox is hc365
+(hc363-365: "$ 90+ days past due" = OrthoFi's report, growth vs last year after write-offs both years - wait for "deploy"). NEXT STAMP >= hc366, next deploy folder prodpatch68.** Newest work (notes after the hc357 entry below): hc358 TC Tracker
 consult slots only on doctor days (Selene); hc359 Production Dashboard starts from OrthoFi (Heather); hc360 Payroll "Download
 for Gusto"; hc361 # of A/R accounts from OrthoFi; hc362 # of insurance A/R from OrthoFi - both switched on for all 8 offices.
 All live. RIP is SETTLED - don't re-ask (see the hc362 LIVE note).
@@ -835,14 +835,16 @@ that Heather sent"; "use her excels for the backfill as much as we can and ortho
    hc363 (SANDBOX 15/12/2026 - live is hc362; Cory "Yes, fix it"): "$ 90+ DAYS PAST DUE" (ar90) = ORTHOFI'S DELINQUENT REPORT. Cory:
    OrthoFi's report for Carlsbad was about twice Home-Brace's number - "Tell me whats wrong". MY MISTAKE from 01/12: it used A/R by
    age's 91+ (only the slice of money that is itself over 90 days old, + insurance) although he had said "its the (Past Due
-   Amount)"; it went on without being matched to a report. Now way 'del.d91' = the Delinquent list's whole pastDueAmount of every
-   plan with daysPastDue >= 91, patients only (no insurance: Cruces LCO's OrthoFi part becomes 0), snapshot:true like deln (the
+   Amount)"; it went on without being matched to a report. Now way 'del.d90' = the Delinquent list's whole pastDueAmount of every
+   plan with daysPastDue >= 90 (its own "90+ Days" filter = 90..9999; first built as 91, corrected in hc365), patients only (no insurance: Cruces LCO's OrthoFi part becomes 0), snapshot:true like deln (the
    list is today's: this month, last month until the due day). Ticks (auto.ar90, 8 offices) stay as they are - NO live write
    needed; December corrects itself at the first fill after a deploy. November is FINAL and was filled the old way: the list has no
    past dates, so only Heather can correct it. A/R by age (pa_/ia_91) unchanged; the box says "Everything past due on accounts
-   more than 90 days late" (FIELDS say:true), the Summary's A/R note says how it differs from 91+. Sandbox sample DEMO_V 11. Live
-   read-only check with the new code: all 8 fill, November nothing; Carlsbad within 0.1% of Cory's report, not to the cent
-   (run at another time?) -> BEFORE PRODUCTION: one more office's report, same day. Tests: orthofi 121, monthly 135.
+   90 or more days late" (FIELDS say:true), the Summary's A/R note says how it differs from 91+. Sandbox sample DEMO_V 11. Live
+   read-only check with the new code: all 8 fill, November nothing. PROVEN 15/12 against the report itself (portal Reports -> Delinquent,
+   hash #14/Month/YYYYMM/<practice>/0/<location>/.../90,9999/..., Cory signed in, totals only): Hobbs and Lubbock to the cent;
+   Carlsbad's report = his number to the cent, same accounts as the feed except one that left it since the overnight update;
+   Clovis, San Angelo same accounts. Tests: orthofi 121, monthly 146.
    WHEN THE MONTHLY REPORT FILLS: only when someone who can type in it opens it (no clock) - on 14/12 the last December change seen
    was 09/12; filled again 15/12 16:10Z (arn + iarn in for all 8). Offered Cory a once-a-day fill from any page - not answered yet.
    hc364 (SANDBOX 15/12/2026 - live is hc362): THE 26% SAYS WHERE IT COMES FROM. Heather (Summary, November): "How ... does it know its
@@ -852,6 +854,16 @@ that Heather sent"; "use her excels for the backfill as much as we can and ortho
    2026, so 2025 is empty there. Screen: a small line under each arrow ("from the Production Dashboard" / "from OrthoFi": yoyTxt
    src) and, on a period before any of those offices' first report, "Nothing here for November 2025. The Monthly Report starts in
    ..." (notYet(), from the reports themselves; per office too) instead of "0 of N reports in". Tests: monthly 141.
+   hc365 (SANDBOX 15/12/2026 - live is hc362): GROWTH vs LAST YEAR = AFTER WRITE-OFFS, BOTH YEARS. Cory on the 26%: "Are you sure the
+   number is correct ... It needs to be correct" -> it was NOT (my mistake, hc354): the book's "2025 Net Production" is AFTER
+   write-offs (= OrthoFi's net, bs.np, to the cent: 5 offices x 5 months checked; Medicaid offices + starts x fee), this year's
+   "actual" is BEFORE them. Heather's own row "2026 Actual YOY Adjusted % of Growth" = (actual + write-offs) / last year -> November
+   +21.1% (8 offices), not +26.4%. Now: lyProduced = act + adj vs last year; on the NET production tile, never Gross (no 2025
+   gross for Cruces / Mansfield); a month counts only where the office has BOTH years (the Cruces offices have nothing typed
+   Jan-Jun 2026 - the Year view counted that as a drop); once last year has its own book (2027), last year = that book's
+   act + adj. STILL MIXED, not changed (asked Cory 15/12): the PRODUCTION DASHBOARD's "vs last year" (index.html stats yoy = act /
+   ly, the leaderboard, the KPI) and prodstore createNextYear, which copies TC Net BEFORE write-offs into next year's "last
+   year" row (the step-4 assumption above is wrong).
    PAYROLL "📝 MY NOTES" (LIVE 02/12/2026, prodpatch36 with the no-names sweep hc324; a payroll user - not Heather: "future payroll notes ... a subsection to payroll with a
    'notes for self' ... that whole January paycheck date thing"): payroll.html tab 'notes' for every Payroll user;
    viewMyNotes() add (text + Show it on: any time / pay period CUR..CUR+26), groups Earlier / Coming up / Any time / Done

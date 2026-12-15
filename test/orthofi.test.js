@@ -194,7 +194,7 @@ const call=async (body, origin)=>{ const ctx={}; await F(ctx, {method:'POST', he
     const s=T.summarize(rows, 'treatmentCoordinatorName', [{name:'kept', any:[], min:{}, is:{}, eq:{keptExamFlag:['kept exam']}, on:null}]);
     t('per TC: the counts are kept inside each TC’s group too (a TC is staff, never a patient; no patient name comes back)', s.by['11'].groups['Tess Front'].n===2 && s.by['11'].groups['Tess Front'].cnt.kept===1 && s.by['11'].groups['Rae Desk'].cnt.kept===1 && !/Zelda/.test(JSON.stringify(s))); }
   /* 20/11/2026: proven to the dollar (Sept + Oct) - and still nothing fills itself in for an office until it is ticked */
-  t('proven: gross production = business health production, collections = collection details (successful payments), A/R = patient + insurance (report claim statuses) - nothing else', JSON.stringify(O.PROVEN)==='{"gp":"bh.production","gc":"cd.collection","adj":"bs.adj","np":"bs.np","ar":"par+iar.rep","arn":"par.rows","iarn":"iar.rep","ar90":"del.d91","disc":"trm.discounts","rip":"misc.rip","deln":"del.d30","starts":"stt.all"}');
+  t('proven: gross production = business health production, collections = collection details (successful payments), A/R = patient + insurance (report claim statuses) - nothing else', JSON.stringify(O.PROVEN)==='{"gp":"bh.production","gc":"cd.collection","adj":"bs.adj","np":"bs.np","ar":"par+iar.rep","arn":"par.rows","iarn":"iar.rep","ar90":"del.d90","disc":"trm.discounts","rip":"misc.rip","deln":"del.d30","starts":"stt.all"}');
   /* NEW STARTS (30/11/2026, Heather): comprehensive + all Phase 2 + re-treatments and limited over $4,500, + Phase 1 */
   { const G=(n,c)=>({n, sum:{}, nz:{}, cnt:c?{over4500:c}:{}});
     const W=O.ways({stt:{rows:12, by:{'11':{n:12, sum:{}, nz:{}, cnt:{}, groups:{'Comprehensive':G(5,5), 'Phase 2':G(2,1), 'Re-Treatment':G(3,1), 'Limited':G(2,0), 'Phase 1':G(4,0)}}}}}, [11], {});
@@ -265,18 +265,19 @@ const call=async (body, origin)=>{ const ctx={}; await F(ctx, {method:'POST', he
       t('braces on / off dates may be counted by month (debonds, active patients) - totals only', c.count.length===2 && G.Comprehensive.cnt.off10===1 && G.Comprehensive.cnt.on10===2 && !(G['Phase 1'].cnt||{}).on10); }
     t('...a rule on a patient field is still dropped', (r=>!r.count.length || r.count[0].min.patientResponsibility===undefined)(T.cleanAsk({ask:'sum', path:'/v1/practice-locations/treatments', locs:[1], count:[{name:'x', min:{patientResponsibility:1}}]}))); }
   /* $ 90+ DAYS PAST DUE (15/12/2026). Cory: OrthoFi's report says about twice what Home-Brace showed. The report = OrthoFi's
-     Delinquent list: the WHOLE past due amount of everyone more than 90 days late - not only the money that is itself over 90
+     Delinquent list: the WHOLE past due amount of everyone 90 or more days late (its own "90+ Days" filter is 90..9999; the
+     report itself, 15/12: Hobbs and Lubbock to the cent, Carlsbad's 38 accounts) - not only the money that is itself over 90
      days old (that stays in A/R by age), and no insurance. Made-up numbers below. */
   { const q=O.plan(2026, 12, new Date(2026,11,15)).find(x=>x.id==='del'), c=T.cleanAsk(Object.assign({locs:[11,12]}, q));
     const rows=[{practiceLocationId:11, patientId:'a', patientLastName:'Quill', daysPastDue:124, pastDueAmount:800, totalAmountDue:3000},     // 4 months at $200: all $800
       {practiceLocationId:11, patientId:'b', patientLastName:'Moss', daysPastDue:91, pastDueAmount:450.25, totalAmountDue:900},
-      {practiceLocationId:11, patientId:'c', patientLastName:'Reed', daysPastDue:90, pastDueAmount:300, totalAmountDue:700},                  // 90 days is not more than 90
-      {practiceLocationId:11, patientId:'d', patientLastName:'Vale', daysPastDue:35, pastDueAmount:200, totalAmountDue:500},
+      {practiceLocationId:11, patientId:'c', patientLastName:'Reed', daysPastDue:90, pastDueAmount:300, totalAmountDue:700},                  // day 90 counts: OrthoFi's filter starts at 90
+      {practiceLocationId:11, patientId:'d', patientLastName:'Vale', daysPastDue:89, pastDueAmount:200, totalAmountDue:500},
       {practiceLocationId:12, patientId:'e', patientLastName:'Wren', daysPastDue:200, pastDueAmount:100, totalAmountDue:100}];
     const del=T.summarize(rows, null, c.count), A={del, par:{rows:1, by:{'11':{n:1, sum:{pastDueOver90Day:350}, nz:{}, cnt:{}}}}, iar:{rows:1, by:{'11':{n:1, sum:{}, nz:{}, cnt:{}, csum:{rep:{sum:{dollarsAgedOver_90_Days:75}, nz:{}}}}}}};
     const w=O.ways(A, [11], {}).ar90||[], at=(ids,b)=>O.autoParts(A, ids, ['ar90']).ar90;
-    t('90+ past due = the whole past due amount of everyone MORE than 90 days late (OrthoFi’s Delinquent report)', (w.find(x=>x.way==='del.d91')||{}).v===1250.25 && w[0].way==='del.d91');
-    t('...that is what fills in: no insurance, not just the slice of money over 90 days old; an office’s locations add up', at([11])===1250.25 && at([11,12])===1350.25 && O.PROVEN.ar90==='del.d91' && O.AUTO.ar90.way==='del.d91' && O.AUTO.ar90.check==='del.d91');
+    t('90+ past due = the whole past due amount of everyone 90 OR MORE days late (OrthoFi’s Delinquent report, “90+ Days”)', (w.find(x=>x.way==='del.d90')||{}).v===1550.25 && w[0].way==='del.d90');
+    t('...that is what fills in: no insurance, not just the slice of money over 90 days old; an office’s locations add up', at([11])===1550.25 && at([11,12])===1650.25 && O.PROVEN.ar90==='del.d90' && O.AUTO.ar90.way==='del.d90' && O.AUTO.ar90.check==='del.d90');
     t('...an office with nobody that late is 0, not empty; a list that didn’t read fills nothing', at([13])===0 && O.autoParts({del:{error:'x'}}, [11], ['ar90']).ar90===undefined);
     t('...the old way stays on the OrthoFi page to compare (the slice over 90 days + insurance)', (w.find(x=>x.way==='age.91')||{}).v===425);
     t('...and A/R by age is as before: still the slice over 90 days, patient and insurance apart', O.ways(A,[11],{}).pa_91[0].v===350 && O.ways(A,[11],{}).ia_91[0].v===75);
@@ -286,7 +287,7 @@ const call=async (body, origin)=>{ const ctx={}; await F(ctx, {method:'POST', he
     const now=await on(2026,12,new Date(2026,11,15)), jan=await on(2026,12,new Date(2027,0,4),5), late=await on(2026,12,new Date(2027,0,20),5), nov=await on(2026,11,new Date(2026,11,15),5);
     delete global.PH_ORTHOFI.ask;
     t('...the report is today’s (no date), like the 30+ count: this month, last month until the due day, never an older month',
-      O.AUTO.ar90.snapshot===true && now==='{"North":{"ar90":1250.25}}' && jan===now && late==='{}' && nov==='{}');
+      O.AUTO.ar90.snapshot===true && now==='{"North":{"ar90":1550.25}}' && jan===now && late==='{}' && nov==='{}');
     t('...asking OrthoFi for that one list only', asked.join()==='del,del'); }
 t('Total discounts (Cory 01/12: "is on the starts report") = discounts on the contracts signed that month', O.AUTO.disc && O.AUTO.disc.way==='trm.discounts' &&
   JSON.stringify(O.AUTO.disc.lists)==='["trm"]' && O.PROVEN.disc==='trm.discounts');

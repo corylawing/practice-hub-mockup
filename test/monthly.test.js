@@ -248,9 +248,9 @@ t('90+ past due = OrthoFi’s part + the old system’s 90+ (typed by Mansfield 
   const d=M.mergeOrthofi(R0, 'Carlsbad', 12, {ar90:210.5}, '2026-12-16T12:00:00Z').rec, n=M.mergeOrthofi(d, 'Carlsbad', 11, {ar90:210.5}, '2026-12-16T12:00:00Z');
   t('the next fill puts December’s 90+ right; a final month (November) is never touched', d.o.Carlsbad['12'].v.ar90===210.5 && n.why==='final' && n.rec.o.Carlsbad['11'].v.ar90===100);
   const H=require('fs').readFileSync(__dirname+'/../v1/monthly.html','utf8');
-  t('the box says what it counts, where it fills in and where it is typed', /more than 90 days late/.test(M.BY.ar90.help||'') && /f\.say \? '<span class="soft say">'\+esc\(f\.help\)/.test(H) && M.BY.ar90.say===true);
+  t('the box says what it counts, where it fills in and where it is typed', /90 or more days late/.test(M.BY.ar90.help||'') && /f\.say \? '<span class="soft say">'\+esc\(f\.help\)/.test(H) && M.BY.ar90.say===true);
   const say=M.insights({ar:1000, ar90:80}, {goals:M.DEF_GOALS}).filter(x=>x.k==='ar90');
-  t('“Worth a conversation” says it the same way', say.length===1 && /past due on accounts more than 90 days late/.test(say[0].text)); }
+  t('“Worth a conversation” says it the same way', say.length===1 && /past due on accounts 90 or more days late/.test(say[0].text)); }
 console.log(ok.map(s=>'  PASS  '+s).join('\n'));
 
 /* OFFICE MANAGERS (30/11/2026, Cory: "extremely good ux ... easy to use for the OMs") */
@@ -366,8 +366,8 @@ t('on a phone only the office tables pin the office column - the months sheet ke
   /class="tablewrap otab"/.test(P) && /\.yfin \.otab th:first-child,\.yfin \.otab td:first-child\{position:sticky/.test(P) && !/\.yfin \.tablewrap th:first-child/.test(P));
 /* PRODUCED + NEW PATIENT EXAMS vs THE SAME MONTH LAST YEAR (Cory 09/12/2026: "Oct 2025 compared to Oct 2026") */
 { const ov=P.slice(P.indexOf('function yearHTML'), P.indexOf('function sheet('));
-  t('the Gross production and New patient exams tiles compare with the same month last year (the Summary\'s month); production for a quarter / year too',
-    /const gpLY=RP!=='month' && !nDone \? '' : yoyTxt\(going && RP==='month' \? null : lyProduced\(sel,y,A,B\), y, A, sel\.length, going && RP==='month', pLbl, 'the Production Dashboard'\)/.test(ov) &&
+  t('the Net production and New patient exams tiles compare with the same month last year (the Summary\'s month); production for a quarter / year too',
+    /const netLY=RP!=='month' && !nDone \? '' : yoyTxt\(going && RP==='month' \? null : lyProduced\(sel,y,A,B\), y, A, sel\.length, going && RP==='month', pLbl, 'the Production Dashboard'\)/.test(ov) &&
     /const npeLY=RP==='month' \? yoyTxt\(going \? null : lyExams\(sel,y,A\), y, A, sel\.length, going, '', 'OrthoFi'\) : ''/.test(ov) && !/function delta\(/.test(P));
   t('...labelled with last year ("vs Nov 2025"), a month still going is not compared, and fewer offices are said',
     /const lbl0=MON\[m-1\]\+' '\+\(y-1\), lbl=plbl \|\| lbl0;/.test(P) && /once '\+MON\[m-1\]\+' is over/.test(P) && /\+' of '\+total\+' offices/.test(P));
@@ -386,8 +386,25 @@ t('on a phone only the office tables pin the office column - the months sheet ke
     t('...one office that began later says its own month; no dashboard access = no link', /B’s Monthly Report starts in July 2026/.test(g && g(['B'], 2026, 6, 'June 2026', false, 'B')) && !/href/.test(g && g(['B'], 2026, 6, 'June 2026', false, 'B')));
     t('...and says nothing once it has begun, or when nothing has been read', !!g && g(['A','B'], 2026, 1, 'January 2026', true)==='' && g(['C'], 2025, 11, 'November 2025', true)==='');
     t('...the Summary shows it instead of "0 of 8 reports in"', /const early=notYet\(sel, y, B, pname, /.test(ov) && /if\(early\) h\+=early; else if\(RP==='month' && all\) h\+=topHTML\(offs, y, A\);/.test(ov)); }
-  t('...Produced: the dashboard\'s actual vs its "last year" (one source both years); exams: OrthoFi kept exams both years',
-    /now:D\[o\]\.act\[m-1\], was:D\[o\]\.ly\[m-1\]/.test(P) && /x\.way==='bh\.kept'/.test(P) && /bh\(y\), bh\(y-1\)/.test(P)); }
+  /* THE GROWTH IS AFTER WRITE-OFFS, BOTH YEARS (15/12/2026, Cory: "Are you sure the number is correct for the percentage growth?
+     It needs to be correct"). The workbook's "<last year> Net Production" is after write-offs (= OrthoFi's to the cent), this
+     year's actual is before them; her own "YOY Adjusted % of Growth" = (actual + write-offs) / last year. Made-up numbers. */
+  { const src=P.slice(P.indexOf('const sumYoy='), P.indexOf('function lyExams(')); let f=null; const asked=[];
+    const ctx={DLY:{}, loadGoals:y=>asked.push(y), isOpen:(y,m)=>y===2026 && m===12, isFuture:()=>false};
+    try{ vm.createContext(ctx); vm.runInContext(src+';this.f=lyProduced;', ctx); f=ctx.f; }catch(_){}
+    const row=(a,b)=>{ const x=Array(12).fill(0); x[9]=a; x[10]=b; return x; }, pct=(...a)=>{ const x=f && f(...a); return x && x.pct!=null ? Math.round(x.pct*10)/10 : x; };
+    ctx.DLY[2026]={A:{act:row(100,1000), ly:row(100,800), adj:row(-10,-100)}, B:{act:row(50,500), ly:row(40,400), adj:row(0,-50)}};
+    const first=f && f(['A','B'], 2026, 11); ctx.DLY[2025]='none';
+    t('growth = this year AFTER write-offs vs last year (after write-offs too), as the workbook\'s own YOY row', first===null && asked.indexOf(2025)>=0 && pct(['A','B'], 2026, 11)===12.5 && pct(['A'], 2026, 11)===12.5);
+    t('...a quarter: its finished months, the same way; an office with no last year is left out', pct(['A'], 2026, 10, 12)===10 && (()=>{ ctx.DLY[2026].C={act:row(0,900), ly:row(0,0), adj:row(0,0)}; return pct(['A','C'], 2026, 11)===12.5 && f(['A','C'], 2026, 11).n===1; })());
+    ctx.DLY[2026].D={act:row(0,600), ly:row(900,500), adj:row(0,0)};
+    t('...a month an office has nothing for this year yet (it joined later) is left out of BOTH years, not counted as a drop', pct(['D'], 2026, 10, 12)===20);
+    ctx.DLY[2027]={A:{act:row(0,1800), ly:row(0,1000), adj:row(0,0)}}; 
+    t('...once last year has its own book (2027 vs 2026), last year is that book after write-offs, not the copied row', pct(['A'], 2027, 11)===100); }
+  t('...on the Net production tile, never on Gross production (last year has no gross number for every office)',
+    /tile\('Net production', fmt\('\$',np,true\), netLY \|\| yoy\(npD, ptot\('np'\), true\)\)/.test(ov) && /tile\('Gross production', fmt\('\$',gp,true\), \[goalLine\(y, all \? offs : \[OFF\], A, B\), yoy\(gpD, ptot\('gp'\), true\)\]/.test(ov));
+  t('...the dashboard\'s own rows, write-offs included; exams: OrthoFi kept exams both years',
+    /out\[o\]=\{act:x\.act, ly:x\.ly, adj:x\.adj\|\|\[\]\}/.test(P) && /x\.way==='bh\.kept'/.test(P) && /bh\(y\), bh\(y-1\)/.test(P)); }
 /* A/R RATIO OUT (09/12/2026, Jessica: "can you please get rid of AR Ratio that doesn't make sense") - nowhere a person
    reads it; the number itself is still worked out (M.calc) and a stored target still reads */
 { const far=M.insights({gp:100000, gc:95000, adj:-8000, np:92000, ar:2000000, arn:100, deln:5}, {goals:M.DEF_GOALS}),

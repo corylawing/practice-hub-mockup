@@ -414,13 +414,13 @@
   }
   @media (prefers-reduced-motion: reduce){ *,*::before,*::after{animation-duration:.01ms !important;transition-duration:.01ms !important} }
 </style>
-<script src="user.js?v=hc364"></script>
+<script src="user.js?v=hc365"></script>
   <script src="https://cdn.jsdelivr.net/npm/@azure/msal-browser@3.30.0/lib/msal-browser.min.js"></script>
-  <script src="store.js?v=hc364"></script>
-  <script src="gate.js?v=hc364"></script>
-  <script src="prodbook.js?v=hc364"></script>
-  <script src="monthly.js?v=hc364"></script>
-  <script src="orthofi.js?v=hc364"></script>
+  <script src="store.js?v=hc365"></script>
+  <script src="gate.js?v=hc365"></script>
+  <script src="prodbook.js?v=hc365"></script>
+  <script src="monthly.js?v=hc365"></script>
+  <script src="orthofi.js?v=hc365"></script>
 </head>
 <body>
 <div class="ribbon">MOCK-UP for Heather — made-up numbers. Try it as an office manager first, then as Heather.</div>
@@ -624,8 +624,10 @@
   /* PRODUCED AND NEW PATIENT EXAMS AGAINST THE SAME MONTH LAST YEAR (09/12/2026, Cory: "compare to the corresponding month
      of the previous year instead of the month prior ... Oct 2025 compared to Oct 2026"). The Monthly Report holds no 2025,
      so each side comes from one place, both years:
-     - Produced: the Production Dashboard's own actual and "last year" rows (Heather's numbers, all 8 offices; its 2026
-       actual = Produced to the dollar for the offices without Medicaid - live check 09/12).
+     - Net production: the Production Dashboard's own rows, AFTER WRITE-OFFS BOTH YEARS (15/12/2026, Cory: "It needs to be
+       correct"). Its "last year" row is after write-offs (2025 = OrthoFi's net to the cent: 5 offices x 5 months), its actual
+       is before them - so this year = actual + write-offs, exactly the workbook's own "YOY Adjusted % of Growth" row. Until
+       then the two were mixed on the Gross production tile (too high when there were write-offs).
      - New patient exams: OrthoFi's kept new patient exams (business health), this year's month and last year's - only
        the offices on OrthoFi then (2025: Carlsbad, Clovis, Hobbs, Lubbock, San Angelo), said under the number.
      A month still going isn't compared (as the Year tab). r: null = still loading, {none} = nothing to compare. */
@@ -640,10 +642,15 @@
     if(Math.abs(r.pct)<0.5) return '<span class="soft">same as '+lbl+'</span>'+few+from;
     return '<span class="'+(r.pct>0?'up':'down')+'">'+(r.pct>0?'▲ ':'▼ ')+Math.abs(r.pct).toFixed(0)+'%</span> <span class="soft">vs '+lbl+'</span>'+few+from; }
   const sumYoy=(offs, get)=>{ let a=0, b=0, n=0; offs.forEach(o=>{ const x=get(o); if(x && x.now>0 && x.was>0){ a+=x.now; b+=x.was; n++; } }); return n ? {pct:(a-b)/b*100, n} : {none:true}; };
-  function lyProduced(offs, y, m, b){ const D=DLY[y]; if(!D || D==='loading'){ loadGoals(y); return null; } if(typeof D!=='object') return {none:true};
-    /* a quarter / year (09/12/2026): its finished months, against the same months last year */
-    if(b && b>m) return sumYoy(offs, o=>{ if(!D[o]) return null; let now=0, was=0; for(let k=m;k<=b;k++){ if(isOpen(y,k) || isFuture(y,k)) continue; now+=+D[o].act[k-1]||0; was+=+D[o].ly[k-1]||0; } return {now, was}; });
-    return sumYoy(offs, o=>D[o] && {now:D[o].act[m-1], was:D[o].ly[m-1]}); }
+  function lyProduced(offs, y, m, b){ const D=DLY[y], L=DLY[y-1];
+    if(!D) loadGoals(y); if(!L) loadGoals(y-1);
+    if(!D || !L || D==='loading' || L==='loading') return null; if(typeof D!=='object') return {none:true};
+    const net=(x,i)=>(+x.act[i]||0)+(+(x.adj||[])[i]||0);
+    /* last year: its own book when Home-Brace keeps one (2027 against 2026), else this year's "last year" row (2025) */
+    const was=(o,i)=>L[o] && +L[o].act[i] ? net(L[o],i) : (+D[o].ly[i]||0);
+    /* a quarter / year (09/12/2026): its finished months, against the same months last year - only months the office has in BOTH
+       years (an office that joined in May isn't a drop from January to April) */
+    return sumYoy(offs, o=>{ if(!D[o]) return null; let a=0, w=0; for(let k=m;k<=(b||m);k++){ if(isOpen(y,k) || isFuture(y,k)) continue; const p=was(o,k-1); if(!(+D[o].act[k-1]>0) || !(p>0)) continue; a+=net(D[o],k-1); w+=p; } return {now:a, was:w}; }); }
   function lyExams(offs, y, m){
     if(!LIVE || !OFMAP || !window.PH_ORTHOFI) return {none:true};
     const k=y+'-'+m, c=NPEY[k];
@@ -1152,9 +1159,9 @@
     if(GOALS[y]) return; GOALS[y]='loading';
     const pick=d=>{ const out={}; Object.keys((d && d.offices)||{}).forEach(o=>{ const g=d.offices[o] && d.offices[o].goal; if(Array.isArray(g)) out[o]=g.map(v=>typeof v==='number' && isFinite(v) && v>0 ? v : null); }); return Object.keys(out).length ? out : null; };
     /* and the dashboard's actual + "last year" rows, for the month's ↑/↓ against last year (lyProduced) */
-    const pickLY=d=>{ const out={}; Object.keys((d && d.offices)||{}).forEach(o=>{ const x=d.offices[o]||{}; if(Array.isArray(x.act) && Array.isArray(x.ly)) out[o]={act:x.act, ly:x.ly}; }); return Object.keys(out).length ? out : null; };
+    const pickLY=d=>{ const out={}; Object.keys((d && d.offices)||{}).forEach(o=>{ const x=d.offices[o]||{}; if(Array.isArray(x.act) && Array.isArray(x.ly)) out[o]={act:x.act, ly:x.ly, adj:x.adj||[]}; }); return Object.keys(out).length ? out : null; };
     DLY[y]='loading';
-    const done=(g, l)=>{ GOALS[y]=g || 'none'; DLY[y]=l || 'none'; if((g || l) && TAB==='year') render(); };
+    const done=(g, l)=>{ GOALS[y]=g || 'none'; DLY[y]=l || 'none'; if(TAB==='year') render(); };      // nothing kept for that year is an answer too
     const get=!LIVE
       ? needScript('workbook.js','PH_WB').then(()=>y===NOW_Y && PH_WB.demo ? PH_WB.demo(NOW) : null)
       : needScript('workbook.js','PH_WB').then(()=>needScript('prodstore.js','PH_PROD')).then(()=>PH_PROD.mode()).then(md=>{
@@ -1238,13 +1245,13 @@
     const gp=tot('gp'), gc=tot('gc'), adj=tot('adj'), np=tot('np'), disc=tot('disc');
     const colY=pc(gp,gc), adjY=gp && adj!=null ? -adj/gp*100 : null, discY=pc(disc,gp);
     const gpD=tot('gp',done), gcD=tot('gc',done), npD=tot('np',done), colD=pc(gpD,gcD), colP=pc(ptot('gp'),ptot('gc'));
-    /* gross production against the same month (quarter, year: the same finished months) last year - the Production
-       Dashboard's actual and its "last year", one source both years (hc354, Cory: "Oct 2025 compared to Oct 2026") */
+    /* net production against the same month (quarter, year: the same finished months) last year - the Production Dashboard,
+       after write-offs both years (hc354, Cory: "Oct 2025 compared to Oct 2026"; hc365: it was on Gross production, mixed) */
     const pLbl=RP==='month' ? '' : span;
-    const gpLY=RP!=='month' && !nDone ? '' : yoyTxt(going && RP==='month' ? null : lyProduced(sel,y,A,B), y, A, sel.length, going && RP==='month', pLbl, 'the Production Dashboard');
+    const netLY=RP!=='month' && !nDone ? '' : yoyTxt(going && RP==='month' ? null : lyProduced(sel,y,A,B), y, A, sel.length, going && RP==='month', pLbl, 'the Production Dashboard');
     h+='<section class="ychunk"><div class="yhead"><h2>Production &amp; collections</h2><span class="soft">'+esc(yr)+'</span></div>'+
-      '<div class="tiles">'+tile('Gross production', fmt('$',gp,true), [goalLine(y, all ? offs : [OFF], A, B), gpLY || yoy(gpD, ptot('gp'), true)].filter(Boolean).join('<br>'))+tile('Gross collections', fmt('$',gc,true), yoy(gcD, ptot('gc'), true))+
-        tile('Collections %', fmt('%',colY), '<span class="nw">target '+goalTxt('col')+'</span>', tn('col',colY), yoy(colD, colP, true, true))+tile('Net production', fmt('$',np,true), yoy(npD, ptot('np'), true))+
+      '<div class="tiles">'+tile('Gross production', fmt('$',gp,true), [goalLine(y, all ? offs : [OFF], A, B), yoy(gpD, ptot('gp'), true)].filter(Boolean).join('<br>'))+tile('Gross collections', fmt('$',gc,true), yoy(gcD, ptot('gc'), true))+
+        tile('Collections %', fmt('%',colY), '<span class="nw">target '+goalTxt('col')+'</span>', tn('col',colY), yoy(colD, colP, true, true))+tile('Net production', fmt('$',np,true), netLY || yoy(npD, ptot('np'), true))+
         tile('Adjustments', fmt('%',adjY), fmt('$',adj,true)+' · <span class="nw">target '+goalTxt('adj')+'</span>', tn('adj',adjY))+tile('Contract discounts', fmt('%',discY), fmt('$',disc,true))+'</div>'+
       folds(each ? fold('o_pc', 'Each office', offTable(offs, [tcol('Gross production','',td$('gp')), tcol('Gross collections','',td$('gc')), tcol('Collections %','target '+goalTxt('col'),tdG('col','colpct')),
           tcol('Adjustments %','target '+goalTxt('adj'),tdG('adj','adjpct')), tcol('Net production','',td$('np'))], y, A, B, {n:'All offices', v:{gp, gc, colpct:colY, adjpct:adjY, np}})) : '',
@@ -1643,7 +1650,7 @@
 })();
 </script>
 <script>PH.nav('monthly');PH.dechrome();document.addEventListener('ph-signed-in',function(){PH.mount();PH.dechrome();if(PH.reloadPeople)PH.reloadPeople();if(PH.reloadAccess)PH.reloadAccess();});</script>
-<script src="tour.js?v=hc364"></script>
+<script src="tour.js?v=hc365"></script>
 <script>
 Tour.init([
   {sel:'.statusline, .openbanner', title:'Who has sent it', body:'Every office’s report for the month, in one line: final, waiting for you, or late. No chasing eight Excel files.'},
