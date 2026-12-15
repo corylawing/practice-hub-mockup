@@ -8,8 +8,8 @@
 
 ## 0. WHERE WE ARE RIGHT NOW (read before anything else)
 
-**CURRENT STATE (15/12/2026): production = hc367 / prodpatch70, code commit `3319433` (93 files); the sandbox has the same code.
-NEXT STAMP >= hc368, next deploy folder prodpatch71.** Newest work (notes after the hc357 entry below): hc358 TC Tracker
+**CURRENT STATE (15/12/2026): production = hc367 / prodpatch70, code commit `3319433` (93 files); the sandbox is one
+ahead (hc368, a next follow-up date for no-shows). NEXT STAMP >= hc369, next deploy folder prodpatch71.** Newest work (notes after the hc357 entry below): hc358 TC Tracker
 consult slots only on doctor days (Selene); hc359 Production Dashboard starts from OrthoFi (Heather); hc360 Payroll "Download
 for Gusto"; hc361 # of A/R accounts from OrthoFi; hc362 # of insurance A/R from OrthoFi - both switched on for all 8 offices.
 All live. RIP is SETTLED - don't re-ask (see the hc362 LIVE note).
@@ -891,8 +891,13 @@ that Heather sent"; "use her excels for the backfill as much as we can and ortho
    real: making a meeting (it sends real invites - Cory makes the first one), and anyone else's sign-in. live == 566921f
    checked first; after: 93 match 3319433, stamp hc367, orthofi 403, chatnote 202, private files 404.
    SELENE 15/12: "once a follow up call is made and we were not able to get a hold of patient can we set another follow up" ->
-   already there (Called -> Next follow-up) except NO-SHOWS (Called has no date for them; they stay in Due now) - offered to
-   Cory, not built.
+   already there (Called -> Next follow-up) except NO-SHOWS (Called had no date for them) -> hc368.
+   hc368 (SANDBOX 15/12/2026 - live is hc367; Cory "Yes, build it"): A NEXT FOLLOW-UP DATE FOR NO-SHOWS. Called on a no-show asks
+   "Next follow-up" (the same quick dates); a later date = 'No-show - future follow-up' under Coming up later, back in Due now
+   on the day; blank = stays in Due now, as before. The consult's own form shows and changes it. tc.js action() / ACTIONS, not in
+   DUE; openWork.noShow still counts every open no-show; WHAT_CHANGED says it. A date set this way counts in "Follow-up
+   completion" like any other patient's. Live check (read-only, counts): 23 no-shows, none has a later date = nobody moves on
+   deploy. Tests: tc 228.
    PAYROLL "📝 MY NOTES" (LIVE 02/12/2026, prodpatch36 with the no-names sweep hc324; a payroll user - not Heather: "future payroll notes ... a subsection to payroll with a
    'notes for self' ... that whole January paycheck date thing"): payroll.html tab 'notes' for every Payroll user;
    viewMyNotes() add (text + Show it on: any time / pay period CUR..CUR+26), groups Earlier / Coming up / Any time / Done

@@ -69,7 +69,7 @@
   // The Follow-Up Queue's "Action needed" values, most urgent first (the call list's order).
   const ACTIONS=['Start appointment due','Pending follow-up due','Pre-TX hold due','Medicaid decision due','Private pay decision due','No-show follow-up','Observation review due','Recall ready',
     'Set start appointment date','Set pending follow-up date','Set pre-TX hold date','Set Medicaid check date','Set private pay follow-up date','Set observation review date',
-    'Start appointment - future','Pending - future follow-up','Pre-TX hold - future','Waiting on Medicaid','Private pay - future follow-up','Observation - future review'];
+    'Start appointment - future','Pending - future follow-up','Pre-TX hold - future','Waiting on Medicaid','Private pay - future follow-up','No-show - future follow-up','Observation - future review'];
   const DUE=['Start appointment due','Pending follow-up due','Pre-TX hold due','Medicaid decision due','Private pay decision due','No-show follow-up','Observation review due','Recall ready'];
   const NEEDS_DATE=['Set start appointment date','Set pending follow-up date','Set pre-TX hold date','Set Medicaid check date','Set private pay follow-up date','Set observation review date'];
 
@@ -83,7 +83,9 @@
       '(Yellow Dot and closed days get none); a TC changes only the odd day. '+
       'In the sheet a TC picked 8, 9 or 10 for every working day at the start of each month.',
     'New follow-up status "Rebooked", for a no-show who books another consult. The sheet had no word for it, '+
-      'so the no-show stayed on the queue or had to be marked declined.'
+      'so the no-show stayed on the queue or had to be marked declined.',
+    'A no-show who was called can be given a next follow-up date (Selene, December 2026): until that day they are under '+
+      '"Coming up later". In the sheet every no-show stayed due until rebooked or declined.'
   ];
 
   /* ---------- dates: 'YYYY-MM-DD' strings in the office's own calendar ---------- */
@@ -149,7 +151,8 @@
       if(!r.nextFU) return 'Set private pay follow-up date';
       return r.nextFU<=today ? 'Private pay decision due' : 'Private pay - future follow-up';
     }
-    if(r.outcome==='No Show' && OPEN_FU.indexOf(st)>=0) return 'No-show follow-up';
+    // CHANGE (15/12/2026, Selene): called and couldn't reach them - a next date, like everyone else. No date = due, as the sheet.
+    if(r.outcome==='No Show' && OPEN_FU.indexOf(st)>=0) return r.nextFU && r.nextFU>today ? 'No-show - future follow-up' : 'No-show follow-up';
     return '';
   }
   // Column AA, "Days waiting": consult to start, or consult to today while not started.
@@ -409,7 +412,7 @@
       observation: all.filter(r=>r.outcome==='Observation' && CLOSED_FU.indexOf(r.fuStatus||'')<0).length,
       recallReady: c('Recall ready'),
       observationDue: c('Observation review due'),
-      noShow: c('No-show follow-up'),
+      noShow: c('No-show follow-up')+c('No-show - future follow-up'),
       allOpen: acts.filter(Boolean).length
     };
   }
@@ -691,7 +694,7 @@
           if(r.outcome==='No Show' && daysBetween(d, today)>3){
             const end=rnd();
             if(end<0.45) DO.rebooked(r, addDays(d, 2));
-            else if(end<0.65) DO.called(r, addDays(d, 1));
+            else if(end<0.65) DO.called(r, addDays(d, 1), daysBetween(d, today)%2 ? addDays(today, 4) : '');
             else if(end<0.75) DO.declined(r, addDays(d, 3));
           }
           /* made up: the call log production has had since 18/11/2026 - most follow-ups called by their due date */

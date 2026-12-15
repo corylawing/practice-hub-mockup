@@ -32,6 +32,22 @@ const TODAY='2026-10-20';
   t('Z: no show, open -> No-show follow-up', A({outcome:'No Show'})==='No-show follow-up');
   t('Z: no show, contacted -> still No-show follow-up', A({outcome:'No Show', fuStatus:'Contacted - waiting'})==='No-show follow-up');
   t('Z: no show, rebooked -> off the list', A({outcome:'No Show', fuStatus:'Rebooked'})==='');
+  /* 15/12/2026, Selene: "once a follow up call is made and we were not able to get a hold of patient can we set another follow up at
+     that point?" - it was there for everyone but a no-show. */
+  t('Z: CHANGE - no show with a later date -> coming up later, not due', A({outcome:'No Show', fuStatus:'Contacted - waiting', nextFU:'2026-10-27'})==='No-show - future follow-up');
+  t('Z: no show, that day (or after) -> due again', A({outcome:'No Show', fuStatus:'Contacted - waiting', nextFU:TODAY})==='No-show follow-up' && A({outcome:'No Show', nextFU:'2026-10-02'})==='No-show follow-up');
+  t('Z: no show, rebooked or not coming -> off the list whatever the date', A({outcome:'No Show', fuStatus:'Rebooked', nextFU:'2026-10-27'})==='' && A({outcome:'No Show', fuStatus:'Closed - declined', nextFU:'2026-10-02'})==='');
+  t('a no-show given a later date isn\u2019t due, isn\u2019t "needs a date", and has its own place in the order', TC.DUE.indexOf('No-show - future follow-up')<0 && TC.NEEDS_DATE.indexOf('No-show - future follow-up')<0 && TC.ACTIONS.indexOf('No-show - future follow-up')>TC.ACTIONS.indexOf('Set observation review date'));
+  { const r=TC.DO.called({date:'2026-10-01', outcome:'No Show', fuStatus:'Open', fuDone:'No'}, TODAY, '2026-10-23');
+    t('Called with a next date: waiting until then, still open, and due on the day', r.fuStatus==='Contacted - waiting' && r.fuDone==='No' && r.lastContact===TODAY && TC.action(r, TODAY)==='No-show - future follow-up' && TC.action(r, '2026-10-23')==='No-show follow-up');
+    const n=TC.DO.called({date:'2026-10-01', outcome:'No Show', fuStatus:'Open'}, TODAY, '');
+    t('Called with no date: stays in Due now, as before', TC.action(n, TODAY)==='No-show follow-up');
+    t('Open work still counts every open no-show, a later date or not', TC.openWork([r, n, {id:'q', date:'2026-10-02', outcome:'No Show', fuStatus:'Rebooked'}], TODAY).noShow===2); }
+  { const H=require('fs').readFileSync(require('path').join(__dirname,'..','v1','tc.html'),'utf8'), dlg=H.slice(H.indexOf("if(d.what==='called'){"), H.indexOf("} else if(d.what==='setDate'){")), form=H.slice(H.indexOf("} else if(r.outcome==='No Show'){"), H.indexOf("} else if(r.outcome==='Cancelled'){"));
+    t('the Called box asks a no-show\u2019s next follow-up with the same quick dates as everyone else', !/r\.outcome==='No Show'\) h\+='<div class="small muted">They stay/.test(dlg) && /Next follow-up<\/div>'\+quickDates\([^;]*'nextFU', base, fuDates\(base\)\)/.test(dlg) && /Leave it blank and they stay in Due now/.test(dlg));
+    t('...the consult itself shows it and can change it', /Next follow-up/.test(form) && /quickDates\('nextFU'/.test(form) && /ro\?/.test(form));
+    t('...and the card: the buttons stay, its date shows', /a==='No-show follow-up' \|\| a==='No-show - future follow-up'/.test(H) && /\['Pending','No Show',TC\.SCHED_START/.test(H));
+    t('...said in "Different from the old spreadsheet"', TC.WHAT_CHANGED.some(x=>/no-show/i.test(x) && /next follow-up date/.test(x))); }
   t('Z: started / refused / rescheduled / no outcome -> nothing',
     ['Started','Refused Treatment','Rescheduled / Cancelled',''].every(o=>A({outcome:o})===''));
   t('AA: days waiting = consult to start', TC.daysWaiting({date:'2026-10-01', startDate:'2026-10-15'}, TODAY)===14);
@@ -276,7 +292,7 @@ const C=[
   t('"Needs dental work" / "Needs records" moved from Pending to Pre-TX Hold; "Medicaid denied" added to Pending',
     TC.DEFAULT_LISTS.reasons.indexOf('Needs dental work')<0 && TC.DEFAULT_LISTS.reasons.indexOf('Needs records')<0 &&
     TC.DEFAULT_LISTS.holdReasons.indexOf('Needs dental work')>=0 && TC.DEFAULT_LISTS.reasons.indexOf('Medicaid denied')>=0);
-  t('Every deliberate difference is written down for Selene', TC.WHAT_CHANGED.length===4);
+  t('Every deliberate difference is written down for Selene', TC.WHAT_CHANGED.length===5);
 }
 
 /* ---------- Selene, 01/11: "Pending – Scheduled to Start" - exam done, start booked, contract not signed ---------- */

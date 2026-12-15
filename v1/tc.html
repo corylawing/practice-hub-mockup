@@ -401,15 +401,15 @@
     *,*::before,*::after{animation-duration:.01ms !important;transition-duration:.01ms !important}
   }
 </style>
-<script src="user.js?v=hc367"></script>
+<script src="user.js?v=hc368"></script>
   <script src="https://cdn.jsdelivr.net/npm/@azure/msal-browser@3.30.0/lib/msal-browser.min.js"></script>
-  <script src="store.js?v=hc367"></script>
-  <script src="gate.js?v=hc367"></script>
-  <script src="_staff.js?v=hc367"></script>
-  <script src="tc.js?v=hc367"></script>
-  <script src="tcstore.js?v=hc367"></script>
-  <script src="orthofi.js?v=hc367"></script>
-  <script src="schedrec.js?v=hc367"></script>
+  <script src="store.js?v=hc368"></script>
+  <script src="gate.js?v=hc368"></script>
+  <script src="_staff.js?v=hc368"></script>
+  <script src="tc.js?v=hc368"></script>
+  <script src="tcstore.js?v=hc368"></script>
+  <script src="orthofi.js?v=hc368"></script>
+  <script src="schedrec.js?v=hc368"></script>
 </head>
 <body>
 <div class="ribbon">SANDBOX — made-up patients. Use “Try it as” to see it as a TC, an office manager or Selene.</div>
@@ -816,7 +816,7 @@
     if(a==='Pending follow-up due' || a==='Pending - future follow-up' || a==='Recall ready'){ L=[['called','📞 Called'],['scheduled','📅 Scheduled to start'],['started','✅ Started']]; no=['declined','✖ Declined']; }
     else if(a==='Set pending follow-up date'){ L=[['setDate','📆 Set the date'],['started','✅ Started']]; no=['declined','✖ Declined']; }
     else if(a==='Set observation review date'){ L=[['setDate','📆 Set the date'],['ready','🟢 Ready now']]; }
-    else if(a==='No-show follow-up'){ L=[['called','📞 Called'],['rebooked','🔁 Rebooked']]; no=['declined','✖ Not coming']; }
+    else if(a==='No-show follow-up' || a==='No-show - future follow-up'){ L=[['called','📞 Called'],['rebooked','🔁 Rebooked']]; no=['declined','✖ Not coming']; }
     else if(a==='Observation review due' || a==='Observation - future review'){ L=[['reviewed','👁 Reviewed'],['ready','🟢 Ready now']]; no=['declined','✖ Declined']; }
     else if(a==='Start appointment due' || a==='Start appointment - future'){ L=[['started','✅ Started'],['called','📞 Called'],['setDate','📆 New start date']]; no=['declined','✖ Not starting']; }
     else if(a==='Set start appointment date'){ L=[['setDate','📆 Set the date'],['started','✅ Started']]; no=['declined','✖ Declined']; }
@@ -830,7 +830,7 @@
     const B=(act,label,cls)=>'<button class="btn sm '+cls+'"'+attr('act','fu')+attr('id',r.id)+attr('v',act)+'>'+label+'</button>';
     const btns=canEdit() ? L.map((x,i)=>B(x[0], x[1], i===0 ? 'main' : 'ghost')).join('')+B('note','📝 Note','ghost')+(no ? B(no[0], no[1], 'danger push') : '') : '';
     /* every fact on one line: phone · consult · the date that matters for this step · office · TC */
-    const step=r.nextFU && ['Pending',TC.SCHED_START,'Pre-TX Hold','Submitted to Medicaid',TC.MED_OK,TC.MED_NO].indexOf(r.outcome)>=0 && r.fuStatus!=='Scheduled to start'
+    const step=r.nextFU && ['Pending','No Show',TC.SCHED_START,'Pre-TX Hold','Submitted to Medicaid',TC.MED_OK,TC.MED_NO].indexOf(r.outcome)>=0 && r.fuStatus!=='Scheduled to start'
       ? (r.outcome==='Submitted to Medicaid' ? 'Check with Medicaid' : (r.outcome===TC.SCHED_START || r.outcome===TC.MED_OK) ? 'Start' : 'Next follow-up')+' <b>'+esc(fmtS(r.nextFU))+'</b>'
       : (r.fuStatus==='Scheduled to start' && r.nextFU ? 'Start <b>'+esc(fmtS(r.nextFU))+'</b>' : '');
     const calls=TC.cleanCalls(r.calls);
@@ -1418,7 +1418,8 @@
     } else if(r.outcome==='Observation'){
       h+='<div class="then" style="margin-top:10px"><div><div class="q">Next observation review</div>'+(ro?esc(fmtS(r.obsReview)||'—'):quickDates('obsReview', r.date||today(), obsDates(r.date||today())))+'</div></div>';
     } else if(r.outcome==='No Show'){
-      h+='<div class="then" style="margin-top:10px"><div class="small muted">They’ll show up on the call list as a no-show follow-up.</div></div>';
+      h+='<div class="then" style="margin-top:10px"><div><div class="q">Next follow-up</div>'+(ro?esc(fmtS(r.nextFU)||'—'):quickDates('nextFU', r.date||today(), fuDates(today())))+'</div>'+
+        '<div class="small muted">They’re on the call list until they rebook. Pick a day to call again, or leave it blank to see them in Due now.</div></div>';
     } else if(r.outcome==='Cancelled'){
       h+='<div class="then" style="margin-top:10px"><div class="small muted">Cancelled, with no new date. Not counted as a completed consult and not on the call list. If they rebook, pick <b>Rescheduled</b> instead to add the new consult.</div></div>';
     } else if(r.outcome==='Rescheduled / Cancelled' && !ro){
@@ -1477,9 +1478,9 @@
     if(d.err) h+='<div class="err">'+esc(d.err)+'</div>';
     const base=today();
     if(d.what==='called'){
-      if(r.outcome==='No Show') h+='<div class="small muted">They stay on the list as a no-show until you mark them rebooked or not coming.</div>';
-      else if(r.outcome==='Submitted to Medicaid') h+='<div><div class="q lab2">Check with Medicaid again</div>'+quickDates('nextFU', base, medDates(base))+'</div>';
-      else h+='<div><div class="q lab2">Next follow-up</div>'+quickDates(r.outcome==='Observation' && r.recallReady!=='Yes'?'obsReview':'nextFU', base, fuDates(base))+'</div>';
+      if(r.outcome==='Submitted to Medicaid') h+='<div><div class="q lab2">Check with Medicaid again</div>'+quickDates('nextFU', base, medDates(base))+'</div>';
+      else h+='<div><div class="q lab2">Next follow-up</div>'+quickDates(r.outcome==='Observation' && r.recallReady!=='Yes'?'obsReview':'nextFU', base, fuDates(base))+'</div>'+
+        (r.outcome==='No Show' ? '<div class="small muted">Leave it blank and they stay in Due now. They’re on the list until you mark them rebooked or not coming.</div>' : '');
     } else if(d.what==='setDate'){
       const f=r.outcome==='Observation'?'obsReview':'nextFU';
       h+='<div><div class="q lab2">'+(f==='obsReview'?'Next observation review':r.outcome==='Submitted to Medicaid'?'Check with Medicaid':r.outcome===TC.SCHED_START?'Start appointment':'Next follow-up')+'</div>'+
@@ -1795,7 +1796,7 @@
 })();
 </script>
 <script>PH.nav('tc');PH.dechrome();document.addEventListener('ph-signed-in',function(){PH.mount();PH.dechrome();if(PH.reloadPeople)PH.reloadPeople();if(PH.reloadAccess)PH.reloadAccess();if(window.TCPAGE)TCPAGE.identity();});document.addEventListener('ph-identity',function(){if(window.TCPAGE)TCPAGE.identity();});</script>
-<script src="tour.js?v=hc367"></script>
+<script src="tour.js?v=hc368"></script>
 <script>
 Tour.init([
   {sel:'#offbar', title:'Your office', body:'You see the offices you work at. Admins, executives and leadership see every office and can pick one.'},
