@@ -8,8 +8,8 @@
 
 ## 0. WHERE WE ARE RIGHT NOW (read before anything else)
 
-**CURRENT STATE (15/12/2026): production = hc368 / prodpatch71, code commit `d7f2211` (93 files); the sandbox has the same code.
-NEXT STAMP >= hc371, next deploy folder prodpatch72.** hc369 + hc370 are in the SANDBOX only (16/12): meeting invites no longer go to the group's followers + repeating meetings (note after hc368); hc370 Clovis payroll company = "David Farnsworth Orthodontics, P.C.". Newest work (notes after the hc357 entry below): hc358 TC Tracker
+**CURRENT STATE (16/12/2026): production = hc370 / prodpatch72, code commit `1dab128` (93 files); the sandbox has the same code.
+NEXT STAMP >= hc371, next deploy folder prodpatch73.** Live 16/12 (Cory "deploy" + "Yes it can go live"): hc369 meeting invites no longer go to the group's followers + repeating meetings (note after hc368); hc370 Clovis payroll company = "David Farnsworth Orthodontics, P.C.". Newest work (notes after the hc357 entry below): hc358 TC Tracker
 consult slots only on doctor days (Selene); hc359 Production Dashboard starts from OrthoFi (Heather); hc360 Payroll "Download
 for Gusto"; hc361 # of A/R accounts from OrthoFi; hc362 # of insurance A/R from OrthoFi - both switched on for all 8 offices.
 All live. RIP is SETTLED - don't re-ask (see the hc362 LIVE note).
@@ -899,7 +899,7 @@ that Heather sent"; "use her excels for the backfill as much as we can and ortho
    DUE; openWork.noShow still counts every open no-show; WHAT_CHANGED says it. A date set this way counts in "Follow-up
    completion" like any other patient's. Live check (read-only, counts): 23 no-shows, none has a later date = nobody moves on
    deploy. Tests: tc 228.
-   hc369 (16/12/2026, SANDBOX - not live until Cory says "deploy"): MEETING INVITES WENT TO NON-MANAGERS + REPEATING MEETINGS.
+   hc369 (LIVE 16/12/2026, prodpatch72 - Cory "deploy"; live == d7f2211 checked first; after: 93 match 1dab128, stamp hc370, orthofi 403, chatnote 202, private files 404): MEETING INVITES WENT TO NON-MANAGERS + REPEATING MEETINGS.
    Heather 16/12: "I scheduled an OM meeting in Home Brace for January and I have had two non managers message me and say they
    received an invite" (one at Carlsbad, one at Cruces LCO); and "Can you make these meetings as an
    option to be reoccurring on here?". Cory: "yes fix it and build repeating". ROOT CAUSE (read-only Safari probes, counts +
@@ -920,7 +920,7 @@ that Heather sent"; "use her excels for the backfill as much as we can and ortho
    calendar". Sandbox: repeatDays() makes each one (no end = a year), series change/cancel. Tests: meetings 35 (5 time zones).
    NOT YET TRIED FOR REAL: making / changing / cancelling on the group calendar from Home-Brace (Microsoft's docs don't say
    whether cancel works for a group event; the Outlook-made ones prove Teams + repeats + chosen attendees work there).
-   hc370 (16/12/2026, SANDBOX): Heather: "change the name of Farnsworth Orthodontics, P.C. (Clovis) to David Farnsworth Orthodontics,
+   hc370 (LIVE 16/12/2026, prodpatch72 with hc369 - Cory "Yes it can go live"): Heather: "change the name of Farnsworth Orthodontics, P.C. (Clovis) to David Farnsworth Orthodontics,
    P.C. It's the legal name and will help me find the payroll spreadsheet easier." payrules.js BASE_OFFICES clovis co -> the legal
    name (shown on Clovis's payroll sheet; Gusto download = david-farnsworth-orthodontics-p-c-timesheet-<pay day>.csv). Key stays
    'clovis', so every saved week is untouched. Tests: payoffices 17.
