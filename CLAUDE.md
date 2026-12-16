@@ -918,8 +918,12 @@ that Heather sent"; "use her excels for the backfill as much as we can and ortho
    schedule.html: Repeats + Ends on (a year on) + No end date in New meeting (repOpts follows the day); scopeBox on Change /
    Cancel of a repeating one (Change -> the day is locked for every one); card shows 🔁 and "On the shared Home-Brace
    calendar". Sandbox: repeatDays() makes each one (no end = a year), series change/cancel. Tests: meetings 35 (5 time zones).
-   NOT YET TRIED FOR REAL: making / changing / cancelling on the group calendar from Home-Brace (Microsoft's docs don't say
-   whether cancel works for a group event; the Outlook-made ones prove Teams + repeats + chosen attendees work there).
+   TRIED FOR REAL 16/12 (Cory: "you need to" test; his Safari, his sign-in, device in Europe/Paris): a weekly test meeting
+   (3 Saturdays, only Cory invited) -> seriesMaster with a Teams link, IANA time zone accepted, 3 on the shared calendar;
+   change just one (moved) + rename the series (the moved one kept its time); cancel just one; "this one and every one after"
+   (series ended the day before); cancel from the first (all gone). The group's mailbox (GET /groups/{id}/threads) got
+   nothing new - group-invited meetings DO show up there ("OM's Meeting") = the fan-out check. The 10 real Dec-Jan meetings
+   untouched.
    hc370 (LIVE 16/12/2026, prodpatch72 with hc369 - Cory "Yes it can go live"): Heather: "change the name of Farnsworth Orthodontics, P.C. (Clovis) to David Farnsworth Orthodontics,
    P.C. It's the legal name and will help me find the payroll spreadsheet easier." payrules.js BASE_OFFICES clovis co -> the legal
    name (shown on Clovis's payroll sheet; Gusto download = david-farnsworth-orthodontics-p-c-timesheet-<pay day>.csv). Key stays
