@@ -308,6 +308,17 @@
   .mform .phpk-btn,.mform select{display:flex;width:100%}
   .merr:empty{display:none}
   .mcount{font-size:12.5px;color:var(--soft);margin-top:6px}
+  /* repeating (16/12/2026): Repeats + Ends beside each other; the "just this one / every one" choice on a repeating meeting */
+  .mform .rep2{display:grid;grid-template-columns:1.3fr 1fr;gap:8px;align-items:end}
+  .mform .rep2 label{margin-top:12px}
+  .mform select.s-input{display:block;min-height:40px;background:#fff}
+  .mform .mnoend{display:flex;align-items:center;gap:7px;font-weight:600;margin-top:6px}
+  .mform [hidden]{display:none!important}   /* "Ends on" / "No end date" only when it repeats */
+  .mscope{background:#f4fbfa;border:1px solid #cfe9e7;border-radius:10px;padding:10px 12px;margin-bottom:10px;font-size:13.5px}
+  .mscope b{display:block;color:var(--navy);margin-bottom:6px}
+  .mscope .mso{display:flex;flex-wrap:wrap;gap:6px 18px}
+  .mscope label{display:flex;align-items:center;gap:6px;margin:0!important;font-weight:600;cursor:pointer}
+  @media (max-width:760px), (pointer:coarse){ .mform .rep2{grid-template-columns:1fr} .mform select.s-input{font-size:16px} }
   @media (max-width:760px), (pointer:coarse){ .mform input,.mform textarea{font-size:16px} .mform .row2{grid-template-columns:1fr 1fr} .mform .row2 > :first-child{grid-column:1 / -1} }
   .ov{position:fixed;inset:0;background:rgba(15,42,74,.5);z-index:120;display:none;align-items:flex-start;justify-content:center;padding:22px 14px;overflow:auto}
   .ov.open{display:flex}
@@ -383,12 +394,12 @@
   }
 
 </style>
-<script src="user.js?v=hc368"></script>
+<script src="user.js?v=hc369"></script>
   <script src="https://cdn.jsdelivr.net/npm/@azure/msal-browser@3.30.0/lib/msal-browser.min.js"></script>
-  <script src="store.js?v=hc368"></script>
-  <script src="schedrec.js?v=hc368"></script>
-  <script src="gate.js?v=hc368"></script>
-  <script src="meetings.js?v=hc368"></script>
+  <script src="store.js?v=hc369"></script>
+  <script src="schedrec.js?v=hc369"></script>
+  <script src="gate.js?v=hc369"></script>
+  <script src="meetings.js?v=hc369"></script>
 </head>
 <body>
 <div class="ribbon">PROTOTYPE — sample staff schedule for validation. Live version = one Microsoft List the practice maintains.</div>
@@ -1476,16 +1487,18 @@
     if(!m) return; MCUR=m;
     const said={accepted:['yes','Going'], tentativelyAccepted:['may','Maybe'], declined:['no','Not going'], none:['none','No answer'], notResponded:['none','No answer'], organizer:['yes','Organizer']};
     const ppl=m.people.map(p=>{ const r=said[p.said]||said.none; return '<div><span>'+escH(p.name||p.email)+'</span><span class="r '+r[0]+'">'+r[1]+'</span></div>'; }).join('');
-    const mineCan=m.mine && canMeet();
+    const mineCan=(m.mine || m.group) && canMeet();          // a meeting on the shared calendar: whoever may make meetings (16/12/2026)
+    const canChange=mineCan && !m.allDay && iso(new Date(m.start))===iso(new Date(m.end-1));   // all-day / several days: change it in Outlook
     openModal('<div class="m-top"><span style="font-size:18px">🗓</span><h3>'+escH(m.subject)+'</h3><button class="x" onclick="PS.close()">×</button></div>'+
       '<div class="m-body"><div class="mdl"><span class="ic">🕒</span><span>'+escH(whenText(m))+'</span>'+
         (m.where?'<span class="ic">📍</span><span>'+escH(m.where)+'</span>':'')+
-        (m.by.name||m.by.email?'<span class="ic">👤</span><span>Made by '+escH(m.mine?'you':(m.by.name||m.by.email))+'</span>':'')+
+        (m.series?'<span class="ic">🔁</span><span>A repeating meeting</span>':'')+
+        (m.group?'<span class="ic">👤</span><span>On the shared Home-Brace calendar</span>':(m.by.name||m.by.email?'<span class="ic">👤</span><span>Made by '+escH(m.mine?'you':(m.by.name||m.by.email))+'</span>':''))+
         (m.note?'<span class="ic">📝</span><span style="white-space:pre-wrap">'+escH(m.note)+'</span>':'')+'</div>'+
         (m.people.length?'<div class="s-lab" style="margin-top:16px">Invited ('+m.people.length+')</div><div class="mppl">'+ppl+'</div>':'')+'</div>'+
       '<div class="m-foot">'+(m.join?'<a class="sbtn" href="'+escH(m.join)+'" target="_blank" rel="noopener">🎥 Join the Teams meeting</a>':'')+
         (m.web?'<a class="sbtn ghost" href="'+escH(m.web)+'" target="_blank" rel="noopener">Open in Outlook</a>':'')+'<span style="flex:1"></span>'+
-        (mineCan?'<button class="sbtn ghost" onclick="PS.meetChange()">Change</button><button class="sbtn ghost" style="color:#b42318" onclick="PS.meetCancelAsk()">Cancel meeting</button>':'')+'</div>');
+        (canChange?'<button class="sbtn ghost" onclick="PS.meetChange()">Change</button>':'')+(mineCan?'<button class="sbtn ghost" style="color:#b42318" onclick="PS.meetCancelAsk()">Cancel meeting</button>':'')+'</div>');
   }
   /* who can be invited: whole offices, teams, and people - from Home-Brace's own list (a new office or team shows up by itself) */
   let MWHO=[];
@@ -1496,6 +1509,33 @@
     const teams=fromAdmin.length ? fromAdmin : [...new Set([].concat(...P.map(p=>p.teams)).filter(Boolean))].sort();      // Admin's teams, else the ones people are on
     return {P, offs, teams};
   }
+  /* REPEATING (16/12/2026, Heather: "Can you make these meetings as an option to be reoccurring on here?"). The choices follow
+     the day picked; the practice's own meetings are "every month on the first / second / third / fourth Tuesday". */
+  const DAYNAME=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  function repOpts(d, keep){
+    const n=PH_MEET._t.nthOf(d), dn=DAYNAME[d.getDay()], o=[['', 'Doesn’t repeat'], ['week', 'Every week on '+dn], ['2weeks', 'Every 2 weeks on '+dn], ['month:'+n, 'Every month on the '+n+' '+dn]];
+    if(n==='fourth' && PH_MEET._t.isLastWeek(d)) o.push(['month:last', 'Every month on the last '+dn]);
+    const k=String(keep||''), pick=k.indexOf('month')===0 ? (o.find(x=>x[0]===k) || o[3])[0] : k;
+    return o.map(x=>'<option value="'+x[0]+'"'+(x[0]===pick?' selected':'')+'>'+escH(x[1])+'</option>').join('');
+  }
+  const yearOn=d=>iso(new Date(d.getFullYear()+1, d.getMonth(), d.getDate()));
+  function repWire(){
+    const dayI=el('mday'), rep=el('mrep'), un=el('muntil'), noend=el('mnoend'); if(!dayI || !rep) return;
+    let touched=false;
+    const show=()=>{ const on=!!rep.value; el('muntilw').hidden=!on; el('mnoendw').hidden=!on; if(un) un.disabled=!!(noend && noend.checked); };
+    rep.addEventListener('change', show); if(noend) noend.addEventListener('change', show); if(un) un.addEventListener('change', ()=>{ touched=true; });
+    dayI.addEventListener('change', ()=>{ const d=dayI.value ? parseISO(dayI.value) : null; if(!d) return; rep.innerHTML=repOpts(d, rep.value); if(un && !touched) un.value=yearOn(d); show(); });
+    show();
+  }
+  function repPicked(){
+    const v=(el('mrep')||{}).value||''; if(!v) return null;
+    const noend=el('mnoend'), until=noend && noend.checked ? '' : ((el('muntil')||{}).value||'');
+    if(!(noend && noend.checked) && !until) throw new Error('Pick the day it ends, or tick No end date.');
+    return v.indexOf('month:')===0 ? {every:'month', nth:v.slice(6), until} : {every:v, until};
+  }
+  /* only a repeating meeting ON the shared calendar (one made the old way is always just that one, through its maker's copy) */
+  const scopeBox=(m, what)=>m && m.series && m.group ? '<div class="mscope"><b>This meeting repeats. '+what+' which?</b><div class="mso"><label><input type="radio" name="mscope" value="one" checked> Just this one</label><label><input type="radio" name="mscope" value="series"> '+(what==='Cancel' ? 'This one and every one after it' : 'Every one in the series')+'</label></div></div>' : '';
+  const scopePicked=()=>{ const r=document.querySelector('input[name="mscope"]:checked'); return r ? r.value : 'one'; };
   function newMeet(day, edit){
     if(!meetOn() || !canMeet()) return;
     const W=whoList(); MWHO=W.P;
@@ -1507,8 +1547,10 @@
       W.teams.map(t=>{ const n=W.P.filter(p=>p.teams.some(x=>x.toLowerCase()===t.toLowerCase())).length; return n?'<option value="t:'+escH(t)+'">'+escH(t)+(/team$/i.test(t)?'':' team')+' ('+n+')</option>':''; }).join('')+
       W.P.map((p,i)=>'<option value="p:'+i+'">'+escH(p.name)+(p.offices[0]?' · '+escH(p.offices[0]):'')+'</option>').join('') : '';
     openModal('<div class="m-top"><span style="font-size:18px">🗓</span><h3>'+(e?'Change the meeting':'New meeting')+'</h3><button class="x" onclick="PS.close()">×</button></div>'+
-      '<div class="m-body mform"><label>Meeting name<input class="s-input" id="mname" maxlength="200" value="'+escH(e?e.subject:'')+'" placeholder="Office managers’ meeting" autocomplete="off" data-nomic></label>'+
+      '<div class="m-body mform">'+scopeBox(e, 'Change')+'<label>Meeting name<input class="s-input" id="mname" maxlength="200" value="'+escH(e?e.subject:'')+'" placeholder="Office managers’ meeting" autocomplete="off" data-nomic></label>'+
         '<div class="row2"><label>Day<input type="date" id="mday" value="'+iso(e?sd:d0)+'"></label><label>From<input type="time" id="mfrom" value="'+(e?tv(sd):'09:00')+'" step="300"></label><label>To<input type="time" id="mto" value="'+(e?tv(ed):'09:30')+'" step="300"></label></div>'+
+        (e?'':'<div class="rep2"><label>Repeats<select class="s-input" id="mrep">'+repOpts(e?sd:d0, '')+'</select></label><label id="muntilw" hidden>Ends on<input type="date" id="muntil" value="'+yearOn(d0)+'"></label></div>'+
+          '<label class="mnoend" id="mnoendw" hidden><input type="checkbox" id="mnoend"> No end date</label>')+
         '<label>Where<input class="s-input" id="mwhere" maxlength="200" value="'+escH(e?e.where:'')+'" placeholder="Carlsbad office, or leave blank for Teams only" autocomplete="off" data-nomic></label>'+
         (e?'':'<label class="sw" style="font-weight:600;margin-top:12px"><input type="checkbox" id="mteams" checked> Add a Teams meeting link</label>'+
           '<label for="mwho">Who’s invited</label><select id="mwho" multiple data-pick data-ph="People, a whole office or a team">'+opts+'</select><div class="mcount" id="mcount">Nobody yet.</div>'+
@@ -1517,6 +1559,9 @@
         '<div class="merr" id="merr"></div></div>'+
       '<div class="m-foot"><span style="flex:1"></span><button class="sbtn ghost" onclick="PS.close()">Cancel</button><button class="sbtn" id="msave" onclick="PS.meetSave()">'+(e?'Save the change':'Send the invites')+'</button></div>');
     MCUR=e;
+    if(!e) repWire();
+    else if(e.series){ const sc=()=>{ const all=scopePicked()==='series', d=el('mday'); if(d){ d.disabled=all; d.title=all?'Every one keeps its own day - only the time changes':''; } };
+      document.querySelectorAll('input[name="mscope"]').forEach(r=>r.addEventListener('change', sc)); sc(); }
     const who=el('mwho'); if(who) who.addEventListener('change', meetCount);
     const fr=el('mfrom'), to=el('mto'); let len=(e?(e.end-e.start):30*60000);
     if(fr && to){ fr.addEventListener('change', ()=>{ const a=hm(fr.value||'09:00'); to.value=fmt24(Math.min(23*60+55, a+Math.round(len/60000))); });
@@ -1544,12 +1589,13 @@
     const m={subject:(el('mname')||{}).value, where:(el('mwhere')||{}).value, note:(el('mnote')||{}).value||'', start, end, teams:!el('mteams') || el('mteams').checked};
     err(''); b.disabled=true;
     try{
-      if(MCUR){ await PH_MEET.change(MCUR, m); closeModal(); toast('Changed ✓ Everyone invited gets the new details.'); loadMeets(true); return; }
+      if(MCUR){ const scope=scopePicked(); await PH_MEET.change(MCUR, m, scope); closeModal(); toast('Changed ✓ '+(MCUR.series && MCUR.group && scope==='series' ? 'Every one in the series. ' : '')+'Everyone invited gets the new details.'); loadMeets(true); return; }
+      m.repeat=repPicked();
       let ppl=meetPicked(), missing=[];
       if(PH_MEET.real()){ const fixed=[]; for(const p of ppl){ if(p.email){ fixed.push(p); continue; } const u=await PH_MEET.byName(p.name).catch(()=>null); if(u) fixed.push(u); else missing.push(p.name); } ppl=fixed; }
       else ppl=ppl.map(p=>p.email ? p : Object.assign({}, p, {email:p.name.toLowerCase().replace(/[^a-z]+/g,'.').replace(/^\.|\.$/g,'')+'@example.test'}));
-      await PH_MEET.create(Object.assign(m, {people:ppl}));
-      closeModal(); toast('Meeting made ✓ '+ppl.length+' invite'+(ppl.length===1?'':'s')+' sent'+(missing.length?' - not found in Microsoft: '+missing.slice(0,3).join(', ')+(missing.length>3?' and '+(missing.length-3)+' more':''):''));
+      await PH_MEET.create(Object.assign(m, {people:ppl, repeat:m.repeat}));
+      closeModal(); toast((m.repeat?'Repeating meeting made ✓ ':'Meeting made ✓ ')+ppl.length+' invite'+(ppl.length===1?'':'s')+' sent, and it’s on your calendar'+(missing.length?' - not found in Microsoft: '+missing.slice(0,3).join(', ')+(missing.length>3?' and '+(missing.length-3)+' more':''):''));
       loadMeets(true);
     }catch(e2){ b.disabled=false; err((e2 && e2.message)||'That didn’t work - try again.'); }
   }
@@ -1557,12 +1603,13 @@
   function meetCancelAsk(){
     const m=MCUR; if(!m) return;
     openModal('<div class="m-top"><h3>Cancel “'+escH(m.subject)+'”?</h3><button class="x" onclick="PS.close()">×</button></div>'+
-      '<div class="m-body mform"><div>'+escH(whenText(m))+'. Everyone invited gets a cancellation from Microsoft.</div><label>Message to them (optional)<textarea id="mcmt" maxlength="1000" placeholder="Sorry - moving this to next week."></textarea></label><div class="merr" id="merr"></div></div>'+
+      '<div class="m-body mform">'+scopeBox(m, 'Cancel')+'<div>'+escH(whenText(m))+'. Everyone invited gets a cancellation from Microsoft.</div><label>Message to them (optional)<textarea id="mcmt" maxlength="1000" placeholder="Sorry - moving this to next week."></textarea></label><div class="merr" id="merr"></div></div>'+
       '<div class="m-foot"><span style="flex:1"></span><button class="sbtn ghost" onclick="PS.close()">Keep it</button><button class="sbtn" style="background:#C4321C" id="msave" onclick="PS.meetCancel()">Cancel the meeting</button></div>');
   }
   async function meetCancel(){
     const m=MCUR, b=el('msave'); if(!m) return; b.disabled=true;
-    try{ await PH_MEET.cancel(m, (el('mcmt')||{}).value||''); closeModal(); toast('Cancelled ✓ Everyone invited was told.'); loadMeets(true); }
+    const scope=scopePicked();
+    try{ await PH_MEET.cancel(m, (el('mcmt')||{}).value||'', scope); closeModal(); toast('Cancelled ✓ '+(m.series && m.group && scope==='series' ? 'This one and every one after it. ' : '')+'Everyone invited was told.'); loadMeets(true); }
     catch(e){ b.disabled=false; const x=el('merr'); if(x) x.textContent=(e && e.message)||'That didn’t work.'; }
   }
   let toastT=null;
@@ -1716,7 +1763,7 @@
    machine is missing here until the next page load. */
 document.addEventListener('ph-locations-changed',function(){ if(window.PS&&PS.relocate)PS.relocate(); });
 PH.nav('schedule');PH.dechrome();document.addEventListener('ph-signed-in',function(){PH.mount();PH.dechrome();if(PH.reloadPeople)PH.reloadPeople();if(PH.reloadAccess)PH.reloadAccess();});</script>
-<script src="tour.js?v=hc368"></script>
+<script src="tour.js?v=hc369"></script>
 <script>
 Tour.init([
   {sel:'#viewseg', title:'Week or month', body:'<b>Week</b> is the day-to-day working view. <b>Month</b> shows the whole month at a glance, with every office in its own color.'},

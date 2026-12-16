@@ -9,7 +9,7 @@
 ## 0. WHERE WE ARE RIGHT NOW (read before anything else)
 
 **CURRENT STATE (15/12/2026): production = hc368 / prodpatch71, code commit `d7f2211` (93 files); the sandbox has the same code.
-NEXT STAMP >= hc369, next deploy folder prodpatch72.** Newest work (notes after the hc357 entry below): hc358 TC Tracker
+NEXT STAMP >= hc370, next deploy folder prodpatch72.** hc369 is in the SANDBOX only (16/12): meeting invites no longer go to the group's followers + repeating meetings (note after hc368). Newest work (notes after the hc357 entry below): hc358 TC Tracker
 consult slots only on doctor days (Selene); hc359 Production Dashboard starts from OrthoFi (Heather); hc360 Payroll "Download
 for Gusto"; hc361 # of A/R accounts from OrthoFi; hc362 # of insurance A/R from OrthoFi - both switched on for all 8 offices.
 All live. RIP is SETTLED - don't re-ask (see the hc362 LIVE note).
@@ -899,6 +899,27 @@ that Heather sent"; "use her excels for the backfill as much as we can and ortho
    DUE; openWork.noShow still counts every open no-show; WHAT_CHANGED says it. A date set this way counts in "Follow-up
    completion" like any other patient's. Live check (read-only, counts): 23 no-shows, none has a later date = nobody moves on
    deploy. Tests: tc 228.
+   hc369 (16/12/2026, SANDBOX - not live until Cory says "deploy"): MEETING INVITES WENT TO NON-MANAGERS + REPEATING MEETINGS.
+   Heather 16/12: "I scheduled an OM meeting in Home Brace for January and I have had two non managers message me and say they
+   received an invite" (one at Carlsbad, one at Cruces LCO); and "Can you make these meetings as an
+   option to be reoccurring on here?". Cory: "yes fix it and build repeating". ROOT CAUSE (read-only Safari probes, counts +
+   first names only): her Home-Brace meeting was POST /me/events with the 10 people + the Home-Brace GROUP as an optional
+   attendee; Microsoft copies an invite sent to a group to every member who follows the group in Outlook. The Carlsbad one was NOT
+   on it; a Cruces LCO Financial Coordinator was added as an OPTIONAL attendee (= got it through the group and answered). Heather cancelled it and remade it straight in Outlook's group calendar as a series
+   (organizer = the group, 8 attendees, no group attendee, Teams link, relativeMonthly first Tuesday until 05/01/2028) - so
+   were all her other meetings (Exec, Front Desk, TC: monthly 1st-4th Tuesday). FIX (meetings.js): a NEW meeting is POST
+   /groups/{id}/events with ONLY the people picked (never the group), times = this device's clock time + Outlook's time zone
+   name (tzName: America/Chicago -> Central Standard Time ...), + recurrence (repeatOf: every week / 2 weeks / month on the
+   first-fourth/last weekday of the day picked, until a day or no end). mapEvent: group (organizer = the group), series
+   (seriesMasterId). A meeting on the shared calendar: Change / Cancel for whoever may make meetings, "Just this one" (its
+   id) or "Every one in the series" (seriesMasterId); a series change sends start/end ONLY when the time of day changed (on
+   the series' own first day) - Microsoft drops one-off changes when a series' time changes; plainErr: Microsoft refusing
+   -> "Use Open in Outlook" (never a DELETE). Older meetings made the old way still change through the organizer's copy.
+   schedule.html: Repeats + Ends on (a year on) + No end date in New meeting (repOpts follows the day); scopeBox on Change /
+   Cancel of a repeating one (Change -> the day is locked for every one); card shows 🔁 and "On the shared Home-Brace
+   calendar". Sandbox: repeatDays() makes each one (no end = a year), series change/cancel. Tests: meetings 35 (5 time zones).
+   NOT YET TRIED FOR REAL: making / changing / cancelling on the group calendar from Home-Brace (Microsoft's docs don't say
+   whether cancel works for a group event; the Outlook-made ones prove Teams + repeats + chosen attendees work there).
    PAYROLL "📝 MY NOTES" (LIVE 02/12/2026, prodpatch36 with the no-names sweep hc324; a payroll user - not Heather: "future payroll notes ... a subsection to payroll with a
    'notes for self' ... that whole January paycheck date thing"): payroll.html tab 'notes' for every Payroll user;
    viewMyNotes() add (text + Show it on: any time / pay period CUR..CUR+26), groups Earlier / Coming up / Any time / Done
