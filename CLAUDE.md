@@ -9,7 +9,7 @@
 ## 0. WHERE WE ARE RIGHT NOW (read before anything else)
 
 **CURRENT STATE (15/12/2026): production = hc368 / prodpatch71, code commit `d7f2211` (93 files); the sandbox has the same code.
-NEXT STAMP >= hc370, next deploy folder prodpatch72.** hc369 is in the SANDBOX only (16/12): meeting invites no longer go to the group's followers + repeating meetings (note after hc368). Newest work (notes after the hc357 entry below): hc358 TC Tracker
+NEXT STAMP >= hc371, next deploy folder prodpatch72.** hc369 + hc370 are in the SANDBOX only (16/12): meeting invites no longer go to the group's followers + repeating meetings (note after hc368); hc370 Clovis payroll company = "David Farnsworth Orthodontics, P.C.". Newest work (notes after the hc357 entry below): hc358 TC Tracker
 consult slots only on doctor days (Selene); hc359 Production Dashboard starts from OrthoFi (Heather); hc360 Payroll "Download
 for Gusto"; hc361 # of A/R accounts from OrthoFi; hc362 # of insurance A/R from OrthoFi - both switched on for all 8 offices.
 All live. RIP is SETTLED - don't re-ask (see the hc362 LIVE note).
@@ -920,6 +920,10 @@ that Heather sent"; "use her excels for the backfill as much as we can and ortho
    calendar". Sandbox: repeatDays() makes each one (no end = a year), series change/cancel. Tests: meetings 35 (5 time zones).
    NOT YET TRIED FOR REAL: making / changing / cancelling on the group calendar from Home-Brace (Microsoft's docs don't say
    whether cancel works for a group event; the Outlook-made ones prove Teams + repeats + chosen attendees work there).
+   hc370 (16/12/2026, SANDBOX): Heather: "change the name of Farnsworth Orthodontics, P.C. (Clovis) to David Farnsworth Orthodontics,
+   P.C. It's the legal name and will help me find the payroll spreadsheet easier." payrules.js BASE_OFFICES clovis co -> the legal
+   name (shown on Clovis's payroll sheet; Gusto download = david-farnsworth-orthodontics-p-c-timesheet-<pay day>.csv). Key stays
+   'clovis', so every saved week is untouched. Tests: payoffices 17.
    PAYROLL "📝 MY NOTES" (LIVE 02/12/2026, prodpatch36 with the no-names sweep hc324; a payroll user - not Heather: "future payroll notes ... a subsection to payroll with a
    'notes for self' ... that whole January paycheck date thing"): payroll.html tab 'notes' for every Payroll user;
    viewMyNotes() add (text + Show it on: any time / pay period CUR..CUR+26), groups Earlier / Coming up / Any time / Done

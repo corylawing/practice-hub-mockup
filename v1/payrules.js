@@ -14,7 +14,7 @@
     {k:'carlsbad',  n:'Carlsbad',   co:'Farnsworth Orthodontics, PLLC (Carlsbad)', by:'TC'},
     {k:'hobbs',     n:'Hobbs',      co:'Farnsworth Orthodontics Hobbs, PLLC', by:'office manager'},
     {k:'lubbock',   n:'Lubbock',    co:'Farnsworth Family Orthodontics, PLLC (Lubbock)', by:'clinic lead', own:[{k:'phone',n:'Phone'}]},
-    {k:'clovis',    n:'Clovis',     co:'Farnsworth Orthodontics, P.C. (Clovis)', by:'office manager', own:[{k:'sick',n:'Sick hrs',hrs:true}]},
+    {k:'clovis',    n:'Clovis',     co:'David Farnsworth Orthodontics, P.C.', by:'office manager', own:[{k:'sick',n:'Sick hrs',hrs:true}]},
     {k:'sanangelo', n:'San Angelo', co:'Farnsworth Orthodontics San Angelo, PLLC', by:'office manager', own:[{k:'dibs',n:'DIBS',each:'dibs'},{k:'pog',n:'POG'}]},
     {k:'zihua',     n:'Zihua Partners', co:'Zihua Partners', by:'whoever manages payroll', self:true},   // Heather fills it in herself (03/11); no fixed name on screen (Cory 01/12)
     {k:'mansfield', n:'Mansfield',  co:'Sunflower Orthodontics PLLC', by:'office manager'},

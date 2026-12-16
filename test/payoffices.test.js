@@ -14,6 +14,11 @@ const B='Home-Brace Payroll', NAMES9='Carlsbad,Hobbs,Lubbock,Clovis,San Angelo,Z
 
 t('the 9 offices are exactly as they were, in her sheet’s order, with the same keys', R.BASE_OFFICES.map(o=>o.n).join()===NAMES9 &&
   R.BASE_OFFICES.map(o=>o.k).join()==='carlsbad,hobbs,lubbock,clovis,sanangelo,zihua,mansfield,crucesffo,cruceslco' && R.OFFICES.map(o=>o.n).join()===NAMES9);
+/* 16/12/2026 Heather: "change the name of Farnsworth Orthodontics, P.C. (Clovis) to David Farnsworth Orthodontics, P.C. It's the legal
+   name and will help me find the payroll spreadsheet easier." Only the name changes - Clovis's key (its saved weeks) stays 'clovis'. */
+t('Clovis’s company = its legal name, "David Farnsworth Orthodontics, P.C." - and its Gusto download is named after it; the key stays clovis',
+  R.OFF.clovis && R.OFF.clovis.co==='David Farnsworth Orthodontics, P.C.' && R.OFF.clovis.n==='Clovis' && R.BASE_OFFICES[3].k==='clovis' &&
+  R.gustoName([R.OFF.clovis.co], '2026-12-18')==='david-farnsworth-orthodontics-p-c-timesheet-2026-12-18.csv');
 t('the payroll page has no list of its own any more - it uses this one', !/\{k:'carlsbad',  n:'Carlsbad'/.test(H) && /let OFFICES=PR\.OFFICES\.slice\(\), OFF=/.test(H));
 t('Locations offices Payroll doesn’t have yet = the new ones (any case, once each)', R.newOffices(['Carlsbad','newtown','Newtown','CRUCES FFO','',null,'Newtown']).join()==='newtown,Newtown');
 
