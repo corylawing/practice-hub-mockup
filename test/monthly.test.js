@@ -413,6 +413,31 @@ t('on a phone only the office tables pin the office column - the months sheet ke
   t('...not on the page: no tile, column, glance row, months column, summary words or Settings target',
     !/A\/R ratio/.test(P) && !/\{k:'ratio', n:/.test(P) && !/cell\('ratio'/.test(P) && !/goalTxt\('ratio'\)/.test(P) && !/col\('ratio'/.test(P));
   t('...the number is still worked out and a stored target still reads', M.calc({gp:100, ar:600}).ratio===6 && M.cleanSettings({goals:{ratio:[5,6]}}).goals.ratio.join()==='5,6'); }
+/* WRITE-OFFS vs 90+ DAYS PAST DUE (17/12/2026, Heather: "doc asked if there could be a line graph to compare write offs per month/
+   past due 90+ days per month"; Cory picked A: two charts, the months lined up, each with its own scale, "make it look good") */
+{ const src=P.slice(P.indexOf('function niceRange('), P.indexOf('function monthLine('))+P.slice(P.indexOf('function focusBand('), P.indexOf('function roundTop('))+
+    P.slice(P.indexOf('function woChart('), P.indexOf('/* end woChart */'));
+  const ctx={NARROW:()=>false, isOpen:(y,m)=>y===2026 && m===12, isFuture:(y,m)=>y===2026 && m>12, MON:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],
+    M:{MONTHS:['January','February','March','April','May','June','July','August','September','October','November','December']}, Math, Number, isFinite, String,
+    kmoney:v=>(v<0?'−':'')+'$'+(Math.abs(v)/1000).toFixed(1)+'k', fmt:(t,v)=>v==null?'—':'$'+Math.round(v).toLocaleString('en-US'), esc:x=>String(x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')};
+  let f=null; try{ vm.createContext(ctx); vm.runInContext(src+';this.f=woChart;', ctx); f=ctx.f; }catch(e){ console.log(e.message); }
+  const rows=[]; for(let m=1;m<=12;m++) rows.push({adj:-(1000*m), ar90:20000+500*m});
+  rows[3]=null;                                                     // April: no report
+  const h=f ? f(2026, rows, {a:11, b:11}) : '', none=f ? f(2026, [null,null,null,null,null,null,null,null,null,null,null,null], null) : '';
+  const one=f ? f(2026, rows.map(r=>r && {adj:r.adj}), null) : '';
+  const tips=(h.match(/data-tip="/g)||[]).length;
+  t('write-offs vs 90+: two lines in one chart, the months lined up - written off (each month, a positive amount) and 90+ past due (each month end)',
+    /Written off/.test(h) && /90\+ days past due/.test(h) && (h.match(/class="wol"/g)||[]).length===1 && (h.match(/class="d9l"/g)||[]).length===1 && (h.match(/class="wodot/g)||[]).length===11 &&
+    (h.match(/class="d9dot/g)||[]).length===11 && /\$11,000/.test(h) && !/−\$11,000|-\$11,000/.test(h));
+  t('…each line has its own scale starting at $0 (labelled), April with no report is a gap not a zero, December (still going) is lighter',
+    (h.match(/>\$0\.0k</g)||[]).length===2 && /class="wol" d="M[^"]*M/.test(h) && /class="wodot[^"]*open/.test(h) && /class="d9dot[^"]*open/.test(h));
+  t('…a tap / hover on a month shows both numbers; the picked month is highlighted; nothing yet says so; one missing line says so',
+    tips===11 && /data-tip="[^"]*Written off[^"]*\$3,000[^"]*90\+ days past due[^"]*\$21,500/.test(h) && /opacity="0.08"/.test(h) &&
+    /No write-offs or 90\+ numbers yet/.test(none) && /No 90\+ numbers yet/.test(one) && (one.match(/class="wol"/g)||[]).length===1);
+  const Y=P.slice(P.indexOf('function yearHTML'), P.indexOf('function sheet('));
+  t('…on the Summary as its own block right after Accounts receivable, following the year and the office picked (the patient / insurance switch doesn’t change it)',
+    Y.indexOf('Write-offs vs 90+ days past due')>Y.indexOf("fold('m_ar'") && Y.indexOf('Write-offs vs 90+ days past due')<Y.indexOf('3. PRACTICE HEALTH') && /woChart\(y, rows, focus\)/.test(Y) &&
+    /if\(has\('adj'\) \|\| has\('ar90'\)\)/.test(Y)); }
 if(bad.length) console.log(bad.map(s=>'  FAIL  '+s).join('\n'));
 console.log('\n'+ok.length+' passed, '+bad.length+' failed');
 process.exit(bad.length?1:0);

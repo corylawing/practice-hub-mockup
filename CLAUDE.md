@@ -9,7 +9,7 @@
 ## 0. WHERE WE ARE RIGHT NOW (read before anything else)
 
 **CURRENT STATE (16/12/2026): production = hc370 / prodpatch72, code commit `1dab128` (93 files); the sandbox has the same code.
-NEXT STAMP >= hc371, next deploy folder prodpatch73.** Live 16/12 (Cory "deploy" + "Yes it can go live"): hc369 meeting invites no longer go to the group's followers + repeating meetings (note after hc368); hc370 Clovis payroll company = "David Farnsworth Orthodontics, P.C.". Newest work (notes after the hc357 entry below): hc358 TC Tracker
+NEXT STAMP >= hc372, next deploy folder prodpatch73.** SANDBOX ONLY (waits for "deploy"): hc371 write-offs vs 90+ chart on the Monthly Report (note after hc370). Live 16/12 (Cory "deploy" + "Yes it can go live"): hc369 meeting invites no longer go to the group's followers + repeating meetings (note after hc368); hc370 Clovis payroll company = "David Farnsworth Orthodontics, P.C.". Newest work (notes after the hc357 entry below): hc358 TC Tracker
 consult slots only on doctor days (Selene); hc359 Production Dashboard starts from OrthoFi (Heather); hc360 Payroll "Download
 for Gusto"; hc361 # of A/R accounts from OrthoFi; hc362 # of insurance A/R from OrthoFi - both switched on for all 8 offices.
 All live. RIP is SETTLED - don't re-ask (see the hc362 LIVE note).
@@ -928,6 +928,14 @@ that Heather sent"; "use her excels for the backfill as much as we can and ortho
    P.C. It's the legal name and will help me find the payroll spreadsheet easier." payrules.js BASE_OFFICES clovis co -> the legal
    name (shown on Clovis's payroll sheet; Gusto download = david-farnsworth-orthodontics-p-c-timesheet-<pay day>.csv). Key stays
    'clovis', so every saved week is untouched. Tests: payoffices 17.
+   hc371 (SANDBOX 18/12/2026 - waits for Cory's "deploy"): a doctor via Heather (IDEA, Monthly Report): "a line graph to compare write
+   offs per month/ past due 90+ days per month". Cory picked "A" (two charts, months lined up, each its own scale - on one scale the
+   write-offs lay flat) + "make it look good". monthly.html woChart(y, rows, focus) (between monthLine and the small cards; "end
+   woChart" marker for the test) + a Summary block "Write-offs vs 90+ days past due" right after Accounts receivable (its own block,
+   so nobody expects the patient / insurance switch to change it): tiles Written off (period total, -adj) + 90+ days past due
+   (latest ar90, since last month); written off = -adj each month, 90+ = ar90 at each month's end (already OrthoFi + old system via
+   PARTS). Gaps for missing months, the month still going dashed + light, picked month/quarter highlighted (no shading then - it split
+   the band), the latest number above / under its dot so it never sits on the line, a tap/hover shows both. Tests: monthly 150.
    PAYROLL "📝 MY NOTES" (LIVE 02/12/2026, prodpatch36 with the no-names sweep hc324; a payroll user - not Heather: "future payroll notes ... a subsection to payroll with a
    'notes for self' ... that whole January paycheck date thing"): payroll.html tab 'notes' for every Payroll user;
    viewMyNotes() add (text + Show it on: any time / pay period CUR..CUR+26), groups Earlier / Coming up / Any time / Done
