@@ -9,7 +9,7 @@
 ## 0. WHERE WE ARE RIGHT NOW (read before anything else)
 
 **CURRENT STATE (18/12/2026): production = hc371 / prodpatch73, code commit `ce9763d` (93 files); the sandbox has the same code.
-NEXT STAMP >= hc372, next deploy folder prodpatch74.** Live 18/12 (Cory "push to production"): hc371 write-offs vs 90+ chart on the Monthly Report (note after hc370). Live 16/12 (Cory "deploy" + "Yes it can go live"): hc369 meeting invites no longer go to the group's followers + repeating meetings (note after hc368); hc370 Clovis payroll company = "David Farnsworth Orthodontics, P.C.". Newest work (notes after the hc357 entry below): hc358 TC Tracker
+NEXT STAMP >= hc373, next deploy folder prodpatch74.** SANDBOX ONLY (waits for "deploy"): hc372 the Gusto file never writes a 0 (note after hc371). Live 18/12 (Cory "push to production"): hc371 write-offs vs 90+ chart on the Monthly Report (note after hc370). Live 16/12 (Cory "deploy" + "Yes it can go live"): hc369 meeting invites no longer go to the group's followers + repeating meetings (note after hc368); hc370 Clovis payroll company = "David Farnsworth Orthodontics, P.C.". Newest work (notes after the hc357 entry below): hc358 TC Tracker
 consult slots only on doctor days (Selene); hc359 Production Dashboard starts from OrthoFi (Heather); hc360 Payroll "Download
 for Gusto"; hc361 # of A/R accounts from OrthoFi; hc362 # of insurance A/R from OrthoFi - both switched on for all 8 offices.
 All live. RIP is SETTLED - don't re-ask (see the hc362 LIVE note).
@@ -937,6 +937,10 @@ that Heather sent"; "use her excels for the backfill as much as we can and ortho
    (latest ar90, since last month); written off = -adj each month, 90+ = ar90 at each month's end (already OrthoFi + old system via
    PARTS). Gaps for missing months, the month still going dashed + light, picked month/quarter highlighted (no shading then - it split
    the band), the latest number above / under its dot so it never sits on the line, a tap/hover shows both. Tests: monthly 150.
+   hc372 (SANDBOX 18/12/2026 - waits for Cory's "deploy"): a payroll user after entering payroll in Gusto: "when the system
+   generates an excel sheet it puts "0" if there is not other value. I erased all the zeros and left the box blank instead and it
+   fixed the issue." payrules.js gustoRow: every hours / money column that is 0 (or rounds to 0) is now an empty cell, and double
+   overtime + missed break are empty instead of 0. Only the Gusto download uses it. Tests: paygusto 38 (the new one failed first).
    PAYROLL "📝 MY NOTES" (LIVE 02/12/2026, prodpatch36 with the no-names sweep hc324; a payroll user - not Heather: "future payroll notes ... a subsection to payroll with a
    'notes for self' ... that whole January paycheck date thing"): payroll.html tab 'notes' for every Payroll user;
    viewMyNotes() add (text + Show it on: any time / pay period CUR..CUR+26), groups Earlier / Coming up / Any time / Done

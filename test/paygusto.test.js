@@ -25,14 +25,19 @@ if(has){
   t('names and the worker code', col('last_name')==='Brooks' && col('first_name')==='Avery' && col('worker_code')==='ab12cd' && col('title')==='');
   t('regular hours = regular + ER hours (Heather: "are regular hours")', col('regular_hours')===73);
   t('overtime = week 1 + week 2', col('overtime_hours')===6.5);
-  t('PTO goes in vacation hours, sick in sick hours, holiday hours in holiday hours', col('vacation_hours')===8 && col('sick_hours')===0 && col('holiday_hours')===0);
+  t('PTO goes in vacation hours, sick in sick hours, holiday hours in holiday hours (none = an empty cell)', col('vacation_hours')===8 && col('sick_hours')==='' && col('holiday_hours')==='');
   t('bonus = the row’s Total (one bonus column in Gusto)', col('bonus')===275.5);
   t('reimbursement = Reimburse', col('reimbursement')===38.76);
-  t('double overtime + missed break 0; commission, tips, correction, note empty - like Gusto’s own file',
-    col('double_overtime_hours')===0 && col('missed_break_hours')===0 && ['commission','paycheck_tips','cash_tips','correction_payment','personal_note'].every(k=>col(k)===''));
+  t('double overtime, missed break, commission, tips, correction, note empty',
+    ['double_overtime_hours','missed_break_hours','commission','paycheck_tips','cash_tips','correction_payment','personal_note'].every(k=>col(k)===''));
   const z=PR.gustoRow(p, {reg:0, ers:0, ot1:0, ot2:0, holH:16, pto:0, sick:4, total:0, reimb:0}, 'zz');
-  t('nothing to pay: bonus empty, reimbursement 0; holiday hours for someone paid in hours',
-    z[PR.GUSTO_COLS.indexOf('bonus')]==='' && z[PR.GUSTO_COLS.indexOf('reimbursement')]===0 && z[PR.GUSTO_COLS.indexOf('holiday_hours')]===16 && z[PR.GUSTO_COLS.indexOf('sick_hours')]===4);
+  t('nothing to pay: bonus and reimbursement empty; holiday hours for someone paid in hours',
+    z[PR.GUSTO_COLS.indexOf('bonus')]==='' && z[PR.GUSTO_COLS.indexOf('reimbursement')]==='' && z[PR.GUSTO_COLS.indexOf('holiday_hours')]===16 && z[PR.GUSTO_COLS.indexOf('sick_hours')]===4);
+  /* 18/12/2026, a payroll user after entering payroll in Gusto: "when the system generates an excel sheet it puts "0" if there is
+     not other value. I erased all the zeros and left the box blank instead and it fixed the issue." */
+  t('no cell in the Gusto file is ever 0 - a column with nothing in it is left blank (a 0 broke Gusto’s import)',
+    z.every(x=>x!==0 && x!=='0') && r.every(x=>x!==0 && x!=='0') && !/,0(,|\r\n)/.test(PR.gustoCsv([z, r])) &&
+    PR.gustoRow(p, {}, 'e').slice(4).every(x=>x===''));
   t('hours and money keep 2 decimals at most', PR.gustoRow(p, {reg:10.333333, ers:0, ot1:0, ot2:0, holH:0, pto:0, sick:0, total:10.005, reimb:0}, 'q')[PR.GUSTO_COLS.indexOf('regular_hours')]===10.33);
 
   const txt=PR.gustoCsv([r, PR.gustoRow({first:'Ana, Jr.', last:'O"Neil'}, c, 'x1')]);

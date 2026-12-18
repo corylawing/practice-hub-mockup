@@ -259,14 +259,16 @@
      company. Heather 11/12: "ER hours equal 1 per patient seen and are regular hours"; "leave doctors out". Gusto has one
      bonus column, so it gets the row's Total (the Excel download's Total); personal_note stays empty (Gusto prints it on
      the pay stub). worker_code = the staff list's Employee ID (Cory: "are you sure we don't have employee id somewhere?"
-     - the list's IDs ARE Gusto's codes); Admin -> People's Employee ID wins (rosterView empAdmin). */
+     - the list's IDs ARE Gusto's codes); Admin -> People's Employee ID wins (rosterView empAdmin).
+     NEVER A 0 (18/12/2026, a payroll user after entering payroll: "it puts "0" if there is not other value. I erased all the
+     zeros and left the box blank instead and it fixed the issue"): a column with nothing in it is left blank. */
   const GUSTO_COLS=['last_name','first_name','title','worker_code','regular_hours','overtime_hours','double_overtime_hours',
     'missed_break_hours','holiday_hours','vacation_hours','sick_hours','bonus','commission','paycheck_tips','cash_tips',
     'correction_payment','reimbursement','personal_note'];
   function gustoRow(p, c, code){
-    const h=v=>r2(num(v)), m=v=>num(v) ? r2(num(v)) : '';
+    const h=v=>r2(num(v)) || '', m=h;                      // 0 (or what rounds to 0) -> an empty cell
     const v={last_name:String(p.last||'').trim(), first_name:String(p.first||'').trim(), title:'', worker_code:String(code||'').trim(),
-      regular_hours:h(num(c.reg)+num(c.ers)), overtime_hours:h(num(c.ot1)+num(c.ot2)), double_overtime_hours:0, missed_break_hours:0,
+      regular_hours:h(num(c.reg)+num(c.ers)), overtime_hours:h(num(c.ot1)+num(c.ot2)), double_overtime_hours:'', missed_break_hours:'',
       holiday_hours:h(c.holH), vacation_hours:h(c.pto), sick_hours:h(c.sick), bonus:m(c.total), commission:'', paycheck_tips:'',
       cash_tips:'', correction_payment:'', reimbursement:h(c.reimb), personal_note:''};
     return GUSTO_COLS.map(k=>v[k]);
