@@ -8,8 +8,8 @@
 
 ## 0. WHERE WE ARE RIGHT NOW (read before anything else)
 
-**CURRENT STATE (16/12/2026): production = hc370 / prodpatch72, code commit `1dab128` (93 files); the sandbox has the same code.
-NEXT STAMP >= hc372, next deploy folder prodpatch73.** SANDBOX ONLY (waits for "deploy"): hc371 write-offs vs 90+ chart on the Monthly Report (note after hc370). Live 16/12 (Cory "deploy" + "Yes it can go live"): hc369 meeting invites no longer go to the group's followers + repeating meetings (note after hc368); hc370 Clovis payroll company = "David Farnsworth Orthodontics, P.C.". Newest work (notes after the hc357 entry below): hc358 TC Tracker
+**CURRENT STATE (18/12/2026): production = hc371 / prodpatch73, code commit `ce9763d` (93 files); the sandbox has the same code.
+NEXT STAMP >= hc372, next deploy folder prodpatch74.** Live 18/12 (Cory "push to production"): hc371 write-offs vs 90+ chart on the Monthly Report (note after hc370). Live 16/12 (Cory "deploy" + "Yes it can go live"): hc369 meeting invites no longer go to the group's followers + repeating meetings (note after hc368); hc370 Clovis payroll company = "David Farnsworth Orthodontics, P.C.". Newest work (notes after the hc357 entry below): hc358 TC Tracker
 consult slots only on doctor days (Selene); hc359 Production Dashboard starts from OrthoFi (Heather); hc360 Payroll "Download
 for Gusto"; hc361 # of A/R accounts from OrthoFi; hc362 # of insurance A/R from OrthoFi - both switched on for all 8 offices.
 All live. RIP is SETTLED - don't re-ask (see the hc362 LIVE note).
@@ -928,7 +928,8 @@ that Heather sent"; "use her excels for the backfill as much as we can and ortho
    P.C. It's the legal name and will help me find the payroll spreadsheet easier." payrules.js BASE_OFFICES clovis co -> the legal
    name (shown on Clovis's payroll sheet; Gusto download = david-farnsworth-orthodontics-p-c-timesheet-<pay day>.csv). Key stays
    'clovis', so every saved week is untouched. Tests: payoffices 17.
-   hc371 (SANDBOX 18/12/2026 - waits for Cory's "deploy"): a doctor via Heather (IDEA, Monthly Report): "a line graph to compare write
+   hc371 (LIVE 18/12/2026, prodpatch73 - Cory "push to production"; live == 1dab128 checked first; after: 93 match ce9763d, stamp hc371,
+   orthofi 403, chatnote 202, private files 404, 0 phone fields): a doctor via Heather (IDEA, Monthly Report): "a line graph to compare write
    offs per month/ past due 90+ days per month". Cory picked "A" (two charts, months lined up, each its own scale - on one scale the
    write-offs lay flat) + "make it look good". monthly.html woChart(y, rows, focus) (between monthLine and the small cards; "end
    woChart" marker for the test) + a Summary block "Write-offs vs 90+ days past due" right after Accounts receivable (its own block,
