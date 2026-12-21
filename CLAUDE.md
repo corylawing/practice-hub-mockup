@@ -1034,14 +1034,17 @@ that Heather sent"; "use her excels for the backfill as much as we can and ortho
    always show the same number"; lead -> consult = completed / leads, lead -> start = starts / leads, blank (never 0%) while leads are
    blank. MEDICAID OUT (Selene): OrthoFi has none; the TC Tracker's Medicaid consults are not added. v1/funnel.js (PH_FUNNEL: since,
    covered, fromAnswers, monthlyStarts, row, total, demo, load - two OrthoFi asks a month, bh + stt, every mapped location at once;
-   never writes). tc.html funnelCard() between "Logged vs OrthoFi" and "By office": six tiles in Selene's order (leads + both rates
-   dashed while empty), each office as three bars on one scale (two columns on a computer; rates per office appear only once leads
-   exist), table + "How each number is counted" folded; same offices/access as By office (TCs and OMs see every office, theirs marked
-   "yours"); 10-minute memory like its neighbour; OrthoFi 403 = card hidden; months before AUTO.starts.since (Nov 2026) say when it
-   starts. Sandbox = made-up numbers (PH_FUNNEL.demo). LIVE READ-ONLY CHECK (Cory's Safari, the new code, counts only; figures stay
+   never writes). LAYOUT = "THE REAL FUNNEL" (Cory: "not convinced you did the best UX" -> picked option A of two mock-ups, "Go with the
+   real funnel, move it up"): tc.html funnelCard() right under "Are we on target?" - the month as funnel bands, each as wide as its
+   share (PH_FUNNEL.shape; leads band dashed "Coming from Practice Beacon"), the two rates beside it ("Waiting for leads"); then one
+   line per office (nested bars on one scale + the three counts; rates columns only once leads exist); tap an office = its last 6
+   months (PH_FUNNEL.history, from Nov 2026; loaded on first tap); one office picked = its months straight away. Phone: dots tie each
+   number to the key. Table + "How each number is counted" folded. Same offices/access as By office (TCs and OMs see every office,
+   theirs marked "yours"); 10-minute memory like its neighbour; OrthoFi 403 = card hidden; months before AUTO.starts.since (Nov 2026)
+   say when it starts. (First layout - six tiles + three bars per office - replaced the same day.) Sandbox = made-up numbers (PH_FUNNEL.demo). LIVE READ-ONLY CHECK (Cory's Safari, the new code, counts only; figures stay
    out of this public file): November scheduled/completed = the handoff session's OrthoFi numbers for all 8 offices exactly, starts =
    the Monthly Report's for all 8; December answers too. Open (don't
-   wait): Clovis's 28 November exams with no result (Selene asked); Practice Beacon (how leads arrive, Medicaid leads). Tests: funnel 30.
+   wait): Clovis's 28 November exams with no result (Selene asked); Practice Beacon (how leads arrive, Medicaid leads). Tests: funnel 37.
    PAYROLL "📝 MY NOTES" (LIVE 02/12/2026, prodpatch36 with the no-names sweep hc324; a payroll user - not Heather: "future payroll notes ... a subsection to payroll with a
    'notes for self' ... that whole January paycheck date thing"): payroll.html tab 'notes' for every Payroll user;
    viewMyNotes() add (text + Show it on: any time / pay period CUR..CUR+26), groups Earlier / Coming up / Any time / Done

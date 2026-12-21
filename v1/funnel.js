@@ -57,6 +57,21 @@
     T.lc = rate(T.kept, T.leads); T.ls = rate(T.starts, T.leads);
     return T;
   }
+  /* THE REAL FUNNEL (Cory 21/12: "Go with the real funnel"): each band as wide as its share (% of the card). Leads first, full
+     width; until Practice Beacon sends leads, scheduled stands a little narrower and the rest follow it. A band is never wider
+     than the one above it, and never NaN. */
+  function shape(T){
+    var t = T || {}, leads = num(t.leads), sched = num(t.sched), base = leads || sched, top = leads ? 100 : 92;
+    var share = function(v, prev, fallback){ var w = (num(v) !== null && base) ? v / base * top : prev * fallback; return Math.min(prev, w); };
+    var sW = leads ? share(sched, 100, 0.92) : 92, kW = share(t.kept, sW, 0.8), stW = share(t.starts, kW, 0.6);
+    return {leads:100, sched:Math.round(sW), kept:Math.round(kW), starts:Math.round(stW)};
+  }
+  /* an office's history: the last n months (6) up to the month picked, oldest first - from the funnel's first month, never ahead */
+  function history(ym, today, n){
+    var out = [], y = +String(ym).slice(0, 4), m = +String(ym).slice(5, 7);
+    for(var k = (n || 6) - 1; k >= 0; k--){ var mm = m - k, yy = y; while(mm < 1){ mm += 12; yy--; } var x = yy + '-' + pad(mm); if(covered(x, today)) out.push(x); }
+    return out;
+  }
   /* SANDBOX: made-up numbers, the same every time for an office and month (never OrthoFi) */
   function demo(office, ym){
     var seed = 0; (String(ym) + '|' + office).split('').forEach(function(c){ seed = (seed * 31 + c.charCodeAt(0)) >>> 0; });
@@ -97,7 +112,7 @@
     }).catch(function(e){ out.errors.push(String((e && e.message) || e)); return out; });
   }
 
-  var api = {since:since, covered:covered, fromAnswers:fromAnswers, monthlyStarts:monthlyStarts, rate:rate, row:row, total:total, demo:demo, load:load};
+  var api = {since:since, covered:covered, shape:shape, history:history, fromAnswers:fromAnswers, monthlyStarts:monthlyStarts, rate:rate, row:row, total:total, demo:demo, load:load};
   global.PH_FUNNEL = api;
   if(typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

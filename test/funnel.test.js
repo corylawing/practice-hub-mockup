@@ -54,6 +54,16 @@ t('total: leads add up once they come, rates from the totals', ()=>{
   return T.leads===40 && T.lc===14/40 && T.ls===6/40; });
 t('total: nothing at all -> every number null', ()=>{ const T=F.total([]); return T.sched===null && T.kept===null && T.starts===null; });
 
+/* THE REAL FUNNEL (Cory 21/12: "Go with the real funnel, move it up") - band widths and the months an office's history shows */
+t('shape: no leads yet -> the leads band full width (waiting), scheduled a little narrower, each next band narrower by its share', ()=>{
+  const s=F.shape({leads:null, sched:300, kept:240, starts:120}); return s.leads===100 && s.sched===92 && s.kept===Math.round(92*240/300) && s.starts===Math.round(92*120/300); });
+t('shape: with leads, every band is its share of the leads', ()=>{ const s=F.shape({leads:400, sched:300, kept:200, starts:100}); return s.leads===100 && s.sched===75 && s.kept===50 && s.starts===25; });
+t('shape: a band is never wider than the one above it (more starts than completed, typed numbers)', ()=>{ const s=F.shape({leads:null, sched:20, kept:25, starts:30}); return s.kept<=s.sched && s.starts<=s.kept; });
+t('shape: nothing to go on -> the bands still taper (never NaN)', ()=>{ const s=F.shape({leads:null, sched:null, kept:null, starts:null}); return [s.sched,s.kept,s.starts].every(v=>typeof v==='number' && isFinite(v)) && s.sched>=s.kept && s.kept>=s.starts; });
+t('history: the last 6 months up to the month picked, oldest first, never before the funnel starts', ()=>eq(F.history('2026-12','2026-12'), ['2026-11','2026-12']) && eq(F.history('2027-06','2027-06'), ['2027-01','2027-02','2027-03','2027-04','2027-05','2027-06']));
+t('history: never a month still to come', ()=>eq(F.history('2027-02','2027-01'), ['2026-11','2026-12','2027-01']));
+t('history: a month before the funnel starts -> none', ()=>eq(F.history('2026-10','2026-12'), []));
+
 t('demo (sandbox): made-up, the same every time for an office and month, completed ≤ scheduled, starts ≤ completed', ()=>{
   const a=F.demo('Carlsbad','2026-12'), b=F.demo('Carlsbad','2026-12'), c=F.demo('Hobbs','2026-12');
   return eq(a,b) && !eq(a,c) && a.kept<=a.sched && a.ofiStarts<=a.kept && a.sched>0 && a.leads===undefined; });
