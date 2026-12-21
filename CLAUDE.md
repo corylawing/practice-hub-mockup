@@ -8,10 +8,11 @@
 
 ## 0. WHERE WE ARE RIGHT NOW (read before anything else)
 
-**CURRENT STATE (21/12/2026): production = hc372 / prodpatch74, code commit `6359a68` (93 files). The sandbox = hc374: the same code +
-VENDORS & BILLS, REAL VERSION (notes after hc372: hc373 mock-up, hc374 real). Built in the sandbox on Cory's "Build the real version";
-NOT deployed - waits for his "deploy". On deploy: VEND_LIVE stays false first; Cory opens vendors.html?vendpreview (admins only) and
-Admin once (it makes + locks the folders), checks, then VEND_LIVE=true. NEXT STAMP >= hc375, next deploy folder prodpatch75.** Live 18/12 (Cory "deploy"): hc372 the Gusto file never writes a 0 (note after hc371). Live 18/12 (Cory "push to production"): hc371 write-offs vs 90+ chart on the Monthly Report (note after hc370). Live 16/12 (Cory "deploy" + "Yes it can go live"): hc369 meeting invites no longer go to the group's followers + repeating meetings (note after hc368); hc370 Clovis payroll company = "David Farnsworth Orthodontics, P.C.". Newest work (notes after the hc357 entry below): hc358 TC Tracker
+**CURRENT STATE (21/12/2026): production = sandbox = hc374 / prodpatch75, code commit `b44c38c` (95 files). LIVE 21/12 (Cory "Deploy"):
+VENDORS & BILLS, REAL VERSION (notes after hc372: hc373 mock-up, hc374 real), SWITCHED OFF (VEND_LIVE=false). Next: Cory opens
+vendors.html?vendpreview (admins only, that browser) and then Admin once - it makes + locks the folders and gives access - checks,
+then VEND_LIVE=true + deploy (his word). Heather's short message is drafted for him (send once it's on). NEXT STAMP >= hc375,
+next deploy folder prodpatch76.** Live 18/12 (Cory "deploy"): hc372 the Gusto file never writes a 0 (note after hc371). Live 18/12 (Cory "push to production"): hc371 write-offs vs 90+ chart on the Monthly Report (note after hc370). Live 16/12 (Cory "deploy" + "Yes it can go live"): hc369 meeting invites no longer go to the group's followers + repeating meetings (note after hc368); hc370 Clovis payroll company = "David Farnsworth Orthodontics, P.C.". Newest work (notes after the hc357 entry below): hc358 TC Tracker
 consult slots only on doctor days (Selene); hc359 Production Dashboard starts from OrthoFi (Heather); hc360 Payroll "Download
 for Gusto"; hc361 # of A/R accounts from OrthoFi; hc362 # of insurance A/R from OrthoFi - both switched on for all 8 offices.
 All live. RIP is SETTLED - don't re-ask (see the hc362 LIVE note).
@@ -975,7 +976,8 @@ that Heather sent"; "use her excels for the backfill as much as we can and ortho
    Microsoft's docs; Graph v1.0 can't list the recycle bin. Raising the list's version limit = List settings -> Versioning (Cory).
    Limits told to Cory: someone with the folder can open the file in SharePoint and read every password unrecorded; the record
    can't be made tamper-proof with only the person's own sign-in; payer portals usually require one login per person.
-   hc374 (SANDBOX 21/12/2026 - live is hc372; Cory: "It's ready", "Push to production please" -> chose "Build the real version"):
+   hc374 (LIVE 21/12/2026, prodpatch75, SWITCHED OFF - Cory "Deploy"; live == 6359a68 checked first, 93 files; after: 95 match b44c38c, stamp
+   hc374, orthofi 403, chatnote 202, private files 404, 0 phone fields, vendstore.js 200, VEND_LIVE=false. Built on Cory: "It's ready", "Push to production please" -> chose "Build the real version"):
    VENDORS & BILLS, THE REAL VERSION. Same screens; the sandbox keeps its made-up data. LIVE DATA (v1/vendstore.js, VENDSTORE):
    two folder trees beside Home-Brace Documents, one folder per office (Admin -> Locations) in each: "Home-Brace Vendors/<office>/
    companies.json" {cos, paid, notHere} and "Home-Brace Vendor Logins/<office>/logins.json" {l:{companyId:[login]}} +
