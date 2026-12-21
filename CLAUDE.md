@@ -1010,7 +1010,13 @@ that Heather sent"; "use her excels for the backfill as much as we can and ortho
    "Try again" (state 'retry'); a missing folder (404) says "Vendors for <office> isn't set up yet" + for admins "Open Admin once ...
    then press Try again"; plain() lets the page's own messages through (it had turned NOT_SET_UP into "SharePoint didn't answer").
    Checked against the pretend SharePoint with no folders: 2 reads then stops; after Admin, Try again/reload shows the office.
-   Tests: vendors 55.
+   Cory then: "I also clicked on admin ... nothing happened" - read-only check in his Safari: no Vendors folders, no ph_vend_lock;
+   his browser loads the new admin.html (hc374, has runVendSync), so most likely he left before it finished (~1 min on real
+   SharePoint) and it showed nothing while working. Now Admin -> Teams & Access says "Setting up Vendors in SharePoint... Keep
+   this page open" while it runs and "✓ Vendors is set up" after the first setup (first = ph_vend_lock wasn't there);
+   admin.html#access opens Teams & Access, and the Vendors page's link goes there. docs.js vendLock runs inside fresh(): a folder
+   deleted in SharePoint since its id was remembered is looked up and made again (it stopped on "itemNotFound").
+   Tests: vendors 57, docs 172.
    PAYROLL "📝 MY NOTES" (LIVE 02/12/2026, prodpatch36 with the no-names sweep hc324; a payroll user - not Heather: "future payroll notes ... a subsection to payroll with a
    'notes for self' ... that whole January paycheck date thing"): payroll.html tab 'notes' for every Payroll user;
    viewMyNotes() add (text + Show it on: any time / pay period CUR..CUR+26), groups Earlier / Coming up / Any time / Done

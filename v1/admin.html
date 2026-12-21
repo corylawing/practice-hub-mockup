@@ -2288,7 +2288,7 @@
           const me=PH.realMe ? PH.realMe() : {}, by=[me.first, me.last].filter(Boolean).join(' ');
           return save
             .then(()=>PH_STORE.update('ph_vend_lock', cur=>(cur && cur.locked===true) ? undefined : {locked:true, at:new Date().toISOString(), by}))
-            .then(()=>{ VENDSYNC={state:'done', gave:n('gave'), took:n('took'), failed, noEmail:w.noEmail};
+            .then(r=>{ VENDSYNC={state:'done', first:!(r && r.unchanged), gave:n('gave'), took:n('took'), failed, noEmail:w.noEmail};
               if(n('gave') || n('took'))
                 docToast('\u2713 Vendors access updated in SharePoint ('+[n('gave')?n('gave')+' given':'', n('took')?n('took')+' taken back':''].filter(Boolean).join(', ')+').'); });
         });
@@ -2300,12 +2300,13 @@
   function vendSyncNow(){ clearTimeout(vendTimer); runVendSync(); }
   function vendSyncState(){
     const S=VENDSYNC;
-    if(!vendHere() || S.state==='idle' || S.state==='busy') return {cls:'', html:''};
+    if(!vendHere() || S.state==='idle') return {cls:'', html:''};
+    if(S.state==='busy') return {cls:'', html:'<b>Setting up Vendors in SharePoint…</b> Making each office’s folders, locking them, and giving access from the Vendors column. Keep this page open - it takes about a minute.'};
     if(S.state==='notlocked') return {cls:'es-warn', html:'<b>The Vendors folders aren\u2019t fully locked yet</b>, so nobody was given access and nothing can be saved there. '+
       'Still open: '+esc(S.paths.slice(0,4).join(', '))+(S.paths.length>4?' and '+(S.paths.length-4)+' more':'')+
       ' (a link that lets the whole practice in, which Home-Brace never removes - a site owner takes it off in SharePoint). <button class="lnk" onclick="AD.vendSyncNow()">Check again</button>'};
     if(S.state==='done'){
-      if(!S.failed.length && !S.noEmail.length) return {cls:'', html:''};
+      if(!S.failed.length && !S.noEmail.length) return S.first ? {cls:'es-ok', html:'<b>✓ Vendors is set up.</b> Every office has its own locked folders, and access follows the Vendors column below.'} : {cls:'', html:''};
       return {cls:'es-warn', html:'<b>Vendors access in SharePoint mostly matches Teams &amp; Access.</b>'+
         (S.failed.length?'<br>Couldn\u2019t '+S.failed.slice(0,5).map(f=>esc(f.verb)+' access for '+esc(f.em)+' ('+esc(f.why)+')').join('; ')+
           (S.failed.length>5?'; and '+(S.failed.length-5)+' more':'')+'. <button class="lnk" onclick="AD.vendSyncNow()">Try again</button>':'')+
@@ -2953,6 +2954,7 @@
   /* The bell's "new feedback" while Admin is already open (20/11/2026): the page doesn't reload, so follow the address. */
   window.addEventListener('hashchange', ()=>{ if(location.hash==='#feedback') tabSet('fb'); else if(location.hash==='#usage') tabSet('use'); else if(location.hash==='#review') tabSet('rev'); else if(location.hash==='#holidays') tabSet('hol'); });
   if(location.hash==='#usage') setTimeout(()=>tabSet('use'), 0);      // the bell's "new feedback" opens here
+  if(location.hash==='#access') setTimeout(()=>tabSet('access'), 0);   // the Vendors page's "Open Admin" lands where the setup shows
   window.AD={ydSet,ydReset,ydPrev,chatAdd,chatDel,chatRetry,tabNow:()=>tab,setupSecs,editSyncNow,tcSyncNow,paySyncNow,vendSyncNow,lockAsk,lockClose,lockGo,lockSyncNow,sensAdd,sensChange,sensRemove,sensClose,sensQ,sensToggle,sensClear,sensLevel,sensTyped,sensBack,sensNext,sensGo,sensSyncNow,tab:tabSet,viewAs:doViewAs,newTeam,editTeam,saveTeam:thenSync(saveTeam),delTeam:thenSync(delTeam),resetTeams,profile,whyNoAdd,
     addPerson,npSet,npLoc,npTeam,saveNewPerson:thenSync(saveNewPerson),accTeam:setAccTeam,removePerson:thenSync(removePerson),restorePerson:thenSync(restorePerson),showRemoved,togTeam,togLoc,setStatus,saveUser:thenSync(saveUser),setName,pickLevel,pickAud,setField,pickPhoto,photoChosen,clearPhoto,pickUserLevel,clearUserLevel,tog,addFile,noop,newSec,editSec,saveSec:thenSync(saveSec),delSec,delSecGo,resetSecs,setSecName,setSecIcon,setSecStruct,setSecLocMode,setSecTeamMode,togSecLoc,togSecTeam,saveFile,cd,useFile,clearFile,uploadFile,setFileTeamMode,setFileLocMode,togFileLoc,togFileTeam,renderLocs,newLoc,editLoc,saveLoc,delLoc,delLocGo,resetLocs,setLocBrand,setLocState,setLocTZ,testAlert,setCeleb,hireOpen,hireRead,hireSet,hireSave,close:closeModal};
   el('modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal();});

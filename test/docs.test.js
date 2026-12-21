@@ -132,7 +132,7 @@ function SharePoint(){
       list.splice(i,1); return {status:204, ok:true, json:()=>Promise.resolve({})};
     }
     if((m=/^\/shares\/([^/]+)\/driveItem$/.exec(p))){ const it=sp.shares[m[1]]; return it?resp(200,it):resp(404,{error:{message:'itemNotFound'}}); }
-    if((m=/^\/drives\/([^/]+)\/items\/([^/]+)\/permissions$/.exec(p))){ const pr=sp.perms[m[2]]; return pr instanceof Error?resp(403,{error:{message:'denied'}}):resp(200,{value:pr||[]}); }
+    if((m=/^\/drives\/([^/]+)\/items\/([^/]+)\/permissions$/.exec(p))){ if(!sp.items[m[2]] && !(m[2] in sp.perms)) return resp(404,{error:{message:'itemNotFound'}}); const pr=sp.perms[m[2]]; return pr instanceof Error?resp(403,{error:{message:'denied'}}):resp(200,{value:pr||[]}); }
     return resp(400,{error:{message:'unexpected '+method+' '+p}});
   };
   return sp;
@@ -654,6 +654,15 @@ const calls=(sp,re,method)=>sp.calls.filter(c=>re.test(c.url)&&(!method||c.metho
     const done=await D.vendSync({'Home-Brace Vendors/Carlsbad':{'gabriela@example.com':'write'}, 'Home-Brace Vendor Logins/Carlsbad':{'gabriela@example.com':'write'}, 'Home-Brace Payroll/Carlsbad':{'x@example.com':'write'}}, {});
     t('the sync gives an office folder in each tree', done['Home-Brace Vendors/Carlsbad'].gave.length===1 && done['Home-Brace Vendor Logins/Carlsbad'].gave.length===1 && !!sp.find('Home-Brace Vendor Logins/Carlsbad'));
     t('...and refuses a folder that isn\u2019t a Vendors one, touching nothing there', done['Home-Brace Payroll/Carlsbad'].failed.length===1 && !sp.find('Home-Brace Payroll')); }
+  /* A Vendors folder someone deleted in SharePoint while Admin was open: the next lock makes it again (it used to stop on
+     "itemNotFound" until the page was reloaded - the folder's id was remembered). */
+  { const sp=SharePoint(), {D}=load(sp);
+    await D.vendLock('Home-Brace Vendors/Carlsbad');
+    const old=sp.find('Home-Brace Vendors/Carlsbad'), par=sp.items[old.parent];
+    par.children=par.children.filter(id=>id!==old.id); delete sp.items[old.id];
+    const r=await D.vendLock('Home-Brace Vendors/Carlsbad').then(x=>x, e=>({err:e.message}));
+    const now=sp.find('Home-Brace Vendors/Carlsbad');
+    t('Vendors: a folder deleted in SharePoint while Admin is open is made again on the next run', !r.err && r.locked===true && !!now && now.id!==old.id); }
 
   console.log(ok.map(s=>'  PASS  '+s).join('\n'));
   if(bad.length) console.log(bad.map(s=>'  FAIL  '+s).join('\n'));

@@ -42,7 +42,7 @@ t('a failed read is NOT read again by itself (only "Try again" reads again - no 
   /if\(!LIVE \|\| !o \|\| \(MEM\[o\] && MEM\[o\]\.state!=='retry'\)\) return;/.test(lo) && !/state!=='error'/.test(lo) &&
   /act==='reload'\)\{ if\(MEM\[office\]\) MEM\[office\]\.state='retry';/.test(V));
 t('folders not made yet: says so plainly, and an admin is sent to Admin (which makes them)',
-  /notSetUp:!!\(e && e\.status===404\)/.test(V) && /isn’t set up yet\.<\/b> /.test(V) && /href="admin\.html"/.test(V));
+  /notSetUp:!!\(e && e\.status===404\)/.test(V) && /isn’t set up yet\.<\/b> /.test(V) && /href="admin\.html#access"/.test(V));
 t('the page’s own plain messages reach the screen; only SharePoint’s raw words are replaced',
   /if\(m && !\/\^\(SharePoint\|Graph\)\\b\/\.test\(m\)\) return m;/.test(V));
 t('an office that couldn’t be read shows an error, never an empty list', /if\(st\.state==='error'\)\{ el\('tabs'\)\.innerHTML=''; el\('view'\)\.innerHTML='<div class="note bad">/.test(V));
@@ -91,6 +91,9 @@ t('Admin: saving is switched on only after the lock and the access went through'
 t('Admin: See = read on the companies folder only; Fill in = both; Everything = the roots too',
   /want\[b\]\[em\]=\(lvl==='view' \? 'read' : 'write'\)/.test(A) && /if\(lvl!=='view'\) want\[l\]\[em\]='write';/.test(A) && /if\(lvl==='manage'\)\{ want\[B\]\[em\]='write'; want\[L\]\[em\]='write'; \}/.test(A));
 t('Admin: a folder access was ever given on stays in the sync (so it can be taken back)', /Object\.keys\(rec\|\|\{\}\)\.forEach\(p=>\{ if\(!want\[p\]\) want\[p\]=\{\}; \}\);/.test(A));
+t('Admin: says what it is doing while it sets up, and says when the first setup is done',
+  /if\(S\.state==='busy'\) return \{cls:'', html:'<b>Setting up Vendors in SharePoint…<\/b>/.test(A) && /S\.first \? \{cls:'es-ok', html:'<b>✓ Vendors is set up\.<\/b>/.test(A) && /first:!\(r && r\.unchanged\)/.test(A));
+t('Admin: admin.html#access opens Teams & Access (where the setup shows)', /if\(location\.hash==='#access'\) setTimeout\(\(\)=>tabSet\('access'\), 0\);/.test(A) && /href="admin\.html#access"/.test(V));
 t('Admin: offices come from Admin -> Locations', /function vendOffices\(\)\{ return \(PH\.officeNames \? PH\.officeNames\(\) : \[\]\)/.test(A));
 t('Admin: the Vendors column (None / See / Fill in / Everything)', /vend:\['none','view','edit','manage'\]/.test(A) && /vend:\{view:'See',edit:'Fill in',manage:'Everything'\}/.test(A));
 

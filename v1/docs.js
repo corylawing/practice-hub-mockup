@@ -759,7 +759,8 @@
   function vendLock(path){
     var F; try{ F = vendFolder(path); }catch(e){ return Promise.reject(e); }
     return drive().then(function(d){
-      return F.folder().then(function(id){
+      // fresh(): a folder deleted in SharePoint since its id was remembered answers 404 - look again (it is made again)
+      return fresh(function(){ return F.folder().then(function(id){
         var vat = '/drives/' + d.id + '/items/' + encodeURIComponent(id), removed = 0;
         function perms(){ return retry(function(){ return api('GET', vat + '/permissions'); }).then(function(r){ return r.value || []; }); }
         return perms().then(function(list){
@@ -772,7 +773,7 @@
             return { locked: !cur.some(function(x){ return wholePractice(x) || orgLink(x); }), removed: removed };
           });
         });
-      });
+      }); });
     });
   }
   /* want / gave: {folder path: {email: role}} - the roots first, then each office folder; one failing never stops the
