@@ -9,7 +9,10 @@
 ## 0. WHERE WE ARE RIGHT NOW (read before anything else)
 
 **SANDBOX AHEAD (21/12/2026): hc380 = Selene's NEW PATIENT FUNNEL on TC Tracker -> Numbers (note after hc376; hc379-380 = the
-Medicaid wording corrected). SANDBOX ONLY - production is still hc376; nothing deploys until Cory says "deploy". NEXT STAMP >= hc381.**
+Medicaid wording corrected). SANDBOX ONLY - production is still hc376; nothing deploys until Cory says "deploy". NEXT STAMP >= hc381.
+Open, no answer from Cory (don't build without his yes): count every Practice Beacon lead + say in the rates' ⓘ that leads include
+Medicaid callers; leave Medicaid out of the TC Tracker side of Logged vs OrthoFi / the Monthly review's comparison ("DECIDED 21/12"
+in the funnel note). GAP: review.js WORK has no December lines.**
 **CURRENT STATE (21/12/2026): production = hc376 / prodpatch77, code commit `833c7b3` (95 files). VENDORS & BILLS IS ON FOR
 EVERYONE (VEND_LIVE=true, Cory "Switch it on" 21/12; notes after hc372: hc373 mock-up, hc374 real, hc375 fix, hc376 on). Admin set up
 and locked the 16 office folders + 2 roots on Cory's visit (checked read-only: none open to the practice, logins = admins + that
@@ -1060,6 +1063,16 @@ that Heather sent"; "use her excels for the backfill as much as we can and ortho
    (as Hobbs' and Carlsbad's already do) - then every OrthoFi exam count leaves them out with no Home-Brace change. Wording fixed in funnel.js + the card's
    "How each number is counted" (test/funnel guards it). NOT changed (Cory's call): Logged vs OrthoFi compares the TC Tracker's
    consults incl. Medicaid with OrthoFi's New exams, so offices whose Medicaid show as Observation read "more than OrthoFi".
+   DECIDED 21/12/2026 (handoff session with Cory): LEADS (Selene): "A Call and form and people who are not patients count as leads";
+   Selene is asking Practice Beacon about an API, Zapier or a monthly export; Practice Beacon CANNOT tell whether a lead is Medicaid
+   (Cory). CLOVIS: Cory: "I'm sure they can I will talk to them" (booking Medicaid like Hobbs and Carlsbad) - Home-Brace changes
+   nothing; November and December keep the 28 unless Clovis changes those too. OPEN, NO ANSWER (don't build without Cory's yes):
+   (a) count every Practice Beacon lead and say in the two rates' ⓘ that leads include Medicaid callers while consults and starts
+   don't (recommended); (b) leave Medicaid out of the TC Tracker side of Logged vs OrthoFi and of the Monthly review's "exams OrthoFi
+   saw that weren't logged". GAP (not built): review.js WORK has no December 2026 lines, so the Monthly review's "This month's work"
+   is empty for December - the file's rule is to add the month's lines when something ships. IN PROGRESS: the month-end email to the
+   doctors (Jessica's monthly ask: the ask, why, what was built, usage, value add); last draft .handoff/december-email.md (15/12, not
+   known if sent); details may be in Cory's other session.
    PAYROLL "📝 MY NOTES" (LIVE 02/12/2026, prodpatch36 with the no-names sweep hc324; a payroll user - not Heather: "future payroll notes ... a subsection to payroll with a
    'notes for self' ... that whole January paycheck date thing"): payroll.html tab 'notes' for every Payroll user;
    viewMyNotes() add (text + Show it on: any time / pay period CUR..CUR+26), groups Earlier / Coming up / Any time / Done
