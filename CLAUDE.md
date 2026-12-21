@@ -11,7 +11,8 @@
 **CURRENT STATE (21/12/2026): production = sandbox = hc374 / prodpatch75, code commit `b44c38c` (95 files). LIVE 21/12 (Cory "Deploy"):
 VENDORS & BILLS, REAL VERSION (notes after hc372: hc373 mock-up, hc374 real), SWITCHED OFF (VEND_LIVE=false). Next: Cory opens
 vendors.html?vendpreview (admins only, that browser) and then Admin once - it makes + locks the folders and gives access - checks,
-then VEND_LIVE=true + deploy (his word). Heather's short message is drafted for him (send once it's on). NEXT STAMP >= hc375,
+then VEND_LIVE=true + deploy (his word). Heather's short message is drafted for him (send once it's on). The sandbox = hc375 = hc374 +
+a fix (note after hc374): before Admin made the folders the page looped on "Reading ..." - waits for his "deploy". NEXT STAMP >= hc376,
 next deploy folder prodpatch76.** Live 18/12 (Cory "deploy"): hc372 the Gusto file never writes a 0 (note after hc371). Live 18/12 (Cory "push to production"): hc371 write-offs vs 90+ chart on the Monthly Report (note after hc370). Live 16/12 (Cory "deploy" + "Yes it can go live"): hc369 meeting invites no longer go to the group's followers + repeating meetings (note after hc368); hc370 Clovis payroll company = "David Farnsworth Orthodontics, P.C.". Newest work (notes after the hc357 entry below): hc358 TC Tracker
 consult slots only on doctor days (Selene); hc359 Production Dashboard starts from OrthoFi (Heather); hc360 Payroll "Download
 for Gusto"; hc361 # of A/R accounts from OrthoFi; hc362 # of insurance A/R from OrthoFi - both switched on for all 8 offices.
@@ -1003,6 +1004,13 @@ that Heather sent"; "use her excels for the backfill as much as we can and ortho
    a login (password only in the logins file), Show refused when the record failed and worked after, paid the usual, "Lena
    Park is no longer on the team list" banner after a reload; a doctor: no tab, page shut, no folder read; an admin added
    "Pest control" (shared list, on every office's checklist).
+   hc375 (SANDBOX 21/12/2026 - live is hc374): Cory opened vendors.html?vendpreview on live before Admin: "It just says reading ...
+   companies? nothing happens". MY BUG: loadOffice re-read after a FAILED read on every redraw (render -> loadOffice -> fail ->
+   render ...), so the not-set-up answer looped as "Reading" forever (harmless reads, nothing written). Now a failed read waits for
+   "Try again" (state 'retry'); a missing folder (404) says "Vendors for <office> isn't set up yet" + for admins "Open Admin once ...
+   then press Try again"; plain() lets the page's own messages through (it had turned NOT_SET_UP into "SharePoint didn't answer").
+   Checked against the pretend SharePoint with no folders: 2 reads then stops; after Admin, Try again/reload shows the office.
+   Tests: vendors 55.
    PAYROLL "📝 MY NOTES" (LIVE 02/12/2026, prodpatch36 with the no-names sweep hc324; a payroll user - not Heather: "future payroll notes ... a subsection to payroll with a
    'notes for self' ... that whole January paycheck date thing"): payroll.html tab 'notes' for every Payroll user;
    viewMyNotes() add (text + Show it on: any time / pay period CUR..CUR+26), groups Earlier / Coming up / Any time / Done

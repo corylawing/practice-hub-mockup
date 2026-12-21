@@ -80,6 +80,7 @@
   .link{background:none;border:none;color:var(--teal-600);font-weight:700;cursor:pointer;padding:0;font-size:inherit;text-decoration:none}
   .link.small{font-size:12.5px}
   .note{border-radius:12px;padding:11px 14px;font-size:13.5px;line-height:1.5}
+  .note a{color:var(--teal-600,#0F827E);font-weight:700}
   .note.info{background:var(--blue-soft);border:1px solid #c3ddf2;color:#14496c}
   .note.good{background:var(--good-soft);border:1px solid #bfe3cf;color:#1d6b47}
   .note.warn{background:var(--amber-soft);border:1px solid #f3d7a6;color:#7a4b00}
@@ -245,12 +246,12 @@
     .kpi .s{font-size:11px}
   }
 </style>
-<script src="user.js?v=hc374"></script>
+<script src="user.js?v=hc375"></script>
   <script src="https://cdn.jsdelivr.net/npm/@azure/msal-browser@3.30.0/lib/msal-browser.min.js"></script>
-  <script src="store.js?v=hc374"></script>
-  <script src="vendstore.js?v=hc374"></script>
-  <script src="gate.js?v=hc374"></script>
-  <script src="_staff.js?v=hc374"></script>
+  <script src="store.js?v=hc375"></script>
+  <script src="vendstore.js?v=hc375"></script>
+  <script src="gate.js?v=hc375"></script>
+  <script src="_staff.js?v=hc375"></script>
 </head>
 <body>
 <div class="ribbon">MOCK-UP — made-up companies, people and passwords, kept in this browser only. Use “Try it as” to see it as an office manager, the COO or a doctor.</div>
@@ -498,7 +499,7 @@
   }
   /* SharePoint's own words ("SharePoint 403: accessDenied") never reach the screen: plain words instead. */
   function plain(e){ const m=(e && e.message)||'', st=(e && e.status) || +((/^(?:SharePoint|Graph) (\d{3})/.exec(m)||[])[1]||0);
-    if(!st && m && !/^(SharePoint|Graph)\b/.test(m)) return m;
+    if(m && !/^(SharePoint|Graph)\b/.test(m)) return m;
     if(st===401 || st===403) return 'Your account can’t save here. Ask your administrator to check your Vendors access.';
     return 'SharePoint didn’t answer. Try again in a moment.'; }
   const failToast=e=>toast('Not saved: '+plain(e));
@@ -506,7 +507,8 @@
   function loadOffice(o){
     // read again when the person turns out to fill in (Teams & Access landed after the first read): their logins weren't read then
     if(LIVE && o && MEM[o] && MEM[o].state==='ok' && !MEM[o].lRead && can('edit')) MEM[o].state='retry';
-    if(!LIVE || !o || (MEM[o] && MEM[o].state!=='error' && MEM[o].state!=='retry')) return;
+    // a read that failed waits for "Try again" (state 'retry') - re-reading on every redraw looped forever (21/12/2026)
+    if(!LIVE || !o || (MEM[o] && MEM[o].state!=='retry')) return;
     MEM[o]={state:'loading'};
     const y=NOW.getFullYear(), edit=can('edit'), LS=VENDSTORE.logins.at(o);
     const Lp=edit ? Promise.all([LS.get('logins'), LS.get('opened_'+y), LS.get('opened_'+(y-1))]).then(a=>({a}), e=>({err:e})) : Promise.resolve({a:[]});
@@ -514,7 +516,7 @@
       const f=two[0], lr=two[1], a=lr.a||[];
       MEM[o]={state:'ok', lRead:edit, F:normF(f), L:normL(a[0]), O:{v:1, e:[].concat((a[1]&&a[1].e)||[], (a[2]&&a[2].e)||[])}, left:leftPeople(),
         lErr: lr.err ? plain(lr.err) : ''};
-    }, e=>{ MEM[o]={state:'error', why:plain(e)}; }).then(render);
+    }, e=>{ MEM[o]={state:'error', why:plain(e), notSetUp:!!(e && e.status===404)}; }).then(render);
   }
   const initials=s=>String(s).replace(/[^A-Za-z0-9 &]/g,'').split(/\s+/).filter(w=>w && w!=='&').slice(0,2).map(w=>w[0]).join('').toUpperCase();
 
@@ -537,6 +539,9 @@
       loadOffice(office);
       const st=MEM[office];
       if(!st || st.state==='loading'){ el('tabs').innerHTML=''; el('view').innerHTML='<div class="card empty">Reading '+esc(office)+'’s companies…</div>'; return; }
+      if(st.state==='error' && st.notSetUp){ el('tabs').innerHTML=''; el('view').innerHTML='<div class="note warn"><b>Vendors for '+esc(office)+' isn’t set up yet.</b> '+
+        (can('manage')?'Open <a href="admin.html">Admin</a> once: it makes the folders and locks them. Then come back here and press Try again.':'It starts once an admin has opened Admin. Ask your administrator.')+
+        ' <button class="link" data-act="reload">Try again</button></div>'; return; }
       if(st.state==='error'){ el('tabs').innerHTML=''; el('view').innerHTML='<div class="note bad"><b>'+esc(office)+'’s Vendors couldn’t be read.</b> '+esc(st.why)+' Nothing is shown rather than part of it. <button class="link" data-act="reload">Try again</button></div>'; return; }
     }
     if(tab==='logins' && !can('edit')) tab='cos';
@@ -972,7 +977,7 @@
 })();
 </script>
 <script>PH.nav('vend');PH.dechrome();document.addEventListener('ph-signed-in',function(){PH.mount();PH.dechrome();if(PH.reloadPeople)PH.reloadPeople();if(PH.reloadAccess)PH.reloadAccess();});</script>
-<script src="tour.js?v=hc374"></script>
+<script src="tour.js?v=hc375"></script>
 <script>
 Tour.init([
   {sel:'#persona', title:'A mock-up', body:'Made-up companies and passwords. Switch between an <b>office manager</b>, the <b>COO</b> and a <b>doctor</b> to see what each would see.'},

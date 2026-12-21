@@ -35,6 +35,16 @@ t('live saves go only to the office’s folders, and only once they are locked',
   /VENDSTORE\.cos\.at\(o\)\.update\('companies'/.test(V) && /VENDSTORE\.logins\.at\(o\)\.update\('logins'/.test(V) && /<script src="vendstore\.js\?v=/.test(V));
 t('every change reads the file again first (two people saving both land)', /cur=>\{ const f=normF\(cur\); fn\(f\); return f; \}/.test(V) && /cur=>\{ const l=normL\(cur\); fn\(l\); return l; \}/.test(V));
 t('logins that couldn’t be read are never written over', /if\(MEM\[o\] && MEM\[o\]\.lErr\) return Promise\.reject\(/.test(V));
+/* 21/12/2026 live: before Admin had made the folders, the page said "Reading Carlsbad's companies…" forever - each redraw
+   after the failed read started a new read, which failed and redrew again. A failed read waits for "Try again". */
+const lo=(V.match(/function loadOffice\(o\)\{[\s\S]*?MEM\[o\]=\{state:'loading'\};/)||[''])[0];
+t('a failed read is NOT read again by itself (only "Try again" reads again - no endless loop)',
+  /if\(!LIVE \|\| !o \|\| \(MEM\[o\] && MEM\[o\]\.state!=='retry'\)\) return;/.test(lo) && !/state!=='error'/.test(lo) &&
+  /act==='reload'\)\{ if\(MEM\[office\]\) MEM\[office\]\.state='retry';/.test(V));
+t('folders not made yet: says so plainly, and an admin is sent to Admin (which makes them)',
+  /notSetUp:!!\(e && e\.status===404\)/.test(V) && /isn’t set up yet\.<\/b> /.test(V) && /href="admin\.html"/.test(V));
+t('the page’s own plain messages reach the screen; only SharePoint’s raw words are replaced',
+  /if\(m && !\/\^\(SharePoint\|Graph\)\\b\/\.test\(m\)\) return m;/.test(V));
 t('an office that couldn’t be read shows an error, never an empty list', /if\(st\.state==='error'\)\{ el\('tabs'\)\.innerHTML=''; el\('view'\)\.innerHTML='<div class="note bad">/.test(V));
 t('"See" never downloads a password (logins read only for Fill in and up)', /const Lp=edit \? Promise\.all\(\[LS\.get\('logins'\)/.test(V) && /const y=NOW\.getFullYear\(\), edit=can\('edit'\)/.test(V));
 t('the sample passwords are visibly fake', /pw:'demo-'\+pick\(WORDS\)/.test(V) && !/pw:'(?!demo-)[^']+'/.test(V));
