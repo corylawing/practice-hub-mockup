@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Home-Brace · Vendors</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="icon" href="../assets/favicon.png?v=2" type="image/png">
+<meta name="theme-color" content="#0F2A4A">
+<meta name="apple-mobile-web-app-title" content="Home-Brace">
+<link rel="apple-touch-icon" sizes="180x180" href="../assets/icons/apple-touch-icon.png?v=3">
+<meta name="robots" content="noindex">
+<!-- VENDORS & BILLS - A MOCK-UP (21/12/2026), sandbox only (user.js NAV 'vend': the tab and the page are off on the live
+     site). Asked for: "each location to have a page where they put in their logins and passwords for vendors as well as
+     the companies they use. This makes things easier if we were to lose an employee or OM." + insurance payer portal logins,
+     + the office's monthly bills (rent, electricity, water, trash, internet, alarm, phones, gas, landscaping, window washing),
+     + categories and extra boxes the practice can add itself. Made-up companies, people and passwords; everything is kept
+     in this browser only (localStorage ph_vend_demo). Nothing here is the real storage yet: the real version keeps each
+     office's list in its own locked SharePoint folder (like the TC Tracker), never the shared list. -->
+<style>
+  :root{
+    --navy:#0F2A4A; --navy2:#25456e; --teal:#149B96; --teal2:#2BC0B8; --teal-soft:#E5F4F3; --teal-600:#0F827E;
+    --ink:#1F2D3D; --soft:#56627A; --line:#E4E8EE; --canvas:#F4F6F8; --white:#fff;
+    --good:#2E9E6B; --good-soft:#E7F4EE; --bad:#D7503A; --bad-soft:#FBEAE7; --amber:#F2A03D; --amber-soft:#FFF4E2;
+    --blue:#1f6f9e; --blue-soft:#E3F0FA; --plum:#6b3fd0; --plum-soft:#F0EAFB;
+    --shadow:0 1px 2px rgba(15,42,74,.06),0 6px 18px rgba(15,42,74,.06);
+    --shadow-lg:0 10px 30px rgba(15,42,74,.12); --radius:14px; --maxw:1080px;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;font-family:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--canvas);line-height:1.5;-webkit-font-smoothing:antialiased}
+  h1{color:var(--navy);margin:0}
+  button{font-family:inherit}
+  .ribbon{background:var(--amber);color:#3a2400;text-align:center;font-size:13px;font-weight:600;padding:6px 14px}
+  .hdr{background:var(--navy);color:#fff}
+  .hdr-in{max-width:var(--maxw);margin:0 auto;display:flex;align-items:center;gap:12px;padding:13px 20px}
+  .mark{width:34px;height:34px;flex:none;display:block}
+  .mark img{width:34px;height:34px;display:block;border-radius:50%}
+  .brand{font-weight:700;font-size:18px;color:#fff;line-height:1.1}
+  .brand i{font-style:normal;color:var(--teal2)}
+  .brand small{display:block;font-weight:500;font-size:12px;color:var(--navy-mute,#9fb4d0)}
+  .v1{background:rgba(255,255,255,.15);color:#eaf1fb;font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px;margin-left:6px}
+  .v1nav{background:var(--navy2)}
+  .v1nav-in{max-width:var(--maxw);margin:0 auto;display:flex;gap:2px;padding:0 12px;overflow-x:auto}
+  .v1nav a{color:var(--navy-mute,#cdd9ea);font-size:14px;font-weight:600;padding:13px 15px;text-decoration:none;border-bottom:3px solid transparent;white-space:nowrap}
+  .v1nav a:hover{color:#fff;background:rgba(255,255,255,.05)}
+  .v1nav a.active{color:#fff;border-bottom-color:var(--teal)}
+  .wrap{max-width:var(--maxw);margin:0 auto;padding:22px 20px 90px}
+  .viewas{background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:13px 16px;display:flex;align-items:center;gap:13px;flex-wrap:wrap;margin-bottom:16px;border-left:5px solid var(--teal)}
+  .viewas .lab{font-size:12px;color:var(--soft);font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+  .viewas select{padding:9px 12px;border:1px solid var(--line);border-radius:10px;font-size:14px;font-family:inherit;font-weight:700;color:var(--navy);background:#fff;max-width:100%;min-width:0}
+  .viewas .demo{margin-left:auto}
+  .page-head h1{font-size:25px}
+  .page-head p{margin:4px 0 0;color:var(--soft);font-size:14.5px;max-width:66ch}
+  .offs{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0 0}
+  .ochip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 13px 7px 10px;font-size:13px;font-weight:700;color:var(--navy);cursor:pointer;display:inline-flex;align-items:center;gap:7px}
+  .ochip .dot{width:10px;height:10px;border-radius:50%;flex:none}
+  .ochip.on{background:var(--navy);border-color:var(--navy);color:#fff}
+  .tabs{display:flex;gap:4px;margin:14px 0 18px;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
+  .tabs::-webkit-scrollbar{display:none}
+  .tab{background:none;border:none;border-bottom:3px solid transparent;padding:11px 14px;font-size:14.5px;font-weight:700;color:var(--soft);cursor:pointer;white-space:nowrap}
+  .tab.on{color:var(--navy);border-bottom-color:var(--teal)}
+  .tab .ct{display:inline-block;min-width:20px;padding:0 6px;margin-left:5px;border-radius:999px;background:#EEF1F5;color:#46546b;font-size:11.5px;line-height:19px;text-align:center}
+  .card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px}
+  .card h2{margin:0 0 3px;font-size:16px;color:var(--navy)}
+  .card .sub{font-size:12.5px;color:var(--soft);margin:0 0 12px}
+  .stack{display:flex;flex-direction:column;gap:16px}
+  .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  .grow{flex:1}
+  .muted{color:var(--soft)}
+  .small{font-size:12.5px}
+  .btn{background:var(--teal);color:#fff;border:none;border-radius:10px;padding:11px 18px;font-weight:700;font-size:14.5px;cursor:pointer;display:inline-flex;align-items:center;gap:7px;text-decoration:none;white-space:nowrap}
+  .btn:hover{background:var(--teal-600)}
+  .btn.ghost{background:#fff;color:var(--navy);border:1px solid var(--line);font-weight:600}
+  .btn.ghost:hover{border-color:var(--teal);background:var(--teal-soft)}
+  .btn.danger{background:#fff;color:#9a2f1e;border:1px solid #f0c7bf;font-weight:600}
+  .btn.danger:hover{background:var(--bad-soft)}
+  .btn.sm{padding:7px 11px;font-size:13px;border-radius:9px}
+  .link{background:none;border:none;color:var(--teal-600);font-weight:700;cursor:pointer;padding:0;font-size:inherit;text-decoration:none}
+  .link.small{font-size:12.5px}
+  .note{border-radius:12px;padding:11px 14px;font-size:13.5px;line-height:1.5}
+  .note.info{background:var(--blue-soft);border:1px solid #c3ddf2;color:#14496c}
+  .note.good{background:var(--good-soft);border:1px solid #bfe3cf;color:#1d6b47}
+  .note.warn{background:var(--amber-soft);border:1px solid #f3d7a6;color:#7a4b00}
+  .note.bad{background:var(--bad-soft);border:1px solid #f0c7bf;color:#8a2b1b}
+  .pill{display:inline-block;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:700;white-space:nowrap}
+  .p-done{background:var(--good-soft);color:#1d6b47}
+  .p-go{background:var(--amber-soft);color:#7a4b00}
+  .p-new{background:#EEF1F5;color:#46546b}
+  .p-late{background:var(--bad-soft);color:#9a2f1e}
+  .p-info{background:var(--blue-soft);color:#14496c}
+  .kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}
+  .kpi{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;box-shadow:var(--shadow)}
+  .kpi .k{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--soft)}
+  .kpi .v{font-size:24px;font-weight:800;color:var(--navy);line-height:1.2;font-variant-numeric:tabular-nums}
+  .kpi .s{font-size:12px;color:var(--soft)}
+  .toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+  .search{flex:1;min-width:200px;padding:10px 12px 10px 36px;border:1px solid var(--line);border-radius:10px;font-size:14.5px;font-family:inherit;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2356627A' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-3.5-3.5'/%3E%3C/svg%3E") no-repeat 12px center}
+
+  /* ---- the checklist of usual office bills ---- */
+  .check .prog{display:flex;align-items:center;gap:10px;margin:2px 0 12px}
+  .bar{height:8px;border-radius:999px;background:#EDF1F5;overflow:hidden;flex:1;max-width:260px}
+  .bar > span{display:block;height:100%;border-radius:999px;background:var(--teal)}
+  .miss{display:flex;gap:8px;flex-wrap:wrap}
+  .mchip{display:inline-flex;align-items:center;gap:4px;border:1px dashed #c9d2de;border-radius:999px;padding:4px 6px 4px 12px;font-size:13px;font-weight:600;color:var(--navy);background:#FAFBFC}
+  .mchip .ifa{font-weight:500;color:var(--soft);font-size:12px}
+  .mchip button{border:none;background:var(--teal-soft);color:var(--teal-600);font-weight:700;font-size:12.5px;border-radius:999px;padding:4px 10px;cursor:pointer}
+  .mchip button.no{background:#EEF1F5;color:#46546b}
+
+  /* ---- the list of companies ---- */
+  .grp{margin-top:18px}
+  .grp > h2{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--soft);margin:0 0 8px;display:flex;align-items:center;gap:8px}
+  .list{background:#fff;border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
+  .co{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 14px;border-bottom:1px solid var(--line);cursor:pointer;width:100%;text-align:left;background:#fff;border-left:none;border-right:none;border-top:none;font:inherit;color:inherit}
+  .co:last-child{border-bottom:none}
+  .co:hover{background:#F9FBFC}
+  .co .av{width:40px;height:40px;border-radius:11px;display:grid;place-items:center;font-weight:800;font-size:14px;color:var(--navy);background:#EEF2F6}
+  .co .av.k-bill{background:#FFF4E2;color:#7a4b00} .co .av.k-vendor{background:var(--blue-soft);color:#14496c} .co .av.k-portal{background:var(--plum-soft);color:#4b2a9a}
+  .co .nm{font-weight:700;font-size:15px;color:var(--ink)}
+  .co .cat{font-size:11.5px;font-weight:700;color:var(--soft);background:#EEF1F5;border-radius:999px;padding:2px 8px;margin-left:6px;white-space:nowrap;vertical-align:1px}
+  .co .meta{font-size:12.5px;color:var(--soft);overflow-wrap:anywhere}
+  .co .meta a{color:var(--teal-600);font-weight:600;text-decoration:none}
+  .co .side{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+  .co .chev{color:#a5b0c0;font-size:18px;margin-left:2px}
+  .badge{display:inline-flex;align-items:center;gap:4px;border-radius:999px;padding:3px 9px;font-size:12px;font-weight:700;white-space:nowrap;background:#F2F5F8;color:#3d4a5f}
+  .badge.bb{background:#FFF7E8;color:#7a4b00}
+  .badge.key{background:var(--plum-soft);color:#4b2a9a}
+  .empty{padding:26px 18px;text-align:center;color:var(--soft);font-size:14px}
+
+  /* ---- monthly bills ---- */
+  .mbar{display:flex;align-items:center;gap:8px;margin:0 0 14px}
+  .mbar .lab{font-weight:800;color:var(--navy);font-size:17px;min-width:150px;text-align:center}
+  .mbar button{border:1px solid var(--line);background:#fff;border-radius:9px;width:36px;height:36px;font-size:18px;color:var(--navy);cursor:pointer}
+  .mbar button:disabled{opacity:.35;cursor:default}
+  .bill{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) 150px minmax(0,1.1fr);gap:12px;align-items:center;padding:12px 14px;border-bottom:1px solid var(--line)}
+  .bill:last-child{border-bottom:none}
+  .bill.head{background:#F7F9FB;color:var(--soft);font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;padding:9px 14px}
+  .bill .nm{font-weight:700;color:var(--ink)}
+  .bill .s{font-size:12.5px;color:var(--soft)}
+  .bill .usual{font-variant-numeric:tabular-nums;font-weight:700;color:var(--navy)}
+  .money{position:relative}
+  .money span{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--soft);font-weight:600;pointer-events:none}
+  .money input{width:100%;padding:9px 10px 9px 24px;border:1px solid var(--line);border-radius:10px;font-size:15px;font-family:inherit;font-variant-numeric:tabular-nums;color:var(--ink);background:#fff}
+  .money input:focus{outline:2px solid var(--teal-soft);border-color:var(--teal)}
+  .money input.paid{border-color:#bfe3cf;background:#FAFDFB}
+  .bill .st{font-size:12.5px;line-height:1.4}
+  .bill .st b{color:var(--ink)}
+  .bill .hist{margin-top:3px}
+
+  /* ---- logins ---- */
+  .lg{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1.3fr) auto;gap:12px;align-items:center;padding:12px 14px;border-bottom:1px solid var(--line)}
+  .lg:last-child{border-bottom:none}
+  .lg .nm{font-weight:700;color:var(--ink)}
+  .lg .s{font-size:12.5px;color:var(--soft);overflow-wrap:anywhere}
+  .secret{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .secret code{font:600 14px/1.3 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:#F2F5F8;border-radius:8px;padding:6px 9px;letter-spacing:.06em;color:var(--ink);min-width:110px;overflow-wrap:anywhere}
+  .secret code.shown{background:#FFF7E8}
+  .sbtn{border:1px solid var(--line);background:#fff;border-radius:8px;padding:5px 9px;font-size:12.5px;font-weight:700;color:var(--navy);cursor:pointer}
+  .sbtn:hover{border-color:var(--teal);background:var(--teal-soft)}
+  .rec{display:grid;grid-template-columns:150px minmax(0,1fr);gap:4px 14px;font-size:13.5px}
+  .rec .w{color:var(--soft);white-space:nowrap}
+  .left{display:flex;flex-direction:column;gap:0}
+  .lrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+  .lrow:last-child{border-bottom:none}
+
+  /* ---- settings ---- */
+  .srow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+  .srow:last-child{border-bottom:none}
+  .srow .nm{font-weight:700;color:var(--ink)}
+  .srow .s{font-size:12.5px;color:var(--soft)}
+  .seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:#fff}
+  .seg button{border:none;background:none;padding:6px 11px;font-size:12.5px;font-weight:700;color:var(--soft);cursor:pointer;white-space:nowrap}
+  .seg button.on{background:var(--navy);color:#fff}
+  .seg button:disabled{cursor:default}
+  details.sg{border-top:1px solid var(--line);padding:2px 0}
+  details.sg:last-of-type{border-bottom:1px solid var(--line)}
+  details.sg > summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px;padding:11px 0;font-size:12.5px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--navy)}
+  details.sg > summary::-webkit-details-marker{display:none}
+  details.sg > summary::before{content:'›';display:inline-block;width:14px;font-size:18px;line-height:1;color:var(--soft);transition:transform .15s}
+  details.sg[open] > summary::before{transform:rotate(90deg)}
+  .shead{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--soft);margin:16px 0 2px}
+  .shead:first-of-type{margin-top:6px}
+  ul.plain{margin:6px 0 0;padding-left:18px;font-size:14px}
+  ul.plain li{margin:5px 0}
+
+  /* ---- dialogs ---- */
+  .dm{position:fixed;inset:0;background:rgba(15,42,74,.45);display:none;align-items:flex-start;justify-content:center;padding:28px 14px;z-index:60;overflow-y:auto}
+  .dm.open{display:flex}
+  .dmc{background:#fff;border-radius:16px;box-shadow:var(--shadow-lg);width:100%;max-width:600px}
+  .dm-top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:16px 20px;border-bottom:1px solid var(--line)}
+  .dm-top h3{margin:0;font-size:17px;color:var(--navy)}
+  .dm-top .x{background:none;border:none;font-size:24px;line-height:1;color:var(--soft);cursor:pointer;padding:2px 6px}
+  .dm-body{padding:16px 20px;display:flex;flex-direction:column;gap:12px}
+  .dm-foot{display:flex;gap:8px;justify-content:flex-end;padding:14px 20px;border-top:1px solid var(--line);flex-wrap:wrap;align-items:center}
+  .fld{display:flex;flex-direction:column;gap:4px;min-width:0}
+  .fld label{font-size:12.5px;font-weight:700}
+  .fld .hint{font-size:12px;color:var(--soft)}
+  .fld input,.fld select,.fld textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font-size:14.5px;font-family:inherit;color:var(--ink);background:#fff}
+  .fld textarea{min-height:70px;resize:vertical}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .box{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:#FBFCFD;display:flex;flex-direction:column;gap:10px}
+  .box h4{margin:0;font-size:14px;color:var(--navy)}
+  .switch{display:flex;align-items:center;gap:10px;font-weight:700;font-size:14px;cursor:pointer}
+  .switch input{width:18px;height:18px;accent-color:var(--teal)}
+  .kv{display:grid;grid-template-columns:150px minmax(0,1fr);gap:8px 14px;font-size:14px}
+  .kv .k{color:var(--soft);font-weight:600}
+  .kv a{color:var(--teal-600);font-weight:600;text-decoration:none;overflow-wrap:anywhere}
+  .pwwrap{display:flex;gap:6px}
+  .pwwrap input{flex:1;min-width:0}
+  .lgedit{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;align-items:end}
+  .fld .money input{padding-left:24px}
+  .fld .seg{align-self:flex-start}
+  .fld .seg button{padding:8px 16px;font-size:13.5px}
+  .hbars{display:flex;align-items:flex-end;gap:6px;height:110px;padding:8px 0 0}
+  .hbars .b{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0}
+  .hbars .b i{display:block;width:100%;max-width:34px;border-radius:6px 6px 2px 2px;background:var(--teal)}
+  .hbars .b i.none{background:#E6EBF1}
+  .hbars .b small{font-size:11px;color:var(--soft)}
+  .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--navy);color:#fff;padding:11px 18px;border-radius:12px;font-weight:700;font-size:14px;box-shadow:var(--shadow-lg);z-index:80;opacity:0;pointer-events:none;transition:opacity .2s;width:max-content;max-width:calc(100vw - 32px)}
+  .toast.on{opacity:1}
+  @media(max-width:760px){
+    .bill{grid-template-columns:minmax(0,1fr) 130px}
+    .bill.head{display:none}
+    .bill .how{grid-column:1/2;grid-row:2}
+    .bill .st{grid-column:1/-1}
+    .lg{grid-template-columns:minmax(0,1fr)}
+  }
+  @media(max-width:640px){
+    .wrap{padding:16px 14px 136px}
+    .co{grid-template-columns:36px minmax(0,1fr);gap:10px}
+    .co .av{width:36px;height:36px}
+    .co .side{grid-column:2;justify-content:flex-start}
+    .co .chev{display:none}
+    .two{grid-template-columns:1fr}
+    .kv,.rec{grid-template-columns:1fr;gap:2px}
+    .kv .k{margin-top:8px}
+    .dm{padding:0} .dmc{border-radius:0;min-height:100%}
+    .mbar .lab{min-width:0;flex:1}
+    .kpis{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+    .kpi{padding:10px}
+    .kpi .k{font-size:10px;letter-spacing:.03em}
+    .kpi .v{font-size:18px}
+    .kpi .s{font-size:11px}
+  }
+</style>
+<script src="user.js?v=hc373"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@azure/msal-browser@3.30.0/lib/msal-browser.min.js"></script>
+  <script src="store.js?v=hc373"></script>
+  <script src="gate.js?v=hc373"></script>
+  <script src="_staff.js?v=hc373"></script>
+</head>
+<body>
+<div class="ribbon">MOCK-UP — made-up companies, people and passwords, kept in this browser only. Use “Try it as” to see it as an office manager, the COO or a doctor.</div>
+<header class="hdr">
+  <div class="hdr-in">
+    <span class="mark" aria-label="Home-Brace"><img src="../assets/logo-mark.png?v=2" alt="" width="34" height="34"></span>
+    <span class="brand">Home-<i>Brace</i><small>Vendors</small></span>
+    <span class="v1">V1 preview</span>
+  </div>
+</header>
+<nav class="v1nav"><div class="v1nav-in" id="nav"></div></nav>
+
+<div class="wrap">
+  <div class="viewas">
+    <span class="lab">👤 Try it as</span>
+    <select id="persona" aria-label="Try it as"></select>
+    <button class="btn ghost sm demo" data-act="reset" title="Put the made-up companies back the way they started">↺ Reset sample data</button>
+  </div>
+  <div class="page-head">
+    <h1>Vendors &amp; bills</h1>
+    <p id="lede"></p>
+  </div>
+  <div class="offs" id="offs"></div>
+  <div id="tabs" class="tabs" role="tablist"></div>
+  <div id="view"></div>
+</div>
+
+<div class="dm" id="dlg" role="dialog" aria-modal="true"><div class="dmc" id="dlgcard"></div></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  'use strict';
+  const el=id=>document.getElementById(id);
+  const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const KEY='ph_vend_demo', VER=1;
+  const NOW=new Date();
+  const ymOf=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
+  const THIS_YM=ymOf(NOW);
+  const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const MONTH=['January','February','March','April','May','June','July','August','September','October','November','December'];
+  const ymAdd=(ym,n)=>{ const [y,m]=ym.split('-').map(Number), d=new Date(y,m-1+n,1); return ymOf(d); };
+  const ymLabel=ym=>{ const [y,m]=ym.split('-').map(Number); return MONTH[m-1]+' '+y; };
+  const ymShort=ym=>MON[+ym.split('-')[1]-1];
+  const fmtDay=iso=>{ if(!iso) return ''; const d=new Date(iso); return MON[d.getMonth()]+' '+d.getDate()+(d.getFullYear()!==NOW.getFullYear()?', '+d.getFullYear():''); };
+  const money=n=>'$'+Math.round(+n||0).toLocaleString('en-US');
+  const money2=n=>'$'+(+n||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+  const num=v=>{ const n=parseFloat(String(v==null?'':v).replace(/[$,\s]/g,'')); return isFinite(n)?n:null; };
+  function ago(iso){ if(!iso) return ''; const s=(Date.now()-new Date(iso).getTime())/1000;
+    if(s<90) return 'just now'; if(s<3600) return Math.round(s/60)+' min ago'; if(s<86400) return Math.round(s/3600)+' h ago';
+    const d=Math.round(s/86400); return d===1?'yesterday':d<31?d+' days ago':fmtDay(iso); }
+  const daysAgo=n=>new Date(Date.now()-n*86400000).toISOString();
+
+  /* ---------- offices: Admin -> Locations, never a list in this page (a 9th office just works) ---------- */
+  const OFFICES=()=>{ const l=(window.PH&&PH.officeNames)?PH.officeNames().slice():[]; return l.sort((a,b)=>a.localeCompare(b)); };
+  const colorOf=o=>(window.PH&&PH.colorForOffice)?PH.colorForOffice(o):{dot:'#94a3b8'};
+
+  /* ---------- who is looking (made-up people; the real version reads Teams & Access) ---------- */
+  const LEVEL_WORD={none:'No access', view:'See', edit:'Fill in', manage:'Everything'};
+  function roles(){
+    const offs=OFFICES(), first=offs[0]||'the office';
+    return {
+      om:{label:'Gabriela Garrison — office manager, '+first+' (Fill in)', name:'Gabriela Garrison', level:'edit', offices:[first]},
+      coo:{label:'Priya Tatum — COO (Everything)', name:'Priya Tatum', level:'manage', offices:'all'},
+      dr:{label:'Dr. Clara Coleman — doctor (See)', name:'Dr. Clara Coleman', level:'view', offices:'all'},
+      tc:{label:'Quinn Quill — treatment coordinator (no access)', name:'Quinn Quill', level:'none', offices:[]}
+    };
+  }
+  let as='om'; try{ as=localStorage.getItem('ph_vend_as')||'om'; }catch(_){}
+  const R=()=>roles()[as]||roles().om;
+  const can=l=>({none:0,view:1,edit:2,manage:3}[R().level])>=({none:0,view:1,edit:2,manage:3}[l]);
+  const myOffices=()=>R().offices==='all'?OFFICES():R().offices.filter(o=>OFFICES().indexOf(o)>=0);
+
+  /* ---------- the practice's own lists (Settings, admins) ---------- */
+  const GROUPS=[
+    {k:'bill',   n:'Office bills',             d:'The office’s own bills: rent, utilities, internet, alarm…'},
+    {k:'vendor', n:'Suppliers & services',     d:'Companies the office buys from or works with.'},
+    {k:'portal', n:'Insurance payer portals',  d:'Websites the office logs into for insurance.'}
+  ];
+  const DEF_CATS=[
+    {k:'rent',n:'Rent / landlord',kind:'bill',usual:true},{k:'elec',n:'Electricity',kind:'bill',usual:true},
+    {k:'water',n:'Water',kind:'bill',usual:true},{k:'trash',n:'Trash',kind:'bill',usual:true},
+    {k:'net',n:'Internet',kind:'bill',usual:true},{k:'alarm',n:'Security / alarm',kind:'bill',usual:true},
+    {k:'phone',n:'Phones',kind:'bill',usual:true,ifa:true},{k:'gas',n:'Gas',kind:'bill',usual:true},
+    {k:'lawn',n:'Landscaping',kind:'bill',usual:true},{k:'window',n:'Window washing',kind:'bill',usual:true},
+    {k:'supply',n:'Dental / orthodontic supplies',kind:'vendor',bill:false},{k:'lab',n:'Orthodontic lab & services',kind:'vendor',bill:false},
+    {k:'equip',n:'Equipment & repair',kind:'vendor',bill:false},{k:'mktg',n:'Marketing',kind:'vendor',bill:false},
+    {k:'ce',n:'Continuing education',kind:'vendor',bill:false},{k:'merchant',n:'Credit card merchants',kind:'vendor',bill:true},
+    {k:'member',n:'Memberships',kind:'vendor',bill:true},{k:'facility',n:'Facility & maintenance',kind:'vendor',bill:true},
+    {k:'insure',n:'Insurance (the office’s own)',kind:'vendor',bill:true},{k:'office',n:'Office',kind:'vendor',bill:true},
+    {k:'pro',n:'Professional services',kind:'vendor',bill:true},
+    {k:'payer',n:'Insurance payer portals',kind:'portal',bill:false}
+  ];
+  const FIELD_KINDS={text:'Text', number:'Number', money:'Money', date:'Date', yesno:'Yes or no', secret:'Hidden, like a password'};
+  const OFTEN=['Every month','Every 2 months','Every 3 months','Twice a year','Every year'];
+  const HOW=['Auto-pay (card)','Auto-pay (bank)','ACH / bank transfer','Card','Check','Online portal'];
+
+  /* ---------- made-up sample data, made for ANY office the practice has ---------- */
+  function hash(s){ let h=2166136261; for(let i=0;i<s.length;i++){ h^=s.charCodeAt(i); h=Math.imul(h,16777619); } return h>>>0; }
+  function rng(seed){ let a=seed||1; return ()=>{ a|=0; a=a+0x6D2B79F5|0; let t=Math.imul(a^a>>>15,1|a); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+  const TPL={
+    rent:[['Copperleaf Property Group','Building lease'],['Mesa Verde Holdings','Building lease']],
+    elec:[['Blue Mesa Electric Co-op','Power for the building'],['High Plains Power','Power for the building']],
+    water:[['City Water Department','Water and sewer']],
+    trash:[['Juniper Waste Services','Trash pick-up, twice a week'],['Roadrunner Disposal','Trash pick-up']],
+    net:[['Skyward Fiber','Office internet'],['Canyon Broadband','Office internet']],
+    alarm:[['Ironwood Alarm Systems','Alarm and cameras'],['Sentry Point Security','Alarm monitoring']],
+    phone:[['Clearpath Voice','Office phone lines']],
+    gas:[['Prairie Natural Gas Co.','Heating gas']],
+    lawn:[['Quail Run Landscaping','Lawn, beds and snow']],
+    window:[['Crystal View Window Care','Inside and outside windows']],
+    supply:[['Northstar Ortho Supply','Brackets, wires, bands, elastics']],
+    lab:[['Bracket & Wire Lab','Retainers and appliances']],
+    equip:[['Precision Chair Repair','Chairs, compressor, suction']],
+    mktg:[['Tumbleweed Print & Sign','Postcards, banners']],
+    ce:[['OrthoLearn Seminars','Team courses']],
+    merchant:[['Pinecrest Payments','Card machine']],
+    member:[['State Orthodontic Society','Membership']],
+    facility:[['Handy Facility Pros','Repairs and cleaning']],
+    insure:[['Harbor Business Insurance','Office insurance']],
+    office:[['Paperclip Office Supply','Paper, toner, snacks']],
+    pro:[['Ledger & Lane CPA','Bookkeeping']],
+    payer:[['ClaimBridge Provider Portal','Claims and eligibility'],['DentaCare Provider Portal','Claims and eligibility']]
+  };
+  const PEOPLE=['Avery Holt','Jordan Pike','Casey Lund','Riley Marsh','Morgan Vale','Taylor Brooks','Reese Calloway','Sam Whitlock','Drew Hensley','Blake Morrow','Jamie Ruiz'];
+  const LEFT_NAMES=['Dana Delgado','Lena Park','Marisol Vega'];
+  const WORDS=['Juniper','Copper','Mesa','Canyon','Prairie','Falcon','Cedar','Sierra','Pinon','Agave'];
+  const slug=s=>String(s).toLowerCase().replace(/[^a-z0-9]+/g,'');
+  const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+  function seedOffice(o){
+    const r=rng(hash(o)), pick=a=>a[Math.floor(r()*a.length)], n2=()=>String(10+Math.floor(r()*89));
+    const by='Gabriela Garrison', cos=[];
+    const add=(cat, extra)=>{ const t=pick(TPL[cat]), dom=slug(t[0]).slice(0,18)+'.example';
+      const c={id:uid()+cat, cat, name:t[0], what:t[1], contact:pick(PEOPLE), phone:'(555) 555-01'+n2(), email:'billing@'+dom, web:dom,
+        acct:String(1000+Math.floor(r()*8999))+'-'+String(100+Math.floor(r()*899)), notes:'', x:{}, logins:[], at:daysAgo(40+Math.floor(r()*60)), by};
+      Object.assign(c, extra||{}); cos.push(c); return c; };
+    const amt={rent:[4800,9800],elec:[600,1400],water:[90,240],trash:[120,260],net:[180,320],alarm:[60,120],phone:[220,480],gas:[40,160],lawn:[150,400],window:[90,160]};
+    const skip=new Set(['window','gas','phone','lawn'].filter((k,i)=>(hash(o)+i)%4===0));
+    ['rent','elec','water','trash','net','alarm','phone','gas','lawn','window'].forEach(k=>{
+      if(skip.has(k)) return;
+      const a=amt[k], u=Math.round((a[0]+r()*(a[1]-a[0]))/5)*5, auto=['rent','net','alarm','phone'].indexOf(k)>=0 || r()<.3;
+      const c=add(k,{bill:{on:true, amt:u, often:k==='window'?'Every 3 months':'Every month', how:auto?(k==='rent'?'Auto-pay (bank)':'Auto-pay (card)'):pick(['Check','Card','ACH / bank transfer']), auto}});
+      if(k==='rent'){ c.notes='Lease renews every March. The landlord wants 60 days’ notice for any changes.'; c.x.w9='yes'; }
+      if(k==='alarm') c.notes='The alarm code is not here on purpose: ask the office manager.';
+      if(['elec','net','alarm','phone','water'].indexOf(k)>=0) c.logins.push({id:uid(), what:'Pay the bill online', site:'pay.'+c.web, user:slug(o)+'.office', pw:'demo-'+pick(WORDS)+'-'+n2()+n2(), changed:daysAgo(90+Math.floor(r()*200))});
+    });
+    ['supply','lab','equip','mktg','merchant','member','office','pro'].forEach((k,i)=>{ if(i>3 && r()<.35) return;
+      const c=add(k, k==='merchant'||k==='member'||k==='pro' ? {bill:{on:k!=='member', amt:k==='pro'?650:k==='merchant'?45:0, often:'Every month', how:'Auto-pay (bank)', auto:true}} : {});
+      if(c.bill && !c.bill.amt) delete c.bill;
+      if(k==='supply'){ c.what='Brackets, wires, bands, elastics (ordered every Tuesday)'; c.logins.push({id:uid(), what:'Ordering website', site:'order.'+c.web, user:slug(o)+'orders', pw:'demo-'+pick(WORDS)+'-'+n2()+n2(), changed:daysAgo(30+Math.floor(r()*90))}); c.x.w9='yes'; }
+      if(k==='lab') c.logins.push({id:uid(), what:'Send a case', site:'cases.'+c.web, user:slug(o)+'.lab', pw:'demo-'+pick(WORDS)+'-'+n2()+n2(), changed:daysAgo(200)});
+    });
+    TPL.payer.forEach(t=>{ const c=add('payer'); c.name=t[0]; c.what=t[1]; c.logins.push({id:uid(), what:'Check eligibility and claims', site:'providers.'+slug(t[0]).slice(0,14)+'.example', user:slug(o)+'.claims', pw:'demo-'+pick(WORDS)+'-'+n2()+n2(), changed:daysAgo(120+Math.floor(r()*120))}); });
+    // paid history: the last 11 months + this month (auto-pay and rent already in this month)
+    const paid={};
+    cos.forEach(c=>{ if(!c.bill || !c.bill.on) return;
+      for(let i=11;i>=0;i--){ const ym=ymAdd(THIS_YM,-i), m=+ym.split('-')[1];
+        if(c.bill.often==='Every 3 months' && m%3!==0) continue;
+        if(i===0 && !(c.bill.auto || c.cat==='rent')) continue;
+        const season=(c.cat==='elec'&&(m>=6&&m<=8))?1.25:(c.cat==='gas'&&(m===12||m<=2))?1.6:1;
+        const v=c.cat==='rent'?c.bill.amt:Math.round(c.bill.amt*season*(.92+r()*.16)*100)/100;
+        (paid[ym]=paid[ym]||{})[c.id]={amt:v, at:new Date(+ym.split('-')[0], m-1, Math.min(i===0?NOW.getDate():28, 1+Math.floor(r()*12))).toISOString(), by:c.bill.auto?'auto-pay':by};
+      } });
+    // who opened what: someone who has since left, the office manager, the COO
+    const L=[], withLogin=cos.filter(c=>c.logins.length), leftName=LEFT_NAMES[hash(o)%LEFT_NAMES.length];
+    const leftOn=new Date(NOW.getFullYear(), NOW.getMonth(), 0).toISOString();     // the last day of last month
+    withLogin.slice(0,4).forEach((c,i)=>L.push({at:daysAgo(30+i*5), by:leftName, act:i%2?'copy':'show', co:c.id, lg:c.logins[0].id}));
+    if(withLogin[1]) withLogin[1].logins[0].changed=daysAgo(12);                    // one of them was changed since she left
+    withLogin.slice(2,6).forEach((c,i)=>L.push({at:daysAgo(1+i*3), by:by, act:'show', co:c.id, lg:c.logins[0].id}));
+    if(withLogin[5]) L.push({at:daysAgo(6), by:'Priya Tatum', act:'copy', co:withLogin[5].id, lg:withLogin[5].logins[0].id});
+    L.sort((a,b)=>a.at<b.at?1:-1);
+    // one company removed earlier, to show it is kept
+    add('facility',{gone:{at:daysAgo(20), by}, name:'Desert Clean Co.', what:'Old cleaning company'});
+    return {cos, paid, log:L, notHere:[], left:[{name:leftName, on:leftOn}]};
+  }
+  function seed(){ return {v:VER, set:{cats:DEF_CATS.map(c=>Object.assign({},c)), fields:[{k:'w9', n:'W-9 on file', kind:'yesno'}]}, o:{}}; }
+  let DB=(()=>{ try{ const d=JSON.parse(localStorage.getItem(KEY)||'null'); if(d && d.v===VER && d.set && d.o) return d; }catch(_){} return seed(); })();
+  function save(){ try{ localStorage.setItem(KEY, JSON.stringify(DB)); }catch(_){} }
+  function OF(o){ if(!DB.o[o]){ DB.o[o]=seedOffice(o); save(); } return DB.o[o]; }
+  const cats=()=>DB.set.cats;
+  const catOf=k=>cats().find(c=>c.k===k);
+  const catName=c=>c.cat==='other'?(c.catTxt||'Other'):((catOf(c.cat)||{}).n||'Other');
+  const kindOf=c=>c.cat==='other'?'vendor':((catOf(c.cat)||{}).kind||'vendor');
+  const billable=k=>{ const c=catOf(k); if(!c) return k==='other'; return c.kind==='bill' || c.bill===true; };
+  const live=o=>OF(o).cos.filter(c=>!c.gone);
+  const initials=s=>String(s).replace(/[^A-Za-z0-9 &]/g,'').split(/\s+/).filter(w=>w && w!=='&').slice(0,2).map(w=>w[0]).join('').toUpperCase();
+
+  /* ---------- the page's state ---------- */
+  let office=null, tab='cos', q='', billYm=THIS_YM, shown={}, leftPick='';
+  const OPENG=new Set(['bill']);     // which Settings groups are open
+  function ensureOffice(){ const m=myOffices(); if(!m.length){ office=null; return; } if(m.indexOf(office)<0) office=m[0]; }
+
+  /* ---------- drawing ---------- */
+  function render(){
+    ensureOffice();
+    el('lede').textContent=office
+      ? 'Every company '+office+' uses: who to call, account numbers, the monthly bills and the logins. Kept with the office, so nothing is lost when someone leaves.'
+      : 'Every company each office uses: who to call, account numbers, the monthly bills and the logins.';
+    const m=myOffices();
+    el('offs').innerHTML=m.length>1 ? m.map(o=>'<button class="ochip'+(o===office?' on':'')+'" data-act="office" data-v="'+esc(o)+'"><span class="dot" style="background:'+esc(colorOf(o).dot)+'"></span>'+esc(o)+'</button>').join('') : '';
+    if(!can('view') || !office){ el('tabs').innerHTML=''; el('view').innerHTML='<div class="card"><h2>No access to Vendors</h2><p class="sub" style="margin:4px 0 0">In the real version this tab doesn’t show for people without it. An admin gives it in Admin → Teams &amp; Access (the Vendors column).</p></div>'; return; }
+    if(tab==='logins' && !can('edit')) tab='cos';
+    if(tab==='set' && !can('manage')) tab='cos';
+    const nL=live(office).reduce((n,c)=>n+c.logins.filter(l=>!l.gone).length,0);
+    const T=[['cos','Companies',live(office).length],['bills','Monthly bills',null]];
+    if(can('edit')) T.push(['logins','Logins',nL]);
+    if(can('manage')) T.push(['set','Settings',null]);
+    el('tabs').innerHTML=T.map(t=>'<button class="tab'+(tab===t[0]?' on':'')+'" role="tab" data-act="tab" data-v="'+t[0]+'">'+t[1]+(t[2]!=null?'<span class="ct">'+t[2]+'</span>':'')+'</button>').join('');
+    el('view').innerHTML=tab==='bills'?viewBills():tab==='logins'?viewLogins():tab==='set'?viewSettings():viewCos();
+  }
+
+  /* --- Companies --- */
+  function checklist(){
+    const O=OF(office), have=new Set(live(office).map(c=>c.cat));
+    const usual=cats().filter(c=>c.kind==='bill' && c.usual && !c.hidden);
+    const done=usual.filter(c=>have.has(c.k) || O.notHere.indexOf(c.k)>=0), miss=usual.filter(c=>!have.has(c.k) && O.notHere.indexOf(c.k)<0);
+    if(!usual.length) return '';
+    const notHere=usual.filter(c=>O.notHere.indexOf(c.k)>=0 && !have.has(c.k));
+    if(!miss.length) return '<div class="note good">✓ All '+usual.length+' usual office bills are in'+(notHere.length?' ('+esc(notHere.map(c=>c.n).join(', '))+': not at this office · <button class="link" data-act="unnot">change</button>)':'')+'.</div>';
+    return '<div class="card check"><h2>The usual office bills</h2>'+
+      '<div class="prog"><div class="bar"><span style="width:'+Math.round(100*done.length/usual.length)+'%"></span></div><span class="small"><b>'+done.length+' of '+usual.length+'</b> in</span></div>'+
+      '<div class="miss">'+miss.map(c=>'<span class="mchip">'+esc(c.n)+(c.ifa?' <span class="ifa">(if the office has them)</span>':'')+
+        (can('edit')?'<button data-act="addcat" data-v="'+esc(c.k)+'">＋ Add</button><button class="no" data-act="nothere" data-v="'+esc(c.k)+'">Not at this office</button>':'')+'</span>').join('')+'</div></div>';
+  }
+  function coRow(c){
+    const b=c.bill&&c.bill.on?'<span class="badge bb">'+money(c.bill.amt)+(c.bill.often==='Every month'?'/mo':' · '+esc(c.bill.often.toLowerCase()))+(c.bill.auto?' · auto-pay':'')+'</span>':'';
+    const nl=c.logins.filter(l=>!l.gone).length, k=can('edit')&&nl?'<span class="badge key">🔑 '+nl+'</span>':'';
+    const meta=[c.what && c.what.toLowerCase()!==catName(c).toLowerCase()?esc(c.what):'', c.contact?esc(c.contact):'', c.phone?'<a href="tel:'+esc(c.phone.replace(/[^0-9+]/g,''))+'" data-stop="1">'+esc(c.phone)+'</a>':''].filter(Boolean).join(' · ');
+    return '<div class="co" role="button" tabindex="0" data-act="open" data-v="'+esc(c.id)+'" aria-label="'+esc(c.name)+'"><span class="av k-'+kindOf(c)+'">'+esc(initials(c.name)||'?')+'</span>'+
+      '<span><span class="nm">'+esc(c.name)+'</span><span class="cat">'+esc(catName(c))+'</span><br><span class="meta">'+meta+'</span></span>'+
+      '<span class="side">'+b+k+'<span class="chev">›</span></span></div>';
+  }
+  function viewCos(){
+    const all=live(office), qq=q.trim().toLowerCase();
+    const hit=c=>!qq || [c.name,c.what,c.contact,catName(c),c.email,c.acct].join(' ').toLowerCase().indexOf(qq)>=0;
+    const order=k=>{ const i=cats().findIndex(x=>x.k===k); return i<0?999:i; };
+    let h=(can('edit')?checklist():'')+
+      '<div class="toolbar" style="margin-top:16px"><input class="search" id="q" type="search" placeholder="Find a company or account number" value="'+esc(q)+'" aria-label="Find a company">'+
+      (can('edit')?'<button class="btn" data-act="add">＋ Add a company</button>':'')+'</div>';
+    let any=false;
+    GROUPS.forEach(g=>{
+      const rows=all.filter(c=>kindOf(c)===g.k && hit(c)).sort((a,b)=>order(a.cat)-order(b.cat)||a.name.localeCompare(b.name));
+      if(!rows.length) return; any=true;
+      h+='<div class="grp"><h2>'+esc(g.n)+' <span class="pill p-new">'+rows.length+'</span></h2><div class="list">'+rows.map(coRow).join('')+'</div></div>';
+    });
+    if(!any) h+='<div class="card empty">'+(qq?'Nothing matches “'+esc(q)+'”.':'No companies yet for '+esc(office)+'.')+(can('edit')?' <button class="link" data-act="add">Add the first one</button>':'')+'</div>';
+    const gone=OF(office).cos.filter(c=>c.gone);
+    if(gone.length && can('edit')) h+='<p class="small muted" style="margin-top:14px">🗂 <button class="link" data-act="gonelist">Removed ('+gone.length+')</button> — kept, with who removed it and when. Any of them can be put back.</p>';
+    if(!can('edit')) h+='<p class="small muted" style="margin-top:14px">You can see the companies and bills. Logins and passwords are only for people who fill this in.</p>';
+    return h;
+  }
+
+  /* --- Monthly bills --- */
+  function billRows(){ return live(office).filter(c=>c.bill && c.bill.on && billable(c.cat)); }
+  function paidOf(ym, id){ const p=OF(office).paid[ym]; return p&&p[id]; }
+  function viewBills(){
+    const rows=billRows(), monthly=rows.filter(c=>c.bill.often==='Every month'), other=rows.filter(c=>c.bill.often!=='Every month');
+    const usual=monthly.reduce((s,c)=>s+(+c.bill.amt||0),0);
+    const paidList=rows.map(c=>paidOf(billYm,c.id)).filter(Boolean), paidSum=paidList.reduce((s,p)=>s+(+p.amt||0),0);
+    const auto=monthly.filter(c=>c.bill.auto).length;
+    let h='<div class="note info">For '+esc(office)+'’s own bills: rent, utilities, internet, alarm and the like. Clinical suppliers like Henry Schein or Midwest Dental don’t go here.</div>'+
+      '<div class="mbar" style="margin-top:14px"><button data-act="ym" data-v="-1" aria-label="Month before">‹</button><span class="lab">'+esc(ymLabel(billYm))+'</span><button data-act="ym" data-v="1" aria-label="Next month"'+(billYm>=THIS_YM?' disabled':'')+'>›</button>'+
+      (billYm!==THIS_YM?'<button class="btn ghost sm" style="width:auto;height:auto" data-act="ymnow">This month</button>':'')+'</div>'+
+      '<div class="kpis"><div class="kpi"><div class="k">Usual each month</div><div class="v">'+money(usual)+'</div><div class="s">'+monthly.length+' monthly bills</div></div>'+
+      '<div class="kpi"><div class="k">Paid in '+esc(ymShort(billYm))+'</div><div class="v">'+money(paidSum)+'</div><div class="s">'+paidList.length+' of '+rows.length+' bills typed in</div></div>'+
+      '<div class="kpi"><div class="k">On auto-pay</div><div class="v">'+auto+' of '+monthly.length+'</div><div class="s">still type what came out</div></div></div>';
+    if(!rows.length) return h+'<div class="card empty" style="margin-top:14px">No monthly bills yet for '+esc(office)+'. Open a company and tick “This is a monthly bill”.</div>';
+    const head='<div class="bill head"><span>Bill</span><span>Usual · how it’s paid</span><span>Paid in '+esc(ymShort(billYm))+'</span><span></span></div>';
+    h+='<div class="grp"><h2>Every month <span class="pill p-new">'+monthly.length+'</span></h2><div class="list">'+head+monthly.map(billRow).join('')+'</div></div>';
+    if(other.length) h+='<div class="grp"><h2>Not every month <span class="pill p-new">'+other.length+'</span></h2><div class="list">'+head+other.map(billRow).join('')+'</div></div>';
+    h+='<p class="small muted" style="margin-top:12px">Type what was actually paid each month. Home-Brace keeps every month, so the office has the whole history.</p>';
+    return h;
+  }
+  function billRow(c){
+    const p=paidOf(billYm,c.id), u=+c.bill.amt||0;
+    let st='';
+    if(p){ const d=u?(p.amt-u)/u:0;
+      st='<span class="pill p-done">Paid</span> <span class="muted">'+(p.by==='auto-pay'?'auto-pay':esc(p.by.split(' ')[0]))+', '+esc(fmtDay(p.at))+'</span>'+
+        (u && Math.abs(d)>.1?'<br><span class="pill p-go">'+money(Math.abs(p.amt-u))+(d>0?' more':' less')+' than usual</span>':'');
+    } else if(c.bill.often!=='Every month') st='<span class="pill p-new">Not due, or not typed</span>';
+    else st=c.bill.auto?'<span class="pill p-info">Auto-pay — check the statement</span>':(billYm<THIS_YM?'<span class="pill p-late">Not typed in</span>':'<span class="pill p-new">Not yet</span>');
+    if(!p && u && can('edit')) st+=' <button class="link small" data-act="usual" data-v="'+esc(c.id)+'">Paid the usual '+money(u)+'</button>';
+    const box=can('edit')
+      ? '<div class="money"><span>$</span><input inputmode="decimal" data-nomic data-paid="'+esc(c.id)+'" value="'+(p?esc(Number.isInteger(+p.amt)?String(p.amt):(+p.amt).toFixed(2)):'')+'" placeholder="Amount" aria-label="Paid for '+esc(c.name)+'"'+(p?' class="paid"':'')+'></div>'
+      : '<b>'+(p?money2(p.amt):'—')+'</b>';
+    return '<div class="bill"><div><div class="nm">'+esc(c.name)+'</div><div class="s">'+esc(catName(c))+'</div></div>'+
+      '<div class="how"><div class="usual">'+money(u)+(c.bill.often!=='Every month'?' <span class="s">· '+esc(c.bill.often.toLowerCase())+'</span>':'')+'</div><div class="s">'+esc(c.bill.how||'')+'</div></div>'+
+      box+'<div class="st">'+st+'<div class="hist"><button class="link small" data-act="hist" data-v="'+esc(c.id)+'">History</button></div></div></div>';
+  }
+
+  /* --- Logins --- */
+  function allLogins(){ const out=[]; live(office).forEach(c=>c.logins.filter(l=>!l.gone).forEach(l=>out.push({c,l}))); return out; }
+  function lastOpen(lgId){ return OF(office).log.find(e=>e.lg===lgId); }
+  function secretHTML(c,l){
+    const on=shown[l.id];
+    return '<div class="secret"><code class="'+(on?'shown':'')+'">'+(on?esc(l.pw):'••••••••••')+'</code>'+
+      '<button class="sbtn" data-act="'+(on?'hide':'show')+'" data-c="'+esc(c.id)+'" data-v="'+esc(l.id)+'">'+(on?'Hide':'Show')+'</button>'+
+      '<button class="sbtn" data-act="copy" data-c="'+esc(c.id)+'" data-v="'+esc(l.id)+'">Copy</button></div>';
+  }
+  function loginRow(c,l){
+    const lo=lastOpen(l.id);
+    return '<div class="lg"><div><div class="nm">'+esc(c.name)+'</div><div class="s">'+esc(l.what||'')+(l.site?' · <a class="link" href="https://'+esc(l.site)+'" target="_blank" rel="noopener" data-stop="1">'+esc(l.site)+'</a>':'')+'</div></div>'+
+      '<div><div class="s">Username</div><div style="font-weight:600;overflow-wrap:anywhere">'+esc(l.user)+' <button class="sbtn" data-act="copyuser" data-v="'+esc(l.user)+'">Copy</button></div></div>'+
+      '<div>'+secretHTML(c,l)+'<div class="s" style="margin-top:4px">'+(l.changed?'Changed '+esc(fmtDay(l.changed)):'Never changed')+(lo?' · opened by '+esc(lo.by)+((OF(office).left||[]).some(p=>p.name===lo.by)?' <span class="pill p-go">has left</span>':'')+' '+esc(ago(lo.at)):'')+'</div></div>'+
+      '<div><button class="btn ghost sm" data-act="open" data-v="'+esc(c.id)+'">Open</button></div></div>';
+  }
+  function viewLogins(){
+    const O=OF(office), L=allLogins();
+    let h='';
+    (O.left||[]).forEach(p=>{ const n=openedBy(p.name).filter(x=>!changedSince(x)).length;
+      if(n) h+='<div class="note warn" style="margin-bottom:14px">👋 <b>'+esc(p.name)+'</b> left on '+esc(fmtDay(p.on))+'. They opened <b>'+n+' login'+(n>1?'s':'')+'</b> here that haven’t been changed since. <button class="link" data-act="leftpick" data-v="'+esc(p.name)+'">See which</button></div>'; });
+    h+='<div class="note info">Passwords stay hidden until you press <b>Show</b>. Every Show and Copy is recorded with who and when, so the office knows which passwords to change when someone leaves.</div>';
+    h+='<div class="grp"><h2>Every login at '+esc(office)+' <span class="pill p-new">'+L.length+'</span></h2><div class="list">'+(L.length?L.map(x=>loginRow(x.c,x.l)).join(''):'<div class="empty">No logins yet. Add one inside a company.</div>')+'</div></div>';
+    // someone left?
+    const names=[...new Set(O.log.map(e=>e.by))].sort();
+    h+='<div class="stack" style="margin-top:18px"><div class="card"><h2>Someone left?</h2><p class="sub">Pick the person. You’ll see every login they opened here and which ones still need a new password.</p>'+
+      '<div class="fld" style="max-width:360px"><select id="leftpick" aria-label="Who left"><option value="">Choose a person…</option>'+names.map(n=>'<option'+(n===leftPick?' selected':'')+'>'+esc(n)+'</option>').join('')+'</select></div>'+
+      (leftPick?leftList(leftPick):'')+'</div>';
+    // the record
+    const rec=O.log.slice(0,15);
+    h+='<div class="card"><h2>Who opened what</h2><p class="sub">The newest '+rec.length+' of '+O.log.length+'. Kept for good; nobody can take a line out from this page.</p>'+
+      (rec.length?'<div class="rec">'+rec.map(e=>{ const c=O.cos.find(x=>x.id===e.co), l=c&&c.logins.find(x=>x.id===e.lg);
+        return '<span class="w">'+esc(fmtDay(e.at))+' · '+esc(new Date(e.at).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}))+'</span><span><b>'+esc(e.by)+'</b> '+(e.act==='copy'?'copied':'showed')+' the password for '+esc(c?c.name:'a company')+(l&&l.what?' ('+esc(l.what.toLowerCase())+')':'')+'</span>'; }).join('')+'</div>':'<p class="muted small">Nothing yet.</p>')+'</div></div>';
+    return h;
+  }
+  function openedBy(name){
+    const O=OF(office), seen={};
+    O.log.forEach(e=>{ if(e.by!==name) return; if(!seen[e.lg] || seen[e.lg].at<e.at) seen[e.lg]=e; });
+    return Object.values(seen).map(e=>{ const c=O.cos.find(x=>x.id===e.co), l=c&&c.logins.find(x=>x.id===e.lg); return c&&l?{c,l,at:e.at}:null; }).filter(Boolean);
+  }
+  const changedSince=x=>x.l.changed && x.l.changed>x.at;
+  function leftList(name){
+    const L=openedBy(name);
+    if(!L.length) return '<p class="muted small" style="margin:10px 0 0">'+esc(name)+' never opened a login here.</p>';
+    const todo=L.filter(x=>!changedSince(x)).length;
+    return '<p class="small" style="margin:12px 0 4px"><b>'+esc(name)+'</b> opened '+L.length+' login'+(L.length>1?'s':'')+' here. '+(todo?'<b>'+todo+'</b> still to change.':'All changed since ✓')+'</p><div class="left">'+
+      L.map(x=>'<div class="lrow"><div><b>'+esc(x.c.name)+'</b> <span class="muted small">'+esc(x.l.what||'')+'</span><div class="small muted">Last opened '+esc(fmtDay(x.at))+'</div></div>'+
+        (changedSince(x)?'<span class="pill p-done">Changed '+esc(fmtDay(x.l.changed))+'</span>':'<button class="btn sm" data-act="newpw" data-c="'+esc(x.c.id)+'" data-v="'+esc(x.l.id)+'">I changed it</button>')+'</div>').join('')+'</div>';
+  }
+
+  /* --- Settings (Everything) --- */
+  function viewSettings(){
+    const S=DB.set;
+    let h='<div class="stack">';
+    // categories
+    h+='<div class="card"><h2>Which categories can offices pick?</h2><p class="sub">Every office picks from this one list. A category can be hidden but never deleted: companies keep it.</p>';
+    GROUPS.forEach(g=>{
+      const list=S.cats.filter(c=>c.kind===g.k);
+      h+='<details class="sg" data-g="'+g.k+'"'+(OPENG.has(g.k)?' open':'')+'><summary>'+esc(g.n)+' <span class="pill p-new">'+list.length+'</span></summary>'+list.map(c=>{
+        const billSeg=g.k==='bill'?'<span class="pill p-new">Always a monthly bill</span>':g.k==='portal'?'<span class="pill p-new">Never a bill</span>':
+          '<span class="seg" role="group" aria-label="Can it be a monthly bill?"><button class="'+(c.bill?'on':'')+'" data-act="catbill" data-v="'+esc(c.k)+'" data-b="1">Can be a bill</button><button class="'+(!c.bill?'on':'')+'" data-act="catbill" data-v="'+esc(c.k)+'" data-b="0">Never a bill</button></span>';
+        const usualSeg=g.k==='bill'?' <span class="seg" role="group" aria-label="On the usual bills checklist?"><button class="'+(c.usual?'on':'')+'" data-act="catusual" data-v="'+esc(c.k)+'" data-b="1">On the checklist</button><button class="'+(!c.usual?'on':'')+'" data-act="catusual" data-v="'+esc(c.k)+'" data-b="0">Not on it</button></span>':'';
+        return '<div class="srow"><div><span class="nm"'+(c.hidden?' style="opacity:.5"':'')+'>'+esc(c.n)+'</span>'+(c.hidden?' <span class="pill p-new">Hidden</span>':'')+
+          '<div class="s">'+billSeg+usualSeg+'</div></div><div class="row"><button class="link small" data-act="catren" data-v="'+esc(c.k)+'">Rename</button><button class="link small" data-act="cathide" data-v="'+esc(c.k)+'">'+(c.hidden?'Show again':'Hide')+'</button></div></div>';
+      }).join('')+'</details>';
+    });
+    h+='<div class="row" style="margin-top:12px"><button class="btn ghost sm" data-act="catadd">＋ Add a category</button></div>';
+    // typed by offices
+    const typed={};
+    Object.keys(DB.o).forEach(o=>DB.o[o].cos.forEach(c=>{ if(c.cat==='other' && !c.gone && c.catTxt){ const k=c.catTxt.trim(); (typed[k]=typed[k]||new Set()).add(o); } }));
+    const tk=Object.keys(typed);
+    if(tk.length) h+='<div class="shead">Typed by offices</div>'+tk.map(k=>'<div class="srow"><div><span class="nm">'+esc(k)+'</span><div class="s">'+esc([...typed[k]].join(', '))+'</div></div><button class="btn ghost sm" data-act="catpromote" data-v="'+esc(k)+'">Add to the list</button></div>').join('');
+    h+='</div>';
+    // extra boxes
+    h+='<div class="card"><h2>Which extra boxes do offices fill in?</h2><p class="sub">Shown on every company at every office. Taking a box off hides it; what was typed in it is kept.</p>'+
+      (S.fields.length?S.fields.map(f=>'<div class="srow"><div><span class="nm"'+(f.off?' style="opacity:.5"':'')+'>'+esc(f.n)+'</span><div class="s">'+esc(FIELD_KINDS[f.kind]||'Text')+(f.off?' · taken off':'')+'</div></div><button class="link small" data-act="fldoff" data-v="'+esc(f.k)+'">'+(f.off?'Bring back':'Take off')+'</button></div>').join(''):'<p class="muted small">None yet.</p>')+
+      '<div class="row" style="margin-top:12px"><button class="btn ghost sm" data-act="fldadd">＋ Add a box</button></div></div>';
+    // who sees what
+    h+='<div class="card"><h2>Who sees what?</h2><p class="sub">In the real version this is a <b>Vendors</b> column in Admin → Teams &amp; Access, like every other tab.</p><ul class="plain">'+
+      '<li><b>No access</b> — no Vendors tab.</li><li><b>See</b> — the companies and bills of their offices. No logins or passwords.</li>'+
+      '<li><b>Fill in</b> — add and change their offices’ companies, bills and logins, and see the passwords.</li>'+
+      '<li><b>Everything</b> — every office, these settings, and the record of who opened what.</li></ul></div>';
+    // safety net
+    h+='<div class="card"><h2>If something is removed</h2><ul class="plain">'+
+      '<li><b>Nothing is deleted from this page.</b> A removed company or login goes to “Removed”, with who removed it and when, and can be put back.</li>'+
+      '<li><b>SharePoint keeps earlier versions</b> of each office’s file, so an admin can bring back yesterday’s list if something is typed over by mistake.</li>'+
+      '<li><b>A deleted file or folder</b> goes to the SharePoint recycle bin for 93 days. After that Microsoft keeps a backup for 14 more days, which only Microsoft support can restore.</li></ul></div>';
+    // the real version
+    h+='<div class="card"><h2>How the real version keeps it private</h2><ul class="plain">'+
+      '<li>Each office’s list lives in its own <b>locked SharePoint folder</b>, the same way the TC Tracker does. Only the people Teams &amp; Access lets in get the folder.</li>'+
+      '<li>Logins sit in a separate locked folder inside it, so people with <b>See</b> never get the passwords.</li>'+
+      '<li>Nothing goes in the shared Home-Brace data that everyone can read.</li></ul></div>';
+    return h+'</div>';
+  }
+
+  /* ---------- dialogs ---------- */
+  const top=t=>'<div class="dm-top"><h3>'+t+'</h3><button class="x" data-act="close" aria-label="Close">×</button></div>';
+  function openDlg(html){ const was=el('dlg').classList.contains('open'); el('dlgcard').innerHTML=html; el('dlg').classList.add('open'); document.body.style.overflow='hidden'; const f=el('dlgcard').querySelector('input:not([type=checkbox]),select,textarea'); if(!was && f && window.innerWidth>640) setTimeout(()=>f.focus(),30); }
+  function closeDlg(){ el('dlg').classList.remove('open'); document.body.style.overflow=''; }
+  const find=id=>OF(office).cos.find(c=>c.id===id);
+  function lineKV(k,v){ return v?'<span class="k">'+k+'</span><span>'+v+'</span>':''; }
+  function detailDlg(id){
+    const c=find(id); if(!c) return;
+    const S=DB.set;
+    let kv=lineKV('What they do', esc(c.what))+lineKV('Contact', esc(c.contact))+
+      lineKV('Phone', c.phone?'<a href="tel:'+esc(c.phone.replace(/[^0-9+]/g,''))+'">'+esc(c.phone)+'</a>':'')+
+      lineKV('Email', c.email?'<a href="mailto:'+esc(c.email)+'">'+esc(c.email)+'</a>':'')+
+      lineKV('Website', c.web?'<a href="https://'+esc(c.web)+'" target="_blank" rel="noopener">'+esc(c.web)+'</a>':'')+
+      lineKV('Account number', esc(c.acct));
+    S.fields.filter(f=>!f.off || (c.x&&c.x[f.k])).forEach(f=>{ const v=c.x&&c.x[f.k]; if(v==null || v==='') return;
+      kv+=lineKV(esc(f.n), f.kind==='yesno'?(v==='yes'?'Yes':'No'):f.kind==='money'?money2(v):f.kind==='date'?esc(fmtDay(v)):f.kind==='secret'?(can('edit')?'<code>••••••</code> <span class="muted small">(hidden)</span>':''):esc(v)); });
+    let h=top(esc(c.name)+' <span class="pill p-new" style="vertical-align:2px">'+esc(catName(c))+'</span>')+'<div class="dm-body">'+
+      (kv?'<div class="kv">'+kv+'</div>':'<p class="muted small">No details yet.</p>');
+    if(c.bill && c.bill.on && billable(c.cat)){
+      const last=[]; for(let i=0;i<6;i++){ const ym=ymAdd(THIS_YM,-i), p=paidOf(ym,c.id); if(p){ last.push(ymShort(ym)+' '+money(p.amt)); } }
+      h+='<div class="box"><h4>Monthly bill</h4><div class="kv">'+lineKV('Usually', money2(c.bill.amt)+' · '+esc(c.bill.often.toLowerCase()))+lineKV('Paid by', esc(c.bill.how||'')+(c.bill.auto?' · auto-pay':''))+
+        lineKV('Last paid', last.length?esc(last.slice(0,3).join(' · ')):'Not typed in yet')+'</div><div><button class="link small" data-act="hist" data-v="'+esc(c.id)+'">See every month</button></div></div>';
+    }
+    if(can('edit')){
+      const L=c.logins.filter(l=>!l.gone);
+      h+='<div class="box"><h4>Logins</h4>'+(L.length?L.map(l=>'<div><div class="small"><b>'+esc(l.what||'Login')+'</b>'+(l.site?' · <a class="link" href="https://'+esc(l.site)+'" target="_blank" rel="noopener">'+esc(l.site)+'</a>':'')+'</div>'+
+        '<div class="row" style="margin-top:6px"><span class="small muted">Username</span> <b style="overflow-wrap:anywhere">'+esc(l.user)+'</b> <button class="sbtn" data-act="copyuser" data-v="'+esc(l.user)+'">Copy</button></div>'+
+        '<div style="margin-top:6px">'+secretHTML(c,l)+'</div><div class="small muted" style="margin-top:4px">'+(l.changed?'Changed '+esc(fmtDay(l.changed)):'Never changed')+'</div></div>').join('<hr style="border:none;border-top:1px solid var(--line);margin:4px 0">')
+        :'<p class="muted small" style="margin:0">No logins. Add one with Change.</p>')+'</div>';
+    }
+    if(c.notes) h+='<div class="box"><h4>Need to know</h4><div style="white-space:pre-wrap;font-size:14px">'+esc(c.notes)+'</div></div>';
+    h+='<p class="small muted" style="margin:0">Added by '+esc(c.by||'—')+(c.at?' on '+esc(fmtDay(c.at)):'')+(c.upBy?' · last changed by '+esc(c.upBy)+' '+esc(ago(c.upAt)):'')+'</p></div>';
+    h+='<div class="dm-foot">'+(can('edit')?'<button class="btn danger" data-act="remove" data-v="'+esc(c.id)+'" style="margin-right:auto">Remove</button><button class="btn ghost" data-act="close">Close</button><button class="btn" data-act="edit" data-v="'+esc(c.id)+'">Change</button>':'<button class="btn" data-act="close">Close</button>')+'</div>';
+    openDlg(h);
+  }
+  function catOptions(sel){
+    return GROUPS.map(g=>{ const list=cats().filter(c=>c.kind===g.k && (!c.hidden || c.k===sel)); if(!list.length) return '';
+      return '<optgroup label="'+esc(g.n)+'">'+list.map(c=>'<option value="'+esc(c.k)+'"'+(c.k===sel?' selected':'')+'>'+esc(c.n)+'</option>').join('')+'</optgroup>'; }).join('')+
+      '<optgroup label="Not in the list"><option value="other"'+(sel==='other'?' selected':'')+'>Something else — type it</option></optgroup>';
+  }
+  let EDIT=null;   // the company being changed (a copy) - nothing is saved until Save
+  function editDlg(id, catPre){
+    const c=id?find(id):null;
+    EDIT=c?JSON.parse(JSON.stringify(c)):{id:null, cat:catPre||'', name:'', what:'', contact:'', phone:'', email:'', web:'', acct:'', notes:'', x:{}, logins:[], bill:null};
+    if(!EDIT.bill && EDIT.cat && catOf(EDIT.cat) && catOf(EDIT.cat).kind==='bill') EDIT.bill={on:true, amt:'', often:'Every month', how:'', auto:false};
+    drawEdit();
+  }
+  function drawEdit(){
+    const c=EDIT, S=DB.set, isBill=billable(c.cat), b=c.bill||{on:false, amt:'', often:'Every month', how:'', auto:false};
+    const f=(k,label,val,type,extra)=>'<div class="fld"><label for="e_'+k+'">'+label+'</label><input id="e_'+k+'" data-e="'+k+'" type="'+(type||'text')+'" value="'+esc(val||'')+'"'+(extra||'')+'></div>';
+    let h=top(c.id?'Change '+esc(c.name||'company'):'Add a company')+'<div class="dm-body">'+
+      '<div class="fld"><label for="e_cat">Category</label><select id="e_cat" data-e="cat"><option value="">Choose…</option>'+catOptions(c.cat)+'</select></div>'+
+      (c.cat==='other'?f('catTxt','What kind of company?',c.catTxt,'text',' placeholder="For example: Pest control"'):'')+
+      f('name','Company name',c.name,'text',' placeholder="Who you pay or buy from"')+
+      f('what','What they do for the office',c.what)+
+      '<div class="two">'+f('contact','Contact name',c.contact)+f('phone','Phone',c.phone,'tel',' data-nomic')+'</div>'+
+      '<div class="two">'+f('email','Email',c.email,'email')+f('web','Website',c.web,'text',' data-nomic placeholder="company.com"')+'</div>'+
+      f('acct','Account number',c.acct,'text',' data-nomic');
+    S.fields.filter(x=>!x.off).forEach(x=>{ const v=(c.x||{})[x.k]||'';
+      if(x.kind==='yesno') h+='<div class="fld"><label>'+esc(x.n)+'</label><span class="seg"><button type="button" class="'+(v==='yes'?'on':'')+'" data-act="xyn" data-v="'+esc(x.k)+'" data-yn="yes">Yes</button><button type="button" class="'+(v==='no'?'on':'')+'" data-act="xyn" data-v="'+esc(x.k)+'" data-yn="no">No</button></span></div>';
+      else h+='<div class="fld"><label for="x_'+esc(x.k)+'">'+esc(x.n)+'</label><input id="x_'+esc(x.k)+'" data-x="'+esc(x.k)+'" type="'+(x.kind==='date'?'date':x.kind==='secret'?'password':'text')+'"'+(x.kind==='number'||x.kind==='money'?' inputmode="decimal" data-nomic':'')+' value="'+esc(v)+'"></div>'; });
+    // monthly bill
+    if(c.cat){
+      if(isBill){
+        h+='<div class="box"><label class="switch"><input type="checkbox" data-act="billon"'+(b.on?' checked':'')+'> This is a monthly bill</label>'+
+          (b.on?'<div class="two"><div class="fld"><label for="e_amt">Usual amount</label><div class="money"><span>$</span><input id="e_amt" data-b="amt" inputmode="decimal" data-nomic value="'+esc(b.amt)+'"></div></div>'+
+            '<div class="fld"><label for="e_often">How often</label><select id="e_often" data-b="often">'+OFTEN.map(o=>'<option'+(o===b.often?' selected':'')+'>'+o+'</option>').join('')+'</select></div></div>'+
+            '<div class="two"><div class="fld"><label for="e_how">How it’s paid</label><select id="e_how" data-b="how"><option value="">Choose…</option>'+HOW.map(o=>'<option'+(o===b.how?' selected':'')+'>'+o+'</option>').join('')+'</select></div>'+
+            '<div class="fld"><label>&nbsp;</label><label class="switch"><input type="checkbox" data-b="auto"'+(b.auto?' checked':'')+'> On auto-pay</label></div></div>':'')+'</div>';
+      } else h+='<p class="small muted" style="margin:0">Not an office bill, so it won’t show under Monthly bills. (Clinical suppliers like Henry Schein or Midwest Dental never do.)</p>';
+    }
+    // logins
+    h+='<div class="box"><h4>Logins</h4>'+c.logins.filter(l=>!l.gone).map(l=>'<div class="lgedit" data-l="'+esc(l.id)+'">'+
+      '<div class="fld"><label>What it’s for</label><input data-l-f="what" value="'+esc(l.what||'')+'" placeholder="Pay the bill online"></div>'+
+      '<div class="fld"><label>Website</label><input data-l-f="site" data-nomic value="'+esc(l.site||'')+'"></div>'+
+      '<div class="fld"><label>Username</label><input data-l-f="user" data-nomic autocomplete="off" value="'+esc(l.user||'')+'"></div>'+
+      '<div class="fld"><label>Password</label><div class="pwwrap"><input data-l-f="pw" type="password" autocomplete="new-password" value="'+esc(l.pw||'')+'"><button type="button" class="sbtn" data-act="peek">Show</button></div></div>'+
+      '<div class="fld" style="grid-column:1/-1"><button type="button" class="link small" data-act="lgdrop" data-v="'+esc(l.id)+'" style="align-self:flex-start">Remove this login</button></div></div>').join('<hr style="border:none;border-top:1px solid var(--line);margin:2px 0">')+
+      '<div><button type="button" class="btn ghost sm" data-act="lgadd">＋ Add a login</button></div>'+(kindOf(c)==='portal'?'<p class="small muted" style="margin:0">Payer portals usually give each person their own login. Keep a shared one here only if the portal allows it.</p>':'')+'</div>';
+    h+='<div class="fld"><label for="e_notes">Need to know</label><textarea id="e_notes" data-e="notes" placeholder="Anything the next person should know">'+esc(c.notes||'')+'</textarea></div>';
+    h+='</div><div class="dm-foot"><span class="small muted" style="margin-right:auto">Mock-up: saved in this browser only.</span><button class="btn ghost" data-act="close">Cancel</button><button class="btn" data-act="save">Save</button></div>';
+    const scroll=el('dlg').scrollTop;
+    openDlg(h); el('dlg').scrollTop=scroll;
+  }
+  function readEdit(){
+    const c=EDIT, card=el('dlgcard');
+    card.querySelectorAll('[data-e]').forEach(i=>{ c[i.dataset.e]=i.value; });
+    card.querySelectorAll('[data-x]').forEach(i=>{ (c.x=c.x||{})[i.dataset.x]=i.value; });
+    if(c.bill){ card.querySelectorAll('[data-b]').forEach(i=>{ c.bill[i.dataset.b]=i.type==='checkbox'?i.checked:i.value; }); }
+    card.querySelectorAll('[data-l]').forEach(row=>{ const l=c.logins.find(x=>x.id===row.dataset.l); if(!l) return;
+      row.querySelectorAll('[data-l-f]').forEach(i=>{ const k=i.dataset.lF; if(k==='pw' && l.pw!==i.value){ l.pw=i.value; l.changed=new Date().toISOString(); } else if(k!=='pw') l[k]=i.value; }); });
+  }
+  function saveEdit(){
+    readEdit(); const c=EDIT;
+    if(!c.cat) return toast('Choose a category first');
+    if(c.cat==='other' && !String(c.catTxt||'').trim()) return toast('Type what kind of company it is');
+    if(!String(c.name||'').trim()) return toast('Type the company’s name');
+    if(c.bill && c.bill.on){ const a=num(c.bill.amt); if(a==null) return toast('Type the usual amount of the bill'); c.bill.amt=a; }
+    if(c.bill && !billable(c.cat)) c.bill.on=false;
+    c.logins=c.logins.filter(l=>l.gone || l.user || l.pw || l.what);
+    const O=OF(office), me=R().name, now=new Date().toISOString();
+    c.name=c.name.trim();
+    if(c.id){ const i=O.cos.findIndex(x=>x.id===c.id); c.upBy=me; c.upAt=now; O.cos[i]=c; }
+    else { c.id=uid(); c.by=me; c.at=now; O.cos.push(c); }
+    save(); closeDlg(); render(); toast('Saved — '+c.name);
+  }
+  function histDlg(id){
+    const c=find(id); if(!c) return;
+    const months=[]; for(let i=11;i>=0;i--){ const ym=ymAdd(THIS_YM,-i); months.push({ym, p:paidOf(ym,c.id)}); }
+    const max=Math.max(1,...months.map(m=>m.p?+m.p.amt:0), +((c.bill||{}).amt)||0), total=months.reduce((s,m)=>s+(m.p?+m.p.amt:0),0);
+    openDlg(top('History · '+esc(c.name))+'<div class="dm-body"><div class="row"><span class="pill p-new">Usually '+money2((c.bill||{}).amt)+'</span><span class="pill p-info">Last 12 months: '+money(total)+'</span></div>'+
+      '<div class="hbars" role="img" aria-label="What was paid each month">'+months.map(m=>'<div class="b" title="'+esc(ymLabel(m.ym))+': '+(m.p?money2(m.p.amt):'not typed in')+'"><i class="'+(m.p?'':'none')+'" style="height:'+(m.p?Math.max(6,Math.round(86*m.p.amt/max)):6)+'px"></i><small>'+esc(ymShort(m.ym))+'</small></div>').join('')+'</div>'+
+      '<div class="kv">'+months.slice().reverse().map(m=>'<span class="k">'+esc(ymLabel(m.ym))+'</span><span>'+(m.p?'<b>'+money2(m.p.amt)+'</b> <span class="muted small">· '+(m.p.by==='auto-pay'?'auto-pay':esc(m.p.by))+'</span>':'<span class="muted">—</span>')+'</span>').join('')+'</div></div>'+
+      '<div class="dm-foot"><button class="btn" data-act="close">Close</button></div>');
+  }
+  function goneDlg(){
+    const gone=OF(office).cos.filter(c=>c.gone);
+    openDlg(top('Removed at '+esc(office))+'<div class="dm-body"><p class="small muted" style="margin:0">Nothing is deleted. Put any of these back and it returns exactly as it was.</p>'+
+      (gone.length?gone.map(c=>'<div class="srow"><div><span class="nm">'+esc(c.name)+'</span><div class="s">'+esc(catName(c))+' · removed by '+esc(c.gone.by)+', '+esc(fmtDay(c.gone.at))+'</div></div><button class="btn ghost sm" data-act="putback" data-v="'+esc(c.id)+'">Put back</button></div>').join(''):'<p class="muted">Nothing removed.</p>')+
+      '</div><div class="dm-foot"><button class="btn" data-act="close">Close</button></div>');
+  }
+  function askDlg(title, body, okLabel, okAct, okV, danger){
+    openDlg(top(title)+'<div class="dm-body">'+body+'</div><div class="dm-foot"><button class="btn ghost" data-act="close">Cancel</button><button class="btn'+(danger?' danger':'')+'" data-act="'+okAct+'" data-v="'+esc(okV||'')+'">'+okLabel+'</button></div>');
+  }
+  function newPwDlg(cid, lid){
+    const c=find(cid), l=c&&c.logins.find(x=>x.id===lid); if(!l) return;
+    openDlg(top('New password · '+esc(c.name))+'<div class="dm-body"><p class="small muted" style="margin:0">Change it on the company’s website first, then type the new one here.</p>'+
+      '<div class="fld"><label for="np">New password</label><div class="pwwrap"><input id="np" type="password" autocomplete="new-password"><button type="button" class="sbtn" data-act="peek">Show</button></div></div></div>'+
+      '<div class="dm-foot"><button class="btn ghost" data-act="close">Cancel</button><button class="btn" data-act="newpwok" data-c="'+esc(cid)+'" data-v="'+esc(lid)+'">Save the new password</button></div>');
+  }
+
+  let toastT=null;
+  function toast(m){ const t=el('toast'); t.textContent=m; t.classList.add('on'); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove('on'), 2600); }
+  function record(act, cid, lid){ OF(office).log.unshift({at:new Date().toISOString(), by:R().name, act, co:cid, lg:lid}); save(); }
+  function copyText(s){ try{ if(navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(s); }catch(_){} return Promise.reject(); }
+  const hideTimers={};
+
+  /* ---------- clicks ---------- */
+  document.addEventListener('click', e=>{
+    if(e.target.closest('[data-stop]')){ e.stopPropagation(); return; }
+    const b=e.target.closest('[data-act]'); if(!b) return;
+    const act=b.dataset.act, v=b.dataset.v, cid=b.dataset.c;
+    if(act==='tab'){ tab=v; render(); return; }
+    if(act==='office'){ office=v; shown={}; leftPick=''; render(); return; }
+    if(act==='open'){ detailDlg(v); return; }
+    if(act==='close'){ closeDlg(); return; }
+    if(act==='add'){ editDlg(null); return; }
+    if(act==='addcat'){ editDlg(null, v); return; }
+    if(act==='edit'){ editDlg(v); return; }
+    if(act==='save'){ saveEdit(); return; }
+    if(act==='nothere'){ OF(office).notHere.push(v); save(); render(); toast((catOf(v)||{}).n+': not at '+office); return; }
+    if(act==='unnot'){ OF(office).notHere=[]; save(); render(); return; }
+    if(act==='billon'){ readEdit(); EDIT.bill=EDIT.bill||{on:false, amt:'', often:'Every month', how:'', auto:false}; EDIT.bill.on=b.checked; drawEdit(); return; }
+    if(act==='xyn'){ readEdit(); (EDIT.x=EDIT.x||{})[v]=b.dataset.yn; drawEdit(); return; }
+    if(act==='lgadd'){ readEdit(); EDIT.logins.push({id:uid(), what:'', site:'', user:'', pw:'', changed:''}); drawEdit(); return; }
+    if(act==='lgdrop'){ readEdit(); const l=EDIT.logins.find(x=>x.id===v); if(l){ if(l.user||l.pw) l.gone={at:new Date().toISOString(), by:R().name}; else EDIT.logins=EDIT.logins.filter(x=>x!==l); } drawEdit(); return; }
+    if(act==='peek'){ const i=b.parentNode.querySelector('input'); i.type=i.type==='password'?'text':'password'; b.textContent=i.type==='password'?'Show':'Hide'; return; }
+    if(act==='remove'){ const c=find(v); askDlg('Remove '+esc(c.name)+'?', '<p style="margin:0">It goes to <b>Removed</b> with your name and today’s date, and can be put back any time. Nothing is deleted.</p>', 'Remove', 'removeok', v, true); return; }
+    if(act==='removeok'){ const c=find(v); c.gone={at:new Date().toISOString(), by:R().name}; save(); closeDlg(); render(); toast(c.name+' removed — it can be put back'); return; }
+    if(act==='gonelist'){ goneDlg(); return; }
+    if(act==='putback'){ const c=find(v); delete c.gone; save(); render(); goneDlg(); toast(c.name+' is back'); return; }
+    if(act==='hist'){ histDlg(v); return; }
+    if(act==='usual'){ const c=find(v); if(!c||!c.bill) return; (OF(office).paid[billYm]=OF(office).paid[billYm]||{})[v]={amt:+c.bill.amt, at:new Date().toISOString(), by:R().name}; save(); render(); toast(c.name+': '+money(c.bill.amt)+' paid in '+ymLabel(billYm)); return; }
+    if(act==='ym'){ billYm=ymAdd(billYm, +v); if(billYm>THIS_YM) billYm=THIS_YM; render(); return; }
+    if(act==='ymnow'){ billYm=THIS_YM; render(); return; }
+    if(act==='show'){ shown[v]=true; record('show', cid, v); clearTimeout(hideTimers[v]); hideTimers[v]=setTimeout(()=>{ delete shown[v]; refreshOpen(); }, 30000); refreshOpen(); toast('Shown for 30 seconds — recorded'); return; }
+    if(act==='hide'){ delete shown[v]; refreshOpen(); return; }
+    if(act==='copy'){ const c=find(cid), l=c&&c.logins.find(x=>x.id===v); if(!l) return; record('copy', cid, v);
+      copyText(l.pw).then(()=>toast('Password copied — recorded'), ()=>toast('Recorded (copying isn’t allowed in this browser)')); refreshOpen(); return; }
+    if(act==='copyuser'){ copyText(v).then(()=>toast('Username copied'), ()=>toast('Copying isn’t allowed in this browser')); return; }
+    if(act==='leftpick'){ leftPick=v; render(); const s=el('leftpick'); if(s) s.scrollIntoView({behavior:'smooth', block:'center'}); return; }
+    if(act==='newpw'){ newPwDlg(cid, v); return; }
+    if(act==='newpwok'){ const c=find(cid), l=c&&c.logins.find(x=>x.id===v), val=(el('np')||{}).value||''; if(!val) return toast('Type the new password');
+      l.pw=val; l.changed=new Date().toISOString(); c.upBy=R().name; c.upAt=l.changed; save(); closeDlg(); render(); toast('New password saved for '+c.name); return; }
+    // settings
+    if(act==='catbill'){ const c=catOf(v); c.bill=b.dataset.b==='1'; save(); render(); toast(c.n+(c.bill?': can be a monthly bill':': never a monthly bill')); return; }
+    if(act==='catusual'){ const c=catOf(v); c.usual=b.dataset.b==='1'; save(); render(); toast(c.n+(c.usual?' is on':' is off')+' the usual bills checklist'); return; }
+    if(act==='cathide'){ const c=catOf(v); c.hidden=!c.hidden; save(); render(); toast(c.n+(c.hidden?' hidden — companies keep it':' shows again')); return; }
+    if(act==='catren'){ const c=catOf(v); openDlg(top('Rename a category')+'<div class="dm-body"><div class="fld"><label for="cn">Name</label><input id="cn" value="'+esc(c.n)+'"></div><p class="small muted" style="margin:0">Every company in it, at every office, follows the new name.</p></div><div class="dm-foot"><button class="btn ghost" data-act="close">Cancel</button><button class="btn" data-act="catrenok" data-v="'+esc(v)+'">Rename</button></div>'); return; }
+    if(act==='catrenok'){ const c=catOf(v), n=(el('cn').value||'').trim(); if(!n) return toast('Type a name'); if(cats().some(x=>x!==c && x.n.toLowerCase()===n.toLowerCase())) return toast('There is already a category called '+n); c.n=n; save(); closeDlg(); render(); toast('Renamed'); return; }
+    if(act==='catadd'){ openDlg(top('Add a category')+'<div class="dm-body"><div class="fld"><label for="cn">Name</label><input id="cn" placeholder="For example: Pest control"></div>'+
+        '<div class="fld"><label for="cg">Where it goes</label><select id="cg">'+GROUPS.map(g=>'<option value="'+g.k+'">'+esc(g.n)+'</option>').join('')+'</select><span class="hint">Office bills always count as monthly bills; payer portals never do.</span></div>'+
+        '<label class="switch"><input type="checkbox" id="cb" checked> A supplier or service in it can be a monthly bill</label></div>'+
+        '<div class="dm-foot"><button class="btn ghost" data-act="close">Cancel</button><button class="btn" data-act="cataddok">Add</button></div>'); return; }
+    if(act==='cataddok'){ const n=(el('cn').value||'').trim(), g=el('cg').value; if(!n) return toast('Type a name'); if(cats().some(x=>x.n.toLowerCase()===n.toLowerCase())) return toast('There is already a category called '+n);
+      cats().push({k:'c'+uid(), n, kind:g, bill:g==='bill'?true:g==='portal'?false:el('cb').checked, usual:false}); save(); closeDlg(); render(); toast(n+' added — every office can pick it'); return; }
+    if(act==='catpromote'){ if(cats().some(x=>x.n.toLowerCase()===v.toLowerCase())) return toast('There is already a category called '+v);
+      const k='c'+uid(); cats().push({k, n:v, kind:'vendor', bill:true}); Object.keys(DB.o).forEach(o=>DB.o[o].cos.forEach(c=>{ if(c.cat==='other' && String(c.catTxt||'').trim()===v){ c.cat=k; delete c.catTxt; } }));
+      save(); render(); toast(v+' is now in the list'); return; }
+    if(act==='fldoff'){ const f=DB.set.fields.find(x=>x.k===v); f.off=!f.off; save(); render(); toast(f.n+(f.off?' taken off — what was typed is kept':' is back')); return; }
+    if(act==='fldadd'){ openDlg(top('Add a box')+'<div class="dm-body"><div class="fld"><label for="fn">Name</label><input id="fn" placeholder="For example: Tax ID"></div>'+
+        '<div class="fld"><label for="fk">What goes in it</label><select id="fk">'+Object.keys(FIELD_KINDS).map(k=>'<option value="'+k+'">'+esc(FIELD_KINDS[k])+'</option>').join('')+'</select></div></div>'+
+        '<div class="dm-foot"><button class="btn ghost" data-act="close">Cancel</button><button class="btn" data-act="fldaddok">Add</button></div>'); return; }
+    if(act==='fldaddok'){ const n=(el('fn').value||'').trim(); if(!n) return toast('Type a name'); if(DB.set.fields.some(x=>x.n.toLowerCase()===n.toLowerCase())) return toast('There is already a box called '+n);
+      DB.set.fields.push({k:'f'+uid(), n, kind:el('fk').value}); save(); closeDlg(); render(); toast(n+' added to every company'); return; }
+    if(act==='reset'){ try{ localStorage.removeItem(KEY); }catch(_){} DB=seed(); shown={}; leftPick=''; billYm=THIS_YM; render(); toast('Sample data reset'); return; }
+  });
+  function refreshOpen(){ const open=el('dlg').classList.contains('open'); const id=open && el('dlgcard').querySelector('[data-act="edit"]'); render(); if(id) detailDlg(id.dataset.v); }
+  document.addEventListener('change', e=>{
+    const t=e.target;
+    if(t.id==='persona'){ as=t.value; try{ localStorage.setItem('ph_vend_as', as); }catch(_){} tab='cos'; office=null; shown={}; leftPick=''; render(); return; }
+    if(t.id==='e_cat'){ readEdit(); EDIT.cat=t.value; if(t.value && catOf(t.value) && catOf(t.value).kind==='bill' && !EDIT.bill) EDIT.bill={on:true, amt:'', often:'Every month', how:'', auto:false}; drawEdit(); return; }
+    if(t.id==='leftpick'){ leftPick=t.value; render(); return; }
+    if(t.dataset && t.dataset.paid){ const id=t.dataset.paid, O=OF(office), v=num(t.value);
+      if(t.value.trim()===''){ if(O.paid[billYm]) delete O.paid[billYm][id]; save(); render(); toast('Cleared'); return; }
+      if(v==null || v<0){ toast('Type an amount, like 1850.25'); return; }
+      (O.paid[billYm]=O.paid[billYm]||{})[id]={amt:Math.round(v*100)/100, at:new Date().toISOString(), by:R().name}; save(); render(); toast('Saved'); }
+  });
+  document.addEventListener('input', e=>{ if(e.target.id==='q'){ q=e.target.value; const pos=e.target.selectionStart; render(); const n=el('q'); if(n){ n.focus(); try{ n.setSelectionRange(pos,pos); }catch(_){} } } });
+  document.addEventListener('toggle', e=>{ const d=e.target; if(d && d.matches && d.matches('details.sg')){ if(d.open) OPENG.add(d.dataset.g); else OPENG.delete(d.dataset.g); } }, true);
+  document.addEventListener('keydown', e=>{ if(e.key==='Escape') return closeDlg();
+    const r=e.target.closest && e.target.closest('[role="button"][data-act]'); if(r && (e.key==='Enter' || e.key===' ')){ e.preventDefault(); r.click(); } });
+  el('dlg').addEventListener('click', e=>{ if(e.target===el('dlg')) closeDlg(); });
+  function personas(){ const r=roles(); el('persona').innerHTML=Object.keys(r).map(k=>'<option value="'+k+'"'+(k===as?' selected':'')+'>'+esc(r[k].label)+'</option>').join(''); }
+  personas(); render();
+  // Admin -> Locations can land after the page: redraw with the practice's own offices.
+  document.addEventListener('ph-identity', ()=>{ personas(); render(); });
+  window.__vendDemo={get DB(){ return DB; }};    // sandbox only, for checks
+})();
+</script>
+<script>PH.nav('vend');PH.dechrome();document.addEventListener('ph-signed-in',function(){PH.mount();PH.dechrome();if(PH.reloadPeople)PH.reloadPeople();if(PH.reloadAccess)PH.reloadAccess();});</script>
+<script src="tour.js?v=hc373"></script>
+<script>
+Tour.init([
+  {sel:'#persona', title:'A mock-up', body:'Made-up companies and passwords. Switch between an <b>office manager</b>, the <b>COO</b> and a <b>doctor</b> to see what each would see.'},
+  {sel:'#tabs', title:'One list per office', body:'<b>Companies</b> holds every company the office uses. Ticking “monthly bill” on one puts it under <b>Monthly bills</b>, where the office types what was paid each month.'},
+  {sel:'#view', title:'Logins, recorded', body:'Passwords stay hidden until <b>Show</b>. Every Show and Copy is recorded, so when someone leaves the office sees which passwords to change.'}
+], {key:'vendors', title:'Vendors', next:{label:'Home', href:'home.html'}});
+</script>
+</body>
+</html>

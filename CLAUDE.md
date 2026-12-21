@@ -8,8 +8,9 @@
 
 ## 0. WHERE WE ARE RIGHT NOW (read before anything else)
 
-**CURRENT STATE (18/12/2026): production = hc372 / prodpatch74, code commit `6359a68` (93 files); the sandbox has the same code.
-NEXT STAMP >= hc373, next deploy folder prodpatch75.** Live 18/12 (Cory "deploy"): hc372 the Gusto file never writes a 0 (note after hc371). Live 18/12 (Cory "push to production"): hc371 write-offs vs 90+ chart on the Monthly Report (note after hc370). Live 16/12 (Cory "deploy" + "Yes it can go live"): hc369 meeting invites no longer go to the group's followers + repeating meetings (note after hc368); hc370 Clovis payroll company = "David Farnsworth Orthodontics, P.C.". Newest work (notes after the hc357 entry below): hc358 TC Tracker
+**CURRENT STATE (21/12/2026): production = hc372 / prodpatch74, code commit `6359a68` (93 files). The sandbox = hc373: the same code +
+the VENDORS & BILLS MOCK-UP (sandbox only, note after hc372; waits for Cory + Heather's OK - no deploy needed, it never shows on live).
+NEXT STAMP >= hc374, next deploy folder prodpatch75.** Live 18/12 (Cory "deploy"): hc372 the Gusto file never writes a 0 (note after hc371). Live 18/12 (Cory "push to production"): hc371 write-offs vs 90+ chart on the Monthly Report (note after hc370). Live 16/12 (Cory "deploy" + "Yes it can go live"): hc369 meeting invites no longer go to the group's followers + repeating meetings (note after hc368); hc370 Clovis payroll company = "David Farnsworth Orthodontics, P.C.". Newest work (notes after the hc357 entry below): hc358 TC Tracker
 consult slots only on doctor days (Selene); hc359 Production Dashboard starts from OrthoFi (Heather); hc360 Payroll "Download
 for Gusto"; hc361 # of A/R accounts from OrthoFi; hc362 # of insurance A/R from OrthoFi - both switched on for all 8 offices.
 All live. RIP is SETTLED - don't re-ask (see the hc362 LIVE note).
@@ -942,6 +943,38 @@ that Heather sent"; "use her excels for the backfill as much as we can and ortho
    generates an excel sheet it puts "0" if there is not other value. I erased all the zeros and left the box blank instead and it
    fixed the issue." payrules.js gustoRow: every hours / money column that is 0 (or rounds to 0) is now an empty cell, and double
    overtime + missed break are empty instead of 0. Only the Gusto download uses it. Tests: paygusto 38 (the new one failed first).
+   hc373 (SANDBOX 21/12/2026 - live is hc372; built in Cory's other session's ask, his "Here is fine"): VENDORS & BILLS MOCK-UP.
+   Heather: "each location to have a page where they put in their logins and passwords for vendors as well as the companies they
+   use. This makes things easier if we were to lose an employee or OM." Jessica: "What about insurance payer portal logins as
+   well?" Heather: "I like that idea too." Heather's monthly bills "for sure": Landlord/Rent, Electricity, Water, Trash, Internet,
+   Security/Alarm, Phones (If applicable), Gas, Landscapers, Window washing service. Meeting 15/12, Cory's next step: the office's
+   monthly bills with a custom category, a line saying it's for the office's own bills not clinical suppliers like Henry Schein or
+   Midwest Dental, and the Microsoft back-up safety net; review with Heather before office managers get it.
+   v1/vendors.html (NAV key 'vend' - 'vendors' is already a Documents section key; show env()!=='live', the live guard shuts the
+   page). Made-up companies/people/passwords ("demo-..."), localStorage ph_vend_demo only, own "Try it as": office manager (Fill in,
+   first office), COO (Everything), doctor (See), TC (no access). Offices = PH.officeNames() (a 9th office gets sample data too).
+   Tabs: COMPANIES (one list per office, grouped Office bills / Suppliers & services / Insurance payer portals; a checklist of the
+   usual office bills with "+ Add" / "Not at this office"; the LCO sheet's fields + Mansfield's "Service/Product"; detail card;
+   add/change; "Something else - type it" category; Remove = kept in "Removed" with who/when, Put back). MONTHLY BILLS (companies
+   ticked "This is a monthly bill" - only categories that can be bills; supplies/lab/equipment/payer portals never; ‹ Month ›;
+   type what was paid or "Paid the usual $X"; flags >10% off usual; 12-month history). LOGINS (Fill in + Everything only; hidden
+   until Show, hides again after 30 s; every Show/Copy recorded who+when; "who opened what"; banner + "Someone left?" = logins they
+   opened not changed since, "I changed it" -> new password). SETTINGS (Everything: categories by group - can be a bill / on the
+   checklist / rename / hide, never delete; "Typed by offices" -> Add to the list; extra boxes: Text/Number/Money/Date/Yes-no/
+   Hidden, take off keeps typed values; who sees what = a future Teams & Access "Vendors" column None/See/Fill in/Everything).
+   Categories = Heather's 10 bills + Mansfield's 11 sections (Dental/Orthodontic Supplies, Orthodontic Lab & Services, Equipment/
+   Repair, Marketing, Continuing Education, Credit Card Merchants, Memberships, Facility & Maintenance, Insurance, Office,
+   Professional Services) + Insurance payer portals. Their two sheets (~/Downloads, REAL passwords) were read for headings and
+   section titles only. test/vendors 30; permissions +2.
+   THE SAFETY NET, CHECKED 21/12 (read-only, Cory's Safari): Home-Brace never deletes (gone/removed stamps, Put back; wipe +
+   failed-read guards in store.js; Documents remove = recycle bin). SharePoint VERSION HISTORY: rows of the shared list
+   (HomeBraceData) keep only the LAST 50 SAVES (51 versions on ph_people, ph_monthly_2026, ph_sched2, ph_activity - ph_sched2
+   created 04/09 but its oldest version is 10/11, ph_activity's 02/12) = a busy record goes back only weeks; files in the Documents
+   library keep more (a TC Tracker file: 111). Recycle bin 93 days, then Microsoft keeps a backup 14 more days (support only) -
+   Microsoft's docs; Graph v1.0 can't list the recycle bin. Raising the list's version limit = List settings -> Versioning (Cory).
+   REAL BUILD NOT STARTED. Limits told to Cory: someone with the folder can open the file in SharePoint and read every password
+   unrecorded; the record can't be made tamper-proof with only the person's own sign-in; payer portals usually require one login
+   per person.
    PAYROLL "📝 MY NOTES" (LIVE 02/12/2026, prodpatch36 with the no-names sweep hc324; a payroll user - not Heather: "future payroll notes ... a subsection to payroll with a
    'notes for self' ... that whole January paycheck date thing"): payroll.html tab 'notes' for every Payroll user;
    viewMyNotes() add (text + Show it on: any time / pay period CUR..CUR+26), groups Earlier / Coming up / Any time / Done

@@ -194,7 +194,7 @@ const t=(n,v)=>{ (v?ok:bad).push(n); };
   /* Monthly Report (18/11/2026) waits for its own switch (MONTHLY_LIVE) for staff - but ADMINS see it on the live site
      since 24/11/2026 (Cory: "make sure heather and jessica have access in production"; monthly.test.js checks the rule). */
   /* Tasks (19/11/2026) had its own switch; LIVE since 20/11/2026 (TASKS_LIVE, tasks.test.js). */
-  t('and her menu has every tab, Payroll since 04/11, Tasks since 20/11 and the Monthly Report since 24/11 for admins (the Academy, Chat and OrthoFi insights are sandbox mock-ups)', H.tabs().length===H.PH.NAV.filter(x=>x.k!=='academy' && x.k!=='chat' && x.k!=='insights').length && H.tabs().indexOf('monthly')>=0 && H.tabs().indexOf('tasks')>=0 && H.tabs().indexOf('insights')<0);
+  t('and her menu has every tab, Payroll since 04/11, Tasks since 20/11 and the Monthly Report since 24/11 for admins (the Academy, Chat, OrthoFi insights and Vendors are sandbox mock-ups)', H.tabs().length===H.PH.NAV.filter(x=>x.k!=='academy' && x.k!=='chat' && x.k!=='insights' && x.k!=='vend').length && H.tabs().indexOf('monthly')>=0 && H.tabs().indexOf('tasks')>=0 && H.tabs().indexOf('insights')<0);
   t('the Chat mock-up never shows on the live site', H.tabs().indexOf('chat')<0);
   t('...and neither does its chat button beside the bell', H.PH.NAV.find(x=>x.k==='chat').show()===false);
   const CH=load({page:'chat'});
@@ -214,6 +214,13 @@ const t=(n,v)=>{ (v?ok:bad).push(n); };
   AC.signIn({ displayName:'Test Admin', mail:'test.admin@example.com', userPrincipalName:'test.admin@example.com',
               jobTitle:'COO', department:'Admin', officeLocation:'' });
   t('...and its page stays shut there, even for an admin', AC.locked()===true || AC.pending()===true);
+  /* VENDORS & BILLS (21/12/2026): a mock-up with made-up companies and passwords - never on the live site. */
+  t('the Vendors mock-up never shows on the live site', H.tabs().indexOf('vend')<0 && H.PH.NAV.find(x=>x.k==='vend').show()===false);
+  const VD=load({page:'vendors'});
+  VD.PH.nav('vend');
+  VD.signIn({ displayName:'Test Admin', mail:'test.admin@example.com', userPrincipalName:'test.admin@example.com',
+              jobTitle:'COO', department:'Admin', officeLocation:'' });
+  t('...and its page stays shut there, even for an admin', VD.locked()===true || VD.pending()===true);
   t('the TC Tracker is on on the live site', H.PH.tcOn()===true && H.tabs().indexOf('tc')>=0);
 
   const BOOT=load({page:'admin'});
