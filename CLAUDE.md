@@ -1050,8 +1050,8 @@ that Heather sent"; "use her excels for the backfill as much as we can and ortho
    MEDICAID IN ORTHOFI'S EXAMS (read-only check 21/12/2026, Cory's Safari, counts only; figures stay out of this file): OrthoFi
    business health scheduled/kept = the exam list's exam type "New" (all of them / those marked "Kept Exam") in 15 of 16 office-months,
    Nov + Dec (the other off by one) - so the funnel, Logged vs OrthoFi, the Monthly Report's exams vs last year and the Monthly review all count "New" exams
-   only. NOBODY TYPES INTO ORTHOFI (Cory 21/12: "You don't enter things in Orthofi" - never write "enter it in OrthoFi"; how an
-   exam arrives there is the office's booking, Selene knows). Medicaid exams show up three ways: Hobbs = exam type Observation, kept, Treatment Recommended (about the same
+   only. NOBODY TYPES INTO ORTHOFI (Cory 21/12: "You don't enter things in Orthofi" - never write "enter it in OrthoFi"; offices work in
+   Ortho2 and OrthoFi gets the exams from there). Medicaid exams show up three ways: Hobbs = exam type Observation, kept, Treatment Recommended (about the same
    number as its logged Medicaid consults) -> already OUT; Carlsbad = Observation, not kept, no result -> OUT; Clovis = New, not
    kept, no result -> IN Consults scheduled (not completed); Cruces LCO unclear (logs nothing to compare; few unresulted New
    exams). OrthoFi's exam rows have NO Medicaid/insurance/payer/financing field (field names read: exam type/result/treatment
