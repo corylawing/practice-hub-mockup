@@ -8,8 +8,8 @@
 
 ## 0. WHERE WE ARE RIGHT NOW (read before anything else)
 
-**SANDBOX AHEAD (21/12/2026): hc377 = Selene's NEW PATIENT FUNNEL on TC Tracker -> Numbers (note after hc376). SANDBOX ONLY -
-production is still hc376; nothing deploys until Cory says "deploy". NEXT STAMP >= hc378.**
+**SANDBOX AHEAD (21/12/2026): hc378 = Selene's NEW PATIENT FUNNEL on TC Tracker -> Numbers (note after hc376). SANDBOX ONLY -
+production is still hc376; nothing deploys until Cory says "deploy". NEXT STAMP >= hc379.**
 **CURRENT STATE (21/12/2026): production = hc376 / prodpatch77, code commit `833c7b3` (95 files). VENDORS & BILLS IS ON FOR
 EVERYONE (VEND_LIVE=true, Cory "Switch it on" 21/12; notes after hc372: hc373 mock-up, hc374 real, hc375 fix, hc376 on). Admin set up
 and locked the 16 office folders + 2 roots on Cory's visit (checked read-only: none open to the practice, logins = admins + that
@@ -1024,7 +1024,7 @@ that Heather sent"; "use her excels for the backfill as much as we can and ortho
    any of the 18, Home-Brace Documents still open to the practice, ph_vend_lock locked by Cory Lawing. permissions tests: admins and
    Office Managers (Fill in) get the tab live, staff and TCs don't. After: 95 match 833c7b3, stamp hc376, orthofi 403, chatnote 202,
    private files 404, 0 phone fields.
-   hc377 (SANDBOX 21/12/2026 - live is hc376; Cory "Yes, start it", via the handoff session): SELENE'S NEW PATIENT FUNNEL. Selene: TC
+   hc377+hc378 (SANDBOX 21/12/2026 - live is hc376; Cory "Yes, start it", via the handoff session): SELENE'S NEW PATIENT FUNNEL. Selene: TC
    reporting shows, for each office and month, new patient leads, consults scheduled, consults completed, treatment starts, lead ->
    consult % and lead -> start %, filled in by themselves. Definitions Cory agreed: leads = Practice Beacon (calls + web forms from
    non-patients) - NOT CONNECTED (Selene asking them about an API/Zapier/export): an empty slot "Coming from Practice Beacon", NO typed
