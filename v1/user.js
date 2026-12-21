@@ -2517,7 +2517,7 @@
   const TASKS_LIVE=true;     // LIVE 20/11/2026 - Cory: "heather wants tasks pushed to production"
   /* VENDORS & BILLS (21/12/2026): off on the live site until Cory says "deploy" for it. On = the tab for admins and whoever the
      Teams & Access Vendors column lets in; the sandbox always has it (its own made-up data). */
-  const VEND_LIVE=false;
+  const VEND_LIVE=true;      // LIVE 21/12/2026 - Cory: "Switch it on" (after Admin set up and locked the folders)
   /* Before everyone gets it, an ADMIN can try it on the live site: open vendors.html?vendpreview once (remembered in that
      browser), like the TC Tracker and Payroll. Nobody else sees anything until VEND_LIVE is true. */
   function vendPreview(){

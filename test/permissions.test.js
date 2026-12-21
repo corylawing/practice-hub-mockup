@@ -194,7 +194,7 @@ const t=(n,v)=>{ (v?ok:bad).push(n); };
   /* Monthly Report (18/11/2026) waits for its own switch (MONTHLY_LIVE) for staff - but ADMINS see it on the live site
      since 24/11/2026 (Cory: "make sure heather and jessica have access in production"; monthly.test.js checks the rule). */
   /* Tasks (19/11/2026) had its own switch; LIVE since 20/11/2026 (TASKS_LIVE, tasks.test.js). */
-  t('and her menu has every tab, Payroll since 04/11, Tasks since 20/11 and the Monthly Report since 24/11 for admins (the Academy, Chat, OrthoFi insights and Vendors are sandbox mock-ups)', H.tabs().length===H.PH.NAV.filter(x=>x.k!=='academy' && x.k!=='chat' && x.k!=='insights' && x.k!=='vend').length && H.tabs().indexOf('monthly')>=0 && H.tabs().indexOf('tasks')>=0 && H.tabs().indexOf('insights')<0);
+  t('and her menu has every tab, Payroll since 04/11, Tasks since 20/11, the Monthly Report since 24/11 and Vendors since 21/12 for admins (the Academy, Chat and OrthoFi insights are sandbox mock-ups)', H.tabs().length===H.PH.NAV.filter(x=>x.k!=='academy' && x.k!=='chat' && x.k!=='insights').length && H.tabs().indexOf('monthly')>=0 && H.tabs().indexOf('tasks')>=0 && H.tabs().indexOf('vend')>=0 && H.tabs().indexOf('insights')<0);
   t('the Chat mock-up never shows on the live site', H.tabs().indexOf('chat')<0);
   t('...and neither does its chat button beside the bell', H.PH.NAV.find(x=>x.k==='chat').show()===false);
   const CH=load({page:'chat'});
@@ -214,13 +214,13 @@ const t=(n,v)=>{ (v?ok:bad).push(n); };
   AC.signIn({ displayName:'Test Admin', mail:'test.admin@example.com', userPrincipalName:'test.admin@example.com',
               jobTitle:'COO', department:'Admin', officeLocation:'' });
   t('...and its page stays shut there, even for an admin', AC.locked()===true || AC.pending()===true);
-  /* VENDORS & BILLS (21/12/2026): a mock-up with made-up companies and passwords - never on the live site. */
-  t('the Vendors mock-up never shows on the live site', H.tabs().indexOf('vend')<0 && H.PH.NAV.find(x=>x.k==='vend').show()===false);
+  /* VENDORS & BILLS: a mock-up first, then the real version (locked folders per office); on for staff since 21/12/2026. */
+  t('Vendors is on the live site for an admin (21/12/2026, Cory: "Switch it on")', H.tabs().indexOf('vend')>=0 && H.PH.vendOn()===true);
   const VD=load({page:'vendors'});
   VD.PH.nav('vend');
   VD.signIn({ displayName:'Test Admin', mail:'test.admin@example.com', userPrincipalName:'test.admin@example.com',
               jobTitle:'COO', department:'Admin', officeLocation:'' });
-  t('...and its page stays shut there, even for an admin', VD.locked()===true || VD.pending()===true);
+  t('...and the Vendors page opens for an admin there', VD.locked()===false);
   t('the TC Tracker is on on the live site', H.PH.tcOn()===true && H.tabs().indexOf('tc')>=0);
 
   const BOOT=load({page:'admin'});
@@ -242,6 +242,7 @@ const t=(n,v)=>{ (v?ok:bad).push(n); };
     JSON.stringify(OM.PH.offices())==='["Cruces FFO"]');
   t('an office manager does NOT get Admin', OM.PH.can('admin')==='none');
   t('...and SEES the Monthly Report on the live site (MONTHLY_LIVE 30/11/2026 - Heather: "I would like them to submit things in there this month")', OM.tabs().indexOf('monthly')>=0 && OM.PH.monthlyOn()===true);
+  t('...and fills in Vendors for her own office (Office Managers start on Fill in)', OM.tabs().indexOf('vend')>=0 && OM.PH.can('vend')==='edit');
 }
 
 /* ---- 6c. HOME AND DOCUMENTS RENDER THE SIGNED-IN PERSON, NOT THE DEMO ADMIN.
@@ -334,6 +335,8 @@ const t=(n,v)=>{ (v?ok:bad).push(n); };
   PR_.signIn({ displayName:'Test Assistant', mail:'test.ca@example.com', userPrincipalName:'test.ca@example.com',
               jobTitle:'Clinical Assistant', department:'Staff', officeLocation:'Hobbs' });
   t('...and someone who doesn’t send one and has no Payroll level gets no tab', PR_.PH.payLevel()==='' && PR_.tabs().indexOf('payroll')<0);
+  t('Vendors: staff with no Vendors level get no tab (passwords stay with office managers and admins)', PR_.PH.can('vend')==='none' && PR_.tabs().indexOf('vend')<0);
+  t('...and a TC gets none either', (function(){ const X=load({page:'home'}); X.PH.nav('home'); X.signIn({ displayName:'Test Coordinator', mail:'test.tc2@example.com', userPrincipalName:'test.tc2@example.com', jobTitle:'Treatment Coordinator', department:'TCs', officeLocation:'Hobbs' }); return X.PH.can('vend')==='none' && X.tabs().indexOf('vend')<0; })());
   t('payroll: an admin manages the payroll folders; a team with no Payroll level gets nothing', PP.PH.payRoleFor(['Admin'])==='write' && PP.PH.payRoleFor(['Office Managers'])==='');
   /* 19/10: live for everyone - the tab follows Teams & Access, like every other tab. Made-up people. */
   const LT=load({ page:'tc' });
