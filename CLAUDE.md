@@ -8,12 +8,12 @@
 
 ## 0. WHERE WE ARE RIGHT NOW (read before anything else)
 
-**CURRENT STATE (21/12/2026): production = sandbox = hc374 / prodpatch75, code commit `b44c38c` (95 files). LIVE 21/12 (Cory "Deploy"):
+**CURRENT STATE (21/12/2026): production = sandbox = hc375 / prodpatch76, code commit `27f58e8` (95 files; hc375 = the Vendors fix, Cory
+"Deploy the fix"; note after hc374). Before that, LIVE 21/12 (Cory "Deploy") hc374 / prodpatch75:
 VENDORS & BILLS, REAL VERSION (notes after hc372: hc373 mock-up, hc374 real), SWITCHED OFF (VEND_LIVE=false). Next: Cory opens
 vendors.html?vendpreview (admins only, that browser) and then Admin once - it makes + locks the folders and gives access - checks,
-then VEND_LIVE=true + deploy (his word). Heather's short message is drafted for him (send once it's on). The sandbox = hc375 = hc374 +
-a fix (note after hc374): before Admin made the folders the page looped on "Reading ..." - waits for his "deploy". NEXT STAMP >= hc376,
-next deploy folder prodpatch76.** Live 18/12 (Cory "deploy"): hc372 the Gusto file never writes a 0 (note after hc371). Live 18/12 (Cory "push to production"): hc371 write-offs vs 90+ chart on the Monthly Report (note after hc370). Live 16/12 (Cory "deploy" + "Yes it can go live"): hc369 meeting invites no longer go to the group's followers + repeating meetings (note after hc368); hc370 Clovis payroll company = "David Farnsworth Orthodontics, P.C.". Newest work (notes after the hc357 entry below): hc358 TC Tracker
+then VEND_LIVE=true + deploy (his word). Heather's short message is drafted for him (send once it's on). NEXT STAMP >= hc376,
+next deploy folder prodpatch77.** Live 18/12 (Cory "deploy"): hc372 the Gusto file never writes a 0 (note after hc371). Live 18/12 (Cory "push to production"): hc371 write-offs vs 90+ chart on the Monthly Report (note after hc370). Live 16/12 (Cory "deploy" + "Yes it can go live"): hc369 meeting invites no longer go to the group's followers + repeating meetings (note after hc368); hc370 Clovis payroll company = "David Farnsworth Orthodontics, P.C.". Newest work (notes after the hc357 entry below): hc358 TC Tracker
 consult slots only on doctor days (Selene); hc359 Production Dashboard starts from OrthoFi (Heather); hc360 Payroll "Download
 for Gusto"; hc361 # of A/R accounts from OrthoFi; hc362 # of insurance A/R from OrthoFi - both switched on for all 8 offices.
 All live. RIP is SETTLED - don't re-ask (see the hc362 LIVE note).
@@ -1004,7 +1004,8 @@ that Heather sent"; "use her excels for the backfill as much as we can and ortho
    a login (password only in the logins file), Show refused when the record failed and worked after, paid the usual, "Lena
    Park is no longer on the team list" banner after a reload; a doctor: no tab, page shut, no folder read; an admin added
    "Pest control" (shared list, on every office's checklist).
-   hc375 (SANDBOX 21/12/2026 - live is hc374): Cory opened vendors.html?vendpreview on live before Admin: "It just says reading ...
+   hc375 (LIVE 21/12/2026, prodpatch76 - Cory "Deploy the fix"; live == b44c38c checked first; after: 95 match 27f58e8, stamp hc375, orthofi
+   403, chatnote 202, private files 404, 0 phone fields, VEND_LIVE=false): Cory opened vendors.html?vendpreview on live before Admin: "It just says reading ...
    companies? nothing happens". MY BUG: loadOffice re-read after a FAILED read on every redraw (render -> loadOffice -> fail ->
    render ...), so the not-set-up answer looped as "Reading" forever (harmless reads, nothing written). Now a failed read waits for
    "Try again" (state 'retry'); a missing folder (404) says "Vendors for <office> isn't set up yet" + for admins "Open Admin once ...
