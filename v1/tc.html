@@ -432,16 +432,16 @@
     *,*::before,*::after{animation-duration:.01ms !important;transition-duration:.01ms !important}
   }
 </style>
-<script src="user.js?v=hc379"></script>
+<script src="user.js?v=hc380"></script>
   <script src="https://cdn.jsdelivr.net/npm/@azure/msal-browser@3.30.0/lib/msal-browser.min.js"></script>
-  <script src="store.js?v=hc379"></script>
-  <script src="gate.js?v=hc379"></script>
-  <script src="_staff.js?v=hc379"></script>
-  <script src="tc.js?v=hc379"></script>
-  <script src="tcstore.js?v=hc379"></script>
-  <script src="orthofi.js?v=hc379"></script>
-  <script src="funnel.js?v=hc379"></script>
-  <script src="schedrec.js?v=hc379"></script>
+  <script src="store.js?v=hc380"></script>
+  <script src="gate.js?v=hc380"></script>
+  <script src="_staff.js?v=hc380"></script>
+  <script src="tc.js?v=hc380"></script>
+  <script src="tcstore.js?v=hc380"></script>
+  <script src="orthofi.js?v=hc380"></script>
+  <script src="funnel.js?v=hc380"></script>
+  <script src="schedrec.js?v=hc380"></script>
 </head>
 <body>
 <div class="ribbon">SANDBOX — made-up patients. Use “Try it as” to see it as a TC, an office manager or Selene.</div>
@@ -1129,9 +1129,9 @@
      lead -> consult % and lead -> start %, filled in by themselves. The rules are in funnel.js (PH_FUNNEL): leads from
      Practice Beacon (not connected yet - an empty slot, never a typed box), scheduled + completed = OrthoFi business health,
      starts = the Monthly Report's New starts (the same number that page shows), rates blank while leads are blank.
-     MEDICAID (corrected 21/12/2026, Selene): Medicaid patients ARE entered in OrthoFi, for the new patient paperwork.
-     OrthoFi's scheduled/kept are its "New" exams only, so a Medicaid exam entered as Observation isn't counted and one
-     entered as New is; OrthoFi says nothing about who is Medicaid, so they can't be taken out here. Cory (21/12): "Go with the real funnel, move it up" - the month as a funnel
+     MEDICAID (corrected 21/12/2026, Selene): Medicaid patients DO show up in OrthoFi (their new patient paperwork is there;
+     nobody types into OrthoFi - Cory). OrthoFi's scheduled/kept are its "New" exams only, so a Medicaid exam that shows as
+     Observation isn't counted and one that shows as New is; OrthoFi says nothing about who is Medicaid, so they can't be taken out here. Cory (21/12): "Go with the real funnel, move it up" - the month as a funnel
      shape, one line per office, tap an office for its last 6 months; right under "Are we on target?". Same offices as
      "By office"; same 10-minute memory as Logged vs OrthoFi. */
   const FNC={}, FN_OPEN={};
@@ -1232,12 +1232,12 @@
       rows.map(r=>tr(r)).join('')+(rows.length>1 ? tr(T, 'fntot') : '')+'</tbody></table></div></details>';
     h+='<details class="ofhow"><summary>How each number is counted</summary><div class="small">'+
       '<p><b>New patient leads</b> - calls and web forms from people who aren’t patients yet, from Practice Beacon. Not connected yet, so this stays empty for now.</p>'+
-      '<p><b>Consults scheduled</b> - OrthoFi: exams entered as <i>New</i> with an exam date in the month, kept or not.</p>'+
+      '<p><b>Consults scheduled</b> - OrthoFi: exams that show as <i>New</i>, with an exam date in the month, kept or not.</p>'+
       '<p><b>Consults completed</b> - OrthoFi: the <i>New</i> exams marked kept.</p>'+
       '<p><b>Treatment starts</b> - the Monthly Report’s New starts for that office and month (every contract signed), so the two pages always show the same number. Before the Monthly Report has the month in, OrthoFi’s count by that same rule.</p>'+
       '<p><b>Lead → consult</b> = consults completed ÷ leads, and <b>Lead → start</b> = treatment starts ÷ leads, in the same month. Both stay empty until leads come in - never 0%.</p>'+
       '<p><b>The funnel</b> - each band is as wide as its share; the bars for each office use one scale, so offices compare at a glance.</p>'+
-      '<p><b>Medicaid</b> - Medicaid patients are entered in OrthoFi for their new patient paperwork. A Medicaid patient entered as a <i>New</i> exam is counted in the consults; one entered as an <i>Observation</i> exam isn’t. OrthoFi doesn’t say which patients are Medicaid, so they can’t be taken out here. Treatment starts never include Medicaid. Numbers only - no patient details come from OrthoFi.</p></div></details>';
+      '<p><b>Medicaid</b> - Medicaid patients show up in OrthoFi too (their new patient paperwork is there). A Medicaid exam that shows as <i>New</i> is counted in the consults; one that shows as <i>Observation</i> isn’t. OrthoFi doesn’t say which patients are Medicaid, so they can’t be taken out here. Treatment starts never include Medicaid. Numbers only - no patient details come from OrthoFi.</p></div></details>';
     return h+'</div>';
   }
   /* NUMBERS AS PICTURES (30/11/2026, Cory: "the layout for the TC Tracker numbers is rough we should do like we did on the Year
@@ -1948,7 +1948,7 @@
 })();
 </script>
 <script>PH.nav('tc');PH.dechrome();document.addEventListener('ph-signed-in',function(){PH.mount();PH.dechrome();if(PH.reloadPeople)PH.reloadPeople();if(PH.reloadAccess)PH.reloadAccess();if(window.TCPAGE)TCPAGE.identity();});document.addEventListener('ph-identity',function(){if(window.TCPAGE)TCPAGE.identity();});</script>
-<script src="tour.js?v=hc379"></script>
+<script src="tour.js?v=hc380"></script>
 <script>
 Tour.init([
   {sel:'#offbar', title:'Your office', body:'You see the offices you work at. Admins, executives and leadership see every office and can pick one.'},

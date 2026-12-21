@@ -8,7 +8,7 @@
      completed  = OrthoFi business health keptNewPatientExam
      starts     = the Monthly Report's New starts (the same number that page shows; OrthoFi's stt.all where it has none yet)
      rates      = completed / leads and starts / leads, blank (never 0%) while leads are blank
-   Medicaid: patients are entered in OrthoFi for the paperwork; only OrthoFi's "New" exams count. Made-up numbers only. */
+   Medicaid: patients show up in OrthoFi (paperwork); only OrthoFi's "New" exams count. Made-up numbers only. */
 const path=require('path');
 const V1=path.join(__dirname,'..','v1');
 const O=require(path.join(V1,'orthofi.js'));
@@ -96,14 +96,15 @@ async function loads(){
   t('load: the Monthly Report record didn’t read -> OrthoFi’s starts, and the problem noted (never a blank page)', ()=>r.rows.Carlsbad.starts===23 && r.rows.Carlsbad.startsFrom==='orthofi' && r.errors.length===1);
 }
 
-/* ---------- what the card says about Medicaid (Selene 21/12/2026: Medicaid patients ARE entered in OrthoFi, for the new
-   patient paperwork - the funnel must never claim OrthoFi has none) ---------- */
+/* ---------- what the card says about Medicaid (Selene 21/12/2026: Medicaid patients DO show up in OrthoFi - their new
+   patient paperwork is there - so the funnel must never claim OrthoFi has none) ---------- */
 {
   const fs=require('fs'), tc=fs.readFileSync(path.join(V1,'tc.html'),'utf8'), fj=fs.readFileSync(path.join(V1,'funnel.js'),'utf8');
   const a=tc.indexOf('function funnelCard'), b=tc.indexOf('return h+\'</div>\';', a), card=a>=0 && b>a ? tc.slice(a, b) : '';
   const WRONG=/doesn.t have Medicaid|aren.t in these numbers|never sees (it|Medicaid)/i;
   t('the funnel card no longer says OrthoFi has no Medicaid patients', ()=>card && !WRONG.test(card));
-  t('the funnel card says what is true: Medicaid patients are entered in OrthoFi, and only New exams count', ()=>/Medicaid patients are entered in OrthoFi/.test(card) && /New/.test(card));
+  t('the funnel card says what is true: Medicaid patients show up in OrthoFi, and only New exams count', ()=>/Medicaid patients show up in OrthoFi/.test(card) && /New/.test(card));
+  t('the funnel card never says anyone enters things in OrthoFi (Cory 21/12: "You don\u2019t enter things in Orthofi")', ()=>card && !/entered (in|into|as)|enter[^a-z]/i.test(card.replace(/Enter Production/g,'')));
   t('funnel.js no longer says OrthoFi never sees Medicaid', ()=>!WRONG.test(fj));
 }
 

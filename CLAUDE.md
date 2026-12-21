@@ -8,13 +8,13 @@
 
 ## 0. WHERE WE ARE RIGHT NOW (read before anything else)
 
-**SANDBOX AHEAD (21/12/2026): hc379 = Selene's NEW PATIENT FUNNEL on TC Tracker -> Numbers (note after hc376; hc379 = the
-Medicaid wording corrected). SANDBOX ONLY - production is still hc376; nothing deploys until Cory says "deploy". NEXT STAMP >= hc380.**
+**SANDBOX AHEAD (21/12/2026): hc380 = Selene's NEW PATIENT FUNNEL on TC Tracker -> Numbers (note after hc376; hc379-380 = the
+Medicaid wording corrected). SANDBOX ONLY - production is still hc376; nothing deploys until Cory says "deploy". NEXT STAMP >= hc381.**
 **CURRENT STATE (21/12/2026): production = hc376 / prodpatch77, code commit `833c7b3` (95 files). VENDORS & BILLS IS ON FOR
 EVERYONE (VEND_LIVE=true, Cory "Switch it on" 21/12; notes after hc372: hc373 mock-up, hc374 real, hc375 fix, hc376 on). Admin set up
 and locked the 16 office folders + 2 roots on Cory's visit (checked read-only: none open to the practice, logins = admins + that
 office's manager; Mansfield's logins folder has no office manager - check Mansfield's OM in Admin -> People). Heather's short
-message was given to Cory to send. NEXT STAMP >= hc380, next deploy folder prodpatch78.** Live 18/12 (Cory "deploy"): hc372 the Gusto file never writes a 0 (note after hc371). Live 18/12 (Cory "push to production"): hc371 write-offs vs 90+ chart on the Monthly Report (note after hc370). Live 16/12 (Cory "deploy" + "Yes it can go live"): hc369 meeting invites no longer go to the group's followers + repeating meetings (note after hc368); hc370 Clovis payroll company = "David Farnsworth Orthodontics, P.C.". Newest work (notes after the hc357 entry below): hc358 TC Tracker
+message was given to Cory to send. NEXT STAMP >= hc381, next deploy folder prodpatch78.** Live 18/12 (Cory "deploy"): hc372 the Gusto file never writes a 0 (note after hc371). Live 18/12 (Cory "push to production"): hc371 write-offs vs 90+ chart on the Monthly Report (note after hc370). Live 16/12 (Cory "deploy" + "Yes it can go live"): hc369 meeting invites no longer go to the group's followers + repeating meetings (note after hc368); hc370 Clovis payroll company = "David Farnsworth Orthodontics, P.C.". Newest work (notes after the hc357 entry below): hc358 TC Tracker
 consult slots only on doctor days (Selene); hc359 Production Dashboard starts from OrthoFi (Heather); hc360 Payroll "Download
 for Gusto"; hc361 # of A/R accounts from OrthoFi; hc362 # of insurance A/R from OrthoFi - both switched on for all 8 offices.
 All live. RIP is SETTLED - don't re-ask (see the hc362 LIVE note).
@@ -1024,7 +1024,7 @@ that Heather sent"; "use her excels for the backfill as much as we can and ortho
    any of the 18, Home-Brace Documents still open to the practice, ph_vend_lock locked by Cory Lawing. permissions tests: admins and
    Office Managers (Fill in) get the tab live, staff and TCs don't. After: 95 match 833c7b3, stamp hc376, orthofi 403, chatnote 202,
    private files 404, 0 phone fields.
-   hc377+hc378+hc379 (SANDBOX 21/12/2026 - live is hc376; Cory "Yes, start it", via the handoff session): SELENE'S NEW PATIENT FUNNEL. Selene: TC
+   hc377-hc380 (SANDBOX 21/12/2026 - live is hc376; Cory "Yes, start it", via the handoff session): SELENE'S NEW PATIENT FUNNEL. Selene: TC
    reporting shows, for each office and month, new patient leads, consults scheduled, consults completed, treatment starts, lead ->
    consult % and lead -> start %, filled in by themselves. Definitions Cory agreed: leads = Practice Beacon (calls + web forms from
    non-patients) - NOT CONNECTED (Selene asking them about an API/Zapier/export): an empty slot "Coming from Practice Beacon", NO typed
@@ -1033,7 +1033,7 @@ that Heather sent"; "use her excels for the backfill as much as we can and ortho
    and where the Monthly Report has no number yet OrthoFi's count by the same rule (PROVEN starts 'stt.all') - "the two pages must
    always show the same number"; lead -> consult = completed / leads, lead -> start = starts / leads, blank (never 0%) while leads are
    blank. MEDICAID: Selene wanted it out; the TC Tracker's Medicaid consults are not added. WRONG BELIEF CORRECTED 21/12 (hc379, Selene: Clovis's
-   unresulted November exams are Medicaid): MEDICAID PATIENTS ARE ENTERED IN ORTHOFI, for the new patient paperwork - only Medicaid
+   unresulted November exams are Medicaid): MEDICAID PATIENTS SHOW UP IN ORTHOFI (their new patient paperwork is there) - only Medicaid
    MONEY and Medicaid STARTS are outside OrthoFi. See "MEDICAID IN ORTHOFI'S EXAMS" below. v1/funnel.js (PH_FUNNEL: since,
    covered, fromAnswers, monthlyStarts, row, total, demo, load - two OrthoFi asks a month, bh + stt, every mapped location at once;
    never writes). LAYOUT = "THE REAL FUNNEL" (Cory: "not convinced you did the best UX" -> picked option A of two mock-ups, "Go with the
@@ -1050,15 +1050,16 @@ that Heather sent"; "use her excels for the backfill as much as we can and ortho
    MEDICAID IN ORTHOFI'S EXAMS (read-only check 21/12/2026, Cory's Safari, counts only; figures stay out of this file): OrthoFi
    business health scheduled/kept = the exam list's exam type "New" (all of them / those marked "Kept Exam") in 15 of 16 office-months,
    Nov + Dec (the other off by one) - so the funnel, Logged vs OrthoFi, the Monthly Report's exams vs last year and the Monthly review all count "New" exams
-   only. Offices enter Medicaid patients three ways: Hobbs = exam type Observation, kept, Treatment Recommended (about the same
+   only. NOBODY TYPES INTO ORTHOFI (Cory 21/12: "You don't enter things in Orthofi" - never write "enter it in OrthoFi"; how an
+   exam arrives there is the office's booking, Selene knows). Medicaid exams show up three ways: Hobbs = exam type Observation, kept, Treatment Recommended (about the same
    number as its logged Medicaid consults) -> already OUT; Carlsbad = Observation, not kept, no result -> OUT; Clovis = New, not
    kept, no result -> IN Consults scheduled (not completed); Cruces LCO unclear (logs nothing to compare; few unresulted New
    exams). OrthoFi's exam rows have NO Medicaid/insurance/payer/financing field (field names read: exam type/result/treatment
    status/kept flag/doctor/TC/dates/form dates/schedule history only), so there is NO reliable marker and no server field would
-   add one. Fallback (NOT built, for Selene): every office enters Medicaid patients as an Observation exam (what Hobbs and
-   Carlsbad do) - then every OrthoFi exam count leaves them out with no Home-Brace change. Wording fixed in funnel.js + the card's
+   add one. Fallback (NOT built, for Selene): every office books Medicaid patients so they show up in OrthoFi as Observation exams
+   (as Hobbs' and Carlsbad's already do) - then every OrthoFi exam count leaves them out with no Home-Brace change. Wording fixed in funnel.js + the card's
    "How each number is counted" (test/funnel guards it). NOT changed (Cory's call): Logged vs OrthoFi compares the TC Tracker's
-   consults incl. Medicaid with OrthoFi's New exams, so offices entering Medicaid as Observation read "more than OrthoFi".
+   consults incl. Medicaid with OrthoFi's New exams, so offices whose Medicaid show as Observation read "more than OrthoFi".
    PAYROLL "📝 MY NOTES" (LIVE 02/12/2026, prodpatch36 with the no-names sweep hc324; a payroll user - not Heather: "future payroll notes ... a subsection to payroll with a
    'notes for self' ... that whole January paycheck date thing"): payroll.html tab 'notes' for every Payroll user;
    viewMyNotes() add (text + Show it on: any time / pay period CUR..CUR+26), groups Earlier / Coming up / Any time / Done

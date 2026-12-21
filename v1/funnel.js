@@ -10,10 +10,10 @@
                 corrected there). A month the Monthly Report hasn't filled yet: OrthoFi's count by the very same rule
                 (orthofi.js PROVEN starts 'stt.all'), which is what the Monthly Report puts in at its next fill.
      rates      completed / leads and starts / leads, same month - blank (never 0%) while leads are blank.
-   MEDICAID (corrected 21/12/2026, Selene): Medicaid patients ARE entered in OrthoFi - they do the new patient paperwork
-   there. OrthoFi's business health scheduled/kept count its "New" exam type only (checked 21/12: equal to the exam
-   list's New exams in 15 of 16 office-months, Nov + Dec; the other one off by one), so a Medicaid exam entered as "Observation" is not counted and one
-   entered as "New" is (in scheduled; in completed only if marked kept). OrthoFi's exam rows carry no Medicaid, insurance
+   MEDICAID (corrected 21/12/2026, Selene): Medicaid patients DO show up in OrthoFi - their new patient paperwork is there
+   (nobody types into OrthoFi - Cory). OrthoFi's business health scheduled/kept count its "New" exam type only (checked 21/12: equal to the exam
+   list's New exams in 15 of 16 office-months, Nov + Dec; the other one off by one), so a Medicaid exam that shows as "Observation" is not counted and one
+   that shows as "New" is (in scheduled; in completed only if marked kept). OrthoFi's exam rows carry no Medicaid, insurance
    or payer field, so Home-Brace can't take them out. The TC Tracker's own Medicaid consults are not added. Starts: OrthoFi
    has no Medicaid starts (Heather).
 
