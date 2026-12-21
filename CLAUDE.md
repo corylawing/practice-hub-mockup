@@ -8,9 +8,10 @@
 
 ## 0. WHERE WE ARE RIGHT NOW (read before anything else)
 
-**CURRENT STATE (21/12/2026): production = hc372 / prodpatch74, code commit `6359a68` (93 files). The sandbox = hc373: the same code +
-the VENDORS & BILLS MOCK-UP (sandbox only, note after hc372; waits for Cory + Heather's OK - no deploy needed, it never shows on live).
-NEXT STAMP >= hc374, next deploy folder prodpatch75.** Live 18/12 (Cory "deploy"): hc372 the Gusto file never writes a 0 (note after hc371). Live 18/12 (Cory "push to production"): hc371 write-offs vs 90+ chart on the Monthly Report (note after hc370). Live 16/12 (Cory "deploy" + "Yes it can go live"): hc369 meeting invites no longer go to the group's followers + repeating meetings (note after hc368); hc370 Clovis payroll company = "David Farnsworth Orthodontics, P.C.". Newest work (notes after the hc357 entry below): hc358 TC Tracker
+**CURRENT STATE (21/12/2026): production = hc372 / prodpatch74, code commit `6359a68` (93 files). The sandbox = hc374: the same code +
+VENDORS & BILLS, REAL VERSION (notes after hc372: hc373 mock-up, hc374 real). Built in the sandbox on Cory's "Build the real version";
+NOT deployed - waits for his "deploy". On deploy: VEND_LIVE stays false first; Cory opens vendors.html?vendpreview (admins only) and
+Admin once (it makes + locks the folders), checks, then VEND_LIVE=true. NEXT STAMP >= hc375, next deploy folder prodpatch75.** Live 18/12 (Cory "deploy"): hc372 the Gusto file never writes a 0 (note after hc371). Live 18/12 (Cory "push to production"): hc371 write-offs vs 90+ chart on the Monthly Report (note after hc370). Live 16/12 (Cory "deploy" + "Yes it can go live"): hc369 meeting invites no longer go to the group's followers + repeating meetings (note after hc368); hc370 Clovis payroll company = "David Farnsworth Orthodontics, P.C.". Newest work (notes after the hc357 entry below): hc358 TC Tracker
 consult slots only on doctor days (Selene); hc359 Production Dashboard starts from OrthoFi (Heather); hc360 Payroll "Download
 for Gusto"; hc361 # of A/R accounts from OrthoFi; hc362 # of insurance A/R from OrthoFi - both switched on for all 8 offices.
 All live. RIP is SETTLED - don't re-ask (see the hc362 LIVE note).
@@ -972,9 +973,34 @@ that Heather sent"; "use her excels for the backfill as much as we can and ortho
    created 04/09 but its oldest version is 10/11, ph_activity's 02/12) = a busy record goes back only weeks; files in the Documents
    library keep more (a TC Tracker file: 111). Recycle bin 93 days, then Microsoft keeps a backup 14 more days (support only) -
    Microsoft's docs; Graph v1.0 can't list the recycle bin. Raising the list's version limit = List settings -> Versioning (Cory).
-   REAL BUILD NOT STARTED. Limits told to Cory: someone with the folder can open the file in SharePoint and read every password
-   unrecorded; the record can't be made tamper-proof with only the person's own sign-in; payer portals usually require one login
-   per person.
+   Limits told to Cory: someone with the folder can open the file in SharePoint and read every password unrecorded; the record
+   can't be made tamper-proof with only the person's own sign-in; payer portals usually require one login per person.
+   hc374 (SANDBOX 21/12/2026 - live is hc372; Cory: "It's ready", "Push to production please" -> chose "Build the real version"):
+   VENDORS & BILLS, THE REAL VERSION. Same screens; the sandbox keeps its made-up data. LIVE DATA (v1/vendstore.js, VENDSTORE):
+   two folder trees beside Home-Brace Documents, one folder per office (Admin -> Locations) in each: "Home-Brace Vendors/<office>/
+   companies.json" {cos, paid, notHere} and "Home-Brace Vendor Logins/<office>/logins.json" {l:{companyId:[login]}} +
+   opened_<year>.json {e:[{at,by,em,act,co,lg}]} (who opened which password - only ever added to). Read through the downloadUrl,
+   written with If-Match (412/409 = read again, change again), never written over a file it couldn't read, never deletes, never
+   makes a folder (404 = "not set up yet"). Categories + extra boxes = PH_STORE 'ph_vend_settings' (no passwords there); a
+   category an office typed that admins later add matches by name (catFor) - no file rewritten. NO STEP BY HAND: Admin
+   (admin.html runVendSync, from syncEdit, live admin with Vendors on) makes both roots + every office folder, takes off
+   Members / Visitors / Everyone on each (docs.js vendLock - the 03/12 DELETE trick; Owners and named people stay), stops if
+   Home-Brace Documents stopped being open (baseOpen alarm), then gives access from the new Teams & Access column "Vendors"
+   (None / See / Fill in / Everything; starting values: Admin Everything, Executive Team See, Office Managers Fill in): See =
+   read on Vendors/<office>; Fill in = write on both office folders; Everything + admins = both roots. Only what it gave is
+   taken back (ph_vendgrants via docs.js vendSync); syncBlocked on ph_access/ph_people/ph_vendgrants; then ph_vend_lock
+   {locked,at,by}. The page refuses every save until ph_vend_lock.locked. "See" never downloads logins. Show/Copy: the record
+   is saved FIRST; if it can't be, the password isn't shown ("Not shown: it couldn't be recorded"). "Someone left" = people
+   taken off the team list (PH.removedRows). Errors in plain words (plain()). Switch: user.js VEND_LIVE=false + admin preview
+   vendors.html?vendpreview (ph_vend_preview, admins only). Also: Add a category shows only the choice that fits its group
+   (office bill -> "on the usual checklist"; supplier -> "can be a monthly bill"). Known limits: syncs use TEAMS only (a
+   per-person Admin -> People Vendors level isn't given the folders - same as Payroll); renaming an office in Locations would
+   start an empty folder (the old one is kept). Checked: tests (vendstore 23, docs 171, vendors 52, all green) + a browser run
+   against a pretend SharePoint (.handoff/fakesp-vend.js, made-up people): Admin made + locked 18 folders, gave the admin all,
+   the Carlsbad office manager both Carlsbad folders, nobody else; the office manager added a company with a monthly bill and
+   a login (password only in the logins file), Show refused when the record failed and worked after, paid the usual, "Lena
+   Park is no longer on the team list" banner after a reload; a doctor: no tab, page shut, no folder read; an admin added
+   "Pest control" (shared list, on every office's checklist).
    PAYROLL "📝 MY NOTES" (LIVE 02/12/2026, prodpatch36 with the no-names sweep hc324; a payroll user - not Heather: "future payroll notes ... a subsection to payroll with a
    'notes for self' ... that whole January paycheck date thing"): payroll.html tab 'notes' for every Payroll user;
    viewMyNotes() add (text + Show it on: any time / pay period CUR..CUR+26), groups Earlier / Coming up / Any time / Done

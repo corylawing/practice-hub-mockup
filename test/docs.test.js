@@ -275,9 +275,11 @@ const calls=(sp,re,method)=>sp.calls.filter(c=>re.test(c.url)&&(!method||c.metho
     t('looking a folder up finds it with its location', (it=>it && it.id===hr.id && D.insideBase(it,'D1'))(await D.item(D.path('HR'))));
     /* 03/12/2026: the private-section lock (lockApply) adds two - both a PERMISSION on one item inside a section, never
        a file or folder: a grant Home-Brace gave (or copied down from a folder it gave), and a practice-wide group. */
-    t('the source deletes only: an item, to the recycle bin (remove), one person\u2019s own grant (revokeEdit; tcRevoke on the TC Tracker folder), and on a locked section\u2019s item a grant or the practice-wide group (lockApply) - and nothing permanently',
-      (SRC.match(/'DELETE'/g)||[]).length===5 && SRC.indexOf("api('DELETE', '/drives/' + d.id + '/items/' + item.id)")>=0 &&
-      (SRC.match(/'\/permissions\/' \+ encodeURIComponent\(x\.id\)/g)||[]).length===4 &&
+    /* 21/12/2026: the Vendors lock (vendLock) adds one - the practice-wide groups on one of the Vendors folders only. */
+    t('the source deletes only: an item, to the recycle bin (remove), one person\u2019s own grant (revokeEdit; tcRevoke on the TC Tracker folder), on a locked section\u2019s item a grant or the practice-wide group (lockApply), and the practice-wide group on a Vendors folder (vendLock) - and nothing permanently',
+      (SRC.match(/'DELETE'/g)||[]).length===6 && SRC.indexOf("api('DELETE', '/drives/' + d.id + '/items/' + item.id)")>=0 &&
+      (SRC.match(/api\('DELETE', vat \+ '\/permissions\/' \+ encodeURIComponent\(x\.id\)\)/g)||[]).length===1 &&
+      (SRC.match(/'\/permissions\/' \+ encodeURIComponent\(x\.id\)/g)||[]).length===5 &&
       (SRC.match(/api\('DELETE', at \+ '\/permissions\/' \+ encodeURIComponent\(x\.id\)\)/g)||[]).length===2 && !/permanentDelete/.test(SRC)); }
 
   /* 6b. A folder the page already knew was removed since - here, or by someone in
@@ -627,6 +629,31 @@ const calls=(sp,re,method)=>sp.calls.filter(c=>re.test(c.url)&&(!method||c.metho
     t('back to everyone takes off only that item\u2019s entry', !m.F1 && m.F2 && m.F2.teams[0]==='Office Managers');
     const w=store.writes; await D.clearAudience(['F1']); await D.clearAudience(['nope']); await D.clearAudience([]);
     t('nothing to take off writes nothing', store.writes===w); }
+
+  /* 10. VENDORS & BILLS (21/12/2026): two folder trees beside Home-Brace Documents, locked by Home-Brace itself. */
+  { const sp=SharePoint(), {D}=load(sp);
+    let fenced=0; ['Home-Brace Documents','Home-Brace Vendors/a/b','Home-Brace Vendors/..','Home-Brace Vendorsx/Carlsbad','Home-Brace Payroll/Carlsbad','Home-Brace Vendors/'].forEach(p=>{ try{ D.vendFolder(p); }catch(e){ if(e.fenced) fenced++; } });
+    t('Vendors: only the two roots and one office folder inside each are ever touched', fenced===6 && !!D.vendFolder('Home-Brace Vendors') && !!D.vendFolder('Home-Brace Vendor Logins/Carlsbad'));
+    const e=await D.vendLock('Home-Brace Documents/HR').then(()=>null, x=>x);
+    t('...and the lock refuses anything else before a single call', e && e.fenced && !sp.calls.length);
+    const r=await D.vendLock('Home-Brace Vendors');
+    const root=sp.find('Home-Brace Vendors');
+    t('locking makes the folder if it isn\u2019t there', !!root && root.folder);
+    sp.perms[root.id]=[{id:'M', roles:['write'], grantedToV2:{siteGroup:{displayName:'Home-Brace Members'}}},
+      {id:'V', roles:['read'], grantedToV2:{siteGroup:{displayName:'Home-Brace Visitors'}}},
+      {id:'O', roles:['owner'], grantedToV2:{siteGroup:{displayName:'Home-Brace Owners'}}},
+      {id:'P', roles:['write'], grantedToV2:{user:{email:'priya@example.com', displayName:'Priya Tatum'}}}];
+    const r2=await D.vendLock('Home-Brace Vendors');
+    const left=sp.perms[root.id].map(x=>x.id).join();
+    t('locking takes off Members and Visitors only - Owners and named people stay', r2.locked===true && r2.removed===2 && left==='O,P');
+    t('...and nothing else was deleted', calls(sp,/./,'DELETE').length===2 && calls(sp,/permissions\/(M|V)$/,'DELETE').length===2);
+    const r3=await D.vendLock('Home-Brace Vendors');
+    t('a folder already locked: nothing to take off, still locked', r3.locked===true && r3.removed===0 && calls(sp,/./,'DELETE').length===2);
+    sp.perms[root.id].push({id:'L', roles:['read'], link:{scope:'organization'}});
+    t('an organisation-wide link counts as NOT locked (named, never deleted here)', (await D.vendLock('Home-Brace Vendors')).locked===false && calls(sp,/./,'DELETE').length===2);
+    const done=await D.vendSync({'Home-Brace Vendors/Carlsbad':{'gabriela@example.com':'write'}, 'Home-Brace Vendor Logins/Carlsbad':{'gabriela@example.com':'write'}, 'Home-Brace Payroll/Carlsbad':{'x@example.com':'write'}}, {});
+    t('the sync gives an office folder in each tree', done['Home-Brace Vendors/Carlsbad'].gave.length===1 && done['Home-Brace Vendor Logins/Carlsbad'].gave.length===1 && !!sp.find('Home-Brace Vendor Logins/Carlsbad'));
+    t('...and refuses a folder that isn\u2019t a Vendors one, touching nothing there', done['Home-Brace Payroll/Carlsbad'].failed.length===1 && !sp.find('Home-Brace Payroll')); }
 
   console.log(ok.map(s=>'  PASS  '+s).join('\n'));
   if(bad.length) console.log(bad.map(s=>'  FAIL  '+s).join('\n'));

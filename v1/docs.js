@@ -735,6 +735,60 @@
   var SENS = lockedFolder(SENS_PATH);
   function inSens(p){ p = String(p || ''); return p === SENS_PATH || p.indexOf(SENS_PATH + '/') === 0; }
 
+  /* VENDORS & BILLS (21/12/2026). Heather: "each location to have a page where they put in their logins and passwords
+     for vendors as well as the companies they use". Two folder trees BESIDE Home-Brace Documents (vendstore.js):
+       Home-Brace Vendors/<office>         companies and bills - that office's "See" (read) and "Fill in" (write) people
+       Home-Brace Vendor Logins/<office>   logins + who opened them - that office's "Fill in" people ONLY
+     Admins ("Everything") get both roots and every office. LOCKED BY HOME-BRACE ITSELF, no step by hand (Cory 03/12:
+     "we should do that automatically"): vendLock takes the practice-wide groups (Members, Visitors, Everyone) off a
+     folder - the method tested live 03/12/2026 (SharePoint then gives the folder its own permissions, keeping Owners
+     and the named people). Then Admin keeps each folder in step with Teams & Access (vendSync, record ph_vendgrants).
+     FENCED: a path here is one of the two roots or ONE office folder directly inside one - nothing else, ever. */
+  var VEND_BASE = 'Home-Brace Vendors', VEND_LOGINS = 'Home-Brace Vendor Logins', VEND_F = {};
+  function isVendRoot(p){ return p === VEND_BASE || p === VEND_LOGINS; }
+  function vendFolder(path){
+    path = String(path || '');
+    if(!isVendRoot(path)){
+      var root = path.indexOf(VEND_BASE + '/') === 0 ? VEND_BASE : path.indexOf(VEND_LOGINS + '/') === 0 ? VEND_LOGINS : '';
+      var name = root ? path.slice(root.length + 1) : '';
+      if(!name || /[\/\\]/.test(name) || name === '.' || name === '..') throw fail(0, 'Not a Vendors folder: ' + path, { fenced: true });
+    }
+    return VEND_F[path] || (VEND_F[path] = lockedFolder(path));
+  }
+  /* Make the folder if it isn't there, then shut it to the whole practice. -> {locked, removed} */
+  function vendLock(path){
+    var F; try{ F = vendFolder(path); }catch(e){ return Promise.reject(e); }
+    return drive().then(function(d){
+      return F.folder().then(function(id){
+        var vat = '/drives/' + d.id + '/items/' + encodeURIComponent(id), removed = 0;
+        function perms(){ return retry(function(){ return api('GET', vat + '/permissions'); }).then(function(r){ return r.value || []; }); }
+        return perms().then(function(list){
+          return list.filter(wholePractice).reduce(function(c, x){ return c.then(function(){
+            return retry(function(){ return api('DELETE', vat + '/permissions/' + encodeURIComponent(x.id)); })
+              .then(function(){ removed++; }, function(e){ if(e.status !== 404) throw e; });
+          }); }, Promise.resolve());
+        }).then(function(){ return removed ? perms() : null; }).then(function(now){
+          return (now ? Promise.resolve(now) : perms()).then(function(cur){
+            return { locked: !cur.some(function(x){ return wholePractice(x) || orgLink(x); }), removed: removed };
+          });
+        });
+      });
+    });
+  }
+  /* want / gave: {folder path: {email: role}} - the roots first, then each office folder; one failing never stops the
+     rest. A path that isn't a Vendors folder is reported as failed and never touched. Resolves {path: {gave, took, failed}}. */
+  function vendSync(want, gave){
+    want = want || {}; gave = (gave && typeof gave === 'object' && !Array.isArray(gave)) ? gave : {};
+    var paths = Object.keys(want).concat(Object.keys(gave).filter(function(k){ return !(k in want); }));
+    paths.sort(function(a, b){ var ra = isVendRoot(a), rb = isVendRoot(b); return ra && !rb ? -1 : rb && !ra ? 1 : a < b ? -1 : 1; });
+    var out = {};
+    return paths.reduce(function(c, path){ return c.then(function(){
+      var F; try{ F = vendFolder(path); }catch(e){ out[path] = { gave: [], took: [], failed: [{ verb: 'give', em: '', role: '', why: e.message }] }; return; }
+      return F.sync(want[path] || {}, gave[path] || {}).then(function(done){ out[path] = done; },
+        function(e){ out[path] = { gave: [], took: [], failed: [{ verb: 'give', em: '', role: '', why: (e && e.message) || 'error' }] }; });
+    }); }, Promise.resolve()).then(function(){ return out; });
+  }
+
   /* PRIVATE SECTIONS AND "ONLY CERTAIN PEOPLE", LOCKED BY HOME-BRACE ITSELF (03/12/2026). Cory asked whether his
      employee files were "completely secure" - they weren't: Home-Brace hid them, but every Home-Brace member could still
      READ all of Home-Brace Documents in SharePoint. Cory: "we should do that automatically", and "she does share with just
@@ -894,7 +948,7 @@
      it = change nothing and say so. */
   var SYNC_LIST_NAMES = { ph_access: 'Teams & Access', ph_people: 'Admin \u2192 People', ph_pay_senders: 'who sends each office\u2019s sheet',
     ph_paygrants: 'the record of payroll access', ph_tcgrants: 'the record of TC Tracker access', ph_sensgrants: 'the record of Sensitive Material access',
-    ph_docgrants: 'the record of SharePoint edit rights', ph_docmeta: 'who can see each document', ph_seclocks: 'the list of locked sections', ph_lockgrants: 'the record of private-section access' };
+    ph_docgrants: 'the record of SharePoint edit rights', ph_docmeta: 'who can see each document', ph_seclocks: 'the list of locked sections', ph_lockgrants: 'the record of private-section access', ph_vendgrants: 'the record of Vendors access' };
   function unreadForSync(keys){
     var S = global.PH_STORE, P = global.PH, out = [];
     (keys || []).forEach(function(k){ if(S && S.readFailed && S.readFailed(k)) out.push(SYNC_LIST_NAMES[k] || k); });
@@ -1046,6 +1100,7 @@
     sensFolder: SENS.folder, sensLocked: SENS.locked, sensGrant: SENS.grant, sensRevoke: SENS.revoke,
     sensPeople: SENS.people, sensSync: SENS.sync, tcPeople: TC.people,
     inSection: inSection, lockApply: lockApply, itemInfo: itemInfo, baseOpen: baseOpen,
+    VEND_BASE: VEND_BASE, VEND_LOGINS: VEND_LOGINS, vendFolder: vendFolder, vendLock: vendLock, vendSync: vendSync,
     resolveLink: resolveLink, whoCanOpen: whoCanOpen,
     links: links, addLink: addLink, unlink: unlink,
     meta: meta, setAudience: setAudience, clearAudience: clearAudience,

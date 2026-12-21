@@ -171,10 +171,10 @@
 
   // Department (Entra) -> what they can do. Keys are Heather's own ten team names, lowercased.
   const DEPT_CAN={
-    'admin':                      {dashboard:'view',production:'manage',schedule:'edit',marketing:'edit',documents:'manage',team:'view',admin:'manage',tc:'manage',payroll:'manage',meetings:'edit',monthly:'manage',tasks:'manage',objectives:'manage'},
-    'executive team':             {dashboard:'view',production:'edit',  schedule:'edit',marketing:'edit',documents:'manage',team:'view',admin:'none',tc:'manage',monthly:'view',tasks:'edit',objectives:'view'},
+    'admin':                      {dashboard:'view',production:'manage',schedule:'edit',marketing:'edit',documents:'manage',team:'view',admin:'manage',tc:'manage',payroll:'manage',meetings:'edit',monthly:'manage',tasks:'manage',objectives:'manage',vend:'manage'},
+    'executive team':             {dashboard:'view',production:'edit',  schedule:'edit',marketing:'edit',documents:'manage',team:'view',admin:'none',tc:'manage',monthly:'view',tasks:'edit',objectives:'view',vend:'view'},
     'leadership team':            {dashboard:'view',production:'edit',  schedule:'edit',marketing:'edit',documents:'manage',team:'view',admin:'none',tc:'manage',monthly:'view',tasks:'edit',objectives:'view'},
-    'office managers':            {dashboard:'view',production:'edit',  schedule:'edit',marketing:'view',documents:'edit',  team:'view',admin:'none',tc:'view',monthly:'edit',tasks:'edit'},
+    'office managers':            {dashboard:'view',production:'edit',  schedule:'edit',marketing:'view',documents:'edit',  team:'view',admin:'none',tc:'view',monthly:'edit',tasks:'edit',vend:'edit'},
     'clinic managers':            {dashboard:'view',production:'view',  schedule:'edit',marketing:'view',documents:'edit',  team:'view',admin:'none',tc:'none',tasks:'edit'},
     'doctors':                    {dashboard:'view',production:'none',  schedule:'view',marketing:'none',documents:'view',  team:'view',admin:'none',tc:'none',tasks:'edit',objectives:'view'},
     'tcs':                        {dashboard:'none',production:'none',  schedule:'view',marketing:'none',documents:'add',   team:'view',admin:'none',tc:'edit',monthly:'view'},
@@ -664,6 +664,9 @@
       /* DEVELOPMENT OBJECTIVES (01/12/2026) - the same: Admin gives (Everything); Doctors, Executive and Leadership see
          everyone's (Cory: "like doctors what their Operations Manager Heather is assigning") until Heather sets the column. */
       if(c.objectives===undefined && DEPT_CAN[d] && DEPT_CAN[d].objectives) c=Object.assign({}, c, {objectives:DEPT_CAN[d].objectives});
+      /* VENDORS & BILLS (21/12/2026) - the same: Admin = Everything, Office Managers = Fill in (their offices), Executive = See,
+         until Heather sets the Vendors column. */
+      if(c.vend===undefined && DEPT_CAN[d] && DEPT_CAN[d].vend) c=Object.assign({}, c, {vend:DEPT_CAN[d].vend});
       if(!can){ can=Object.assign({},c); return; }
       Object.keys(c).forEach(k=>{ if(RANK[c[k]]>RANK[can[k]]) can[k]=c[k]; });
     });
@@ -2512,6 +2515,18 @@
      first - false keeps the tab, the Home card and the Teams & Access column off the live site until Cory says "tasks
      live". An admin can try it there first with tasks.html?taskspreview (this tab only). */
   const TASKS_LIVE=true;     // LIVE 20/11/2026 - Cory: "heather wants tasks pushed to production"
+  /* VENDORS & BILLS (21/12/2026): off on the live site until Cory says "deploy" for it. On = the tab for admins and whoever the
+     Teams & Access Vendors column lets in; the sandbox always has it (its own made-up data). */
+  const VEND_LIVE=false;
+  /* Before everyone gets it, an ADMIN can try it on the live site: open vendors.html?vendpreview once (remembered in that
+     browser), like the TC Tracker and Payroll. Nobody else sees anything until VEND_LIVE is true. */
+  function vendPreview(){
+    try{
+      if(/[?&]vendpreview(=1)?(&|$)/.test(location.search||'')) localStorage.setItem('ph_vend_preview','1');
+      return localStorage.getItem('ph_vend_preview')==='1' && isAdmin(realMe());
+    }catch(_){ return false; }
+  }
+  function vendOn(){ return env()!=='live' || VEND_LIVE || vendPreview(); }
   function tasksOn(){ if(env()!=='live' || TASKS_LIVE) return true;
     try{ if(/[?&]taskspreview\b/.test(location.search||'')) sessionStorage.setItem('ph_tasks_preview','1'); return sessionStorage.getItem('ph_tasks_preview')==='1' && isAdmin(realMe()); }catch(_){ return false; } }
   function monthlyOn(){ if(env()!=='live' || MONTHLY_LIVE) return true;
@@ -2933,10 +2948,10 @@
     {k:'marketing',  n:'\ud83d\udce3 Marketing',         href:'marketing.html',  show:()=>atLeast('marketing','view')},
     {k:'documents',  n:'\ud83d\udcc1 Documents',         href:'documents.html',  show:()=>atLeast('documents','view')},
     {k:'team',       n:'\ud83d\udc65 Team',              href:'team.html',       show:()=>atLeast('team','view')},
-    /* VENDORS & BILLS (21/12/2026): a MOCK-UP for the COO, sandbox only (made-up companies and passwords). Heather: "each
-       location to have a page where they put in their logins and passwords for vendors as well as the companies they use".
-       Never on the live site, where the page stays shut too (guard). Key 'vend': 'vendors' is already a Documents section. */
-    {k:'vend',       n:'\ud83c\udfe2 Vendors',           href:'vendors.html',    show:()=>env()!=='live'},
+    /* VENDORS & BILLS (21/12/2026). Heather: "each location to have a page where they put in their logins and passwords for
+       vendors as well as the companies they use". Sandbox: everyone (made-up data, its own "Try it as"). Live: VEND_LIVE, then
+       admins and the Teams & Access Vendors column. Key 'vend': 'vendors' is already a Documents section's key. */
+    {k:'vend',       n:'\ud83c\udfe2 Vendors',           href:'vendors.html',    show:()=>env()!=='live' || (vendOn() && (isAdmin(me()) || atLeast('vend','view')))},
     /* A MOCK-UP for Selene (20/10/2026) - role-based training with quizzes. Sandbox only:
        never on the live site, where the page is shut too (guard). */
     {k:'chat',       n:'\ud83d\udcac Chat',              href:'chat.html',       show:()=>env()!=='live' || chatPilotMe(), tab:false},   // live: the chat pilot only (chatPilotMe)   // mock-up (22/10/2026), sandbox only; the header's chat button, not a tab
@@ -4625,7 +4640,7 @@
     if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', start, {once:true}); else setTimeout(start, 0);
   })();
 
-  window.PH={PEOPLE,newHiresOn,pickOn,staffName,namesNote,knownName,knownMail,namesRefresh,chatPilotMe,chatEveryone:()=>CHAT_EVERYONE,chatPilotKnown:()=>CHATPILOT!==null,chatGuest,reloadChatPilot,cleanChatPilot,CHAT_PILOT_KEY,me,name,initials,email,face,faceStyle,can,atLeast,offices,locations,saveLocations,officeNames,teamNames,drivePicker,DRIVE,setMe,mount,nav,NAV,guard,profile,pickPhoto,clearPhoto,saveProfile,setColor,closeProfile,readOnlyBanner,palette:()=>PALETTE.slice(), colorOf, colorForOffice, env, isLive, setProfile, profileOf:()=>PROFILE, dechrome, realMe, isAdmin, viewAs, stopViewAs, impersonating, personFromStaff, DEPT_CAN, logActivity, activity, loadActivity, ago, reloadAccess, reloadPeople, reloadLocations, personKey, asPersona, rosterRows, rosterView, removedRows, saveRosterExtra, reloadRosterExtra, notifications, unreadCount, markSeen, markAllSeen, loadSeen, refreshBell:bellBadge, chatBadge, identityChanged, photoFor, loadPhotos, rosterReady, WORKBOOK, notesHTML, searchHTML, searchDocs, searchDocsHTML, levelForTeams, teamsSeeAll, switches:()=>({tc:TC_LIVE, payroll:PAY_LIVE, tasks:TASKS_LIVE, monthly:MONTHLY_LIVE, chat:CHAT_EVERYONE /* chat for everyone since 30/11/2026 (guests excepted) */}), tcOn, tcRoleFor, payOn, monthlyOn, tasksOn, partyOn, partyPref, partySeen, PARTY_KEY, holOn, payRoleFor, paySenders, reloadPaySenders, paySenderOffices, payLevel, payReminders, payMark, reloadPayStatus, payRulesReady, payAlertPlan, payAlertsTick, signOut, centralNow, alertsReady, saveFace, faceOf, avatar, viewLink, isWordName, wordAttrs, wordPdfInto,
+  window.PH={PEOPLE,newHiresOn,pickOn,staffName,namesNote,knownName,knownMail,namesRefresh,chatPilotMe,chatEveryone:()=>CHAT_EVERYONE,chatPilotKnown:()=>CHATPILOT!==null,chatGuest,reloadChatPilot,cleanChatPilot,CHAT_PILOT_KEY,me,name,initials,email,face,faceStyle,can,atLeast,offices,locations,saveLocations,officeNames,teamNames,drivePicker,DRIVE,setMe,mount,nav,NAV,guard,profile,pickPhoto,clearPhoto,saveProfile,setColor,closeProfile,readOnlyBanner,palette:()=>PALETTE.slice(), colorOf, colorForOffice, env, isLive, setProfile, profileOf:()=>PROFILE, dechrome, realMe, isAdmin, viewAs, stopViewAs, impersonating, personFromStaff, DEPT_CAN, logActivity, activity, loadActivity, ago, reloadAccess, reloadPeople, reloadLocations, personKey, asPersona, rosterRows, rosterView, removedRows, saveRosterExtra, reloadRosterExtra, notifications, unreadCount, markSeen, markAllSeen, loadSeen, refreshBell:bellBadge, chatBadge, identityChanged, photoFor, loadPhotos, rosterReady, WORKBOOK, notesHTML, searchHTML, searchDocs, searchDocsHTML, levelForTeams, teamsSeeAll, switches:()=>({tc:TC_LIVE, payroll:PAY_LIVE, tasks:TASKS_LIVE, monthly:MONTHLY_LIVE, chat:CHAT_EVERYONE /* chat for everyone since 30/11/2026 (guests excepted) */}), tcOn, tcRoleFor, payOn, monthlyOn, tasksOn, vendOn, partyOn, partyPref, partySeen, PARTY_KEY, holOn, payRoleFor, paySenders, reloadPaySenders, paySenderOffices, payLevel, payReminders, payMark, reloadPayStatus, payRulesReady, payAlertPlan, payAlertsTick, signOut, centralNow, alertsReady, saveFace, faceOf, avatar, viewLink, isWordName, wordAttrs, wordPdfInto,
     sensRecord, reloadSensitive, sensLevelFor, sensitiveLevel, sensConfirmOk,
     setTheme, theme:()=>THEME, setLayout, layout:()=>LAYOUT, layouts:()=>LAYOUTS.map(l=>({k:l.k, n:l.n})), themes:()=>THEMES.map(t=>({k:t.k, n:t.n})), schemeTokens:k=>schemeTokens(themeOf(k)), contrast,
     feedback:openFeedback, feedbackText, feedbackContext, learning:stillLearning, fbReady, myFeedback, fbTick, usageReady, did, rosterName, useEmail, useTrackMe, loadHold, loadDone};

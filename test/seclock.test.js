@@ -317,7 +317,7 @@ const hasGroup=(list,n)=>list.some(x=>x.grantedToV2&&x.grantedToV2.siteGroup&&x.
   t('Admin loads seclock.js after docs.js', /docs\.js\?v=[^"]+"><\/script>\s*<script src="seclock\.js\?v=/.test(A));
   t('every Teams & Access change also re-runs the lock (syncEdit -> syncLocks)', /function syncEdit\(\)\{[\s\S]{0,300}syncLocks\(\);/.test(A));
   t('the "Private sections" panel is on Document Sections', /sensHTML\(\)\+lockPanelHTML\(\)/.test(A));
-  t('Teams & Access says when something private is still open in SharePoint (desktop and phone)', (A.match(/paySyncHTML\(\)\+lockNoticeHTML\(\)/g)||[]).length===2);
+  t('Teams & Access says when something private is still open in SharePoint (desktop and phone)', (A.match(/paySyncHTML\(\)\+(vendSyncHTML\(\)\+)?lockNoticeHTML\(\)/g)||[]).length===2);
   t('the lock asks before an existing section (Lock it -> a yes in a dialog)', /function lockGo\(\)/.test(A) && /AD\.lockGo\(\)/.test(A) && /lockAsk,lockClose,lockGo,lockSyncNow/.test(A));
   t('a NEW private section locks itself', /if\(made\) lockIfNewPrivate\(made\)/.test(A));
   t('the lock never runs on a list that didn\'t read', /syncBlocked\(KEYS\)/.test(A) && /'ph_docmeta'\]/.test(A));

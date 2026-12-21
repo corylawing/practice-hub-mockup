@@ -202,6 +202,7 @@
   .box{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:#FBFCFD;display:flex;flex-direction:column;gap:10px}
   .box h4{margin:0;font-size:14px;color:var(--navy)}
   .switch{display:flex;align-items:center;gap:10px;font-weight:700;font-size:14px;cursor:pointer}
+  .switch[hidden]{display:none}
   .switch input{width:18px;height:18px;accent-color:var(--teal)}
   .kv{display:grid;grid-template-columns:150px minmax(0,1fr);gap:8px 14px;font-size:14px}
   .kv .k{color:var(--soft);font-weight:600}
@@ -244,11 +245,12 @@
     .kpi .s{font-size:11px}
   }
 </style>
-<script src="user.js?v=hc373"></script>
+<script src="user.js?v=hc374"></script>
   <script src="https://cdn.jsdelivr.net/npm/@azure/msal-browser@3.30.0/lib/msal-browser.min.js"></script>
-  <script src="store.js?v=hc373"></script>
-  <script src="gate.js?v=hc373"></script>
-  <script src="_staff.js?v=hc373"></script>
+  <script src="store.js?v=hc374"></script>
+  <script src="vendstore.js?v=hc374"></script>
+  <script src="gate.js?v=hc374"></script>
+  <script src="_staff.js?v=hc374"></script>
 </head>
 <body>
 <div class="ribbon">MOCK-UP — made-up companies, people and passwords, kept in this browser only. Use “Try it as” to see it as an office manager, the COO or a doctor.</div>
@@ -284,7 +286,9 @@
   'use strict';
   const el=id=>document.getElementById(id);
   const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  const KEY='ph_vend_demo', VER=1;
+  const KEY='ph_vend_demo', VER=2;
+  /* LIVE = the practice's own data in locked SharePoint folders (vendstore.js); the sandbox = made-up data in this browser. */
+  const LIVE=!!(window.PH && PH.isLive && PH.isLive());
   const NOW=new Date();
   const ymOf=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
   const THIS_YM=ymOf(NOW);
@@ -318,7 +322,15 @@
     };
   }
   let as='om'; try{ as=localStorage.getItem('ph_vend_as')||'om'; }catch(_){}
-  const R=()=>roles()[as]||roles().om;
+  /* Live: the signed-in person. Admins = Everything; everyone else = the Vendors column of Teams & Access (or Admin -> People). */
+  function liveR(){
+    const P=window.PH||{}, me=P.me?P.me():{}, admin=!!(P.isAdmin && P.isAdmin());
+    let level=admin?'manage':(P.can?(P.can('vend')||'none'):'none'); if(['none','view','edit','manage'].indexOf(level)<0) level='none';
+    const offs=P.offices?P.offices():[];
+    return {name:[me.first, me.last].filter(Boolean).join(' ')||'Someone', em:String((P.email?P.email(me):'')||'').toLowerCase(), level,
+      offices:(level==='manage' || offs==='all')?'all':(Array.isArray(offs)?offs:[])};
+  }
+  const R=()=>LIVE?liveR():(roles()[as]||roles().om);
   const can=l=>({none:0,view:1,edit:2,manage:3}[R().level])>=({none:0,view:1,edit:2,manage:3}[l]);
   const myOffices=()=>R().offices==='all'?OFFICES():R().offices.filter(o=>OFFICES().indexOf(o)>=0);
 
@@ -424,16 +436,86 @@
     add('facility',{gone:{at:daysAgo(20), by}, name:'Desert Clean Co.', what:'Old cleaning company'});
     return {cos, paid, log:L, notHere:[], left:[{name:leftName, on:leftOn}]};
   }
-  function seed(){ return {v:VER, set:{cats:DEF_CATS.map(c=>Object.assign({},c)), fields:[{k:'w9', n:'W-9 on file', kind:'yesno'}]}, o:{}}; }
-  let DB=(()=>{ try{ const d=JSON.parse(localStorage.getItem(KEY)||'null'); if(d && d.v===VER && d.set && d.o) return d; }catch(_){} return seed(); })();
-  function save(){ try{ localStorage.setItem(KEY, JSON.stringify(DB)); }catch(_){} }
-  function OF(o){ if(!DB.o[o]){ DB.o[o]=seedOffice(o); save(); } return DB.o[o]; }
-  const cats=()=>DB.set.cats;
+  /* ---------- the data: the same shape in both places ----------
+     F = the office's companies file {cos, paid, notHere}; L = its logins file {l: {companyId: [login]}};
+     O = who opened which password {e: [entry]}. Sandbox: all in this browser (DB). Live: read from the office's two
+     locked folders (MEM), and every change goes through changeF / changeL / addOpened, which read the file again,
+     change it, and write it back (vendstore.js) - so two people saving at once both land. */
+  function defaultSet(){ return {v:1, cats:DEF_CATS.map(c=>Object.assign({},c)), fields:[{k:'w9', n:'W-9 on file', kind:'yesno'}]}; }
+  const normSet=x=>(x && Array.isArray(x.cats) && x.cats.length) ? {v:1, cats:x.cats, fields:Array.isArray(x.fields)?x.fields:[]} : defaultSet();
+  const normF=f=>({v:1, cos:Array.isArray(f&&f.cos)?f.cos:[], paid:(f&&f.paid&&typeof f.paid==='object')?f.paid:{}, notHere:Array.isArray(f&&f.notHere)?f.notHere:[]});
+  const normL=l=>({v:1, l:(l&&l.l&&typeof l.l==='object')?l.l:{}});
+  function partsFrom(x){ const l={}; x.cos.forEach(c=>{ l[c.id]=c.logins||[]; delete c.logins; });
+    return {state:'ok', F:{v:1, cos:x.cos, paid:x.paid, notHere:x.notHere}, L:{v:1, l}, O:{v:1, e:x.log}, left:x.left}; }
+  function seed(){ return {v:VER, set:defaultSet(), o:{}}; }
+  let DB=(()=>{ if(LIVE) return seed(); try{ const d=JSON.parse(localStorage.getItem(KEY)||'null'); if(d && d.v===VER && d.set && d.o) return d; }catch(_){} return seed(); })();
+  function save(){ if(LIVE) return; try{ localStorage.setItem(KEY, JSON.stringify(DB)); }catch(_){} }
+  const MEM={};                          // live: {office: {state:'loading'|'ok'|'error', F, L, O, left, why, lErr}}
+  let SET=null, SET_READY=!LIVE, LOCKED=!LIVE;
+  function RAW(o){ if(LIVE) return MEM[o]||null; if(!DB.o[o]){ DB.o[o]=partsFrom(seedOffice(o)); save(); } return DB.o[o]; }
+  /* What the screens read: a fresh copy each time - changing it changes nothing (changes go through changeF/changeL). */
+  function OF(o){ const r=RAW(o); if(!r || r.state!=='ok') return {cos:[], paid:{}, notHere:[], log:[], left:[]};
+    const L=(r.L && r.L.l)||{};
+    return {cos:r.F.cos.map(c=>Object.assign({}, c, {logins:(L[c.id]||[]).slice()})), paid:r.F.paid, notHere:r.F.notHere.slice(),
+      log:((r.O && r.O.e)||[]).slice().sort((a,b)=>a.at<b.at?1:-1), left:r.left||[]}; }
+  const SETS=()=>LIVE?(SET||defaultSet()):DB.set;
+  const cats=()=>SETS().cats;
   const catOf=k=>cats().find(c=>c.k===k);
-  const catName=c=>c.cat==='other'?(c.catTxt||'Other'):((catOf(c.cat)||{}).n||'Other');
-  const kindOf=c=>c.cat==='other'?'vendor':((catOf(c.cat)||{}).kind||'vendor');
-  const billable=k=>{ const c=catOf(k); if(!c) return k==='other'; return c.kind==='bill' || c.bill===true; };
+  /* A category an office typed that admins have since added to the list counts as that category - nothing rewritten. */
+  const catFor=c=>c.cat==='other' ? (cats().find(x=>x.n.toLowerCase()===String(c.catTxt||'').trim().toLowerCase())||null) : (catOf(c.cat)||null);
+  const catName=c=>{ const k=catFor(c); return k?k.n:(c.catTxt||'Other'); };
+  const kindOf=c=>{ const k=catFor(c); return k?k.kind:'vendor'; };
+  const billableCo=c=>{ const k=catFor(c); return k ? (k.kind==='bill' || k.bill===true) : c.cat==='other'; };
   const live=o=>OF(o).cos.filter(c=>!c.gone);
+
+  function notReady(){ return new Error('The Vendors folders aren’t set up yet, so nothing was saved. An admin opening Admin makes and locks them.'); }
+  function stamp(){ return {at:new Date().toISOString(), by:R().name}; }
+  function changeF(o, fn){
+    if(!LIVE){ fn(RAW(o).F); save(); return Promise.resolve(); }
+    if(!LOCKED) return Promise.reject(notReady());
+    return VENDSTORE.cos.at(o).update('companies', cur=>{ const f=normF(cur); fn(f); return f; })
+      .then(r=>{ if(MEM[o] && MEM[o].state==='ok') MEM[o].F=normF(r.value); });
+  }
+  function changeL(o, fn){
+    if(!LIVE){ fn(RAW(o).L); save(); return Promise.resolve(); }
+    if(!LOCKED) return Promise.reject(notReady());
+    if(MEM[o] && MEM[o].lErr) return Promise.reject(new Error('The logins couldn’t be read just now, so they weren’t written over. Reload and try again.'));
+    return VENDSTORE.logins.at(o).update('logins', cur=>{ const l=normL(cur); fn(l); return l; })
+      .then(r=>{ if(MEM[o] && MEM[o].state==='ok') MEM[o].L=normL(r.value); });
+  }
+  /* The record of who opened a password: added to, never changed or shortened. */
+  function addOpened(o, entry){
+    if(!LIVE){ RAW(o).O.e.push(entry); save(); return Promise.resolve(); }
+    if(!LOCKED) return Promise.reject(notReady());
+    return VENDSTORE.logins.at(o).update('opened_'+entry.at.slice(0,4), cur=>{ const x=(cur && Array.isArray(cur.e))?cur:{v:1, e:[]}; x.e.push(entry); return x; })
+      .then(()=>{ if(MEM[o] && MEM[o].O) MEM[o].O.e.push(entry); });
+  }
+  /* The categories and extra boxes: one list for the practice, in the shared list (no passwords in it). */
+  function changeSet(fn){
+    if(!LIVE){ fn(DB.set); save(); return Promise.resolve(); }
+    return PH_STORE.update('ph_vend_settings', cur=>{ const x=normSet(cur); fn(x); return x; })
+      .then(r=>{ if(r && r.value) SET=normSet(r.value); });
+  }
+  /* SharePoint's own words ("SharePoint 403: accessDenied") never reach the screen: plain words instead. */
+  function plain(e){ const m=(e && e.message)||'', st=(e && e.status) || +((/^(?:SharePoint|Graph) (\d{3})/.exec(m)||[])[1]||0);
+    if(!st && m && !/^(SharePoint|Graph)\b/.test(m)) return m;
+    if(st===401 || st===403) return 'Your account can’t save here. Ask your administrator to check your Vendors access.';
+    return 'SharePoint didn’t answer. Try again in a moment.'; }
+  const failToast=e=>toast('Not saved: '+plain(e));
+  function leftPeople(){ try{ return (PH.removedRows?PH.removedRows():[]).map(r=>({name:String(r.name||'').trim(), em:String(r.email||'').toLowerCase(), on:''})).filter(p=>p.name); }catch(_){ return []; } }
+  function loadOffice(o){
+    // read again when the person turns out to fill in (Teams & Access landed after the first read): their logins weren't read then
+    if(LIVE && o && MEM[o] && MEM[o].state==='ok' && !MEM[o].lRead && can('edit')) MEM[o].state='retry';
+    if(!LIVE || !o || (MEM[o] && MEM[o].state!=='error' && MEM[o].state!=='retry')) return;
+    MEM[o]={state:'loading'};
+    const y=NOW.getFullYear(), edit=can('edit'), LS=VENDSTORE.logins.at(o);
+    const Lp=edit ? Promise.all([LS.get('logins'), LS.get('opened_'+y), LS.get('opened_'+(y-1))]).then(a=>({a}), e=>({err:e})) : Promise.resolve({a:[]});
+    Promise.all([VENDSTORE.cos.at(o).get('companies'), Lp]).then(two=>{
+      const f=two[0], lr=two[1], a=lr.a||[];
+      MEM[o]={state:'ok', lRead:edit, F:normF(f), L:normL(a[0]), O:{v:1, e:[].concat((a[1]&&a[1].e)||[], (a[2]&&a[2].e)||[])}, left:leftPeople(),
+        lErr: lr.err ? plain(lr.err) : ''};
+    }, e=>{ MEM[o]={state:'error', why:plain(e)}; }).then(render);
+  }
   const initials=s=>String(s).replace(/[^A-Za-z0-9 &]/g,'').split(/\s+/).filter(w=>w && w!=='&').slice(0,2).map(w=>w[0]).join('').toUpperCase();
 
   /* ---------- the page's state ---------- */
@@ -449,7 +531,14 @@
       : 'Every company each office uses: who to call, account numbers, the monthly bills and the logins.';
     const m=myOffices();
     el('offs').innerHTML=m.length>1 ? m.map(o=>'<button class="ochip'+(o===office?' on':'')+'" data-act="office" data-v="'+esc(o)+'"><span class="dot" style="background:'+esc(colorOf(o).dot)+'"></span>'+esc(o)+'</button>').join('') : '';
-    if(!can('view') || !office){ el('tabs').innerHTML=''; el('view').innerHTML='<div class="card"><h2>No access to Vendors</h2><p class="sub" style="margin:4px 0 0">In the real version this tab doesn’t show for people without it. An admin gives it in Admin → Teams &amp; Access (the Vendors column).</p></div>'; return; }
+    if(LIVE && (!SET_READY || (PH.learning && PH.learning()))){ el('tabs').innerHTML=''; el('view').innerHTML='<div class="card empty">One moment…</div>'; return; }
+    if(!can('view') || !office){ el('tabs').innerHTML=''; el('view').innerHTML='<div class="card"><h2>No access to Vendors</h2><p class="sub" style="margin:4px 0 0">'+(LIVE?'Ask your administrator: Vendors is given in Admin → Teams &amp; Access (the Vendors column), and it follows the offices you’re at.':'In the real version this tab doesn’t show for people without it. An admin gives it in Admin → Teams &amp; Access (the Vendors column).')+'</p></div>'; return; }
+    if(LIVE){
+      loadOffice(office);
+      const st=MEM[office];
+      if(!st || st.state==='loading'){ el('tabs').innerHTML=''; el('view').innerHTML='<div class="card empty">Reading '+esc(office)+'’s companies…</div>'; return; }
+      if(st.state==='error'){ el('tabs').innerHTML=''; el('view').innerHTML='<div class="note bad"><b>'+esc(office)+'’s Vendors couldn’t be read.</b> '+esc(st.why)+' Nothing is shown rather than part of it. <button class="link" data-act="reload">Try again</button></div>'; return; }
+    }
     if(tab==='logins' && !can('edit')) tab='cos';
     if(tab==='set' && !can('manage')) tab='cos';
     const nL=live(office).reduce((n,c)=>n+c.logins.filter(l=>!l.gone).length,0);
@@ -457,12 +546,13 @@
     if(can('edit')) T.push(['logins','Logins',nL]);
     if(can('manage')) T.push(['set','Settings',null]);
     el('tabs').innerHTML=T.map(t=>'<button class="tab'+(tab===t[0]?' on':'')+'" role="tab" data-act="tab" data-v="'+t[0]+'">'+t[1]+(t[2]!=null?'<span class="ct">'+t[2]+'</span>':'')+'</button>').join('');
-    el('view').innerHTML=tab==='bills'?viewBills():tab==='logins'?viewLogins():tab==='set'?viewSettings():viewCos();
+    const top=(LIVE && !LOCKED && can('edit')) ? '<div class="note warn" style="margin-bottom:14px">Saving is off until the Vendors folders are locked. They lock themselves the next time an admin opens Admin.</div>' : '';
+    el('view').innerHTML=top+(tab==='bills'?viewBills():tab==='logins'?viewLogins():tab==='set'?viewSettings():viewCos());
   }
 
   /* --- Companies --- */
   function checklist(){
-    const O=OF(office), have=new Set(live(office).map(c=>c.cat));
+    const O=OF(office), have=new Set(live(office).map(c=>{ const k=catFor(c); return k?k.k:c.cat; }));
     const usual=cats().filter(c=>c.kind==='bill' && c.usual && !c.hidden);
     const done=usual.filter(c=>have.has(c.k) || O.notHere.indexOf(c.k)>=0), miss=usual.filter(c=>!have.has(c.k) && O.notHere.indexOf(c.k)<0);
     if(!usual.length) return '';
@@ -484,13 +574,13 @@
   function viewCos(){
     const all=live(office), qq=q.trim().toLowerCase();
     const hit=c=>!qq || [c.name,c.what,c.contact,catName(c),c.email,c.acct].join(' ').toLowerCase().indexOf(qq)>=0;
-    const order=k=>{ const i=cats().findIndex(x=>x.k===k); return i<0?999:i; };
+    const order=c=>{ const k=catFor(c), i=k?cats().indexOf(k):-1; return i<0?999:i; };
     let h=(can('edit')?checklist():'')+
       '<div class="toolbar" style="margin-top:16px"><input class="search" id="q" type="search" placeholder="Find a company or account number" value="'+esc(q)+'" aria-label="Find a company">'+
       (can('edit')?'<button class="btn" data-act="add">＋ Add a company</button>':'')+'</div>';
     let any=false;
     GROUPS.forEach(g=>{
-      const rows=all.filter(c=>kindOf(c)===g.k && hit(c)).sort((a,b)=>order(a.cat)-order(b.cat)||a.name.localeCompare(b.name));
+      const rows=all.filter(c=>kindOf(c)===g.k && hit(c)).sort((a,b)=>order(a)-order(b)||a.name.localeCompare(b.name));
       if(!rows.length) return; any=true;
       h+='<div class="grp"><h2>'+esc(g.n)+' <span class="pill p-new">'+rows.length+'</span></h2><div class="list">'+rows.map(coRow).join('')+'</div></div>';
     });
@@ -502,7 +592,7 @@
   }
 
   /* --- Monthly bills --- */
-  function billRows(){ return live(office).filter(c=>c.bill && c.bill.on && billable(c.cat)); }
+  function billRows(){ return live(office).filter(c=>c.bill && c.bill.on && billableCo(c)); }
   function paidOf(ym, id){ const p=OF(office).paid[ym]; return p&&p[id]; }
   function viewBills(){
     const rows=billRows(), monthly=rows.filter(c=>c.bill.often==='Every month'), other=rows.filter(c=>c.bill.often!=='Every month');
@@ -559,7 +649,8 @@
     const O=OF(office), L=allLogins();
     let h='';
     (O.left||[]).forEach(p=>{ const n=openedBy(p.name).filter(x=>!changedSince(x)).length;
-      if(n) h+='<div class="note warn" style="margin-bottom:14px">👋 <b>'+esc(p.name)+'</b> left on '+esc(fmtDay(p.on))+'. They opened <b>'+n+' login'+(n>1?'s':'')+'</b> here that haven’t been changed since. <button class="link" data-act="leftpick" data-v="'+esc(p.name)+'">See which</button></div>'; });
+      if(n) h+='<div class="note warn" style="margin-bottom:14px">👋 <b>'+esc(p.name)+'</b> '+(p.on?'left on '+esc(fmtDay(p.on)):'is no longer on the team list')+'. They opened <b>'+n+' login'+(n>1?'s':'')+'</b> here that '+(n>1?'haven’t':'hasn’t')+' been changed since. <button class="link" data-act="leftpick" data-v="'+esc(p.name)+'">See which</button></div>'; });
+    if(LIVE && RAW(office) && RAW(office).lErr) h+='<div class="note bad" style="margin-bottom:14px"><b>The logins couldn’t be read just now.</b> '+esc(RAW(office).lErr)+' <button class="link" data-act="reload">Try again</button></div>';
     h+='<div class="note info">Passwords stay hidden until you press <b>Show</b>. Every Show and Copy is recorded with who and when, so the office knows which passwords to change when someone leaves.</div>';
     h+='<div class="grp"><h2>Every login at '+esc(office)+' <span class="pill p-new">'+L.length+'</span></h2><div class="list">'+(L.length?L.map(x=>loginRow(x.c,x.l)).join(''):'<div class="empty">No logins yet. Add one inside a company.</div>')+'</div></div>';
     // someone left?
@@ -591,7 +682,7 @@
 
   /* --- Settings (Everything) --- */
   function viewSettings(){
-    const S=DB.set;
+    const S=SETS();
     let h='<div class="stack">';
     // categories
     h+='<div class="card"><h2>Which categories can offices pick?</h2><p class="sub">Every office picks from this one list. A category can be hidden but never deleted: companies keep it.</p>';
@@ -608,7 +699,7 @@
     h+='<div class="row" style="margin-top:12px"><button class="btn ghost sm" data-act="catadd">＋ Add a category</button></div>';
     // typed by offices
     const typed={};
-    Object.keys(DB.o).forEach(o=>DB.o[o].cos.forEach(c=>{ if(c.cat==='other' && !c.gone && c.catTxt){ const k=c.catTxt.trim(); (typed[k]=typed[k]||new Set()).add(o); } }));
+    (LIVE?Object.keys(MEM):Object.keys(DB.o)).forEach(o=>OF(o).cos.forEach(c=>{ if(c.cat==='other' && !c.gone && c.catTxt && !catFor(c)){ const k=c.catTxt.trim(); (typed[k]=typed[k]||new Set()).add(o); } }));
     const tk=Object.keys(typed);
     if(tk.length) h+='<div class="shead">Typed by offices</div>'+tk.map(k=>'<div class="srow"><div><span class="nm">'+esc(k)+'</span><div class="s">'+esc([...typed[k]].join(', '))+'</div></div><button class="btn ghost sm" data-act="catpromote" data-v="'+esc(k)+'">Add to the list</button></div>').join('');
     h+='</div>';
@@ -642,7 +733,7 @@
   function lineKV(k,v){ return v?'<span class="k">'+k+'</span><span>'+v+'</span>':''; }
   function detailDlg(id){
     const c=find(id); if(!c) return;
-    const S=DB.set;
+    const S=SETS();
     let kv=lineKV('What they do', esc(c.what))+lineKV('Contact', esc(c.contact))+
       lineKV('Phone', c.phone?'<a href="tel:'+esc(c.phone.replace(/[^0-9+]/g,''))+'">'+esc(c.phone)+'</a>':'')+
       lineKV('Email', c.email?'<a href="mailto:'+esc(c.email)+'">'+esc(c.email)+'</a>':'')+
@@ -652,7 +743,7 @@
       kv+=lineKV(esc(f.n), f.kind==='yesno'?(v==='yes'?'Yes':'No'):f.kind==='money'?money2(v):f.kind==='date'?esc(fmtDay(v)):f.kind==='secret'?(can('edit')?'<code>••••••</code> <span class="muted small">(hidden)</span>':''):esc(v)); });
     let h=top(esc(c.name)+' <span class="pill p-new" style="vertical-align:2px">'+esc(catName(c))+'</span>')+'<div class="dm-body">'+
       (kv?'<div class="kv">'+kv+'</div>':'<p class="muted small">No details yet.</p>');
-    if(c.bill && c.bill.on && billable(c.cat)){
+    if(c.bill && c.bill.on && billableCo(c)){
       const last=[]; for(let i=0;i<6;i++){ const ym=ymAdd(THIS_YM,-i), p=paidOf(ym,c.id); if(p){ last.push(ymShort(ym)+' '+money(p.amt)); } }
       h+='<div class="box"><h4>Monthly bill</h4><div class="kv">'+lineKV('Usually', money2(c.bill.amt)+' · '+esc(c.bill.often.toLowerCase()))+lineKV('Paid by', esc(c.bill.how||'')+(c.bill.auto?' · auto-pay':''))+
         lineKV('Last paid', last.length?esc(last.slice(0,3).join(' · ')):'Not typed in yet')+'</div><div><button class="link small" data-act="hist" data-v="'+esc(c.id)+'">See every month</button></div></div>';
@@ -682,7 +773,7 @@
     drawEdit();
   }
   function drawEdit(){
-    const c=EDIT, S=DB.set, isBill=billable(c.cat), b=c.bill||{on:false, amt:'', often:'Every month', how:'', auto:false};
+    const c=EDIT, S=SETS(), isBill=billableCo(c), b=c.bill||{on:false, amt:'', often:'Every month', how:'', auto:false};
     const f=(k,label,val,type,extra)=>'<div class="fld"><label for="e_'+k+'">'+label+'</label><input id="e_'+k+'" data-e="'+k+'" type="'+(type||'text')+'" value="'+esc(val||'')+'"'+(extra||'')+'></div>';
     let h=top(c.id?'Change '+esc(c.name||'company'):'Add a company')+'<div class="dm-body">'+
       '<div class="fld"><label for="e_cat">Category</label><select id="e_cat" data-e="cat"><option value="">Choose…</option>'+catOptions(c.cat)+'</select></div>'+
@@ -726,19 +817,28 @@
     card.querySelectorAll('[data-l]').forEach(row=>{ const l=c.logins.find(x=>x.id===row.dataset.l); if(!l) return;
       row.querySelectorAll('[data-l-f]').forEach(i=>{ const k=i.dataset.lF; if(k==='pw' && l.pw!==i.value){ l.pw=i.value; l.changed=new Date().toISOString(); } else if(k!=='pw') l[k]=i.value; }); });
   }
+  let SAVING=false;
   function saveEdit(){
+    if(SAVING) return;
     readEdit(); const c=EDIT;
     if(!c.cat) return toast('Choose a category first');
     if(c.cat==='other' && !String(c.catTxt||'').trim()) return toast('Type what kind of company it is');
     if(!String(c.name||'').trim()) return toast('Type the company’s name');
     if(c.bill && c.bill.on){ const a=num(c.bill.amt); if(a==null) return toast('Type the usual amount of the bill'); c.bill.amt=a; }
-    if(c.bill && !billable(c.cat)) c.bill.on=false;
-    c.logins=c.logins.filter(l=>l.gone || l.user || l.pw || l.what);
-    const O=OF(office), me=R().name, now=new Date().toISOString();
+    if(c.bill && !billableCo(c)) c.bill.on=false;
+    const me=R().name, now=new Date().toISOString(), isNew=!c.id;
     c.name=c.name.trim();
-    if(c.id){ const i=O.cos.findIndex(x=>x.id===c.id); c.upBy=me; c.upAt=now; O.cos[i]=c; }
-    else { c.id=uid(); c.by=me; c.at=now; O.cos.push(c); }
-    save(); closeDlg(); render(); toast('Saved — '+c.name);
+    if(isNew){ c.id=uid(); c.by=me; c.at=now; } else { c.upBy=me; c.upAt=now; }
+    const logins=(c.logins||[]).filter(l=>l.gone || l.user || l.pw || l.what);
+    const base=Object.assign({}, c); delete base.logins;
+    const btn=el('dlgcard').querySelector('[data-act="save"]'); SAVING=true; if(btn){ btn.disabled=true; btn.textContent='Saving…'; }
+    changeF(office, f=>{ const i=f.cos.findIndex(x=>x.id===base.id); if(i<0) f.cos.push(base); else f.cos[i]=Object.assign({}, f.cos[i], base); })
+      .then(()=>(logins.length && can('edit')) ? changeL(office, L=>{
+          const cur=Array.isArray(L.l[base.id]) ? L.l[base.id] : [];
+          logins.forEach(n=>{ const j=cur.findIndex(x=>x.id===n.id); if(j<0) cur.push(n); else cur[j]=Object.assign({}, cur[j], n); });
+          L.l[base.id]=cur; }) : null)
+      .then(()=>{ closeDlg(); render(); toast('Saved — '+c.name); }, e=>{ if(isNew) c.id=null; failToast(e); })
+      .then(()=>{ SAVING=false; if(btn && btn.isConnected){ btn.disabled=false; btn.textContent='Save'; } });
   }
   function histDlg(id){
     const c=find(id); if(!c) return;
@@ -767,7 +867,7 @@
 
   let toastT=null;
   function toast(m){ const t=el('toast'); t.textContent=m; t.classList.add('on'); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove('on'), 2600); }
-  function record(act, cid, lid){ OF(office).log.unshift({at:new Date().toISOString(), by:R().name, act, co:cid, lg:lid}); save(); }
+  function record(act, cid, lid){ const me=R(); return addOpened(office, {at:new Date().toISOString(), by:me.name, em:me.em||'', act, co:cid, lg:lid}); }
   function copyText(s){ try{ if(navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(s); }catch(_){} return Promise.reject(); }
   const hideTimers={};
 
@@ -784,52 +884,60 @@
     if(act==='addcat'){ editDlg(null, v); return; }
     if(act==='edit'){ editDlg(v); return; }
     if(act==='save'){ saveEdit(); return; }
-    if(act==='nothere'){ OF(office).notHere.push(v); save(); render(); toast((catOf(v)||{}).n+': not at '+office); return; }
-    if(act==='unnot'){ OF(office).notHere=[]; save(); render(); return; }
+    if(act==='nothere'){ changeF(office, f=>{ if(f.notHere.indexOf(v)<0) f.notHere.push(v); }).then(()=>{ render(); toast((catOf(v)||{}).n+': not at '+office); }, failToast); return; }
+    if(act==='unnot'){ changeF(office, f=>{ f.notHere=[]; }).then(render, failToast); return; }
+    if(act==='reload'){ if(MEM[office]) MEM[office].state='retry'; if(MEM[office] && MEM[office].lErr) delete MEM[office]; render(); return; }
     if(act==='billon'){ readEdit(); EDIT.bill=EDIT.bill||{on:false, amt:'', often:'Every month', how:'', auto:false}; EDIT.bill.on=b.checked; drawEdit(); return; }
     if(act==='xyn'){ readEdit(); (EDIT.x=EDIT.x||{})[v]=b.dataset.yn; drawEdit(); return; }
     if(act==='lgadd'){ readEdit(); EDIT.logins.push({id:uid(), what:'', site:'', user:'', pw:'', changed:''}); drawEdit(); return; }
     if(act==='lgdrop'){ readEdit(); const l=EDIT.logins.find(x=>x.id===v); if(l){ if(l.user||l.pw) l.gone={at:new Date().toISOString(), by:R().name}; else EDIT.logins=EDIT.logins.filter(x=>x!==l); } drawEdit(); return; }
     if(act==='peek'){ const i=b.parentNode.querySelector('input'); i.type=i.type==='password'?'text':'password'; b.textContent=i.type==='password'?'Show':'Hide'; return; }
     if(act==='remove'){ const c=find(v); askDlg('Remove '+esc(c.name)+'?', '<p style="margin:0">It goes to <b>Removed</b> with your name and today’s date, and can be put back any time. Nothing is deleted.</p>', 'Remove', 'removeok', v, true); return; }
-    if(act==='removeok'){ const c=find(v); c.gone={at:new Date().toISOString(), by:R().name}; save(); closeDlg(); render(); toast(c.name+' removed — it can be put back'); return; }
+    if(act==='removeok'){ const c=find(v), g=stamp(); changeF(office, f=>{ const x=f.cos.find(y=>y.id===v); if(x) x.gone=g; }).then(()=>{ closeDlg(); render(); toast(c.name+' removed — it can be put back'); }, failToast); return; }
     if(act==='gonelist'){ goneDlg(); return; }
-    if(act==='putback'){ const c=find(v); delete c.gone; save(); render(); goneDlg(); toast(c.name+' is back'); return; }
+    if(act==='putback'){ const c=find(v); changeF(office, f=>{ const x=f.cos.find(y=>y.id===v); if(x){ x.back={at:new Date().toISOString(), by:R().name, was:x.gone}; delete x.gone; } }).then(()=>{ render(); goneDlg(); toast(c.name+' is back'); }, failToast); return; }
     if(act==='hist'){ histDlg(v); return; }
-    if(act==='usual'){ const c=find(v); if(!c||!c.bill) return; (OF(office).paid[billYm]=OF(office).paid[billYm]||{})[v]={amt:+c.bill.amt, at:new Date().toISOString(), by:R().name}; save(); render(); toast(c.name+': '+money(c.bill.amt)+' paid in '+ymLabel(billYm)); return; }
+    if(act==='usual'){ const c=find(v), ym=billYm; if(!c||!c.bill) return; const rec=Object.assign({amt:+c.bill.amt}, stamp());
+      changeF(office, f=>{ (f.paid[ym]=f.paid[ym]||{})[v]=rec; }).then(()=>{ render(); toast(c.name+': '+money(c.bill.amt)+' paid in '+ymLabel(ym)); }, failToast); return; }
     if(act==='ym'){ billYm=ymAdd(billYm, +v); if(billYm>THIS_YM) billYm=THIS_YM; render(); return; }
     if(act==='ymnow'){ billYm=THIS_YM; render(); return; }
-    if(act==='show'){ shown[v]=true; record('show', cid, v); clearTimeout(hideTimers[v]); hideTimers[v]=setTimeout(()=>{ delete shown[v]; refreshOpen(); }, 30000); refreshOpen(); toast('Shown for 30 seconds — recorded'); return; }
+    /* Recorded FIRST: a password is only shown, or copied, once the record of it has been saved. */
+    if(act==='show'){ b.disabled=true; record('show', cid, v).then(()=>{ shown[v]=true; clearTimeout(hideTimers[v]); hideTimers[v]=setTimeout(()=>{ delete shown[v]; refreshOpen(); }, 30000); refreshOpen(); toast('Shown for 30 seconds — recorded'); },
+        e=>{ b.disabled=false; toast('Not shown: it couldn’t be recorded. '+plain(e)); }); return; }
     if(act==='hide'){ delete shown[v]; refreshOpen(); return; }
-    if(act==='copy'){ const c=find(cid), l=c&&c.logins.find(x=>x.id===v); if(!l) return; record('copy', cid, v);
-      copyText(l.pw).then(()=>toast('Password copied — recorded'), ()=>toast('Recorded (copying isn’t allowed in this browser)')); refreshOpen(); return; }
+    if(act==='copy'){ const c=find(cid), l=c&&c.logins.find(x=>x.id===v); if(!l) return;
+      record('copy', cid, v).then(()=>{ copyText(l.pw).then(()=>toast('Password copied — recorded'), ()=>toast('Recorded (copying isn’t allowed in this browser)')); refreshOpen(); },
+        e=>toast('Not copied: it couldn’t be recorded. '+plain(e))); return; }
     if(act==='copyuser'){ copyText(v).then(()=>toast('Username copied'), ()=>toast('Copying isn’t allowed in this browser')); return; }
     if(act==='leftpick'){ leftPick=v; render(); const s=el('leftpick'); if(s) s.scrollIntoView({behavior:'smooth', block:'center'}); return; }
     if(act==='newpw'){ newPwDlg(cid, v); return; }
     if(act==='newpwok'){ const c=find(cid), l=c&&c.logins.find(x=>x.id===v), val=(el('np')||{}).value||''; if(!val) return toast('Type the new password');
-      l.pw=val; l.changed=new Date().toISOString(); c.upBy=R().name; c.upAt=l.changed; save(); closeDlg(); render(); toast('New password saved for '+c.name); return; }
+      const now=new Date().toISOString(), me=R().name;
+      changeL(office, L=>{ const x=(L.l[cid]||[]).find(y=>y.id===v); if(x){ x.pw=val; x.changed=now; x.changedBy=me; } }).then(()=>{ closeDlg(); render(); toast('New password saved for '+c.name); }, failToast); return; }
     // settings
-    if(act==='catbill'){ const c=catOf(v); c.bill=b.dataset.b==='1'; save(); render(); toast(c.n+(c.bill?': can be a monthly bill':': never a monthly bill')); return; }
-    if(act==='catusual'){ const c=catOf(v); c.usual=b.dataset.b==='1'; save(); render(); toast(c.n+(c.usual?' is on':' is off')+' the usual bills checklist'); return; }
-    if(act==='cathide'){ const c=catOf(v); c.hidden=!c.hidden; save(); render(); toast(c.n+(c.hidden?' hidden — companies keep it':' shows again')); return; }
+    if(act==='catbill'){ const on=b.dataset.b==='1', n=(catOf(v)||{}).n; changeSet(x=>{ const c=x.cats.find(y=>y.k===v); if(c) c.bill=on; }).then(()=>{ render(); toast(n+(on?': can be a monthly bill':': never a monthly bill')); }, failToast); return; }
+    if(act==='catusual'){ const on=b.dataset.b==='1', n=(catOf(v)||{}).n; changeSet(x=>{ const c=x.cats.find(y=>y.k===v); if(c) c.usual=on; }).then(()=>{ render(); toast(n+(on?' is on':' is off')+' the usual bills checklist'); }, failToast); return; }
+    if(act==='cathide'){ const hide=!(catOf(v)||{}).hidden, n=(catOf(v)||{}).n; changeSet(x=>{ const c=x.cats.find(y=>y.k===v); if(c) c.hidden=hide; }).then(()=>{ render(); toast(n+(hide?' hidden — companies keep it':' shows again')); }, failToast); return; }
     if(act==='catren'){ const c=catOf(v); openDlg(top('Rename a category')+'<div class="dm-body"><div class="fld"><label for="cn">Name</label><input id="cn" value="'+esc(c.n)+'"></div><p class="small muted" style="margin:0">Every company in it, at every office, follows the new name.</p></div><div class="dm-foot"><button class="btn ghost" data-act="close">Cancel</button><button class="btn" data-act="catrenok" data-v="'+esc(v)+'">Rename</button></div>'); return; }
-    if(act==='catrenok'){ const c=catOf(v), n=(el('cn').value||'').trim(); if(!n) return toast('Type a name'); if(cats().some(x=>x!==c && x.n.toLowerCase()===n.toLowerCase())) return toast('There is already a category called '+n); c.n=n; save(); closeDlg(); render(); toast('Renamed'); return; }
+    if(act==='catrenok'){ const c=catOf(v), n=(el('cn').value||'').trim(); if(!n) return toast('Type a name'); if(cats().some(x=>x!==c && x.n.toLowerCase()===n.toLowerCase())) return toast('There is already a category called '+n); changeSet(x=>{ const y=x.cats.find(z=>z.k===v); if(y) y.n=n; }).then(()=>{ closeDlg(); render(); toast('Renamed'); }, failToast); return; }
     if(act==='catadd'){ openDlg(top('Add a category')+'<div class="dm-body"><div class="fld"><label for="cn">Name</label><input id="cn" placeholder="For example: Pest control"></div>'+
         '<div class="fld"><label for="cg">Where it goes</label><select id="cg">'+GROUPS.map(g=>'<option value="'+g.k+'">'+esc(g.n)+'</option>').join('')+'</select><span class="hint">Office bills always count as monthly bills; payer portals never do.</span></div>'+
-        '<label class="switch"><input type="checkbox" id="cb" checked> A supplier or service in it can be a monthly bill</label></div>'+
+        '<label class="switch" data-cg="bill"><input type="checkbox" id="cu" checked> Put it on the usual office bills checklist</label>'+
+        '<label class="switch" data-cg="vendor" hidden><input type="checkbox" id="cb" checked> A company in it can be a monthly bill</label></div>'+
         '<div class="dm-foot"><button class="btn ghost" data-act="close">Cancel</button><button class="btn" data-act="cataddok">Add</button></div>'); return; }
     if(act==='cataddok'){ const n=(el('cn').value||'').trim(), g=el('cg').value; if(!n) return toast('Type a name'); if(cats().some(x=>x.n.toLowerCase()===n.toLowerCase())) return toast('There is already a category called '+n);
-      cats().push({k:'c'+uid(), n, kind:g, bill:g==='bill'?true:g==='portal'?false:el('cb').checked, usual:false}); save(); closeDlg(); render(); toast(n+' added — every office can pick it'); return; }
+      const nc={k:'c'+uid(), n, kind:g, bill:g==='bill'?true:g==='portal'?false:el('cb').checked, usual:g==='bill' && el('cu').checked};
+      changeSet(x=>{ x.cats.push(nc); }).then(()=>{ closeDlg(); render(); toast(n+' added — every office can pick it'); }, failToast); return; }
     if(act==='catpromote'){ if(cats().some(x=>x.n.toLowerCase()===v.toLowerCase())) return toast('There is already a category called '+v);
-      const k='c'+uid(); cats().push({k, n:v, kind:'vendor', bill:true}); Object.keys(DB.o).forEach(o=>DB.o[o].cos.forEach(c=>{ if(c.cat==='other' && String(c.catTxt||'').trim()===v){ c.cat=k; delete c.catTxt; } }));
-      save(); render(); toast(v+' is now in the list'); return; }
-    if(act==='fldoff'){ const f=DB.set.fields.find(x=>x.k===v); f.off=!f.off; save(); render(); toast(f.n+(f.off?' taken off — what was typed is kept':' is back')); return; }
+      const nc={k:'c'+uid(), n:v, kind:'vendor', bill:true};    // the companies that typed it count as it from now on (catFor) - no file rewritten
+      changeSet(x=>{ x.cats.push(nc); }).then(()=>{ render(); toast(v+' is now in the list'); }, failToast); return; }
+    if(act==='fldoff'){ const f0=SETS().fields.find(x=>x.k===v), off=!(f0&&f0.off); changeSet(x=>{ const f=x.fields.find(y=>y.k===v); if(f) f.off=off; }).then(()=>{ render(); toast((f0||{}).n+(off?' taken off — what was typed is kept':' is back')); }, failToast); return; }
     if(act==='fldadd'){ openDlg(top('Add a box')+'<div class="dm-body"><div class="fld"><label for="fn">Name</label><input id="fn" placeholder="For example: Tax ID"></div>'+
         '<div class="fld"><label for="fk">What goes in it</label><select id="fk">'+Object.keys(FIELD_KINDS).map(k=>'<option value="'+k+'">'+esc(FIELD_KINDS[k])+'</option>').join('')+'</select></div></div>'+
         '<div class="dm-foot"><button class="btn ghost" data-act="close">Cancel</button><button class="btn" data-act="fldaddok">Add</button></div>'); return; }
-    if(act==='fldaddok'){ const n=(el('fn').value||'').trim(); if(!n) return toast('Type a name'); if(DB.set.fields.some(x=>x.n.toLowerCase()===n.toLowerCase())) return toast('There is already a box called '+n);
-      DB.set.fields.push({k:'f'+uid(), n, kind:el('fk').value}); save(); closeDlg(); render(); toast(n+' added to every company'); return; }
-    if(act==='reset'){ try{ localStorage.removeItem(KEY); }catch(_){} DB=seed(); shown={}; leftPick=''; billYm=THIS_YM; render(); toast('Sample data reset'); return; }
+    if(act==='fldaddok'){ const n=(el('fn').value||'').trim(); if(!n) return toast('Type a name'); if(SETS().fields.some(x=>x.n.toLowerCase()===n.toLowerCase())) return toast('There is already a box called '+n);
+      const nf={k:'f'+uid(), n, kind:el('fk').value}; changeSet(x=>{ x.fields.push(nf); }).then(()=>{ closeDlg(); render(); toast(n+' added to every company'); }, failToast); return; }
+    if(act==='reset'){ if(LIVE) return; try{ localStorage.removeItem(KEY); }catch(_){} DB=seed(); shown={}; leftPick=''; billYm=THIS_YM; render(); toast('Sample data reset'); return; }
   });
   function refreshOpen(){ const open=el('dlg').classList.contains('open'); const id=open && el('dlgcard').querySelector('[data-act="edit"]'); render(); if(id) detailDlg(id.dataset.v); }
   document.addEventListener('change', e=>{
@@ -837,11 +945,13 @@
     if(t.id==='persona'){ as=t.value; try{ localStorage.setItem('ph_vend_as', as); }catch(_){} tab='cos'; office=null; shown={}; leftPick=''; render(); return; }
     if(t.id==='e_cat'){ readEdit(); EDIT.cat=t.value; if(t.value && catOf(t.value) && catOf(t.value).kind==='bill' && !EDIT.bill) EDIT.bill={on:true, amt:'', often:'Every month', how:'', auto:false}; drawEdit(); return; }
     if(t.id==='leftpick'){ leftPick=t.value; render(); return; }
-    if(t.dataset && t.dataset.paid){ const id=t.dataset.paid, O=OF(office), v=num(t.value);
-      if(t.value.trim()===''){ if(O.paid[billYm]) delete O.paid[billYm][id]; save(); render(); toast('Cleared'); return; }
+    if(t.dataset && t.dataset.paid){ const id=t.dataset.paid, v=num(t.value), ym=billYm;
+      if(t.value.trim()===''){ changeF(office, f=>{ if(f.paid[ym]) delete f.paid[ym][id]; }).then(()=>{ render(); toast('Cleared'); }, failToast); return; }
       if(v==null || v<0){ toast('Type an amount, like 1850.25'); return; }
-      (O.paid[billYm]=O.paid[billYm]||{})[id]={amt:Math.round(v*100)/100, at:new Date().toISOString(), by:R().name}; save(); render(); toast('Saved'); }
+      const rec=Object.assign({amt:Math.round(v*100)/100}, stamp());
+      t.disabled=true; changeF(office, f=>{ (f.paid[ym]=f.paid[ym]||{})[id]=rec; }).then(()=>{ render(); toast('Saved'); }, e=>{ t.disabled=false; failToast(e); }); }
   });
+  document.addEventListener('change', e=>{ if(e.target.id==='cg') document.querySelectorAll('#dlgcard [data-cg]').forEach(x=>{ x.hidden=x.dataset.cg!==e.target.value; }); });
   document.addEventListener('input', e=>{ if(e.target.id==='q'){ q=e.target.value; const pos=e.target.selectionStart; render(); const n=el('q'); if(n){ n.focus(); try{ n.setSelectionRange(pos,pos); }catch(_){} } } });
   document.addEventListener('toggle', e=>{ const d=e.target; if(d && d.matches && d.matches('details.sg')){ if(d.open) OPENG.add(d.dataset.g); else OPENG.delete(d.dataset.g); } }, true);
   document.addEventListener('keydown', e=>{ if(e.key==='Escape') return closeDlg();
@@ -849,13 +959,20 @@
   el('dlg').addEventListener('click', e=>{ if(e.target===el('dlg')) closeDlg(); });
   function personas(){ const r=roles(); el('persona').innerHTML=Object.keys(r).map(k=>'<option value="'+k+'"'+(k===as?' selected':'')+'>'+esc(r[k].label)+'</option>').join(''); }
   personas(); render();
-  // Admin -> Locations can land after the page: redraw with the practice's own offices.
+  /* Live: the practice's categories and whether the folders are locked (both in the shared list - no passwords there).
+     PH_STORE reads nothing before sign-in, so these simply arrive once the person is known. */
+  if(LIVE && window.PH_STORE){
+    Promise.all([PH_STORE.get('ph_vend_settings'), PH_STORE.get('ph_vend_lock')]).then(two=>{
+      SET=normSet(two[0]); LOCKED=!!(two[1] && two[1].locked===true); SET_READY=true; render();
+    }, ()=>{ SET=defaultSet(); SET_READY=true; render(); });
+  }
+  // Admin -> Locations and who this is can land after the page: redraw with the practice's own offices.
   document.addEventListener('ph-identity', ()=>{ personas(); render(); });
-  window.__vendDemo={get DB(){ return DB; }};    // sandbox only, for checks
+  if(!LIVE) window.__vendDemo={get DB(){ return DB; }};    // sandbox only, for checks
 })();
 </script>
 <script>PH.nav('vend');PH.dechrome();document.addEventListener('ph-signed-in',function(){PH.mount();PH.dechrome();if(PH.reloadPeople)PH.reloadPeople();if(PH.reloadAccess)PH.reloadAccess();});</script>
-<script src="tour.js?v=hc373"></script>
+<script src="tour.js?v=hc374"></script>
 <script>
 Tour.init([
   {sel:'#persona', title:'A mock-up', body:'Made-up companies and passwords. Switch between an <b>office manager</b>, the <b>COO</b> and a <b>doctor</b> to see what each would see.'},

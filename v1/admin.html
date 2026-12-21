@@ -307,26 +307,26 @@
   }
 
 </style>
-<script src="user.js?v=hc373"></script>
+<script src="user.js?v=hc374"></script>
   <script src="https://cdn.jsdelivr.net/npm/@azure/msal-browser@3.30.0/lib/msal-browser.min.js"></script>
-  <script src="_staff.js?v=hc373"></script>
-  <script src="store.js?v=hc373"></script>
-  <script src="gate.js?v=hc373"></script>
-  <script src="docs.js?v=hc373"></script>
-  <script src="seclock.js?v=hc373"></script>
-  <script src="payrules.js?v=hc373"></script>
-  <script src="holidays.js?v=hc373"></script>
-  <script src="workbook.js?v=hc373"></script>
-  <script src="prodbook.js?v=hc373"></script>
-  <script src="party.js?v=hc373"></script>
-  <script src="prodfx.js?v=hc373"></script>
-  <script src="prodstore.js?v=hc373"></script>
-<script src="schedrec.js?v=hc373"></script>
-<script src="proddays.js?v=hc373"></script>
-<script src="goalsimport.js?v=hc373"></script>
-  <script src="prodadmin.js?v=hc373"></script>
-  <script src="yourday.js?v=hc373"></script>
-  <script src="review.js?v=hc373"></script>
+  <script src="_staff.js?v=hc374"></script>
+  <script src="store.js?v=hc374"></script>
+  <script src="gate.js?v=hc374"></script>
+  <script src="docs.js?v=hc374"></script>
+  <script src="seclock.js?v=hc374"></script>
+  <script src="payrules.js?v=hc374"></script>
+  <script src="holidays.js?v=hc374"></script>
+  <script src="workbook.js?v=hc374"></script>
+  <script src="prodbook.js?v=hc374"></script>
+  <script src="party.js?v=hc374"></script>
+  <script src="prodfx.js?v=hc374"></script>
+  <script src="prodstore.js?v=hc374"></script>
+<script src="schedrec.js?v=hc374"></script>
+<script src="proddays.js?v=hc374"></script>
+<script src="goalsimport.js?v=hc374"></script>
+  <script src="prodadmin.js?v=hc374"></script>
+  <script src="yourday.js?v=hc374"></script>
+  <script src="review.js?v=hc374"></script>
 </head>
 <body>
 <div class="ribbon">PROTOTYPE — admin console concept for validation. Real build: people sync from Microsoft 365; access is managed here.</div>
@@ -392,6 +392,7 @@
      TOOLS   = real app features (Dashboard, Schedule, Marketing). Fixed. You only choose WHO gets them.
      DOCSECS = document sections that live inside Documents (HR, Vendors, ...). Admin can CREATE these. */
   function tcPreviewFlag(){ try{ return localStorage.getItem('ph_tc_preview')==='1'; }catch(_){ return false; } }
+  function vendPreviewFlag(){ try{ return localStorage.getItem('ph_vend_preview')==='1'; }catch(_){ return false; } }
   function payPreviewFlag(){ try{ return localStorage.getItem('ph_pay_preview')==='1'; }catch(_){ return false; } }
   const TOOLS=[
     {k:'dashboard',n:'Production Dashboard',s:'Dashboard',ic:'📊'},
@@ -428,6 +429,10 @@
        saved settings had it off and there was no switch to turn it on when they're ready.
        It only shows or hides the tab: the section columns decide what each team sees and
        does inside - and who gets edit rights in SharePoint - whether the tab is on or not. */
+    /* VENDORS & BILLS (21/12/2026): See = their offices' companies and bills (never a password); Fill in = add and change
+       their offices' companies, bills and logins; Everything = every office and the page's settings. Off this grid on the
+       live site until the page is on there (user.js VEND_LIVE). Key 'vend' - 'vendors' is the Documents section's. */
+    ...((window.PH && PH.vendOn && !PH.vendOn() && !vendPreviewFlag()) ? [] : [{k:'vend',n:'Vendors (companies, bills, logins)',s:'Vendors',ic:'🏢'}]),
     {k:'documents',n:'Documents (open the page)',s:'Documents',ic:'📁'},
     {k:'team',n:'Team (who\u2019s who)',s:'Directory',ic:'👥'},
     {k:'admin',n:'Admin Console',s:'Admin',ic:'⚙️'}
@@ -486,6 +491,7 @@
     monthly:['none','view','edit','manage'],
     tasks:['none','edit','manage'],
     objectives:['none','view','edit','manage'],
+    vend:['none','view','edit','manage'],
     marketing:['none','view','edit'],
     team:['none','view'],
     documents:['none','view'],
@@ -493,7 +499,7 @@
   };
   const levelsFor=k=>SEC_LEVELS[k]||LEVELS;   // document sections use the full ladder
   // short text in the grid square
-  const SEC_SHORT={tasks:{none:'Gets tasks',edit:'Can give',manage:'Everything'},objectives:{none:'Their own',view:'See all',edit:'Can give',manage:'Everything'},meetings:{edit:'Can make'},monthly:{view:'See',edit:'Fill in',manage:'Everything'},production:{edit:'Enter',manage:'Enter + goals'},tc:{view:'See',edit:'Log + calls',manage:'Everything'},admin:{manage:'Full control'},documents:{view:'Can open'}};
+  const SEC_SHORT={tasks:{none:'Gets tasks',edit:'Can give',manage:'Everything'},objectives:{none:'Their own',view:'See all',edit:'Can give',manage:'Everything'},meetings:{edit:'Can make'},vend:{view:'See',edit:'Fill in',manage:'Everything'},monthly:{view:'See',edit:'Fill in',manage:'Everything'},production:{edit:'Enter',manage:'Enter + goals'},tc:{view:'See',edit:'Log + calls',manage:'Everything'},admin:{manage:'Full control'},documents:{view:'Can open'}};
   const shortFor=(k,l)=>((SEC_SHORT[k]||{})[l])||LVLNAME[l];
   // plain-English explanation in the picker
   const SEC_DESC={
@@ -511,6 +517,9 @@
     tasks:{none:'Gets the tasks given to them, can’t give one',edit:'Can give tasks to anyone, and sees who has done them',
            manage:'Can give tasks, and sees, changes or closes every task in the practice'},
     marketing:{view:'Can look at the board',edit:'Can move cards and score results'},
+    vend:{none:'No Vendors tab',view:'Sees their offices’ companies and bills - never a login or password',
+          edit:'Adds and changes their offices’ companies, bills and logins, and can see the passwords (every look is recorded)',
+          manage:'Every office, the categories and extra boxes, and the record of who opened which password'},
     team:{view:"Can see everyone's contact card"},
     documents:{none:'No Documents tab yet',view:'Shows the Documents tab. What they see and can do inside is set in the section columns.'},
     admin:{manage:'Full control of the hub, including who sees what'}
@@ -577,9 +586,9 @@
   let SAVED_ACCESS=null;
   try{ SAVED_ACCESS=JSON.parse(localStorage.getItem(ACCESS_KEY)); }catch(_){}
   allSections().forEach(x=>{ if(access['Admin']) access['Admin'][x.k]='manage'; });
-  set('Executive Team',{objectives:'view',tasks:'edit',monthly:'view',tc:'manage',production:'manage',dashboard:'manage',schedule:'view',marketing:'view',team:'view',admin:'view',hr:'edit',eom:'manage',officedocs:'view',forms:'view',vendors:'view',filing:'view'});
+  set('Executive Team',{vend:'view',objectives:'view',tasks:'edit',monthly:'view',tc:'manage',production:'manage',dashboard:'manage',schedule:'view',marketing:'view',team:'view',admin:'view',hr:'edit',eom:'manage',officedocs:'view',forms:'view',vendors:'view',filing:'view'});
   set('Leadership Team',{objectives:'view',tasks:'edit',monthly:'view',tc:'manage',production:'manage',dashboard:'edit',schedule:'view',marketing:'view',team:'view',hr:'edit',eom:'edit',officedocs:'view',forms:'view',vendors:'view',filing:'view'});
-  set('Office Managers',{monthly:'edit',tc:'view',production:'edit',dashboard:'view',schedule:'edit',marketing:'view',team:'view',hr:'view',eom:'edit',officedocs:'edit',forms:'edit',vendors:'edit',filing:'edit'});
+  set('Office Managers',{vend:'edit',monthly:'edit',tc:'view',production:'edit',dashboard:'view',schedule:'edit',marketing:'view',team:'view',hr:'view',eom:'edit',officedocs:'edit',forms:'edit',vendors:'edit',filing:'edit'});
   set('Clinic Managers',{dashboard:'view',schedule:'edit',team:'view',hr:'view',officedocs:'view',forms:'edit'});
   set('TCs',{monthly:'view',tc:'edit',schedule:'view',team:'view',hr:'view',forms:'add'});
   set('Doctors',{objectives:'view',dashboard:'view',schedule:'view',team:'view',hr:'view',forms:'view'});
@@ -1516,7 +1525,7 @@
       list.map(x=>{ const lv=access[t][x.k]||'none';
         return '<div class="acc-line"><span>'+(x.ic?esc(x.ic)+' ':'')+esc(x.n)+'</span>'+
           '<button class="lvl '+lv+' accbtn" onclick="AD.pickLevel(event,\''+q(t)+'\',\''+x.k+'\')">'+shortFor(x.k,lv)+'</button></div>'; }).join('');
-    el('view').innerHTML=editSyncHTML()+tcSyncHTML()+paySyncHTML()+lockNoticeHTML()+
+    el('view').innerHTML=editSyncHTML()+tcSyncHTML()+paySyncHTML()+vendSyncHTML()+lockNoticeHTML()+
       '<div class="intro"><b>One rule:</b> a person\'s <b>team</b> decides what they can do; their <b>location</b> decides which offices\' folders they see. On two teams? They get the <b>best</b> level of both. <b>Pick a team</b>, then <b>tap a level</b> to change it \u2014 each section only offers the choices that mean something there.</div>'+
       '<div class="toolrow"><div class="panel-lab" style="margin:0">'+TEAMS.length+' teams \u00b7 '+secs.length+' sections</div><span style="flex:1"></span>'+
         '<button class="btn ghost" onclick="AD.resetTeams()">Reset teams</button><button class="btn" onclick="AD.newTeam()">+ Add team</button></div>'+
@@ -1536,7 +1545,7 @@
     const rows=TEAMS.map(t=>'<tr><th class="team">'+t+
       '<button class="tedit" title="Rename or delete this team" onclick="AD.editTeam(\''+t.replace(/'/g,"\\'")+'\')">\u270e</button></th>'+secs.map(x=>{const lv=access[t][x.k]||'none';
       return '<td><button class="lvl '+lv+'" onclick="AD.pickLevel(event,\''+t+'\',\''+x.k+'\')">'+shortFor(x.k,lv)+'</button></td>';}).join('')+'</tr>').join('');
-    el('view').innerHTML=editSyncHTML()+tcSyncHTML()+paySyncHTML()+lockNoticeHTML()+
+    el('view').innerHTML=editSyncHTML()+tcSyncHTML()+paySyncHTML()+vendSyncHTML()+lockNoticeHTML()+
       '<div class="intro"><b>One rule:</b> a person\'s <b>team</b> decides what they can do (below); their <b>location</b> decides which offices\' folders they see. On two teams? They get the <b>best</b> level of both. <b>Tap a cell</b> and pick \u2014 each section only offers the choices that actually mean something there.</div>'+
       '<div class="toolrow"><div class="panel-lab" style="margin:0">'+TEAMS.length+' teams \u00b7 '+secs.length+' sections</div><span style="flex:1"></span>'+
         '<button class="btn ghost" onclick="AD.resetTeams()">Reset teams</button><button class="btn" onclick="AD.newTeam()">+ Add team</button></div>'+
@@ -1982,6 +1991,7 @@
   function syncEdit(){
     syncTc();          // the TC Tracker's folder follows the same changes (below)
     syncPay();         // and so do the payroll folders
+    syncVend();        // and so do the Vendors folders
     syncSens();        // and so does Sensitive Material
     syncLocks();       // and so do the private sections (and their "Only certain people" items)
     if(!liveDocs() || !(window.PH && PH.isAdmin && PH.isAdmin())) return;
@@ -2219,6 +2229,92 @@
   }
   function paySyncHTML(){ if(!payHere()) return ''; const x=paySyncState(); return '<div id="paysync" class="editsync '+x.cls+'">'+x.html+'</div>'; }
   function paintPaySync(){ const box=document.getElementById('paysync'); if(!box) return; const x=paySyncState(); box.className='editsync '+x.cls; box.innerHTML=x.html; }
+
+  /* ================= VENDORS & BILLS' FOLDERS (21/12/2026) =================
+     Heather: "each location to have a page where they put in their logins and passwords for vendors". Two folder trees
+     beside Home-Brace Documents (vendstore.js), one folder per office in each: "Home-Brace Vendors" (companies + bills)
+     and "Home-Brace Vendor Logins" (logins + who opened them). NO STEP BY HAND: this locks both roots and every office
+     folder itself (docs.js vendLock - Members, Visitors and Everyone taken off), stops if Home-Brace Documents stopped
+     being open to the practice (the alarm the private-section lock uses), and only THEN gives each person their offices'
+     folders from the Vendors column: See = read on the companies folder; Fill in = write on both; Everything = both roots
+     and every office. Only what Home-Brace gave is ever taken back (ph_vendgrants). The page refuses to save until
+     ph_vend_lock says locked. Runs in the browser of an admin with this page open, once Vendors is on there. */
+  let VENDSYNC={state:'idle'}, vendTimer=null, vendAgain=false;
+  const vendHere=()=>liveDocs() && !!(PH.vendOn && PH.vendOn()) && !!(PH.isAdmin && PH.isAdmin()) && !!PH_DOCS.vendSync && !!PH.levelForTeams;
+  function syncVend(){ if(!vendHere()) return; clearTimeout(vendTimer); vendTimer=setTimeout(runVendSync, 1900); }
+  function vendOffices(){ return (PH.officeNames ? PH.officeNames() : []).filter(o=>o && !/[\/\\]/.test(o) && o!=='.' && o!=='..'); }
+  function vendWanted(rec){
+    const B=PH_DOCS.VEND_BASE, L=PH_DOCS.VEND_LOGINS, offs=vendOffices(), want={}, noEmail=[];
+    want[B]={}; want[L]={};
+    offs.forEach(o=>{ want[B+'/'+o]={}; want[L+'/'+o]={}; });
+    Object.keys(rec||{}).forEach(p=>{ if(!want[p]) want[p]={}; });     // a folder access was ever given on never drops out of the sync
+    ((window.PH && PH.rosterView) ? PH.rosterView() : []).forEach(person=>{
+      // admins run the hub: Everything here, as on the page (PH.isAdmin = Everything there)
+      const lvl=PH.levelForTeams(person.teams||[], 'admin')==='manage' ? 'manage' : PH.levelForTeams(person.teams||[], 'vend'); if(!lvl || lvl==='none') return;
+      const em=String(person.email||'').trim().toLowerCase();
+      if(!em){ noEmail.push(person.name); return; }
+      const locs=Array.isArray(person.offices) ? person.offices : String(person.offices||'').split(',').map(x=>x.trim()).filter(Boolean);
+      const all=lvl==='manage' || (PH.teamsSeeAll && PH.teamsSeeAll(person.teams||[])) || locs.indexOf('All offices')>=0;
+      if(lvl==='manage'){ want[B][em]='write'; want[L][em]='write'; }
+      offs.filter(o=>all || locs.indexOf(o)>=0).forEach(o=>{
+        const b=B+'/'+o, l=L+'/'+o;
+        if(want[b][em]!=='write') want[b][em]=(lvl==='view' ? 'read' : 'write');
+        if(lvl!=='view') want[l][em]='write';
+      });
+    });
+    return {want, noEmail};
+  }
+  function runVendSync(){
+    if(VENDSYNC.state==='busy'){ vendAgain=true; return; }
+    VENDSYNC={state:'busy'}; paintVendSync();
+    const B=PH_DOCS.VEND_BASE, L=PH_DOCS.VEND_LOGINS;
+    let offs=[], notLocked=[];
+    Promise.all([PH.reloadAccess ? PH.reloadAccess() : null, PH.reloadPeople ? PH.reloadPeople() : null, PH.reloadLocations ? PH.reloadLocations() : null])
+      .then(()=>{ offs=vendOffices();
+        // the roots first, then every office folder inside them - each made if missing, then shut to the whole practice
+        const paths=[B, L].concat(offs.map(o=>B+'/'+o), offs.map(o=>L+'/'+o));
+        return paths.reduce((c,pth)=>c.then(()=>PH_DOCS.vendLock(pth).then(r=>{ if(!r.locked) notLocked.push(pth); })), Promise.resolve()); })
+      .then(()=>PH_DOCS.baseOpen())
+      .then(open=>{
+        if(!open) throw new Error('Home-Brace Documents no longer looks open to the practice, so Vendors stopped and changed nothing more. Tell Cory.');
+        if(notLocked.length){ VENDSYNC={state:'notlocked', paths:notLocked}; return; }
+        let w={want:{}, noEmail:[]};
+        return PH_STORE.get('ph_vendgrants').then(rec=>{
+          const stop=PH_DOCS.syncBlocked && PH_DOCS.syncBlocked(['ph_access','ph_people','ph_vendgrants']); if(stop) throw stop;
+          w=vendWanted(rec);
+          return PH_DOCS.vendSync(w.want, rec); }).then(done=>{
+          const all=Object.keys(done).map(k=>done[k]), n=f=>all.reduce((t,d)=>t+d[f].length,0), failed=[].concat(...all.map(d=>d.failed));
+          const save=(n('gave') || n('took') || failed.length) ? PH_STORE.update('ph_vendgrants', cur=>PH_DOCS.payRecord(cur, done)) : Promise.resolve();
+          const me=PH.realMe ? PH.realMe() : {}, by=[me.first, me.last].filter(Boolean).join(' ');
+          return save
+            .then(()=>PH_STORE.update('ph_vend_lock', cur=>(cur && cur.locked===true) ? undefined : {locked:true, at:new Date().toISOString(), by}))
+            .then(()=>{ VENDSYNC={state:'done', gave:n('gave'), took:n('took'), failed, noEmail:w.noEmail};
+              if(n('gave') || n('took'))
+                docToast('\u2713 Vendors access updated in SharePoint ('+[n('gave')?n('gave')+' given':'', n('took')?n('took')+' taken back':''].filter(Boolean).join(', ')+').'); });
+        });
+      })
+      .catch(e=>{ const m=(e&&e.message)||'SharePoint didn\u2019t answer.';
+        VENDSYNC={state:'error', why: /\b403\b|accessdenied|access denied/i.test(m) ? 'Only a SharePoint site owner can lock the Vendors folders. Ask a site owner (Cory or Heather) to open Admin once.' : m}; })
+      .then(()=>{ paintVendSync(); if(vendAgain){ vendAgain=false; runVendSync(); } });
+  }
+  function vendSyncNow(){ clearTimeout(vendTimer); runVendSync(); }
+  function vendSyncState(){
+    const S=VENDSYNC;
+    if(!vendHere() || S.state==='idle' || S.state==='busy') return {cls:'', html:''};
+    if(S.state==='notlocked') return {cls:'es-warn', html:'<b>The Vendors folders aren\u2019t fully locked yet</b>, so nobody was given access and nothing can be saved there. '+
+      'Still open: '+esc(S.paths.slice(0,4).join(', '))+(S.paths.length>4?' and '+(S.paths.length-4)+' more':'')+
+      ' (a link that lets the whole practice in, which Home-Brace never removes - a site owner takes it off in SharePoint). <button class="lnk" onclick="AD.vendSyncNow()">Check again</button>'};
+    if(S.state==='done'){
+      if(!S.failed.length && !S.noEmail.length) return {cls:'', html:''};
+      return {cls:'es-warn', html:'<b>Vendors access in SharePoint mostly matches Teams &amp; Access.</b>'+
+        (S.failed.length?'<br>Couldn\u2019t '+S.failed.slice(0,5).map(f=>esc(f.verb)+' access for '+esc(f.em)+' ('+esc(f.why)+')').join('; ')+
+          (S.failed.length>5?'; and '+(S.failed.length-5)+' more':'')+'. <button class="lnk" onclick="AD.vendSyncNow()">Try again</button>':'')+
+        (S.noEmail.length?'<br>No email on file, so no Vendors access in SharePoint for: '+esc(S.noEmail.join(', '))+'.':'')};
+    }
+    return {cls:'es-bad', html:'Couldn\u2019t set up Vendors access: '+esc(S.why)+' <button class="lnk" onclick="AD.vendSyncNow()">Try again</button>'};
+  }
+  function vendSyncHTML(){ if(!vendHere()) return ''; const x=vendSyncState(); return '<div id="vendsync" class="editsync '+x.cls+'">'+x.html+'</div>'; }
+  function paintVendSync(){ const box=document.getElementById('vendsync'); if(!box) return; const x=vendSyncState(); box.className='editsync '+x.cls; box.innerHTML=x.html; }
 
   /* ================= SENSITIVE MATERIAL (20/10/2026) =================
      Cory: "another Folder in Documents called Sensitive Material. Which needs a double
@@ -2857,7 +2953,7 @@
   /* The bell's "new feedback" while Admin is already open (20/11/2026): the page doesn't reload, so follow the address. */
   window.addEventListener('hashchange', ()=>{ if(location.hash==='#feedback') tabSet('fb'); else if(location.hash==='#usage') tabSet('use'); else if(location.hash==='#review') tabSet('rev'); else if(location.hash==='#holidays') tabSet('hol'); });
   if(location.hash==='#usage') setTimeout(()=>tabSet('use'), 0);      // the bell's "new feedback" opens here
-  window.AD={ydSet,ydReset,ydPrev,chatAdd,chatDel,chatRetry,tabNow:()=>tab,setupSecs,editSyncNow,tcSyncNow,paySyncNow,lockAsk,lockClose,lockGo,lockSyncNow,sensAdd,sensChange,sensRemove,sensClose,sensQ,sensToggle,sensClear,sensLevel,sensTyped,sensBack,sensNext,sensGo,sensSyncNow,tab:tabSet,viewAs:doViewAs,newTeam,editTeam,saveTeam:thenSync(saveTeam),delTeam:thenSync(delTeam),resetTeams,profile,whyNoAdd,
+  window.AD={ydSet,ydReset,ydPrev,chatAdd,chatDel,chatRetry,tabNow:()=>tab,setupSecs,editSyncNow,tcSyncNow,paySyncNow,vendSyncNow,lockAsk,lockClose,lockGo,lockSyncNow,sensAdd,sensChange,sensRemove,sensClose,sensQ,sensToggle,sensClear,sensLevel,sensTyped,sensBack,sensNext,sensGo,sensSyncNow,tab:tabSet,viewAs:doViewAs,newTeam,editTeam,saveTeam:thenSync(saveTeam),delTeam:thenSync(delTeam),resetTeams,profile,whyNoAdd,
     addPerson,npSet,npLoc,npTeam,saveNewPerson:thenSync(saveNewPerson),accTeam:setAccTeam,removePerson:thenSync(removePerson),restorePerson:thenSync(restorePerson),showRemoved,togTeam,togLoc,setStatus,saveUser:thenSync(saveUser),setName,pickLevel,pickAud,setField,pickPhoto,photoChosen,clearPhoto,pickUserLevel,clearUserLevel,tog,addFile,noop,newSec,editSec,saveSec:thenSync(saveSec),delSec,delSecGo,resetSecs,setSecName,setSecIcon,setSecStruct,setSecLocMode,setSecTeamMode,togSecLoc,togSecTeam,saveFile,cd,useFile,clearFile,uploadFile,setFileTeamMode,setFileLocMode,togFileLoc,togFileTeam,renderLocs,newLoc,editLoc,saveLoc,delLoc,delLocGo,resetLocs,setLocBrand,setLocState,setLocTZ,testAlert,setCeleb,hireOpen,hireRead,hireSet,hireSave,close:closeModal};
   el('modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal();});
   document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal();});
@@ -2944,7 +3040,7 @@ function sizeWatch(){
   }).catch(()=>{});
 }
 </script>
-<script src="tour.js?v=hc373"></script>
+<script src="tour.js?v=hc374"></script>
 <script>
 Tour.init([
   {sel:'#tabs', title:'This is your control room', body:'Four tabs and you can run the whole hub: <b>People</b>, <b>Teams &amp; Access</b>, <b>Document Sections</b> and <b>Locations</b>. No developer, no consultant.', pre:()=>AD.tab('users')},

@@ -89,7 +89,7 @@ t('Home: "Your development objectives" - progress, the next two to tick, "What d
   /🎯 Your development objectives <span class="cnt">/.test(HM) && /data-otick=/.test(HM) && /placeholder="What did you do\? Add it here"/.test(HM) && /if\(!mine\.length\)\{ host\.hidden=true; return; \}/.test(HM) && /<div id="objs" hidden><\/div>/.test(HM));
 t('Teams & Access: a Development objectives column (Their own / See all / Can give / Everything); Admin Everything, Doctors + Executive + Leadership See to start',
   /\{k:'objectives',n:'Development objectives',s:'Objectives',ic:'🎯'\}/.test(A) && /objectives:\['none','view','edit','manage'\]/.test(A) && /objectives:\{none:'Their own',view:'See all',edit:'Can give',manage:'Everything'\}/.test(A) &&
-  /set\('Doctors',\{objectives:'view'/.test(A) && /tasks:'manage',objectives:'manage'\}/.test(U) && /'doctors':[^\n]*objectives:'view'\}/.test(U) && /if\(c\.objectives===undefined && DEPT_CAN\[d\] && DEPT_CAN\[d\]\.objectives\)/.test(U));
+  /set\('Doctors',\{objectives:'view'/.test(A) && /tasks:'manage',objectives:'manage'[,}]/.test(U) && /'doctors':[^\n]*objectives:'view'\}/.test(U) && /if\(c\.objectives===undefined && DEPT_CAN\[d\] && DEPT_CAN\[d\]\.objectives\)/.test(U));
 
 if(bad.length) console.log(bad.map(s=>'  FAIL  '+s).join('\n'));
 ok.forEach(s=>console.log('  PASS  '+s));
