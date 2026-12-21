@@ -271,6 +271,17 @@
   .ychart{margin-top:4px} .ychart svg{width:100%;height:auto} .ychart .gl{stroke:#E4E8EE;stroke-width:1} .ychart .ax{font-size:11px;fill:#8a96aa} .ychart .ax.fut{fill:#cbd5e1} .ychart .cvl{font-weight:800;font-size:11.5px}
   .ylegend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12.5px;color:var(--ink);margin-bottom:4px} .ylegend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
   @media(max-width:620px){ .trow2{grid-template-columns:1fr} }
+  /* new patient funnel (21/12/2026) */
+  .fnkpis .kpi.fnwait{background:#fbfcfd;border-style:dashed;box-shadow:none} .fnkpis .kpi.fnwait .v{color:#b6c0cc}
+  .fnrows{margin-top:14px} .fnrow{grid-template-columns:120px minmax(0,1fr)} .fnrows.withrates .fnrow{grid-template-columns:120px minmax(0,1fr) 140px}
+  @media(min-width:1000px){ .fnrows{display:grid;grid-template-columns:1fr 1fr;column-gap:32px} .fnrows .fnrow:nth-last-child(2):nth-child(odd){border-bottom:none} }
+  .fnbars{display:flex;flex-direction:column;gap:3px;min-width:0}
+  .fnb{display:grid;grid-template-columns:78px minmax(0,1fr) 34px;align-items:center;gap:8px;font-size:12px}
+  .fnb .fnl{color:var(--soft);font-weight:600} .fnb b{color:var(--navy);text-align:right;font-variant-numeric:tabular-nums}
+  .fnb .fnt{height:9px;border-radius:99px;background:#eef1f5;overflow:hidden} .fnb .fnt i{display:block;height:100%;border-radius:99px}
+  .fnrates{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--soft)} .fnrates b{color:#b6c0cc;margin-left:4px}
+  .fnnote{margin:10px 0 0} table.t tr.fntot td{border-top:2px solid var(--line);font-weight:800;background:#f7f9fb}
+  @media(max-width:620px){ .fnkpis{grid-template-columns:1fr 1fr;gap:8px} .fnkpis .kpi{padding:10px 12px} .fnkpis .kpi .v{font-size:22px} .fnrow, .fnrows.withrates .fnrow{grid-template-columns:1fr;gap:6px} .fnrates{flex-direction:row;gap:14px} }
   /* Selene's targets (30/11/2026): green / yellow / red, always with the word - never colour alone */
   .tgts{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
   .tg{background:#fff;border:1px solid var(--line);border-left:6px solid #cbd5e1;border-radius:12px;padding:12px 14px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:4px}
@@ -401,15 +412,16 @@
     *,*::before,*::after{animation-duration:.01ms !important;transition-duration:.01ms !important}
   }
 </style>
-<script src="user.js?v=hc376"></script>
+<script src="user.js?v=hc377"></script>
   <script src="https://cdn.jsdelivr.net/npm/@azure/msal-browser@3.30.0/lib/msal-browser.min.js"></script>
-  <script src="store.js?v=hc376"></script>
-  <script src="gate.js?v=hc376"></script>
-  <script src="_staff.js?v=hc376"></script>
-  <script src="tc.js?v=hc376"></script>
-  <script src="tcstore.js?v=hc376"></script>
-  <script src="orthofi.js?v=hc376"></script>
-  <script src="schedrec.js?v=hc376"></script>
+  <script src="store.js?v=hc377"></script>
+  <script src="gate.js?v=hc377"></script>
+  <script src="_staff.js?v=hc377"></script>
+  <script src="tc.js?v=hc377"></script>
+  <script src="tcstore.js?v=hc377"></script>
+  <script src="orthofi.js?v=hc377"></script>
+  <script src="funnel.js?v=hc377"></script>
+  <script src="schedrec.js?v=hc377"></script>
 </head>
 <body>
 <div class="ribbon">SANDBOX — made-up patients. Use “Try it as” to see it as a TC, an office manager or Selene.</div>
@@ -1092,6 +1104,94 @@
     h+='</div>';
     return h;
   }
+  /* ================= NEW PATIENT FUNNEL (21/12/2026) =================
+     Selene: for each office and each month - new patient leads, consults scheduled, consults completed, treatment starts,
+     lead -> consult % and lead -> start %, filled in by themselves. The rules are in funnel.js (PH_FUNNEL): leads from
+     Practice Beacon (not connected yet - an empty slot, never a typed box), scheduled + completed = OrthoFi business health,
+     starts = the Monthly Report's New starts (the same number that page shows), rates blank while leads are blank.
+     Medicaid stays out (OrthoFi never sees it). Same offices as "By office" below; same 10-minute memory as Logged vs OrthoFi. */
+  const FNC={};
+  const FN_C={sched:'#C9D9EA', kept:'#25456E', starts:'#149B96'};
+  function fnOffices(){ return !canManage() ? allOffices() : inView(); }
+  function fnFetch(ym){
+    const offs=fnOffices(), thisM=TC.monthOf(today());
+    let C=FNC[ym];
+    if(C && !C.busy && Date.now()-C.at>10*60e3){ delete FNC[ym]; C=null; }
+    if(C && offs.every(o=>C.asked.indexOf(o)>=0)) return C;
+    const F=window.PH_FUNNEL;
+    if(!LIVE() || !F){                                                      // sandbox: made-up numbers, never OrthoFi
+      const rows={}; offs.forEach(o=>{ const d=F ? F.demo(o, ym) : {sched:0,kept:0,ofiStarts:0}; rows[o]=F ? F.row(o, d, ym<thisM ? d.ofiStarts : null) : null; });
+      return FNC[ym]={at:Date.now(), asked:offs.slice(), data:{rows, unmapped:[], errors:[], gone:false}, busy:false, sample:true};
+    }
+    C=FNC[ym]={at:Date.now(), asked:offs.slice(), data:null, busy:true};
+    F.load(ym, offs).then(d=>{ C.data=d; }, e=>{ C.data={rows:{}, unmapped:[], errors:[String((e && e.message)||e)], gone:false}; })
+      .then(()=>{ C.busy=false; fnRedraw(ym); });
+    return C;
+  }
+  function fnRedraw(ym){
+    if(tab!=='numbers' || month!==ym) return;
+    const card=document.querySelector('#view .funnel'); if(!card) return;
+    const box=document.createElement('div'); box.innerHTML=funnelCard(); const fresh=box.firstElementChild;
+    if(fresh) card.replaceWith(fresh); else card.remove();
+  }
+  const fnN=v=>v==null?'—':String(v);
+  /* one office as three bars on the card's shared scale: scheduled, completed, started */
+  function fnBars(r, top){
+    const w=v=>v==null||!top ? 0 : Math.max(v>0?1.5:0, Math.min(100, v/top*100));
+    const bar=(k, v, label)=>'<div class="fnb"><span class="fnl">'+label+'</span><span class="fnt"><i style="width:'+w(v).toFixed(1)+'%;background:'+FN_C[k]+'"></i></span><b>'+fnN(v)+'</b></div>';
+    return bar('sched', r.sched, 'Scheduled')+bar('kept', r.kept, 'Completed')+bar('starts', r.starts, 'Starts');
+  }
+  function funnelCard(){
+    const F=window.PH_FUNNEL, now=TC.monthOf(today());
+    if(!F || month>now) return '';
+    const sub=esc(fmtM(month))+(month===now?' · so far':'');
+    const head='<div class="card funnel"><div class="chd"><h2>New patient funnel</h2><span class="sub">'+sub;
+    if(!F.covered(month, now)) return head+'</span></div><p class="small muted" style="margin:0">The funnel starts with '+esc(fmtM(F.since()))+', when OrthoFi’s numbers start for every office.</p></div>';
+    const C=fnFetch(month), offs=fnOffices();
+    if(C.data && C.data.gone) return '';                                    // OrthoFi kept for managers: nothing here, like Logged vs OrthoFi
+    let h=head+(C.sample?' · sample numbers (sandbox)':'')+(tcFilter?' · office totals':'')+'</span></div>'+
+      '<p class="sub">From a new patient’s first call to their treatment start, filled in by itself. Medicaid patients aren’t in these numbers.</p>';
+    if(!C.data){ return h+'<p class="small muted" style="margin:6px 0 0"><span class="ofspin"></span> Getting the numbers from OrthoFi…</p></div>'; }
+    const D=C.data, rows=offs.map(o=>D.rows[o]).filter(Boolean), T=F.total(rows);
+    if(!rows.length && D.errors.length) return h+'<p class="small"><span class="negt">Couldn’t reach OrthoFi just now.</span> <button class="link" data-act="fnretry">Try again</button></p></div>';
+    /* the month at a glance: Selene's six, in her order - the leads slot waits for Practice Beacon */
+    const tile=(k, v, s, cls)=>'<div class="kpi'+(cls?' '+cls:'')+'"><div class="k">'+k+'</div><div class="v">'+v+'</div><div class="s">'+s+'</div></div>';
+    const noLeads='needs leads from Practice Beacon';
+    h+='<div class="kpis fnkpis">'+
+      tile('New patient leads', fnN(T.leads), T.leads==null ? 'Coming from Practice Beacon' : 'Practice Beacon', T.leads==null ? 'fnwait' : '')+
+      tile('Consults scheduled', fnN(T.sched), 'OrthoFi')+
+      tile('Consults completed', fnN(T.kept), 'OrthoFi')+
+      tile('Treatment starts', fnN(T.starts), 'Same as the Monthly Report')+
+      tile('Lead → consult', pct(T.lc), T.lc==null ? noLeads : 'completed ÷ leads', T.lc==null ? 'fnwait' : '')+
+      tile('Lead → start', pct(T.ls), T.ls==null ? noLeads : 'starts ÷ leads', T.ls==null ? 'fnwait' : '')+'</div>';
+    /* each office: the same three bars on one scale, so offices compare at a glance */
+    if(offs.length>1){
+      const top=Math.max(1, ...rows.map(r=>Math.max(r.sched||0, r.kept||0, r.starts||0))), mine=myOffices(), every=!canManage();
+      /* the two rates per office only once leads come in - sixteen dashes would only be noise */
+      const anyLeads=rows.some(r=>r.leads!=null);
+      h+='<div class="trows fnrows'+(anyLeads?' withrates':'')+'">'+
+        offs.map(o=>{ const r=D.rows[o], own=every && mine.indexOf(o)>=0;
+          const who='<div class="who"><b>'+esc(o)+'</b>'+(own?'<small>yours</small>':'')+'</div>';
+          if(!r) return '<div class="trow2 fnrow'+(own?' mine':'')+'">'+who+'<p class="small muted" style="margin:0">'+(D.unmapped.indexOf(o)>=0 ? 'Not connected to OrthoFi yet'+(canManage()?' - match it on the OrthoFi page (Admin).':'.') : 'No numbers from OrthoFi.')+'</p></div>';
+          return '<div class="trow2 fnrow'+(own?' mine':'')+'">'+who+'<div class="fnbars">'+fnBars(r, top)+'</div>'+
+            (anyLeads ? '<div class="fnrates"><span>Lead → consult <b>'+pct(r.lc)+'</b></span><span>Lead → start <b>'+pct(r.ls)+'</b></span></div>' : '')+'</div>'; }).join('')+'</div>';
+    }
+    const fromOfi=rows.filter(r=>r.startsFrom==='orthofi').map(r=>r.office);
+    if(fromOfi.length) h+='<p class="small muted fnnote">'+(fromOfi.length===rows.length ? 'Starts' : 'Starts for '+fromOfi.map(esc).join(', '))+' come straight from OrthoFi until the Monthly Report has '+esc(fmtM(month))+' in - by the same rule, so the two match.</p>';
+    if(D.errors.length && rows.length) h+='<p class="small fnnote"><span class="negt">Some numbers didn’t come through from OrthoFi.</span> <button class="link" data-act="fnretry">Try again</button></p>';
+    /* the table, one tap away */
+    const tr=(r, cls)=>'<tr'+(cls?' class="'+cls+'"':'')+'><td><b>'+esc(r.office||'All offices')+'</b></td><td class="n muted" title="Coming from Practice Beacon">'+fnN(r.leads)+'</td><td class="n">'+fnN(r.sched)+'</td><td class="n">'+fnN(r.kept)+'</td><td class="n">'+fnN(r.starts)+'</td><td class="n">'+pct(r.lc)+'</td><td class="n">'+pct(r.ls)+'</td></tr>';
+    h+='<details class="more"><summary>Show the table</summary><div class="tblwrap" style="box-shadow:none"><table class="t"><thead><tr><th>Office</th><th class="n">Leads</th><th class="n">Scheduled</th><th class="n">Completed</th><th class="n">Starts</th><th class="n">Lead → consult</th><th class="n">Lead → start</th></tr></thead><tbody>'+
+      rows.map(r=>tr(r)).join('')+(rows.length>1 ? tr(T, 'fntot') : '')+'</tbody></table></div></details>';
+    h+='<details class="ofhow"><summary>How each number is counted</summary><div class="small">'+
+      '<p><b>New patient leads</b> - calls and web forms from people who aren’t patients yet, from Practice Beacon. Not connected yet, so this stays empty for now.</p>'+
+      '<p><b>Consults scheduled</b> - OrthoFi: new-patient exams with an exam date in the month, kept or not.</p>'+
+      '<p><b>Consults completed</b> - OrthoFi: the new-patient exams that were kept.</p>'+
+      '<p><b>Treatment starts</b> - the Monthly Report’s New starts for that office and month (every contract signed), so the two pages always show the same number. Before the Monthly Report has the month in, OrthoFi’s count by that same rule.</p>'+
+      '<p><b>Lead → consult</b> = consults completed ÷ leads, and <b>Lead → start</b> = treatment starts ÷ leads, in the same month. Both stay empty until leads come in - never 0%.</p>'+
+      '<p><b>Medicaid</b> - OrthoFi doesn’t have Medicaid patients, so none of these numbers include them. Numbers only - no patient details come from OrthoFi.</p></div></details>';
+    return h+'</div>';
+  }
   /* NUMBERS AS PICTURES (30/11/2026, Cory: "the layout for the TC Tracker numbers is rough we should do like we did on the Year
      sheet with graphs ... a lot of the sections look like excel sheets"). Each section: a few tiles, ONE picture, and the full
      table one tap away under "Show the numbers". Every rate is Selene's (tc.js targets) with its colour AND its word. */
@@ -1173,6 +1273,7 @@
       R('Current observation patients', w.observation)+R('Recall ready', w.recallReady)+
       R('Observation review due', w.observationDue)+R('No-show follow-up', w.noShow)+R('Missing outcome', m.missing)+R('All open follow-ups', w.allOpen)+'</table></details></div>';
     h+=ofCheck();
+    h+=funnelCard();
     /* 4. BY OFFICE. Leaders: the offices in view. Everyone else sees EVERY office (Selene, 19/10: TCs "can see conversion
        rates across locations"; Cory: office managers too) - rates only, no patients; only your own office's row opens. */
     const everyOffice=!canManage();
@@ -1638,6 +1739,7 @@
     if(act==='clamp'){ b.classList.toggle('open'); return; }
     if(act==='office'){ office=v||null; render(); return; }
     if(act==='month'){ month=TC.shiftMonth(month, Number(v)); render(); return; }
+    if(act==='fnretry'){ delete FNC[month]; render(); return; }
     if(act==='ofretry'){ const C=OFC[month]; if(C){ C.err={}; C.at=Date.now(); } render(); return; }
     if(act==='day'){ const n=Number(v); day=n ? shiftDay(viewDay(), n) : ''; if(day===today()) day=''; render(); return; }
     if(act==='goday'){ if(TC.parse(v)){ day=v===today() ? '' : v; calOpen=false; render(); } return; }
@@ -1796,7 +1898,7 @@
 })();
 </script>
 <script>PH.nav('tc');PH.dechrome();document.addEventListener('ph-signed-in',function(){PH.mount();PH.dechrome();if(PH.reloadPeople)PH.reloadPeople();if(PH.reloadAccess)PH.reloadAccess();if(window.TCPAGE)TCPAGE.identity();});document.addEventListener('ph-identity',function(){if(window.TCPAGE)TCPAGE.identity();});</script>
-<script src="tour.js?v=hc376"></script>
+<script src="tour.js?v=hc377"></script>
 <script>
 Tour.init([
   {sel:'#offbar', title:'Your office', body:'You see the offices you work at. Admins, executives and leadership see every office and can pick one.'},

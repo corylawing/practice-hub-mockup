@@ -1,0 +1,93 @@
+/* SELENE'S NEW-PATIENT FUNNEL (21/12/2026) - TC Tracker -> Numbers.
+       node test/funnel.test.js
+
+   Selene: for each office and each month - new patient leads, consults scheduled, consults completed, treatment starts,
+   lead -> consult % and lead -> start %, filled in by themselves. Cory agreed the sources:
+     leads      = Practice Beacon (not connected yet: an empty slot, never a typed box)
+     scheduled  = OrthoFi business health scheduledNewPatientExam
+     completed  = OrthoFi business health keptNewPatientExam
+     starts     = the Monthly Report's New starts (the same number that page shows; OrthoFi's stt.all where it has none yet)
+     rates      = completed / leads and starts / leads, blank (never 0%) while leads are blank
+   Medicaid stays out: OrthoFi never sees Medicaid. Made-up numbers only. */
+const path=require('path');
+const V1=path.join(__dirname,'..','v1');
+const O=require(path.join(V1,'orthofi.js'));
+global.PH_ORTHOFI=Object.assign({}, O);
+let F=null; try{ F=require(path.join(V1,'funnel.js')); }catch(_){ F=null; }
+const ok=[], bad=[];
+function t(name, cond){ let r=false; try{ r=!!(typeof cond==='function' ? cond() : cond); }catch(_){ r=false; } (r?ok:bad).push(name); }
+const eq=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+
+/* ---------- rules ---------- */
+t('the module loads (PH_FUNNEL)', !!F);
+t('since: the month the Monthly Report’s OrthoFi starts begin (orthofi.js AUTO.starts.since) - November 2026', ()=>F.since()==='2026-11');
+t('covered: November 2026 up to this month', ()=>F.covered('2026-11','2026-12') && F.covered('2026-12','2026-12') && !F.covered('2026-10','2026-12') && !F.covered('2027-01','2026-12'));
+
+const BH={ok:true, by:{'1004':{sum:{scheduledNewPatientExam:55, keptNewPatientExam:50}}, '1607':{sum:{scheduledNewPatientExam:50, keptNewPatientExam:40}}, '1657':{sum:{scheduledNewPatientExam:3, keptNewPatientExam:3}}}};
+const STT={ok:true, by:{'1004':{groups:{'Comprehensive':{n:20}, 'Phase 1':{n:3}}}, '1607':{groups:{'Comprehensive':{n:18}}}}};
+t('OrthoFi: scheduled = business health scheduled new patient exams, completed = kept (the Monthly Report’s own ways)', ()=>{
+  const a=F.fromAnswers({bh:BH, stt:STT}, [1004]); return a.sched===55 && a.kept===50 && a.ofiStarts===23; });
+t('OrthoFi: an office with two locations adds both up', ()=>{ const a=F.fromAnswers({bh:BH, stt:STT}, [1607,1657]); return a.sched===53 && a.kept===43 && a.ofiStarts===18; });
+t('OrthoFi: the same numbers orthofi.js ways() gives (bh.scheduled, bh.kept, stt.all) - never a second calculation', ()=>{
+  const W=O.ways({bh:BH, stt:STT}, [1004]), a=F.fromAnswers({bh:BH, stt:STT}, [1004]);
+  return a.sched===W.npe.find(w=>w.way==='bh.scheduled').v && a.kept===W.npe.find(w=>w.way==='bh.kept').v && a.ofiStarts===W.starts.find(w=>w.way==='stt.all').v; });
+t('OrthoFi: a list that didn’t answer -> null (never 0)', ()=>{ const a=F.fromAnswers({}, [1004]); return a.sched===null && a.kept===null && a.ofiStarts===null; });
+
+const MREC={v:1, o:{Carlsbad:{'11':{v:{starts:23, gp:1}}, '12':{v:{gp:2}}}, Hobbs:{'11':{v:{starts:'24'}}}, Lubbock:{'11':{v:{starts:-3}}}}};
+t('Monthly Report starts: the number that page shows for the office and month', ()=>F.monthlyStarts(MREC,'Carlsbad','2026-11')===23);
+t('Monthly Report starts: an empty box, another month or office, or no record -> null', ()=>F.monthlyStarts(MREC,'Carlsbad','2026-12')===null && F.monthlyStarts(MREC,'Clovis','2026-11')===null && F.monthlyStarts(null,'Carlsbad','2026-11')===null);
+t('Monthly Report starts: a number kept as text is read; a nonsense one is not', ()=>F.monthlyStarts(MREC,'Hobbs','2026-11')===24 && F.monthlyStarts(MREC,'Lubbock','2026-11')===null);
+
+t('row: starts = the Monthly Report’s where it has one, said so', ()=>{ const r=F.row('Carlsbad', {sched:55, kept:50, ofiStarts:22}, 23); return r.starts===23 && r.startsFrom==='monthly'; });
+t('row: no Monthly Report number yet -> OrthoFi’s count by the same rule, said so', ()=>{ const r=F.row('Carlsbad', {sched:55, kept:50, ofiStarts:22}, null); return r.starts===22 && r.startsFrom==='orthofi'; });
+t('row: leads are empty until Practice Beacon is connected', ()=>{ const r=F.row('Carlsbad', {sched:55, kept:50, ofiStarts:22}, null); return r.leads===null; });
+t('row: both rates blank (null, never 0%) while leads are blank', ()=>{ const r=F.row('Carlsbad', {sched:55, kept:50, ofiStarts:22}, null); return r.lc===null && r.ls===null; });
+t('rate: completed ÷ leads and starts ÷ leads, same month', ()=>{ const r=F.row('Carlsbad', {sched:55, kept:50, ofiStarts:20, leads:100}, null); return r.leads===100 && r.lc===0.5 && r.ls===0.2; });
+t('rate: 0 leads -> blank, never 0% or a division by zero', ()=>{ const r=F.row('Carlsbad', {sched:5, kept:5, ofiStarts:2, leads:0}, null); return r.lc===null && r.ls===null; });
+t('rate: no completed number -> blank', ()=>F.rate(null, 40)===null && F.rate(10, 40)===0.25);
+
+t('total: adds up the offices that have each number; rates from the totals', ()=>{
+  const T=F.total([F.row('A', {sched:55, kept:50, ofiStarts:22}, null), F.row('B', {sched:53, kept:43, ofiStarts:null}, 18), F.row('C', {sched:null, kept:null, ofiStarts:null}, null)]);
+  return T.sched===108 && T.kept===93 && T.starts===40 && T.leads===null && T.lc===null && T.ls===null; });
+t('total: leads add up once they come, rates from the totals', ()=>{
+  const T=F.total([F.row('A', {sched:10, kept:8, ofiStarts:4, leads:20}, null), F.row('B', {sched:10, kept:6, ofiStarts:2, leads:20}, null)]);
+  return T.leads===40 && T.lc===14/40 && T.ls===6/40; });
+t('total: nothing at all -> every number null', ()=>{ const T=F.total([]); return T.sched===null && T.kept===null && T.starts===null; });
+
+t('demo (sandbox): made-up, the same every time for an office and month, completed ≤ scheduled, starts ≤ completed', ()=>{
+  const a=F.demo('Carlsbad','2026-12'), b=F.demo('Carlsbad','2026-12'), c=F.demo('Hobbs','2026-12');
+  return eq(a,b) && !eq(a,c) && a.kept<=a.sched && a.ofiStarts<=a.kept && a.sched>0 && a.leads===undefined; });
+t('demo (sandbox): a 9th office gets numbers too', ()=>F.demo('Newtown','2026-12').sched>0);
+
+/* ---------- load (production): a stand-in OrthoFi + SharePoint ---------- */
+async function loads(){
+  let calls=[], fail=null, monthly={v:1, o:{Carlsbad:{'11':{v:{starts:23}}}}};
+  global.PH_STORE={get:k=>Promise.resolve(k==='ph_orthofi' ? {v:1, map:{'1004':'Carlsbad', '1607':'San Angelo', '1657':'San Angelo'}} : k==='ph_monthly_2026' ? monthly : null),
+    readFailed:()=>false};
+  global.PH_ORTHOFI.ask=b=>{ calls.push(b); if(fail && fail(b)) return Promise.reject(Object.assign(new Error('OrthoFi is down'), {status:500}));
+    return Promise.resolve(b.id==='bh' ? BH : STT); };
+  let r=await F.load('2026-11', ['Carlsbad','San Angelo','Clovis']);
+  t('load: two OrthoFi questions for the month (business health + the starts list), every mapped location at once',
+    calls.length===2 && calls.map(c=>c.id).sort().join()==='bh,stt' && calls.every(c=>c.ask==='sum' && eq(c.locs.slice().sort(),[1004,1607,1657])));
+  t('load: business health asked for the whole month (OrthoFi files a month under its last day)', ()=>{ const b=calls.find(c=>c.id==='bh'); return b.params['month-date-start-date']==='2026-11-01' && b.params['month-date-end-date']==='2026-11-30'; });
+  t('load: each office’s row; starts from the Monthly Report where it has one, OrthoFi where not', ()=>{
+    const c=r.rows.Carlsbad, s=r.rows['San Angelo'];
+    return c.sched===55 && c.kept===50 && c.starts===23 && c.startsFrom==='monthly' && s.sched===53 && s.kept===43 && s.starts===18 && s.startsFrom==='orthofi'; });
+  t('load: an office not matched to OrthoFi is listed as not connected (no made-up zeros)', ()=>eq(r.unmapped, ['Clovis']) && !r.rows.Clovis);
+  t('load: nothing goes wrong -> no errors', r.errors.length===0);
+  calls=[]; fail=b=>b.id==='bh'; r=await F.load('2026-11', ['Carlsbad','San Angelo']);
+  t('load: business health down -> scheduled/completed blank, starts still there, the problem noted', ()=>{
+    const c=r.rows.Carlsbad; return c.sched===null && c.kept===null && c.starts===23 && r.errors.length===1; });
+  global.PH_ORTHOFI.ask=b=>Promise.reject(Object.assign(new Error('no'), {status:403}));
+  r=await F.load('2026-11', ['Carlsbad']).catch(()=>'threw');
+  t('load: OrthoFi refusing this person (403) -> gone:true so the card steps aside like its neighbour; never throws', r && r!=='threw' && r.gone===true);
+  global.PH_ORTHOFI.ask=b=>Promise.resolve(b.id==='bh' ? BH : STT); monthly=null; global.PH_STORE.readFailed=k=>k==='ph_monthly_2026';
+  r=await F.load('2026-11', ['Carlsbad']);
+  t('load: the Monthly Report record didn’t read -> OrthoFi’s starts, and the problem noted (never a blank page)', ()=>r.rows.Carlsbad.starts===23 && r.rows.Carlsbad.startsFrom==='orthofi' && r.errors.length===1);
+}
+
+loads().then(()=>{
+  bad.forEach(n=>console.log('  FAIL '+n));
+  console.log(ok.length+' passed, '+bad.length+' failed');
+  process.exit(bad.length?1:0);
+}).catch(e=>{ console.log('  FAIL (crashed) '+(e && e.stack || e)); console.log(ok.length+' passed, '+(bad.length+1)+' failed'); process.exit(1); });

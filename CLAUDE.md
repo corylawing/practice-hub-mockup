@@ -8,7 +8,9 @@
 
 ## 0. WHERE WE ARE RIGHT NOW (read before anything else)
 
-**CURRENT STATE (21/12/2026): production = sandbox = hc376 / prodpatch77, code commit `833c7b3` (95 files). VENDORS & BILLS IS ON FOR
+**SANDBOX AHEAD (21/12/2026): hc377 = Selene's NEW PATIENT FUNNEL on TC Tracker -> Numbers (note after hc376). SANDBOX ONLY -
+production is still hc376; nothing deploys until Cory says "deploy". NEXT STAMP >= hc378.**
+**CURRENT STATE (21/12/2026): production = hc376 / prodpatch77, code commit `833c7b3` (95 files). VENDORS & BILLS IS ON FOR
 EVERYONE (VEND_LIVE=true, Cory "Switch it on" 21/12; notes after hc372: hc373 mock-up, hc374 real, hc375 fix, hc376 on). Admin set up
 and locked the 16 office folders + 2 roots on Cory's visit (checked read-only: none open to the practice, logins = admins + that
 office's manager; Mansfield's logins folder has no office manager - check Mansfield's OM in Admin -> People). Heather's short
@@ -1022,6 +1024,24 @@ that Heather sent"; "use her excels for the backfill as much as we can and ortho
    any of the 18, Home-Brace Documents still open to the practice, ph_vend_lock locked by Cory Lawing. permissions tests: admins and
    Office Managers (Fill in) get the tab live, staff and TCs don't. After: 95 match 833c7b3, stamp hc376, orthofi 403, chatnote 202,
    private files 404, 0 phone fields.
+   hc377 (SANDBOX 21/12/2026 - live is hc376; Cory "Yes, start it", via the handoff session): SELENE'S NEW PATIENT FUNNEL. Selene: TC
+   reporting shows, for each office and month, new patient leads, consults scheduled, consults completed, treatment starts, lead ->
+   consult % and lead -> start %, filled in by themselves. Definitions Cory agreed: leads = Practice Beacon (calls + web forms from
+   non-patients) - NOT CONNECTED (Selene asking them about an API/Zapier/export): an empty slot "Coming from Practice Beacon", NO typed
+   box (Cory: no extra boxes); scheduled = OrthoFi business health scheduledNewPatientExam (orthofi.js ways npe 'bh.scheduled');
+   completed = keptNewPatientExam ('bh.kept'); starts = the Monthly Report's New starts AS THAT PAGE SHOWS IT (ph_monthly_<y> v.starts),
+   and where the Monthly Report has no number yet OrthoFi's count by the same rule (PROVEN starts 'stt.all') - "the two pages must
+   always show the same number"; lead -> consult = completed / leads, lead -> start = starts / leads, blank (never 0%) while leads are
+   blank. MEDICAID OUT (Selene): OrthoFi has none; the TC Tracker's Medicaid consults are not added. v1/funnel.js (PH_FUNNEL: since,
+   covered, fromAnswers, monthlyStarts, row, total, demo, load - two OrthoFi asks a month, bh + stt, every mapped location at once;
+   never writes). tc.html funnelCard() between "Logged vs OrthoFi" and "By office": six tiles in Selene's order (leads + both rates
+   dashed while empty), each office as three bars on one scale (two columns on a computer; rates per office appear only once leads
+   exist), table + "How each number is counted" folded; same offices/access as By office (TCs and OMs see every office, theirs marked
+   "yours"); 10-minute memory like its neighbour; OrthoFi 403 = card hidden; months before AUTO.starts.since (Nov 2026) say when it
+   starts. Sandbox = made-up numbers (PH_FUNNEL.demo). LIVE READ-ONLY CHECK (Cory's Safari, the new code, counts only; figures stay
+   out of this public file): November scheduled/completed = the handoff session's OrthoFi numbers for all 8 offices exactly, starts =
+   the Monthly Report's for all 8; December answers too. Open (don't
+   wait): Clovis's 28 November exams with no result (Selene asked); Practice Beacon (how leads arrive, Medicaid leads). Tests: funnel 30.
    PAYROLL "📝 MY NOTES" (LIVE 02/12/2026, prodpatch36 with the no-names sweep hc324; a payroll user - not Heather: "future payroll notes ... a subsection to payroll with a
    'notes for self' ... that whole January paycheck date thing"): payroll.html tab 'notes' for every Payroll user;
    viewMyNotes() add (text + Show it on: any time / pay period CUR..CUR+26), groups Earlier / Coming up / Any time / Done
