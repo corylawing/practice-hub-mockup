@@ -8,12 +8,11 @@
 
 ## 0. WHERE WE ARE RIGHT NOW (read before anything else)
 
-**CURRENT STATE (21/12/2026): production = sandbox = hc375 / prodpatch76, code commit `27f58e8` (95 files; hc375 = the Vendors fix, Cory
-"Deploy the fix"; note after hc374). Before that, LIVE 21/12 (Cory "Deploy") hc374 / prodpatch75:
-VENDORS & BILLS, REAL VERSION (notes after hc372: hc373 mock-up, hc374 real), SWITCHED OFF (VEND_LIVE=false). Next: Cory opens
-vendors.html?vendpreview (admins only, that browser) and then Admin once - it makes + locks the folders and gives access - checks,
-then VEND_LIVE=true + deploy (his word). Heather's short message is drafted for him (send once it's on). NEXT STAMP >= hc376,
-next deploy folder prodpatch77.** Live 18/12 (Cory "deploy"): hc372 the Gusto file never writes a 0 (note after hc371). Live 18/12 (Cory "push to production"): hc371 write-offs vs 90+ chart on the Monthly Report (note after hc370). Live 16/12 (Cory "deploy" + "Yes it can go live"): hc369 meeting invites no longer go to the group's followers + repeating meetings (note after hc368); hc370 Clovis payroll company = "David Farnsworth Orthodontics, P.C.". Newest work (notes after the hc357 entry below): hc358 TC Tracker
+**CURRENT STATE (21/12/2026): production = sandbox = hc376 / prodpatch77, code commit `833c7b3` (95 files). VENDORS & BILLS IS ON FOR
+EVERYONE (VEND_LIVE=true, Cory "Switch it on" 21/12; notes after hc372: hc373 mock-up, hc374 real, hc375 fix, hc376 on). Admin set up
+and locked the 16 office folders + 2 roots on Cory's visit (checked read-only: none open to the practice, logins = admins + that
+office's manager; Mansfield's logins folder has no office manager - check Mansfield's OM in Admin -> People). Heather's short
+message was given to Cory to send. NEXT STAMP >= hc377, next deploy folder prodpatch78.** Live 18/12 (Cory "deploy"): hc372 the Gusto file never writes a 0 (note after hc371). Live 18/12 (Cory "push to production"): hc371 write-offs vs 90+ chart on the Monthly Report (note after hc370). Live 16/12 (Cory "deploy" + "Yes it can go live"): hc369 meeting invites no longer go to the group's followers + repeating meetings (note after hc368); hc370 Clovis payroll company = "David Farnsworth Orthodontics, P.C.". Newest work (notes after the hc357 entry below): hc358 TC Tracker
 consult slots only on doctor days (Selene); hc359 Production Dashboard starts from OrthoFi (Heather); hc360 Payroll "Download
 for Gusto"; hc361 # of A/R accounts from OrthoFi; hc362 # of insurance A/R from OrthoFi - both switched on for all 8 offices.
 All live. RIP is SETTLED - don't re-ask (see the hc362 LIVE note).
@@ -1018,6 +1017,11 @@ that Heather sent"; "use her excels for the backfill as much as we can and ortho
    admin.html#access opens Teams & Access, and the Vendors page's link goes there. docs.js vendLock runs inside fresh(): a folder
    deleted in SharePoint since its id was remembered is looked up and made again (it stopped on "itemNotFound").
    Tests: vendors 57, docs 172.
+   hc376 (LIVE 21/12/2026, prodpatch77 - Cory "Switch it on"): VEND_LIVE=true. Before it: Cory opened Admin -> Teams & Access, it
+   said "✓ Vendors is set up"; read-only check in his Safari: 8 office folders in each tree, no Members/Visitors/Everyone/org link on
+   any of the 18, Home-Brace Documents still open to the practice, ph_vend_lock locked by Cory Lawing. permissions tests: admins and
+   Office Managers (Fill in) get the tab live, staff and TCs don't. After: 95 match 833c7b3, stamp hc376, orthofi 403, chatnote 202,
+   private files 404, 0 phone fields.
    PAYROLL "📝 MY NOTES" (LIVE 02/12/2026, prodpatch36 with the no-names sweep hc324; a payroll user - not Heather: "future payroll notes ... a subsection to payroll with a
    'notes for self' ... that whole January paycheck date thing"): payroll.html tab 'notes' for every Payroll user;
    viewMyNotes() add (text + Show it on: any time / pay period CUR..CUR+26), groups Earlier / Coming up / Any time / Done
