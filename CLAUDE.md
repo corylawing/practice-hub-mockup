@@ -9,11 +9,12 @@
 ## 0. WHERE WE ARE RIGHT NOW (read before anything else)
 
 **SANDBOX AHEAD (21/12/2026): hc380 = Selene's NEW PATIENT FUNNEL on TC Tracker -> Numbers (note after hc376; hc379-380 = the
-Medicaid wording corrected). SANDBOX ONLY - production is still hc376; nothing deploys until Cory says "deploy". NEXT STAMP >= hc381.
+Medicaid wording corrected). SANDBOX ONLY - production (hc381, 22/12) does NOT have it; it deploys only when Cory says "deploy" for it. NEXT STAMP >= hc382.
 Open, no answer from Cory (don't build without his yes): count every Practice Beacon lead + say in the rates' ⓘ that leads include
 Medicaid callers; leave Medicaid out of the TC Tracker side of Logged vs OrthoFi / the Monthly review's comparison ("DECIDED 21/12"
 in the funnel note). GAP: review.js WORK has no December lines.**
-**CURRENT STATE (21/12/2026): production = hc376 / prodpatch77, code commit `833c7b3` (95 files). VENDORS & BILLS IS ON FOR
+**CURRENT STATE (22/12/2026): production = hc381 / prodpatch78, commit `14f7ce3` (local branch live-hc381, 95 files) = hc376
+(`833c7b3`, prodpatch77, 21/12) + usage counts work days. VENDORS & BILLS IS ON FOR
 EVERYONE (VEND_LIVE=true, Cory "Switch it on" 21/12; notes after hc372: hc373 mock-up, hc374 real, hc375 fix, hc376 on). Admin set up
 and locked the 16 office folders + 2 roots on Cory's visit (checked read-only: none open to the practice, logins = admins + that
 office's manager; Mansfield's logins folder has no office manager - check Mansfield's OM in Admin -> People). Heather's short
@@ -28,13 +29,14 @@ to the entire workflow").** Never hard-code offices, their colors, years, rates 
 practice manages them (Admin -> Locations = offices + colors; the production book's tabs; Settings = rates). Before
 finishing anything, answer "a 9th office? a new color? next year?" - and say it in the reply. See to-do #15.
 
-**USAGE COUNTS WORK DAYS (hc381, 22/12/2026 - SANDBOX, waits for Cory's "deploy").** Cory: "Our usage in the app is wrong it counts
+**USAGE COUNTS WORK DAYS (hc381, LIVE 22/12/2026, prodpatch78 - Cory "deploy").** Cory: "Our usage in the app is wrong it counts
 7 days when a practice is 5 work days not weekends." usage.js: isWork() = Monday to Friday minus the practice's paid holidays
 (PAYRULES.holidaysFor + withEdits('ph_pay_holidays'), Payroll's own list). "Work days used" (tile + table "9 of 16"), the chart and
 the periods (5 work days / 20 work days / this month / last month) all use it. A weekend visit still makes someone "using it" and
 still counts for the apps they opened; it is never a work day. Today is today, even on a Saturday. Nothing about RECORDING changed
 (user.js useTick), so past months are right too. review.js untouched: its percentages don't use day counts, and the value calculator
-turns calendar days into weeks (/7), which is correct. DEPLOYING IT ALONE: only v1/usage.js + the stamp differ from production.
+turns calendar days into weeks (/7), which is correct. DEPLOYED ALONE: production = commit 14f7ce3 (local branch live-hc381 = 833c7b3 + usage.js + the stamp); the hc377-380 funnel is NOT in it.
+Verified: 95 files same, server up, the live Usage page shows work days.
 
 **HOLIDAY DECORATIONS (02/12/2026, hc327-hc329; Cory said "deploy" 02/12 -> HOL_LIVE=true at hc329, production deploy by the
    LIVE 02/12/2026 (prodpatch38, hc329 - Cory "deply" in the main session): holidays.js + user.js holStart/HOL_LIVE + Admin -> Holidays + home.html; verified: stamp, holidays.js 200, HOL_LIVE true, no private files reachable.
