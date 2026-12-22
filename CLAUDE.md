@@ -28,6 +28,14 @@ to the entire workflow").** Never hard-code offices, their colors, years, rates 
 practice manages them (Admin -> Locations = offices + colors; the production book's tabs; Settings = rates). Before
 finishing anything, answer "a 9th office? a new color? next year?" - and say it in the reply. See to-do #15.
 
+**USAGE COUNTS WORK DAYS (hc381, 22/12/2026 - SANDBOX, waits for Cory's "deploy").** Cory: "Our usage in the app is wrong it counts
+7 days when a practice is 5 work days not weekends." usage.js: isWork() = Monday to Friday minus the practice's paid holidays
+(PAYRULES.holidaysFor + withEdits('ph_pay_holidays'), Payroll's own list). "Work days used" (tile + table "9 of 16"), the chart and
+the periods (5 work days / 20 work days / this month / last month) all use it. A weekend visit still makes someone "using it" and
+still counts for the apps they opened; it is never a work day. Today is today, even on a Saturday. Nothing about RECORDING changed
+(user.js useTick), so past months are right too. review.js untouched: its percentages don't use day counts, and the value calculator
+turns calendar days into weeks (/7), which is correct. DEPLOYING IT ALONE: only v1/usage.js + the stamp differ from production.
+
 **HOLIDAY DECORATIONS (02/12/2026, hc327-hc329; Cory said "deploy" 02/12 -> HOL_LIVE=true at hc329, production deploy by the
    LIVE 02/12/2026 (prodpatch38, hc329 - Cory "deply" in the main session): holidays.js + user.js holStart/HOL_LIVE + Admin -> Holidays + home.html; verified: stamp, holidays.js 200, HOL_LIVE true, no private files reachable.
    LIVE 02/12/2026 (prodpatch39, hc330 - Cory "deploy" in the main session): the holiday greeting on Home (PH_HOL.greeting / ph-hol-greet), no words under the house, Admin preview like real Home.

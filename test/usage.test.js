@@ -10,8 +10,8 @@ const U=ctx.PH_USAGE._pure, TODAY='2026-11-10';
 {
   const p=k=>{ const x=U.period(k, TODAY); return x.from+'..'+x.to; };
   t('Today', p('today')==='2026-11-10..2026-11-10');
-  t('7 days = today and the 6 before', p('7d')==='2026-11-04..2026-11-10');
-  t('30 days', p('30d')==='2026-10-12..2026-11-10');
+  t('5 work days = back to the Wednesday before, over the weekend', p('7d')==='2026-11-04..2026-11-10');
+  t('20 work days = four working weeks', p('30d')==='2026-10-14..2026-11-10');
   t('This month', p('month')==='2026-11-01..2026-11-10');
   t('Last month', p('last')==='2026-10-01..2026-10-31');
   t('Last month in January = December', U.period('last','2027-01-05').from==='2026-12-01' && U.period('last','2027-01-05').to==='2026-12-31');
@@ -52,16 +52,16 @@ const recs=[
   const S=U.summary(L, {kind:'7d', today:TODAY, includeAdmins:false, offices:['Carlsbad','Hobbs','Clovis']});
   t('Adoption leaves admins out AND anyone never signed in (Cory 26/11): Quinn + Morgan of Quinn, Morgan, Riley = 2 of 3', S.total===3 && S.active===2 && Math.abs(S.adoption-2/3)<1e-9);
   t('Using it today: Quinn (Priya is an admin, Vic is not on the list)', S.today===1);
-  t('Days used: (2 + 1) / 2 = 1.5', S.avgDays===1.5);
+  t('Days used counts work days only: Quinn came Sunday and Tuesday = 1, Morgan 1, so 1 each', S.avgDays===1);
   t('Never signed in: Avery only (Riley came in October)', S.never===1);
   t('States: using / quiet / never', S.rows.find(x=>x.name==='Quinn Quill').state==='using' && S.rows.find(x=>x.name==='Riley "Ri" Chen').state==='quiet' && S.rows.find(x=>x.name==='Avery Brooks').state==='never');
-  t('People each day across the period', S.perDay.length===7 && S.perDay.find(x=>x.d==='2026-11-10').n===2 && S.perDay.find(x=>x.d==='2026-11-09').n===1);
+  t('People each day across the period', S.perDay.length===5 && S.perDay.find(x=>x.d==='2026-11-10').n===2 && S.perDay.find(x=>x.d==='2026-11-09').n===1);
   t('By office: Hobbs 1 of 2, Carlsbad 1 of 1 (Avery never signed in, not counted); Clovis (nobody listed) left out', S.byOffice.length===2 && S.byOffice.find(r=>r.o==='Hobbs').total===2 && S.byOffice.find(r=>r.o==='Hobbs').active===1 && S.byOffice.find(r=>r.o==='Carlsbad').total===1 && S.byOffice.find(r=>r.o==='Carlsbad').active===1);
   t('Sections: people who opened each', S.bySection.find(r=>r.k==='payroll').n===3);
   const A=U.summary(L, {kind:'7d', today:TODAY, includeAdmins:true});
   t('Include admins: Priya counts too', A.total===4 && A.active===3 && A.today===2);
   const T=U.summary(L, {kind:'today', today:TODAY, includeAdmins:false});
-  t('Today: the chart still shows the last 7 days', T.days===1 && T.perDay.length===7);
+  t('Today: the chart still shows the last 5 work days', T.days===1 && T.perDay.length===5);
   t('Counting since the first visit anyone made', S.firstEver==='2026-11-01T15:00:00Z');
   const E=U.summary(U.people(roster, roster, []), {kind:'30d', today:TODAY, includeAdmins:false});
   t('Nothing recorded yet: no percentage at all (nobody has signed in), no averages, everyone never', E.adoption===null && E.total===0 && E.avgDays===null && E.never===4 && E.firstEver==='');
@@ -70,14 +70,35 @@ const recs=[
   { const late=(email, name, days)=>rec(email, name, days, {first:days[0]+'T15:00:00'});
     const L2=U.people(roster, roster, [late('avery.brooks@farnsworthorthodontics.com','Avery Brooks',['2026-11-08','2026-11-09','2026-11-10']), late('quinn.quill@farnsworthorthodontics.com','Quinn Quill',['2026-11-10'])]);
     const M=U.summary(L2, {kind:'30d', today:TODAY, includeAdmins:true});
-    t('30 days, counting began Nov 8: the period is Nov 8 - Nov 10', M.from==='2026-11-08' && M.to==='2026-11-10' && M.days===3 && M.perDay.length===3);
-    t('...and Days used is out of the 3 counted days, not 30', M.avgDays===2 && M.since==='2026-11-08');
+    t('20 work days, counting began Sunday Nov 8: 2 work days so far', M.from==='2026-11-08' && M.to==='2026-11-10' && M.days===2 && M.perDay.length===2);
+    t('...and Days used is out of those 2, not 20: Avery 2, Quinn 1', M.avgDays===1.5 && M.since==='2026-11-08');
     const W=U.summary(L2, {kind:'today', today:TODAY, includeAdmins:true});
-    t('Today’s little chart starts there too', W.perDay.length===3 && W.perDay[0].d==='2026-11-08');
+    t('Today’s little chart starts there too', W.perDay.length===2 && W.perDay[0].d==='2026-11-09');
     const B=U.summary(L2, {kind:'last', today:TODAY, includeAdmins:true});
     t('A period wholly before counting began is empty, not made of zeros', B.before===true && B.perDay.length===0 && B.days===0);
     const body=fs.readFileSync(path.join(__dirname,'..','v1','usage.js'),'utf8');
-    t('Admin doesn’t offer a period that ended before counting began', /offered=PERIODS\.filter\(p=>!since \|\| p\[0\]==='today' \|\| period\(p\[0\], today\)\.to>=since\)/.test(body)); }
+    t('Admin doesn’t offer a period that ended before counting began', /offered=PERIODS\.filter\(p=>!since \|\| p\[0\]==='today' \|\| period\(p\[0\], today, closed\)\.to>=since\)/.test(body)); }
+}
+/* WORK DAYS ONLY (22/12/2026, Cory: "it counts 7 days when a practice is 5 work days not weekends"). Monday to Friday,
+   minus the practice's paid holidays. A weekend visit still means the person uses it; it just isn't a work day. */
+{
+  t('Monday to Friday are work days, Saturday and Sunday are not', ['2026-12-14','2026-12-18'].every(d=>U.isWork(d)) && !U.isWork('2026-12-19') && !U.isWork('2026-12-20'));
+  t('A paid holiday is not a work day', U.isWork('2026-11-26') && !U.isWork('2026-11-26', ['2026-11-26']));
+  const one=(name, days)=>rec(name.toLowerCase().replace(' ','.')+'@farnsworthorthodontics.com', name, days, {first:'2026-10-01T15:00:00'});
+  const team=[{name:'Quinn Quill', email:'quinn.quill@farnsworthorthodontics.com', offices:['Hobbs'], teams:['TCs']},{name:'Avery Brooks', email:'avery.brooks@farnsworthorthodontics.com', offices:['Hobbs'], teams:['Staff']}];
+  const L=U.people(team, team, [one('Quinn Quill',['2026-12-14','2026-12-15','2026-12-16','2026-12-17','2026-12-18','2026-12-19']), one('Avery Brooks',['2026-12-20'])]);
+  const M=U.summary(L, {kind:'month', today:'2026-12-22', includeAdmins:false});
+  t('December 1 to 22 = 16 work days, not 22', M.days===16 && M.perDay.length===16 && !M.perDay.some(x=>x.d==='2026-12-19'));
+  t('A person’s days: every work day of a week = 5, the Saturday is not a 6th', M.rows.find(x=>x.name==='Quinn Quill').days===5);
+  t('Only opened it on a Sunday: still using it, with 0 work days', M.active===2 && M.rows.find(x=>x.name==='Avery Brooks').state==='using' && M.rows.find(x=>x.name==='Avery Brooks').days===0 && M.byOffice[0].active===2);
+  t('...and the apps they opened still count', M.bySection.find(r=>r.k==='payroll').n===2);
+  const N=U.summary(L, {kind:'last', today:'2026-12-22', includeAdmins:false, closed:['2026-11-26']});
+  t('November = 21 weekdays minus Thanksgiving = 20', N.days===20 && !N.perDay.some(x=>x.d==='2026-11-26'));
+  t('5 work days reach back over a holiday', U.period('7d','2026-11-30',['2026-11-26']).from==='2026-11-23');
+  const S=U.summary(L, {kind:'today', today:'2026-12-20', includeAdmins:false});
+  t('Opened on a Sunday, looking at Today: that day shows', S.today===1 && S.days===1 && S.perDay[S.perDay.length-1].d==='2026-12-20');
+  const F=U.summary(L, {kind:'month', today:'2026-11-01', includeAdmins:false});
+  t('A month that starts on a Sunday: no work days yet, no made-up average, not "before counting began"', F.days===0 && F.avgDays===null && F.before===false);
 }
 /* What is recorded (user.js) */
 {
