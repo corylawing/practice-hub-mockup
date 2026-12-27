@@ -9,8 +9,8 @@
 ## 0. WHERE WE ARE RIGHT NOW (read before anything else)
 
 **SANDBOX AHEAD (27/12/2026): hc382 = Selene's NEW PATIENT FUNNEL on TC Tracker -> Numbers (notes after hc376; hc382 = two funnels side by
-side, leads followed in Practice Beacon itself). SANDBOX ONLY - production (hc381, 22/12) does NOT have it; it deploys only when Cory says "deploy" for it. NEXT STAMP >= hc384.
-**hc383 (27/12, SANDBOX, waits for "deploy")**: "Observation" is a CONSULT TYPE in the TC Tracker (Selene asked; TC.DEFAULT_LISTS.types, before "Other"). Only a label: no
+side, leads followed in Practice Beacon itself). SANDBOX ONLY - production (hc383, 27/12) does NOT have it; it deploys only when Cory says "deploy" for it. NEXT STAMP >= hc384.
+**hc383 LIVE 27/12 (Cory "deploy"; prodpatch79, commit 71c7688 on local branch live-hc383, verified 95/95; next deploy folder prodpatch80)**: "Observation" is a CONSULT TYPE in the TC Tracker (Selene asked; TC.DEFAULT_LISTS.types, before "Other"). Only a label: no
 number reads the type (the OUTCOME Observation is what stays out of conversion). Production has NO saved ph_tclists (read 27/12), so the built-in list is what staff see and a deploy
 reaches every office. Production build WITHOUT the funnel = local branch live-hc383 (71c7688, off live-hc381). Tests: tc 229.
 Open, no answer from Cory (don't build without his yes): count every Practice Beacon lead + say in the rates' ⓘ that leads include
