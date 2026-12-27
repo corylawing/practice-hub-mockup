@@ -9,7 +9,11 @@
      starts     the Monthly Report's New starts - the number that page shows for the office and month (OrthoFi-filled or
                 corrected there). A month the Monthly Report hasn't filled yet: OrthoFi's count by the very same rule
                 (orthofi.js PROVEN starts 'stt.all'), which is what the Monthly Report puts in at its next fill.
-     rates      completed / leads and starts / leads, same month - blank (never 0%) while leads are blank.
+     TWO FUNNELS (Cory 27/12/2026: "go with your version"): most new patients come from a dentist, a friend or family and never
+     were a lead, so OrthoFi's consults over Practice Beacon's leads went past 100%. So the LEADS are followed on their own, all
+     the way, in Practice Beacon: leads -> booked a consult (or got further) -> started; and ALL new patients stand beside them
+     from OrthoFi: scheduled -> completed -> starts.
+     rates      booked / leads and won (the leads who started) / leads - blank (never 0%) while leads are blank.
    MEDICAID (corrected 21/12/2026, Selene): Medicaid patients DO show up in OrthoFi - their new patient paperwork is there
    (nobody types into OrthoFi - Cory). OrthoFi's business health scheduled/kept count its "New" exam type only (checked 21/12: equal to the exam
    list's New exams in 15 of 16 office-months, Nov + Dec; the other one off by one), so a Medicaid exam that shows as "Observation" is not counted and one
@@ -46,29 +50,31 @@
     return (typeof v === 'number' && isFinite(v) && v >= 0) ? Math.round(v) : null;
   }
   function rate(a, leads){ return (num(a) === null || !num(leads)) ? null : a / leads; }
-  /* one office's row. parts = {sched, kept, ofiStarts, leads?}; mStarts = the Monthly Report's number (or null) */
+  /* one office's row. parts = {sched, kept, ofiStarts, leads?, booked?, won?}; mStarts = the Monthly Report's number (or null).
+     leads / booked / won = Practice Beacon's own leads; an office that isn't in Practice Beacon has none (null, never 0) */
   function row(office, parts, mStarts){
     var p = parts || {}, m = num(mStarts), o = num(p.ofiStarts), leads = num(p.leads);
     var starts = m !== null ? m : o;
     return {office:office, leads:leads, sched:num(p.sched), kept:num(p.kept), starts:starts,
       startsFrom:m !== null ? 'monthly' : (o !== null ? 'orthofi' : null),
-      lc:rate(num(p.kept), leads), ls:rate(starts, leads)};
+      booked:num(p.booked), won:num(p.won), lc:rate(num(p.booked), leads), ls:rate(num(p.won), leads)};
   }
   /* the practice: each number added up over the offices that have it; rates from the totals */
   function total(rows){
-    var T = {office:'', leads:null, sched:null, kept:null, starts:null};
-    (rows || []).forEach(function(r){ ['leads', 'sched', 'kept', 'starts'].forEach(function(k){ if(num(r[k]) !== null) T[k] = (T[k] || 0) + r[k]; }); });
-    T.lc = rate(T.kept, T.leads); T.ls = rate(T.starts, T.leads);
+    var T = {office:'', leads:null, booked:null, won:null, sched:null, kept:null, starts:null};
+    (rows || []).forEach(function(r){ ['leads', 'booked', 'won', 'sched', 'kept', 'starts'].forEach(function(k){ if(num(r[k]) !== null) T[k] = (T[k] || 0) + r[k]; }); });
+    T.lc = rate(T.booked, T.leads); T.ls = rate(T.won, T.leads);
     return T;
   }
-  /* THE REAL FUNNEL (Cory 21/12: "Go with the real funnel"): each band as wide as its share (% of the card). Leads first, full
-     width; until Practice Beacon sends leads, scheduled stands a little narrower and the rest follow it. A band is never wider
-     than the one above it, and never NaN. */
+  /* THE REAL FUNNEL (Cory 21/12: "Go with the real funnel"): each band as wide as its share (% of its own funnel's first band) -
+     one for the leads, one for all new patients. A band is never wider than the one above it, and never NaN. */
   function shape(T){
-    var t = T || {}, leads = num(t.leads), sched = num(t.sched), base = leads || sched, top = leads ? 100 : 92;
-    var share = function(v, prev, fallback){ var w = (num(v) !== null && base) ? v / base * top : prev * fallback; return Math.min(prev, w); };
-    var sW = leads ? share(sched, 100, 0.92) : 92, kW = share(t.kept, sW, 0.8), stW = share(t.starts, kW, 0.6);
-    return {leads:100, sched:Math.round(sW), kept:Math.round(kW), starts:Math.round(stW)};
+    var t = T || {};
+    var bands = function(a, b, c){ var top = num(a);
+      var share = function(v, prev, fallback){ var w = (num(v) !== null && top) ? v / top * 100 : prev * fallback; return Math.min(prev, w); };
+      var w2 = share(b, 100, 0.8), w3 = share(c, w2, 0.6); return [100, Math.round(w2), Math.round(w3)]; };
+    var L = bands(t.leads, t.booked, t.won), A = bands(t.sched, t.kept, t.starts);
+    return {leads:L[0], booked:L[1], won:L[2], sched:A[0], kept:A[1], starts:A[2]};
   }
   /* an office's history: the last n months (6) up to the month picked, oldest first - from the funnel's first month, never ahead */
   function history(ym, today, n){
@@ -81,7 +87,10 @@
     var seed = 0; (String(ym) + '|' + office).split('').forEach(function(c){ seed = (seed * 31 + c.charCodeAt(0)) >>> 0; });
     var R = function(){ seed = (seed * 1103515245 + 12345) >>> 0; return (seed >>> 8) / 16777216; };
     var sched = 24 + Math.floor(R() * 40), kept = Math.round(sched * (0.6 + R() * 0.3)), st = Math.round(kept * (0.32 + R() * 0.3));
-    return {sched:sched, kept:kept, ofiStarts:st};
+    var out = {sched:sched, kept:kept, ofiStarts:st};
+    if(/LCO/.test(office)) return out;                                       // sandbox only: one office that isn't in Practice Beacon, so that state shows
+    out.leads = 10 + Math.floor(R() * 36); out.booked = Math.round(out.leads * (0.25 + R() * 0.25)); out.won = Math.round(out.booked * (0.2 + R() * 0.3));
+    return out;
   }
 
   /* PRODUCTION: {rows:{office:row}, unmapped:[offices], errors:[...], gone} for a month. Never rejects. */

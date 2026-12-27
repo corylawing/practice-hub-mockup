@@ -3,11 +3,13 @@
 
    Selene: for each office and each month - new patient leads, consults scheduled, consults completed, treatment starts,
    lead -> consult % and lead -> start %, filled in by themselves. Cory agreed the sources:
-     leads      = Practice Beacon (not connected yet: an empty slot, never a typed box)
+     leads      = Practice Beacon (not connected yet: an empty slot, never a typed box), with how many of THOSE leads booked a
+                  consult and started - followed in Practice Beacon itself (Cory 27/12: "go with your version")
      scheduled  = OrthoFi business health scheduledNewPatientExam
      completed  = OrthoFi business health keptNewPatientExam
      starts     = the Monthly Report's New starts (the same number that page shows; OrthoFi's stt.all where it has none yet)
-     rates      = completed / leads and starts / leads, blank (never 0%) while leads are blank
+     rates      = booked / leads and started / leads, all three from Practice Beacon - never OrthoFi's consults or starts over
+                  the leads: most new patients (a dentist, a friend) never were a lead, so that went past 100%
    Medicaid: patients show up in OrthoFi (paperwork); only OrthoFi's "New" exams count. Made-up numbers only. */
 const path=require('path');
 const V1=path.join(__dirname,'..','v1');
@@ -42,31 +44,35 @@ t('row: starts = the Monthly Report’s where it has one, said so', ()=>{ const 
 t('row: no Monthly Report number yet -> OrthoFi’s count by the same rule, said so', ()=>{ const r=F.row('Carlsbad', {sched:55, kept:50, ofiStarts:22}, null); return r.starts===22 && r.startsFrom==='orthofi'; });
 t('row: leads are empty until Practice Beacon is connected', ()=>{ const r=F.row('Carlsbad', {sched:55, kept:50, ofiStarts:22}, null); return r.leads===null; });
 t('row: both rates blank (null, never 0%) while leads are blank', ()=>{ const r=F.row('Carlsbad', {sched:55, kept:50, ofiStarts:22}, null); return r.lc===null && r.ls===null; });
-t('rate: completed ÷ leads and starts ÷ leads, same month', ()=>{ const r=F.row('Carlsbad', {sched:55, kept:50, ofiStarts:20, leads:100}, null); return r.leads===100 && r.lc===0.5 && r.ls===0.2; });
-t('rate: 0 leads -> blank, never 0% or a division by zero', ()=>{ const r=F.row('Carlsbad', {sched:5, kept:5, ofiStarts:2, leads:0}, null); return r.lc===null && r.ls===null; });
-t('rate: no completed number -> blank', ()=>F.rate(null, 40)===null && F.rate(10, 40)===0.25);
+t('rate: lead -> consult = the leads who booked ÷ leads, lead -> start = the leads who started ÷ leads', ()=>{ const r=F.row('Carlsbad', {sched:55, kept:50, ofiStarts:20, leads:100, booked:40, won:10}, null); return r.leads===100 && r.booked===40 && r.won===10 && r.lc===0.4 && r.ls===0.1; });
+t('rate: OrthoFi’s consults and starts never go over the leads (it went past 100%)', ()=>{ const r=F.row('Carlsbad', {sched:55, kept:50, ofiStarts:20, leads:10}, null); return r.lc===null && r.ls===null; });
+t('rate: 0 leads -> blank, never 0% or a division by zero', ()=>{ const r=F.row('Carlsbad', {sched:5, kept:5, ofiStarts:2, leads:0, booked:0, won:0}, null); return r.lc===null && r.ls===null; });
+t('rate: leads but none started yet -> a true 0%', ()=>{ const r=F.row('Carlsbad', {leads:10, booked:3, won:0}, null); return r.ls===0 && r.lc===0.3; });
+t('rate: no number -> blank', ()=>F.rate(null, 40)===null && F.rate(10, 40)===0.25);
 
-t('total: adds up the offices that have each number; rates from the totals', ()=>{
+t('total: adds up the offices that have each number; rates blank without leads', ()=>{
   const T=F.total([F.row('A', {sched:55, kept:50, ofiStarts:22}, null), F.row('B', {sched:53, kept:43, ofiStarts:null}, 18), F.row('C', {sched:null, kept:null, ofiStarts:null}, null)]);
   return T.sched===108 && T.kept===93 && T.starts===40 && T.leads===null && T.lc===null && T.ls===null; });
-t('total: leads add up once they come, rates from the totals', ()=>{
-  const T=F.total([F.row('A', {sched:10, kept:8, ofiStarts:4, leads:20}, null), F.row('B', {sched:10, kept:6, ofiStarts:2, leads:20}, null)]);
-  return T.leads===40 && T.lc===14/40 && T.ls===6/40; });
-t('total: nothing at all -> every number null', ()=>{ const T=F.total([]); return T.sched===null && T.kept===null && T.starts===null; });
+t('total: leads, booked and started add up, rates from the totals - an office that isn’t in Practice Beacon changes neither', ()=>{
+  const T=F.total([F.row('A', {sched:10, kept:8, ofiStarts:4, leads:20, booked:8, won:3}, null), F.row('B', {sched:10, kept:6, ofiStarts:2, leads:20, booked:6, won:1}, null), F.row('C', {sched:30, kept:30, ofiStarts:30}, null)]);
+  return T.leads===40 && T.booked===14 && T.won===4 && T.lc===14/40 && T.ls===4/40 && T.sched===50; });
+t('total: nothing at all -> every number null', ()=>{ const T=F.total([]); return T.sched===null && T.kept===null && T.starts===null && T.leads===null && T.booked===null; });
 
 /* THE REAL FUNNEL (Cory 21/12: "Go with the real funnel, move it up") - band widths and the months an office's history shows */
-t('shape: no leads yet -> the leads band full width (waiting), scheduled a little narrower, each next band narrower by its share', ()=>{
-  const s=F.shape({leads:null, sched:300, kept:240, starts:120}); return s.leads===100 && s.sched===92 && s.kept===Math.round(92*240/300) && s.starts===Math.round(92*120/300); });
-t('shape: with leads, every band is its share of the leads', ()=>{ const s=F.shape({leads:400, sched:300, kept:200, starts:100}); return s.leads===100 && s.sched===75 && s.kept===50 && s.starts===25; });
+t('shape: two funnels - all new patients is measured from consults scheduled, whatever the leads are', ()=>{
+  const s=F.shape({leads:40, booked:10, won:2, sched:300, kept:240, starts:120}); return s.sched===100 && s.kept===80 && s.starts===40; });
+t('shape: the leads funnel is measured from the leads', ()=>{ const s=F.shape({leads:400, booked:200, won:100, sched:900, kept:800, starts:700}); return s.leads===100 && s.booked===50 && s.won===25; });
 t('shape: a band is never wider than the one above it (more starts than completed, typed numbers)', ()=>{ const s=F.shape({leads:null, sched:20, kept:25, starts:30}); return s.kept<=s.sched && s.starts<=s.kept; });
-t('shape: nothing to go on -> the bands still taper (never NaN)', ()=>{ const s=F.shape({leads:null, sched:null, kept:null, starts:null}); return [s.sched,s.kept,s.starts].every(v=>typeof v==='number' && isFinite(v)) && s.sched>=s.kept && s.kept>=s.starts; });
+t('shape: nothing to go on -> the bands still taper (never NaN)', ()=>{ const s=F.shape({}); return ['leads','booked','won','sched','kept','starts'].every(k=>typeof s[k]==='number' && isFinite(s[k])) && s.leads>=s.booked && s.booked>=s.won && s.sched>=s.kept && s.kept>=s.starts; });
 t('history: the last 6 months up to the month picked, oldest first, never before the funnel starts', ()=>eq(F.history('2026-12','2026-12'), ['2026-11','2026-12']) && eq(F.history('2027-06','2027-06'), ['2027-01','2027-02','2027-03','2027-04','2027-05','2027-06']));
 t('history: never a month still to come', ()=>eq(F.history('2027-02','2027-01'), ['2026-11','2026-12','2027-01']));
 t('history: a month before the funnel starts -> none', ()=>eq(F.history('2026-10','2026-12'), []));
 
 t('demo (sandbox): made-up, the same every time for an office and month, completed ≤ scheduled, starts ≤ completed', ()=>{
   const a=F.demo('Carlsbad','2026-12'), b=F.demo('Carlsbad','2026-12'), c=F.demo('Hobbs','2026-12');
-  return eq(a,b) && !eq(a,c) && a.kept<=a.sched && a.ofiStarts<=a.kept && a.sched>0 && a.leads===undefined; });
+  return eq(a,b) && !eq(a,c) && a.kept<=a.sched && a.ofiStarts<=a.kept && a.sched>0; });
+t('demo (sandbox): leads, booked and started taper too, and one office isn’t in Practice Beacon so that shows', ()=>{
+  const a=F.demo('Carlsbad','2026-12'), l=F.demo('Cruces LCO','2026-12'); return a.leads>0 && a.booked<=a.leads && a.won<=a.booked && l.leads===undefined && l.sched>0; });
 t('demo (sandbox): a 9th office gets numbers too', ()=>F.demo('Newtown','2026-12').sched>0);
 
 /* ---------- load (production): a stand-in OrthoFi + SharePoint ---------- */
@@ -106,6 +112,10 @@ async function loads(){
   t('the funnel card says what is true: Medicaid patients show up in OrthoFi, and only New exams count', ()=>/Medicaid patients show up in OrthoFi/.test(card) && /New/.test(card));
   t('the funnel card never says anyone enters things in OrthoFi (Cory 21/12: "You don\u2019t enter things in Orthofi")', ()=>card && !/entered (in|into|as)|enter[^a-z]/i.test(card.replace(/Enter Production/g,'')));
   t('funnel.js no longer says OrthoFi never sees Medicaid', ()=>!WRONG.test(fj));
+  t('the card says why leads and all new patients don’t match (dentist, friends, family)', ()=>/dentist/.test(card) && /friend/.test(card));
+  t('one office that isn’t in Practice Beacon: the leads side says so too, not “Coming from”', ()=>/on \? 'Not in Practice Beacon' : 'Coming from Practice Beacon'/.test(tc));
+  t('the card says an office isn’t in Practice Beacon instead of showing 0', ()=>/Not in Practice Beacon/.test(tc));
+  t('the card says recent leads keep moving, so a month’s rates can still go up', ()=>/still go up/.test(card));
 }
 
 loads().then(()=>{

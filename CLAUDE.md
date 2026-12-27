@@ -8,8 +8,8 @@
 
 ## 0. WHERE WE ARE RIGHT NOW (read before anything else)
 
-**SANDBOX AHEAD (21/12/2026): hc380 = Selene's NEW PATIENT FUNNEL on TC Tracker -> Numbers (note after hc376; hc379-380 = the
-Medicaid wording corrected). SANDBOX ONLY - production (hc381, 22/12) does NOT have it; it deploys only when Cory says "deploy" for it. NEXT STAMP >= hc382.
+**SANDBOX AHEAD (27/12/2026): hc382 = Selene's NEW PATIENT FUNNEL on TC Tracker -> Numbers (notes after hc376; hc382 = two funnels side by
+side, leads followed in Practice Beacon itself). SANDBOX ONLY - production (hc381, 22/12) does NOT have it; it deploys only when Cory says "deploy" for it. NEXT STAMP >= hc383.
 Open, no answer from Cory (don't build without his yes): count every Practice Beacon lead + say in the rates' ⓘ that leads include
 Medicaid callers; leave Medicaid out of the TC Tracker side of Logged vs OrthoFi / the Monthly review's comparison ("DECIDED 21/12"
 in the funnel note). GAP: review.js WORK has no December lines.**
@@ -1060,6 +1060,14 @@ that Heather sent"; "use her excels for the backfill as much as we can and ortho
    out of this public file): November scheduled/completed = the handoff session's OrthoFi numbers for all 8 offices exactly, starts =
    the Monthly Report's for all 8; December answers too. Open (don't
    wait): Practice Beacon (how leads arrive, Medicaid leads). Tests: funnel 40.
+   hc382 (SANDBOX 27/12/2026; Cory "yes, go with your version and make the mock-up"): TWO FUNNELS SIDE BY SIDE - this REPLACES the rates and the
+   layout above. Why: most new patients come from a dentist, a friend or family and never were a lead, so OrthoFi's completed / leads went
+   past 100%. LEADS (Practice Beacon): new leads -> booked a consult or got further -> started, with lead -> consult = booked / leads and
+   lead -> start = won / leads (row fields leads, booked, won). ALL NEW PATIENTS (OrthoFi + Monthly Report, unchanged numbers): scheduled ->
+   completed -> starts, no lead %. The office lines show one or the other (buttons "Leads / All new patients", FN_VIEW). An office that
+   isn't in Practice Beacon says "Not in Practice Beacon", never 0. PH_FUNNEL.shape = each funnel measured from its own first band. In
+   production leads stay "Coming from Practice Beacon" until load() returns leads + data.leadsOn=true, and the lines show all new patients. Sandbox: made-up leads; Cruces LCO has none on purpose. Practice Beacon = GoHighLevel, read with two keys (Keychain, never in the
+   repo; in production they go in Azure settings): details in HANDOFF.md. Waiting on Selene's answers, then the server piece. Tests: funnel 48.
    MEDICAID IN ORTHOFI'S EXAMS (read-only check 21/12/2026, Cory's Safari, counts only; figures stay out of this file): OrthoFi
    business health scheduled/kept = the exam list's exam type "New" (all of them / those marked "Kept Exam") in 15 of 16 office-months,
    Nov + Dec (the other off by one) - so the funnel, Logged vs OrthoFi, the Monthly Report's exams vs last year and the Monthly review all count "New" exams
