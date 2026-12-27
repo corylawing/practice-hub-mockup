@@ -51,7 +51,9 @@
      is for now, so they moved there. "Medicaid denied" is set by the call list when a
      Medicaid patient carries on as private pay. All of these are labels a manager can edit. */
   const DEFAULT_LISTS={
-    types:['Braces','Invisalign','Both','Phase I','Phase II','Other'],
+    // "Observation" (Selene, 27/12/2026): only a label for the kind of visit, like the others - no number reads it. The OUTCOME
+    // Observation is what keeps an exam out of conversion. A list a manager has saved replaces this one, as with the leads below.
+    types:['Braces','Invisalign','Both','Phase I','Phase II','Observation','Other'],
     reasons:['Financial','Decision-maker absent','Shopping / comparing','Insurance','Medicaid denied','Other'],
     holdReasons:['Dental clearance','Needs dental work','Needs records','Other'],
     // "Sibling" (Selene, 11/11/2026). A list a manager has already saved replaces this one - add it in ⚙ Settings there.

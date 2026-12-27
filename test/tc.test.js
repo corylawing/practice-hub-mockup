@@ -277,7 +277,15 @@ const C=[
 {
   t('Outcomes = the sheet’s six + Selene’s Pre-TX Hold, Submitted to Medicaid, Pending – Scheduled to Start, Medicaid Approved, Medicaid Denied and Cancelled (18/11)', eq(TC.OUTCOMES, ['Started','Pending','Pending – Scheduled to Start','Pre-TX Hold','Submitted to Medicaid','Medicaid Approved','Medicaid Denied','Observation','No Show','Refused Treatment','Rescheduled / Cancelled','Cancelled']));
   t('Follow-up statuses = the sheet’s five + Rebooked', eq(TC.FU_STATUSES.slice(0,5), ['Open','Contacted - waiting','Scheduled to start','Closed - started','Closed - declined']) && TC.FU_STATUSES[5]==='Rebooked');
-  t('Lead sources = the sheet’s plus "Sibling" (Selene, 11/11); consult types = the sheet’s', TC.DEFAULT_LISTS.leads.length===9 && TC.DEFAULT_LISTS.leads.indexOf('Sibling')>=0 && TC.DEFAULT_LISTS.types.length===6);
+  t('Lead sources = the sheet’s plus "Sibling" (Selene, 11/11); consult types = the sheet’s plus "Observation" (Selene, 27/12), "Other" still last',
+    TC.DEFAULT_LISTS.leads.length===9 && TC.DEFAULT_LISTS.leads.indexOf('Sibling')>=0 &&
+    TC.DEFAULT_LISTS.types.join('|')==='Braces|Invisalign|Both|Phase I|Phase II|Observation|Other');
+  // The type is a label: the same consults give the same numbers whatever the type says.
+  const mk=type=>['Pending','Started','Observation'].map((outcome,i)=>({id:'t'+i, office:'Hobbs', date:'2026-10-0'+(i+1), name:'P'+i, chart:'c'+i, outcome, type, startDate:outcome==='Started'?'2026-10-02':''}));
+  t('Consult type "Observation" changes no number: conversion and what the call list says are the same as for Braces',
+    eq(TC.conversion(mk('Observation'),'2026-10').total.consults, 2) &&
+    eq(TC.conversion(mk('Observation'),'2026-10').total, TC.conversion(mk('Braces'),'2026-10').total) &&
+    eq(mk('Observation').map(r=>TC.action(r,'2026-10-20')), mk('Braces').map(r=>TC.action(r,'2026-10-20'))));
   /* Selene, 11/11/2026: "Could we exclude Medicaid Conversion while still tracking their status?" */
   {
     const H=require('fs').readFileSync(require('path').join(__dirname,'..','v1','tc.html'),'utf8');
