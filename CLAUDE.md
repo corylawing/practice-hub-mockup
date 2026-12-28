@@ -9,7 +9,13 @@
 ## 0. WHERE WE ARE RIGHT NOW (read before anything else)
 
 **SANDBOX AHEAD (27/12/2026): hc382 = Selene's NEW PATIENT FUNNEL on TC Tracker -> Numbers (notes after hc376; hc382 = two funnels side by
-side, leads followed in Practice Beacon itself). SANDBOX ONLY - production (hc383, 27/12) does NOT have it; it deploys only when Cory says "deploy" for it. NEXT STAMP >= hc384.
+side, leads followed in Practice Beacon itself). SANDBOX ONLY - production (hc383, 27/12) does NOT have it; it deploys only when Cory says "deploy" for it. NEXT STAMP >= hc385.
+**hc384 (28/12, SANDBOX, waits for "deploy" + the keys)**: THE REAL PRACTICE BEACON CONNECTION. api-push/leads = POST /api/leads {idt, ym} -> counts per office list (cards, existing, booked, won), never a
+person; all or nothing (a key or page that fails = an error, never a low number); kept 10 min. Keys = Azure site settings PRACTICE_BEACON_KEY (lists carry the office in their name) and
+PRACTICE_BEACON_KEY_<OFFICE> for an account that is one office (PRACTICE_BEACON_KEY_MANSFIELD). funnel.js askLeads/leadsOf: leads = cards - "Existing Patient"; "Las Cruces" list = Cruces FFO (LIST_IS); a list or step
+Home-Brace doesn't know is said to managers. No keys yet -> "Coming from Practice Beacon" as before. SELENE 28/12: Pending = came for the exam, didn't start (stays in booked); everyone who starts should be moved to
+Started Treatment; LCO isn't in Practice Beacon yet. Her counts = ALL cards created in the month INCLUDING existing patients (matched exactly, one office filtered by updated instead of created). OPEN: do existing
+patients count as leads? (her 21/12 rule says no; the table shows them beside the leads). Real counts only in HANDOFF.md. Tests: leads 31, funnel 65.
 **hc383 LIVE 27/12 (Cory "deploy"; prodpatch79, commit 71c7688 on local branch live-hc383, verified 95/95; next deploy folder prodpatch80)**: "Observation" is a CONSULT TYPE in the TC Tracker (Selene asked; TC.DEFAULT_LISTS.types, before "Other"). Only a label: no
 number reads the type (the OUTCOME Observation is what stays out of conversion). Production has NO saved ph_tclists (read 27/12), so the built-in list is what staff see and a deploy
 reaches every office. Production build WITHOUT the funnel = local branch live-hc383 (71c7688, off live-hc381). Tests: tc 229.

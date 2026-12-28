@@ -77,6 +77,7 @@ t('demo (sandbox): a 9th office gets numbers too', ()=>F.demo('Newtown','2026-12
 
 /* ---------- load (production): a stand-in OrthoFi + SharePoint ---------- */
 async function loads(){
+  F.askLeads=()=>Promise.reject(Object.assign(new Error('not set up'), {code:'setup'}));       // before the keys are in
   let calls=[], fail=null, monthly={v:1, o:{Carlsbad:{'11':{v:{starts:23}}}}};
   global.PH_STORE={get:k=>Promise.resolve(k==='ph_orthofi' ? {v:1, map:{'1004':'Carlsbad', '1607':'San Angelo', '1657':'San Angelo'}} : k==='ph_monthly_2026' ? monthly : null),
     readFailed:()=>false};
@@ -102,6 +103,34 @@ async function loads(){
   t('load: the Monthly Report record didn’t read -> OrthoFi’s starts, and the problem noted (never a blank page)', ()=>r.rows.Carlsbad.starts===23 && r.rows.Carlsbad.startsFrom==='orthofi' && r.errors.length===1);
 }
 
+/* ---------- the leads (production): Practice Beacon through the live site's /api/leads (28/12/2026) ---------- */
+const PB={ok:true, ym:'2026-11', newSteps:[], lists:[{office:'Carlsbad', cards:100, existing:20, booked:40, won:8}, {office:'Las Cruces', cards:70, existing:10, booked:30, won:6},
+  {office:'SAN ANGELO', cards:200, existing:50, booked:75, won:15}, {office:'Roswell', cards:3, existing:0, booked:1, won:0}]};
+t('leads: a new person\u2019s card is a lead, an existing patient\u2019s isn\u2019t (Selene 21/12) - and how many were left out is kept', ()=>{ const p=F.leadsOf(PB, ['Carlsbad']).by.Carlsbad; return p.leads===80 && p.existing===20 && p.booked===40 && p.won===8; });
+t('leads: the "Las Cruces" list is Cruces FFO; Cruces LCO isn\u2019t in Practice Beacon yet (Selene 28/12)', ()=>{ const b=F.leadsOf(PB, ['Cruces FFO','Cruces LCO']).by; return b['Cruces FFO'].leads===60 && !b['Cruces LCO']; });
+t('leads: names match whatever the capitals or spaces', ()=>F.leadsOf(PB, ['San Angelo']).by['San Angelo'].leads===150);
+t('leads: a list no office matches is said, never dropped quietly', ()=>eq(F.leadsOf(PB, ['Carlsbad','San Angelo','Cruces FFO','Cruces LCO']).unknown, ['Roswell']));
+t('leads: a 9th office with its own list needs no change here', ()=>F.leadsOf(PB, ['Roswell']).by.Roswell.leads===3);
+t('total: existing patients left out add up too', ()=>F.total([F.row('A',{leads:80,existing:20},null), F.row('B',{leads:150,existing:50},null), F.row('C',{},null)]).existing===70);
+async function leadLoads(){
+  global.PH_STORE={get:k=>Promise.resolve(k==='ph_orthofi' ? {v:1, map:{'1004':'Carlsbad', '1607':'San Angelo'}} : null), readFailed:()=>false};
+  global.PH_ORTHOFI.ask=b=>Promise.resolve(b.id==='bh' ? BH : STT);
+  const was=F.askLeads, asked=[];
+  F.askLeads=ym=>{ asked.push(ym); return Promise.resolve(PB); };
+  let r=await F.load('2026-11', ['Carlsbad','San Angelo'], ['Carlsbad','San Angelo','Cruces FFO','Cruces LCO']);
+  t('load: the leads come in beside OrthoFi\u2019s numbers, with their two rates', ()=>{ const c=r.rows.Carlsbad; return eq(asked,['2026-11']) && r.leadsOn===true && c.leads===80 && c.sched===55 && c.lc===0.5 && c.ls===0.1; });
+  t('load: a list is only "unknown" against EVERY office, not just the ones on screen', ()=>eq(r.leadLists, ['Roswell']));
+  F.askLeads=()=>Promise.resolve(Object.assign({}, PB, {newSteps:['Brand New Step']})); r=await F.load('2026-11', ['Carlsbad']);
+  t('load: a step Practice Beacon added is passed on', ()=>eq(r.leadSteps, ['Brand New Step']));
+  F.askLeads=()=>Promise.reject(Object.assign(new Error('not set up'), {code:'setup', status:503})); r=await F.load('2026-11', ['Carlsbad']);
+  t('load: the keys aren\u2019t in yet -> just waiting (no error), OrthoFi\u2019s numbers as before', ()=>r.leadsOn!==true && !r.leadsErr && r.errors.length===0 && r.rows.Carlsbad.leads===null && r.rows.Carlsbad.sched===55);
+  F.askLeads=()=>Promise.reject(Object.assign(new Error('down'), {code:'net'})); r=await F.load('2026-11', ['Carlsbad']);
+  t('load: Practice Beacon down -> said on its own side, OrthoFi\u2019s numbers still there', ()=>r.leadsErr===true && r.leadsOn!==true && r.errors.length===0 && r.rows.Carlsbad.leads===null && r.rows.Carlsbad.sched===55);
+  global.PH_ORTHOFI.ask=()=>Promise.reject(Object.assign(new Error('OrthoFi is down'), {status:500})); F.askLeads=()=>Promise.resolve(PB); r=await F.load('2026-11', ['Carlsbad']);
+  t('load: OrthoFi down -> the leads still show', ()=>r.rows.Carlsbad.leads===80 && r.rows.Carlsbad.sched===null && r.errors.length>0);
+  F.askLeads=was;
+}
+
 /* ---------- what the card says about Medicaid (Selene 21/12/2026: Medicaid patients DO show up in OrthoFi - their new
    patient paperwork is there - so the funnel must never claim OrthoFi has none) ---------- */
 {
@@ -115,10 +144,15 @@ async function loads(){
   t('the card says why leads and all new patients don’t match (dentist, friends, family)', ()=>/dentist/.test(card) && /friend/.test(card));
   t('one office that isn’t in Practice Beacon: the leads side says so too, not “Coming from”', ()=>/on \? 'Not in Practice Beacon' : 'Coming from Practice Beacon'/.test(tc));
   t('the card says an office isn’t in Practice Beacon instead of showing 0', ()=>/Not in Practice Beacon/.test(tc));
+  t('Practice Beacon not answering is said on the leads side, with a way to try again', ()=>/Couldn’t reach Practice Beacon just now.*fnretry/.test(tc) && /leadsErr/.test(card));
+  t('the table shows the existing patients left out, so leads + existing = Practice Beacon\u2019s own count', ()=>/fnN\(r\.existing\)/.test(card) && /Existing patients/.test(card));
+  t('the card says what Pending means (Selene 28/12: came for the exam, didn\u2019t start)', ()=>/Pending/.test(card) && /came for the exam/.test(card));
+  t('managers are told when Practice Beacon has a list or a step Home-Brace doesn\u2019t know', ()=>/leadLists/.test(card) && /leadSteps/.test(card));
+  t('the page hands load() every office, so a list is only unknown if no office has it', ()=>/F\.load\(ym, offs, allOffices\(\)\)/.test(tc));
   t('the card says recent leads keep moving, so a month’s rates can still go up', ()=>/still go up/.test(card));
 }
 
-loads().then(()=>{
+loads().then(leadLoads).then(()=>{
   bad.forEach(n=>console.log('  FAIL '+n));
   console.log(ok.length+' passed, '+bad.length+' failed');
   process.exit(bad.length?1:0);

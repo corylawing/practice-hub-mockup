@@ -282,6 +282,7 @@
   .fnband.sched{background:#C9D9EA;color:#0F2A4A} .fnband.kept{background:#25456E;color:#fff} .fnband.starts{background:#149B96;color:#fff}
   .fnrt{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px} .fnrt div{display:flex;flex-direction:column;align-items:center}
   .fnrt span{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--soft)} .fnrt b{font-size:24px;font-weight:800;color:var(--navy);line-height:1.2}
+  #view table.fntab th{white-space:normal;vertical-align:bottom;line-height:1.35} #view table.fntab th:first-child{white-space:nowrap}
   .fnwhy{margin:14px 0 0;font-size:13px;line-height:1.45;color:var(--ink)} .fnpick{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:18px} .fnpick>span{font-size:13px;font-weight:700;color:var(--navy);margin-right:4px}
   .fnph{display:none!important}
   .fnlist{margin-top:10px;border-top:1px solid var(--line)}
@@ -436,16 +437,16 @@
     *,*::before,*::after{animation-duration:.01ms !important;transition-duration:.01ms !important}
   }
 </style>
-<script src="user.js?v=hc383"></script>
+<script src="user.js?v=hc384"></script>
   <script src="https://cdn.jsdelivr.net/npm/@azure/msal-browser@3.30.0/lib/msal-browser.min.js"></script>
-  <script src="store.js?v=hc383"></script>
-  <script src="gate.js?v=hc383"></script>
-  <script src="_staff.js?v=hc383"></script>
-  <script src="tc.js?v=hc383"></script>
-  <script src="tcstore.js?v=hc383"></script>
-  <script src="orthofi.js?v=hc383"></script>
-  <script src="funnel.js?v=hc383"></script>
-  <script src="schedrec.js?v=hc383"></script>
+  <script src="store.js?v=hc384"></script>
+  <script src="gate.js?v=hc384"></script>
+  <script src="_staff.js?v=hc384"></script>
+  <script src="tc.js?v=hc384"></script>
+  <script src="tcstore.js?v=hc384"></script>
+  <script src="orthofi.js?v=hc384"></script>
+  <script src="funnel.js?v=hc384"></script>
+  <script src="schedrec.js?v=hc384"></script>
 </head>
 <body>
 <div class="ribbon">SANDBOX — made-up patients. Use “Try it as” to see it as a TC, an office manager or Selene.</div>
@@ -1131,7 +1132,7 @@
   /* ================= NEW PATIENT FUNNEL (21/12/2026) =================
      Selene: for each office and each month - new patient leads, consults scheduled, consults completed, treatment starts,
      lead -> consult % and lead -> start %, filled in by themselves. The rules are in funnel.js (PH_FUNNEL): leads from
-     Practice Beacon (not connected yet - an empty slot, never a typed box), scheduled + completed = OrthoFi business health,
+     Practice Beacon (/api/leads, counts only; an empty slot until its keys are in - never a typed box), scheduled + completed = OrthoFi business health,
      starts = the Monthly Report's New starts (the same number that page shows), rates blank while leads are blank.
      TWO FUNNELS SIDE BY SIDE (Cory 27/12/2026): the leads, followed in Practice Beacon (leads -> booked -> started, with the two
      rates), and all new patients from OrthoFi (scheduled -> completed -> starts). The office lines show one or the other (FN_VIEW).
@@ -1157,7 +1158,7 @@
       return FNC[ym]={at:Date.now(), asked:offs.slice(), data:{rows, unmapped:[], errors:[], gone:false}, busy:false, sample:true};
     }
     C=FNC[ym]={at:Date.now(), asked:offs.slice(), data:null, busy:true};
-    F.load(ym, offs).then(d=>{ C.data=d; }, e=>{ C.data={rows:{}, unmapped:[], errors:[String((e && e.message)||e)], gone:false}; })
+    F.load(ym, offs, allOffices()).then(d=>{ C.data=d; }, e=>{ C.data={rows:{}, unmapped:[], errors:[String((e && e.message)||e)], gone:false}; })
       .then(()=>{ C.busy=false; fnRedraw(); });
     return C;
   }
@@ -1170,13 +1171,14 @@
   }
   const fnN=v=>v==null?'—':String(v);
   /* the month as two funnels, each band as wide as its share: the leads (waiting until Practice Beacon sends them) and all new patients */
-  function fnShape(T, on){                                                   // on = Practice Beacon is connected (so no leads = this office isn't in it)
+  function fnShape(T, on, err){                                              // on = Practice Beacon is connected (so no leads = this office isn't in it); err = it didn't answer
     const W=PH_FUNNEL.shape(T), wait=T.leads==null;
     const band=(k, label, v)=>'<div class="fnband '+k+'" style="width:'+W[k]+'%"><span>'+label+'</span><b>'+fnN(v)+'</b></div>';
     const fun=(say, inner)=>'<div class="fnfun" role="img" aria-label="'+esc(say)+'">'+inner+'</div>';
     return '<div class="fntop">'+
       '<div class="fncol"><h3>Leads</h3><p class="fnfrom">Ads, website forms and calls · Practice Beacon</p>'+
-        (wait ? fun('Leads: '+(on ? 'not in Practice Beacon' : 'not connected yet'), '<div class="fnband leads wait" style="width:100%"><span>New leads</span><em>'+(on ? 'Not in Practice Beacon' : 'Coming from Practice Beacon')+'</em></div>')
+        (wait ? fun('Leads: '+(err ? 'Practice Beacon didn’t answer' : on ? 'not in Practice Beacon' : 'not connected yet'), '<div class="fnband leads wait" style="width:100%"><span>New leads</span><em>'+(err ? 'No answer just now' : on ? 'Not in Practice Beacon' : 'Coming from Practice Beacon')+'</em></div>')+
+            (err ? '<p class="small fnnote"><span class="negt">Couldn’t reach Practice Beacon just now.</span> <button class="link" data-act="fnretry">Try again</button></p>' : '')
           : fun('New leads '+T.leads+', booked a consult '+fnN(T.booked)+', started treatment '+fnN(T.won), band('leads', 'New leads', T.leads)+band('booked', 'Booked a consult', T.booked)+band('won', 'Started', T.won))+
             '<div class="fnrt"><div><span>Lead → consult</span><b>'+pct(T.lc)+'</b></div><div><span>Lead → start</span><b>'+pct(T.ls)+'</b></div></div>')+'</div>'+
       '<div class="fncol"><h3>All new patients</h3><p class="fnfrom">Every new patient, however they found us · OrthoFi</p>'+
@@ -1220,10 +1222,10 @@
     if(C.data && C.data.gone) return '';                                    // OrthoFi kept for managers: nothing here, like Logged vs OrthoFi
     let h=head+(C.sample?' · sample numbers (sandbox)':'')+(tcFilter?' · office totals':'')+'</span></div>'+
       '<p class="sub">From the first call to the treatment start. It fills itself in.</p>';
-    if(!C.data) return h+'<p class="small muted" style="margin:6px 0 0"><span class="ofspin"></span> Getting the numbers from OrthoFi…</p></div>';
+    if(!C.data) return h+'<p class="small muted" style="margin:6px 0 0"><span class="ofspin"></span> Getting the numbers…</p></div>';
     const D=C.data, rows=offs.map(o=>D.rows[o]).filter(Boolean), T=F.total(rows);
     if(!rows.length && D.errors.length) return h+'<p class="small"><span class="negt">Couldn’t reach OrthoFi just now.</span> <button class="link" data-act="fnretry">Try again</button></p></div>';
-    h+=fnShape(T, !!(C.sample || D.leadsOn));
+    h+=fnShape(T, !!(C.sample || D.leadsOn), !!D.leadsErr);
     const hasLeads=rows.some(r=>r.leads!=null), view=hasLeads ? FN_VIEW : 'all', V=FN_VIEWS[view], wr=V.rates?' withrates':'';   // no leads yet: the lines show all new patients
     const pick=hasLeads ? '<div class="fnpick" role="group" aria-label="What the lines show"><span>'+(offs.length>1?'By office':'Month by month')+'</span>'+[['leads','Leads'],['all','All new patients']].map(x=>'<button type="button" class="chip'+(view===x[0]?' on':'')+'"'+attr('act','fnview')+attr('v',x[0])+' aria-pressed="'+(view===x[0])+'">'+x[1]+'</button>').join('')+'</div>' : '';
     if(offs.length>1){
@@ -1242,14 +1244,17 @@
     const fromOfi=rows.filter(r=>r.startsFrom==='orthofi').map(r=>r.office);
     if(fromOfi.length) h+='<p class="small muted fnnote">'+(fromOfi.length===rows.length ? 'Starts' : 'Starts for '+fromOfi.map(esc).join(', '))+' come straight from OrthoFi until the Monthly Report has '+esc(fmtM(month))+' in - by the same rule, so the two match.</p>';
     if(D.errors.length && rows.length) h+='<p class="small fnnote"><span class="negt">Some numbers didn’t come through from OrthoFi.</span> <button class="link" data-act="fnretry">Try again</button></p>';
+    /* something new in Practice Beacon that Home-Brace doesn't know: said to managers, never dropped quietly */
+    if(canManage() && (D.leadLists||[]).length) h+='<p class="small fnnote"><b>Practice Beacon has leads Home-Brace can’t match to an office:</b> '+D.leadLists.map(esc).join(', ')+'. They aren’t counted here. Tell Cory which office they belong to.</p>';
+    if(canManage() && (D.leadSteps||[]).length) h+='<p class="small fnnote"><b>Practice Beacon has a new step:</b> '+D.leadSteps.map(esc).join(', ')+'. People in it count as leads, not as booked, until Home-Brace knows what it means.</p>';
     /* the table, one tap away */
-    const tr=(r, cls)=>'<tr'+(cls?' class="'+cls+'"':'')+'><td><b>'+esc(r.office||'All offices')+'</b></td><td class="n">'+fnN(r.leads)+'</td><td class="n">'+fnN(r.booked)+'</td><td class="n">'+fnN(r.won)+'</td><td class="n">'+pct(r.lc)+'</td><td class="n">'+pct(r.ls)+'</td><td class="n">'+fnN(r.sched)+'</td><td class="n">'+fnN(r.kept)+'</td><td class="n">'+fnN(r.starts)+'</td></tr>';
-    h+='<details class="more"><summary>Show the table</summary><div class="tblwrap" style="box-shadow:none"><table class="t"><thead><tr><th>Office</th><th class="n">Leads</th><th class="n">Leads booked</th><th class="n">Leads started</th><th class="n">Lead → consult</th><th class="n">Lead → start</th><th class="n">All scheduled</th><th class="n">All completed</th><th class="n">All starts</th></tr></thead><tbody>'+
+    const tr=(r, cls)=>'<tr'+(cls?' class="'+cls+'"':'')+'><td><b>'+esc(r.office||'All offices')+'</b></td><td class="n">'+fnN(r.leads)+'</td><td class="n muted">'+fnN(r.existing)+'</td><td class="n">'+fnN(r.booked)+'</td><td class="n">'+fnN(r.won)+'</td><td class="n">'+pct(r.lc)+'</td><td class="n">'+pct(r.ls)+'</td><td class="n">'+fnN(r.sched)+'</td><td class="n">'+fnN(r.kept)+'</td><td class="n">'+fnN(r.starts)+'</td></tr>';
+    h+='<details class="more"><summary>Show the table</summary><div class="tblwrap" style="box-shadow:none"><table class="t fntab"><thead><tr><th>Office</th><th class="n">Leads</th><th class="n">Existing patients, not counted</th><th class="n">Leads booked</th><th class="n">Leads started</th><th class="n">Lead → consult</th><th class="n">Lead → start</th><th class="n">All scheduled</th><th class="n">All completed</th><th class="n">All starts</th></tr></thead><tbody>'+
       rows.map(r=>tr(r)).join('')+(rows.length>1 ? tr(T, 'fntot') : '')+'</tbody></table></div></details>';
     h+='<details class="ofhow"><summary>How each number is counted</summary><div class="small">'+
-      '<p><b>Leads</b> - calls and web forms from people who aren’t patients yet, from Practice Beacon, by the day they came in. '+(C.sample?'Made-up numbers here in the sandbox.':T.leads==null?'Not connected yet, so this stays empty for now.':'Anyone marked <i>Existing Patient</i> there is left out.')+'</p>'+
-      '<p><b>Booked a consult</b> - the leads from that month who got an appointment or went further, as marked in Practice Beacon.</p>'+
-      '<p><b>Started treatment</b> - the leads from that month marked <i>Started Treatment</i> in Practice Beacon.</p>'+
+      '<p><b>Leads</b> - calls and web forms from people who aren’t patients yet, from Practice Beacon, by the day they came in. '+(C.sample?'Made-up numbers here in the sandbox.':T.leads==null?'Not connected yet, so this stays empty for now.':'Anyone marked <i>Existing Patient</i> there is left out'+(T.existing ? ' ('+T.existing+' this month)' : '')+'. To check an office against Practice Beacon, filter its list there by the date the card was <i>created</i>: that total is the leads plus the existing patients in the table above.')+'</p>'+
+      '<p><b>Booked a consult</b> - the leads from that month who got an appointment or went further, as marked in Practice Beacon. <i>Pending</i> there means they came for the exam but haven’t started.</p>'+
+      '<p><b>Started treatment</b> - the leads from that month marked <i>Started Treatment</i> in Practice Beacon. Someone who started but wasn’t moved to that step isn’t counted.</p>'+
       '<p><b>Consults scheduled</b> - OrthoFi: exams that show as <i>New</i>, with an exam date in the month, kept or not.</p>'+
       '<p><b>Consults completed</b> - OrthoFi: the <i>New</i> exams marked kept.</p>'+
       '<p><b>Treatment starts</b> - the Monthly Report’s New starts for that office and month (every contract signed), so the two pages always show the same number. Before the Monthly Report has the month in, OrthoFi’s count by that same rule.</p>'+
@@ -1967,7 +1972,7 @@
 })();
 </script>
 <script>PH.nav('tc');PH.dechrome();document.addEventListener('ph-signed-in',function(){PH.mount();PH.dechrome();if(PH.reloadPeople)PH.reloadPeople();if(PH.reloadAccess)PH.reloadAccess();if(window.TCPAGE)TCPAGE.identity();});document.addEventListener('ph-identity',function(){if(window.TCPAGE)TCPAGE.identity();});</script>
-<script src="tour.js?v=hc383"></script>
+<script src="tour.js?v=hc384"></script>
 <script>
 Tour.init([
   {sel:'#offbar', title:'Your office', body:'You see the offices you work at. Admins, executives and leadership see every office and can pick one.'},
