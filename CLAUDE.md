@@ -8,6 +8,9 @@
 
 ## 0. WHERE WE ARE RIGHT NOW (read before anything else)
 
+**CURRENT STATE (29/12/2026): production = sandbox = hc387, commit `d92d3b4`, 98 files. Next stamp hc388, next deploy folder prodpatch82. Nothing half done. Open work and how-to: `HANDOFF.md` (private, on Cory's Mac only).
+Older notes below each say what was true on their own date.**
+
 **hc387 LIVE 29/12/2026 (Cory "deploy"; prodpatch81, commit d92d3b4, verified 98/98; NEXT STAMP >= hc388, next deploy folder prodpatch82; Expenses stays hidden and closed on live): FUNNEL -> TAP AN OFFICE -> "WHERE DECEMBER'S LEADS ARE NOW"** (Selene, about an office's low bookings: "can you tell me how you figure that out? or can we add that to Home-Brace?").
 /api/leads now also sends each list's steps [{s,n,k}] (counts only, existing patients out, k = booked | open | later | out); PH_FUNNEL.where groups them and shows NOTHING if they don't add up to the leads and to "booked". Tests: leads 34, funnel 69.
 A deploy of this must leave Expenses hidden on live (hc385/386 already do: show + guard). OPEN: does "Virtual Consult" count as booked? (today no).
@@ -18,7 +21,7 @@ The CPA codes every transaction in Xero and isn't always right. Each office goes
 also needs a word). Offices that share one company also say which office it was for (one tap = right + office; "Both" = split evenly). What repeats (same company + category, within 10%) is confirmed in one tap. COO: who's done, one list
 of changes for the CPA (CSV), expenses by office, settings as questions (which categories offices see - payroll, taxes, benefits, doctor pay, loans, draws start on No; which offices share a company). Expenses only, no revenue.
 Made-up data for any office in Admin -> Locations, this browser only (ph_exp_demo). REAL VERSION waits for: a real General Ledger file (its layout), Jessica's list of hidden categories. The screens are the same whether the numbers come
-from the monthly file or a Xero connection (the CPA has to approve one; uncoded bank lines don't come through it, coded ones do). In a page, don't name a table class "two" (a shared grid style). LIVE stays hc384.
+from the monthly file or a Xero connection (the CPA said ok 29/12; ON HOLD until Cory comes back to it; uncoded bank lines don't come through it, coded ones do). In a page, don't name a table class "two" (a shared grid style). LIVE stays hc384.
 
 **hc384 LIVE 29/12/2026 (Cory "deploy"; prodpatch80, commit 71c4109, verified 96/96): Selene's NEW PATIENT FUNNEL on TC Tracker -> Numbers with the REAL PRACTICE BEACON LEADS (notes after hc376; hc382 = two funnels side by
 side). Both keys are in Azure (Cory typed them); checked on the live page: November leads and existing patients equal the agreed numbers for all 7 lists, no unknown steps, ~1 s. SANDBOX = PRODUCTION. NEXT STAMP >= hc385, next deploy folder prodpatch81.** Practice Beacon accounts by Selene's names: Farnsworth = the six offices (PRACTICE_BEACON_KEY), Sunflower = Mansfield (PRACTICE_BEACON_KEY_MANSFIELD).
@@ -36,7 +39,7 @@ reaches every office. Production build WITHOUT the funnel = local branch live-hc
 Open, no answer from Cory (don't build without his yes): count every Practice Beacon lead + say in the rates' ⓘ that leads include
 Medicaid callers; leave Medicaid out of the TC Tracker side of Logged vs OrthoFi / the Monthly review's comparison ("DECIDED 21/12"
 in the funnel note). GAP: review.js WORK has no December lines.**
-**CURRENT STATE (22/12/2026): production = hc381 / prodpatch78, commit `14f7ce3` (local branch live-hc381, 95 files) = hc376
+**(OLD - the state on 22/12/2026, see the top of this section for today's): production = hc381 / prodpatch78, commit `14f7ce3` (local branch live-hc381, 95 files) = hc376
 (`833c7b3`, prodpatch77, 21/12) + usage counts work days. VENDORS & BILLS IS ON FOR
 EVERYONE (VEND_LIVE=true, Cory "Switch it on" 21/12; notes after hc372: hc373 mock-up, hc374 real, hc375 fix, hc376 on). Admin set up
 and locked the 16 office folders + 2 roots on Cory's visit (checked read-only: none open to the practice, logins = admins + that
