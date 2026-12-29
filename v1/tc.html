@@ -297,6 +297,9 @@
   .fnhd{padding-top:8px;padding-bottom:6px} .fnhd .n{font-size:11px;font-weight:700;color:var(--soft);text-transform:uppercase;letter-spacing:.04em}
   .fnkey{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--soft)} .fnkey i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
   .fnhist{background:#fbfcfd;border-bottom:1px solid #eef1f5;padding:2px 0 6px 18px} .fnhist .fnline{border-bottom:none;padding:6px} .fnhist .fnname b{font-size:13px;font-weight:700}
+  .fnwhere{margin:8px 6px 6px;padding-top:12px;border-top:1px solid var(--line)} .fnwhere h4{margin:0 0 8px;font-size:13.5px;color:var(--navy)}
+  .fnw{display:grid;grid-template-columns:140px minmax(0,1fr) 92px;gap:2px 12px;align-items:center;padding:5px 0} .fnw>b{font-size:13px;color:var(--navy)} .fnw .bar{height:10px;border-radius:5px;background:#eef1f5;overflow:hidden} .fnw .bar i{display:block;height:100%;border-radius:5px}
+  .fnw .v{text-align:right;font-size:13px;color:var(--soft);font-variant-numeric:tabular-nums} .fnw .v b{color:var(--navy);font-size:14px} .fnw small{grid-column:2 / -1;font-size:12.5px;line-height:1.45;color:var(--ink)}
   .fnd{display:none} .fnline .fnnone{grid-column:2 / -1}
   .fnnote{margin:10px 0 0} table.t tr.fntot td{border-top:2px solid var(--line);font-weight:800;background:#f7f9fb}
   @media(max-width:620px){
@@ -305,7 +308,7 @@
     .fnline, .fnline.withrates{grid-template-columns:minmax(0,1fr) 50px 50px 44px 14px;grid-template-areas:'name a b c ch' 'bar bar bar bar bar' 'pc pc pc pc pc';row-gap:6px;column-gap:8px}
     .fnline .fnname{grid-area:name} .fnline .fnnone{grid-column:2 / -1;grid-row:1;text-align:right} .fnline .fnnest{grid-area:bar} .fnline .fnchev{grid-area:ch} .fnline .n.r{display:none} .fnhd{display:block} .fnhd>span:not(.fnkey){display:none}
     .fnd{display:inline-block;width:7px;height:7px;border-radius:2px;margin-right:4px;vertical-align:2px}
-    .fnhist{padding-left:8px}
+    .fnhist{padding-left:8px} .fnw{grid-template-columns:minmax(0,1fr) auto} .fnw .bar{grid-column:1 / -1;grid-row:2} .fnw small{grid-column:1 / -1}
   }
   /* Selene's targets (30/11/2026): green / yellow / red, always with the word - never colour alone */
   .tgts{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
@@ -437,16 +440,16 @@
     *,*::before,*::after{animation-duration:.01ms !important;transition-duration:.01ms !important}
   }
 </style>
-<script src="user.js?v=hc386"></script>
+<script src="user.js?v=hc387"></script>
   <script src="https://cdn.jsdelivr.net/npm/@azure/msal-browser@3.30.0/lib/msal-browser.min.js"></script>
-  <script src="store.js?v=hc386"></script>
-  <script src="gate.js?v=hc386"></script>
-  <script src="_staff.js?v=hc386"></script>
-  <script src="tc.js?v=hc386"></script>
-  <script src="tcstore.js?v=hc386"></script>
-  <script src="orthofi.js?v=hc386"></script>
-  <script src="funnel.js?v=hc386"></script>
-  <script src="schedrec.js?v=hc386"></script>
+  <script src="store.js?v=hc387"></script>
+  <script src="gate.js?v=hc387"></script>
+  <script src="_staff.js?v=hc387"></script>
+  <script src="tc.js?v=hc387"></script>
+  <script src="tcstore.js?v=hc387"></script>
+  <script src="orthofi.js?v=hc387"></script>
+  <script src="funnel.js?v=hc387"></script>
+  <script src="schedrec.js?v=hc387"></script>
 </head>
 <body>
 <div class="ribbon">SANDBOX — made-up patients. Use “Try it as” to see it as a TC, an office manager or Selene.</div>
@@ -1199,6 +1202,15 @@
     return '<div class="fnline fnhd'+(V.rates?' withrates':'')+'" aria-hidden="true"><span></span><span class="fnkey">'+V.k.map((k,i)=>'<span><i style="background:'+FN_C[k]+'"></i>'+V.t[i]+'</span>').join('')+'</span>'+
       V.t.map(t=>'<span class="n">'+t+'</span>').join('')+(V.rates?'<span class="n r">Lead → consult</span><span class="n r">Lead → start</span>':'')+'<span></span></div>';
   }
+  /* WHERE THE MONTH'S LEADS ARE NOW (Selene 29/12/2026): every Practice Beacon step with its count, in four groups that add up to the leads - so "booked" explains itself */
+  const FNW_C={booked:'#149B96', open:'#E0A526', later:'#9DB2CC', out:'#B4BDC9'};
+  function fnWhere(r){
+    const G=PH_FUNNEL.where(r); if(!G) return '';
+    return '<div class="fnwhere"><h4>Where '+esc(fmtM(month))+'’s '+r.leads+' lead'+(r.leads===1?' is':'s are')+' now</h4>'+
+      G.map(g=>'<div class="fnw"><b>'+g.t+'</b><span class="bar"><i style="width:'+(g.n/r.leads*100).toFixed(1)+'%;background:'+FNW_C[g.k]+'"></i></span><span class="v"><b>'+g.n+'</b> · '+pct(g.n/r.leads)+'</span>'+
+        (g.steps.length?'<small>'+g.steps.map(x=>x.n+' '+esc(x.s)).join(' · ')+'</small>':'')+'</div>').join('')+
+      '<p class="small muted fnnote">These are the steps in Practice Beacon. When the office moves a card there, it changes here.'+(r.existing?' '+r.existing+' existing patient'+(r.existing===1?' isn’t':'s aren’t')+' counted.':'')+'</p></div>';
+  }
   /* one office's last 6 months (from the funnel's first month), loaded the first time it's opened */
   function fnHistory(o, view){
     const F=PH_FUNNEL, V=FN_VIEWS[view], cls='fnline'+(V.rates?' withrates':''), now=TC.monthOf(today()), months=F.history(month, now);
@@ -1210,7 +1222,7 @@
       if(!x.r) return say('No numbers for this month.');
       if(view==='leads' && x.r.leads==null) return say('No leads from Practice Beacon.');
       return '<div class="'+cls+'">'+fnLine(lab, x.r, top, {view, sub})+'<span></span></div>'; }).join('')+
-      (months.length<6?'<p class="small muted fnnote">The funnel starts with '+esc(fmtM(F.since()))+', so there '+(months.length===1?'is one month':'are '+months.length+' months')+' so far.</p>':'')+'</div>';
+      (months.length<6?'<p class="small muted fnnote">The funnel starts with '+esc(fmtM(F.since()))+', so there '+(months.length===1?'is one month':'are '+months.length+' months')+' so far.</p>':'')+(view==='leads' ? fnWhere((got.find(x=>x.ym===month)||{}).r) : '')+'</div>';
   }
   function funnelCard(){
     const F=window.PH_FUNNEL, now=TC.monthOf(today());
@@ -1234,9 +1246,9 @@
         const none=t=>'<div class="fnline'+wr+(own?' mine':'')+'"><span class="fnname"><b>'+esc(o)+'</b>'+(own?'<small>yours</small>':'')+'</span><span class="small muted fnnone">'+t+'</span></div>';
         if(!r) return none(D.unmapped.indexOf(o)>=0 ? 'Not connected to OrthoFi yet'+(canManage()?' - match it on the OrthoFi page (Admin).':'.') : 'No numbers from OrthoFi.');
         if(view==='leads' && r.leads==null) return none('Not in Practice Beacon');
-        return '<button type="button" class="fnline go'+wr+(own?' mine':'')+(open?' open':'')+'"'+attr('act','fnoff')+attr('v',o)+' aria-expanded="'+open+'" title="'+(open?'Hide':'Show')+' '+esc(o)+'’s last 6 months">'+
+        return '<button type="button" class="fnline go'+wr+(own?' mine':'')+(open?' open':'')+'"'+attr('act','fnoff')+attr('v',o)+' aria-expanded="'+open+'" title="'+(open?'Hide':'Show')+' '+esc(o)+'’s last 6 months'+(view==='leads'?' and where its leads are now':'')+'">'+
           fnLine(esc(o), r, top, {view, sub:own?'yours':''})+'<span class="fnchev" aria-hidden="true">›</span></button>'+(open ? fnHistory(o, view) : ''); }).join('')+'</div>'+
-        '<p class="small muted fnnote">Tap an office to see its last 6 months.'+(view==='leads'?' A recent month’s leads are still being called, so its numbers can still go up.':'')+'</p>';
+        '<p class="small muted fnnote">Tap an office to see its last 6 months'+(view==='leads'?' and where its leads are now':'')+'.'+(view==='leads'?' A recent month’s leads are still being called, so its numbers can still go up.':'')+'</p>';
     } else if(offs.length===1 && rows.length){
       h+=(pick || '<div class="ysub">Month by month</div>')+'<div class="fnlist">'+fnHead(view)+fnHistory(offs[0], view)+'</div>'+
         (view==='leads'?'<p class="small muted fnnote">A recent month’s leads are still being called, so its numbers can still go up.</p>':'');
@@ -1253,7 +1265,7 @@
       rows.map(r=>tr(r)).join('')+(rows.length>1 ? tr(T, 'fntot') : '')+'</tbody></table></div></details>';
     h+='<details class="ofhow"><summary>How each number is counted</summary><div class="small">'+
       '<p><b>Leads</b> - calls and web forms from people who aren’t patients yet, from Practice Beacon, by the day they came in. '+(C.sample?'Made-up numbers here in the sandbox.':T.leads==null?'Not connected yet, so this stays empty for now.':'Anyone marked <i>Existing Patient</i> there is left out'+(T.existing ? ' ('+T.existing+' this month)' : '')+'. To check an office against Practice Beacon, filter its list there by the date the card was <i>created</i>: that total is the leads plus the existing patients in the table above.')+'</p>'+
-      '<p><b>Booked a consult</b> - the leads from that month who got an appointment or went further, as marked in Practice Beacon. <i>Pending</i> there means they came for the exam but haven’t started.</p>'+
+      '<p><b>Booked a consult</b> - the leads from that month who got an appointment or went further, as marked in Practice Beacon. <i>Pending</i> there means they came for the exam but haven’t started. Open an office to see how many of its leads are in each step.</p>'+
       '<p><b>Started treatment</b> - the leads from that month marked <i>Started Treatment</i> in Practice Beacon. Someone who started but wasn’t moved to that step isn’t counted.</p>'+
       '<p><b>Consults scheduled</b> - OrthoFi: exams that show as <i>New</i>, with an exam date in the month, kept or not.</p>'+
       '<p><b>Consults completed</b> - OrthoFi: the <i>New</i> exams marked kept.</p>'+
@@ -1972,7 +1984,7 @@
 })();
 </script>
 <script>PH.nav('tc');PH.dechrome();document.addEventListener('ph-signed-in',function(){PH.mount();PH.dechrome();if(PH.reloadPeople)PH.reloadPeople();if(PH.reloadAccess)PH.reloadAccess();if(window.TCPAGE)TCPAGE.identity();});document.addEventListener('ph-identity',function(){if(window.TCPAGE)TCPAGE.identity();});</script>
-<script src="tour.js?v=hc386"></script>
+<script src="tour.js?v=hc387"></script>
 <script>
 Tour.init([
   {sel:'#offbar', title:'Your office', body:'You see the offices you work at. Admins, executives and leadership see every office and can pick one.'},

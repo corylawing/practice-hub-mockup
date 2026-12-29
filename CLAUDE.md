@@ -8,6 +8,9 @@
 
 ## 0. WHERE WE ARE RIGHT NOW (read before anything else)
 
+**hc387 (SANDBOX, 29/12/2026; NOT LIVE - needs "deploy"): FUNNEL -> TAP AN OFFICE -> "WHERE DECEMBER'S LEADS ARE NOW"** (Selene, about an office's low bookings: "can you tell me how you figure that out? or can we add that to Home-Brace?").
+/api/leads now also sends each list's steps [{s,n,k}] (counts only, existing patients out, k = booked | open | later | out); PH_FUNNEL.where groups them and shows NOTHING if they don't add up to the leads and to "booked". Tests: leads 34, funnel 69.
+A deploy of this must leave Expenses hidden on live (hc385/386 already do: show + guard). OPEN: does "Virtual Consult" count as booked? (today no).
 **hc386 (SANDBOX ONLY, 29/12/2026): EXPENSES GO BY OFFICE, NEVER BY BRAND** (Cory: "I meant brand like FFO or whatever.. It should be by office"). Buttons, rows and columns use the office's own name from Admin -> Locations
 ("Cruces LCO", not "LCO"); one row per office; "By office" = all offices side by side (PH_EXP.allOffices) or one alone. Offices on one Xero company still share one LIST until a line has its office. Same rule for anything new.
 **hc385 (SANDBOX ONLY, 29/12/2026): CONFIRM EXPENSES, a MOCK-UP for Jessica** (v1/expenses.html, rules in v1/expenses.js, test/expenses.test.js; NAV 'exp', show env()!=='live', the live guard shuts the page).

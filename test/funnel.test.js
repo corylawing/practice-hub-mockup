@@ -110,6 +110,11 @@ t('leads: a new person\u2019s card is a lead, an existing patient\u2019s isn\u20
 t('leads: the "Las Cruces" list is Cruces FFO; Cruces LCO isn\u2019t in Practice Beacon yet (Selene 28/12)', ()=>{ const b=F.leadsOf(PB, ['Cruces FFO','Cruces LCO']).by; return b['Cruces FFO'].leads===60 && !b['Cruces LCO']; });
 t('leads: names match whatever the capitals or spaces', ()=>F.leadsOf(PB, ['San Angelo']).by['San Angelo'].leads===150);
 t('leads: a list no office matches is said, never dropped quietly', ()=>eq(F.leadsOf(PB, ['Carlsbad','San Angelo','Cruces FFO','Cruces LCO']).unknown, ['Roswell']));
+const WL={lists:[{office:'Hobbs', cards:12, existing:2, booked:3, won:1, steps:[{s:'Called + VM 1',n:4,k:'open'},{s:'Pending',n:2,k:'booked'},{s:'Started Treatment',n:1,k:'booked'},{s:'Not Candidate / Do Not Contact',n:3,k:'out'}]}]};
+t('where the leads are: four groups that add up to the leads, booked the same as the funnel', ()=>{ const G=F.where(F.row('Hobbs', F.leadsOf(WL,['Hobbs']).by.Hobbs, null)); return eq(G.map(g=>[g.k,g.n]), [['booked',3],['open',4],['later',0],['out',3]]); });
+t('where the leads are: steps that don\u2019t add up show nothing, never a wrong breakdown', ()=>{ const r=F.row('Hobbs', F.leadsOf(WL,['Hobbs']).by.Hobbs, null); return F.where(Object.assign({}, r, {leads:11}))===null && F.where(Object.assign({}, r, {booked:4}))===null; });
+t('where the leads are: an older answer without steps, no leads, or no office shows nothing', ()=>F.where(F.row('Carlsbad', F.leadsOf(PB,['Carlsbad']).by.Carlsbad, null))===null && F.where(F.row('X',{leads:0,booked:0,steps:[]},null))===null && F.where(null)===null);
+t('where the leads are: the sandbox\u2019s made-up steps add up for every office and month', ()=>['Carlsbad','Clovis','Hobbs','Lubbock','Mansfield','San Angelo','Cruces FFO','Newtown'].every(o=>['2026-11','2026-12','2027-01'].every(ym=>!!F.where(F.row(o, F.demo(o,ym), null)))));
 t('leads: a 9th office with its own list needs no change here', ()=>F.leadsOf(PB, ['Roswell']).by.Roswell.leads===3);
 t('total: existing patients left out add up too', ()=>F.total([F.row('A',{leads:80,existing:20},null), F.row('B',{leads:150,existing:50},null), F.row('C',{},null)]).existing===70);
 async function leadLoads(){

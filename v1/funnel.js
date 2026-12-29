@@ -53,6 +53,16 @@
     if(typeof v === 'string' && v.trim() !== '') v = +v;
     return (typeof v === 'number' && isFinite(v) && v >= 0) ? Math.round(v) : null;
   }
+  /* WHERE THE LEADS ARE NOW (Selene 29/12/2026: "can you tell me how you figure that out? or can we add that to Home-Brace?"): an
+     office's Practice Beacon steps in four groups that add up to its leads. null = nothing to show (no steps came, or they
+     don't add up to the leads - then nothing is better than a breakdown that contradicts the number above it). */
+  var WHERE = [['booked','Booked a consult'], ['open','Not booked yet'], ['later','Not ready yet'], ['out','Not a candidate']];
+  function where(r){
+    if(!r || !Array.isArray(r.steps) || !num(r.leads)) return null;
+    var G = WHERE.map(function(w){ var S = r.steps.filter(function(x){ return x.k === w[0] && x.n > 0; }); return {k:w[0], t:w[1], n:S.reduce(function(a, x){ return a + x.n; }, 0), steps:S}; });
+    var sum = G.reduce(function(a, g){ return a + g.n; }, 0);
+    return sum === r.leads && G[0].n === num(r.booked) ? G : null;
+  }
   function rate(a, leads){ return (num(a) === null || !num(leads)) ? null : a / leads; }
   /* one office's row. parts = {sched, kept, ofiStarts, leads?, booked?, won?}; mStarts = the Monthly Report's number (or null).
      leads / booked / won = Practice Beacon's own leads; an office that isn't in Practice Beacon has none (null, never 0) */
@@ -61,7 +71,7 @@
     var starts = m !== null ? m : o;
     return {office:office, leads:leads, sched:num(p.sched), kept:num(p.kept), starts:starts,
       startsFrom:m !== null ? 'monthly' : (o !== null ? 'orthofi' : null),
-      existing:num(p.existing), booked:num(p.booked), won:num(p.won), lc:rate(num(p.booked), leads), ls:rate(num(p.won), leads)};
+      existing:num(p.existing), booked:num(p.booked), won:num(p.won), steps:Array.isArray(p.steps) ? p.steps : null, lc:rate(num(p.booked), leads), ls:rate(num(p.won), leads)};
   }
   /* the practice: each number added up over the offices that have it; rates from the totals */
   function total(rows){
@@ -94,6 +104,9 @@
     var out = {sched:sched, kept:kept, ofiStarts:st};
     if(/LCO/.test(office)) return out;                                       // sandbox only: one office that isn't in Practice Beacon, so that state shows
     out.leads = 10 + Math.floor(R() * 36); out.booked = Math.round(out.leads * (0.25 + R() * 0.25)); out.won = Math.round(out.booked * (0.2 + R() * 0.3)); out.existing = Math.floor(R() * 9);
+    var rest = out.leads - out.booked, no = Math.round(rest * 0.4), later = Math.round(rest * 0.1), ask = Math.round(rest * 0.2), pend = Math.floor((out.booked - out.won) / 2);
+    out.steps = [['Requested Appointment', ask, 'open'], ['Called + VM 3', rest - no - later - ask, 'open'], ['Appointment Scheduled', out.booked - out.won - pend, 'booked'], ['Pending', pend, 'booked'],
+      ['Started Treatment', out.won, 'booked'], ['Not Ready for Exam (Nurture)', later, 'later'], ['Not Candidate / Do Not Contact', no, 'out']].filter(function(x){ return x[1] > 0; }).map(function(x){ return {s:x[0], n:x[1], k:x[2]}; });
     return out;
   }
 
@@ -110,6 +123,7 @@
       if(!o){ unknown.push(String(L.office)); return; }
       var b = by[o] = by[o] || {leads:0, existing:0, booked:0, won:0};
       b.leads += (num(L.cards) || 0) - (num(L.existing) || 0); b.existing += num(L.existing) || 0; b.booked += num(L.booked) || 0; b.won += num(L.won) || 0;
+      if(Array.isArray(L.steps)) L.steps.forEach(function(x){ b.steps = b.steps || []; var h = b.steps.filter(function(y){ return y.s === x.s && y.k === x.k; })[0]; if(h) h.n += num(x.n) || 0; else b.steps.push({s:String(x.s), n:num(x.n) || 0, k:x.k}); });
     });
     return {by:by, unknown:unknown};
   }
@@ -162,7 +176,7 @@
     }).catch(function(e){ out.errors.push(String((e && e.message) || e)); return out; });
   }
 
-  var api = {since:since, covered:covered, shape:shape, history:history, fromAnswers:fromAnswers, monthlyStarts:monthlyStarts, rate:rate, row:row, total:total, demo:demo, leadsOf:leadsOf, askLeads:askLeads, load:load};
+  var api = {since:since, covered:covered, shape:shape, history:history, fromAnswers:fromAnswers, monthlyStarts:monthlyStarts, rate:rate, row:row, where:where, total:total, demo:demo, leadsOf:leadsOf, askLeads:askLeads, load:load};
   global.PH_FUNNEL = api;
   if(typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -3,11 +3,13 @@
    Patient Opportunities": one card per person who called or filled in a form, moved from step to step by the team.
 
    WHAT IT ANSWERS - COUNTS, NEVER PEOPLE:
-     {idt, ym:'2026-11'} -> {ok, ym, lists:[{office, cards, existing, booked, won}], newSteps:[names]}
+     {idt, ym:'2026-11'} -> {ok, ym, lists:[{office, cards, existing, booked, won, steps}], newSteps:[names]}
        cards     every card created that month (what Practice Beacon itself shows for "created in November")
        existing  those marked "Existing Patient"
        booked    got an appointment or further. "Pending" = came for the exam but didn't start (Selene, 28/12/2026)
        won       marked "Started Treatment"
+       steps     [{s:step name, n:how many, k}] in Practice Beacon's own order, existing patients left out, so they add up to the leads
+                 (Selene 29/12/2026: how is "booked" figured out?). k = booked | open (still being called) | later (not ready) | out (not a candidate)
      Names, phones, emails and ids are never sent back, kept or logged.
 
    THE KEYS are the site's settings, typed into Azure by Cory - never in git, in a page, in an answer or in a log. One per Practice
@@ -29,6 +31,8 @@ const BOOKED = ['appointment scheduled', 'cancelled appointment', 'no show', 'pe
 const BEFORE = ['virtual consult', 'web contact', 'responded to reactivation campaign', 'referrals', 'requested appointment', 'called + vm 1', 'called + vm 2',
   'called + vm 3', 'interested', 'not ready for exam (nurture)', 'not candidate / do not contact'];
 const KNOWN = new Set([EXISTING].concat(BOOKED, BEFORE));
+const LATER = 'not ready for exam (nurture)', OUT = 'not candidate / do not contact';
+const kind = s => BOOKED.indexOf(s) >= 0 ? 'booked' : s === LATER ? 'later' : s === OUT ? 'out' : 'open';
 const KEEP_MS = 10 * 60e3, PAGE = 100, MOST_PAGES = 60, DAY = 864e5;
 const clip = (v, n) => String(v == null ? '' : v).slice(0, n);
 const low = v => String(v == null ? '' : v).trim().toLowerCase();
@@ -81,14 +85,16 @@ async function cardsOf(key, loc, ym) {
 async function account(a, ym, steps) {
   const loc = await place(a.key);
   const [P, cards] = await Promise.all([ask(a.key, '/opportunities/pipelines?' + new URLSearchParams({ locationId: loc }), 'v4'), cardsOf(a.key, loc, ym)]);
-  const lists = {}, step = {};
+  const lists = {}, step = {}, at = {};
   (Array.isArray(P.pipelines) ? P.pipelines : []).forEach(p => { const m = LIST_NAME.exec(String(p.name || '').trim()), office = m && clip((m[1] || a.office || '').trim(), 60); if (!office) return;
-    lists[p.id] = { office, cards: 0, existing: 0, booked: 0, won: 0 }; (p.stages || []).forEach(s => { step[s.id] = clip(s.name, 60); }); });
+    lists[p.id] = { office, cards: 0, existing: 0, booked: 0, won: 0, steps: [] };
+    (p.stages || []).slice().sort((x, y) => (+x.position || 0) - (+y.position || 0)).forEach(s => { step[s.id] = clip(s.name, 60); at[s.id] = lists[p.id].steps.push({ s: step[s.id], n: 0, k: kind(low(step[s.id])) }) - 1; }); });
   if (!Object.keys(lists).length) throw fail('api', 'Practice Beacon has no "New Patient Opportunities" list for a key');
   cards.forEach(o => { const L = lists[o.pipelineId]; if (!L) return; const s = low(step[o.pipelineStageId]);
+    if (s !== EXISTING) { if (at[o.pipelineStageId] === undefined) at[o.pipelineStageId] = L.steps.push({ s: '(no step)', n: 0, k: 'open' }) - 1; L.steps[at[o.pipelineStageId]].n++; }
     L.cards++; if (s === EXISTING) L.existing++; if (BOOKED.indexOf(s) >= 0) L.booked++; if (s === STARTED) L.won++;
     if (!KNOWN.has(s)) steps.add(step[o.pipelineStageId] || '(no step)'); });
-  return Object.values(lists);
+  return Object.values(lists).map(L => Object.assign(L, { steps: L.steps.filter(x => x.n) }));
 }
 async function month(ym) {
   const A = accounts(); if (!A.length) throw fail('setup', 'Practice Beacon is not set up: its keys are not in the site settings');
