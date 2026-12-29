@@ -41,7 +41,11 @@ t('by office: no office picked = its own column, never guessed', r('pay').none==
 t('by office: the total never changes, whatever the offices move', b.total.total===b.total.was && b.total.total===9163.66 && Math.abs(b.total.per[TWO[0]]+b.total.per[TWO[1]]+b.total.none-b.total.total)<0.001);
 t('an office with its own ledger gets everything', X.byOffice(lines, {}, ONE, SET).total.per.North===9163.66 && X.byOffice(lines, {}, ONE, SET).total.none===0);
 t('Excel file: commas and quotes kept, nothing runs as a formula', X.csv([['a,b','say "x"','=1+1',-5]])==='\ufeff"a,b","say ""x""",\'=1+1,-5\r\n');
-t('button names drop what the offices share', eq(X.shortNames(TWO), {'River East':'East','River West':'West'}) && eq(X.shortNames(['North','South']), {North:'North',South:'South'}) && eq(X.shortNames(ONE), {North:'North'}));
+{ const set={cats:[{k:'a',n:'A',see:true},{k:'b',n:'B',see:true}]}, TW=['River East','River West'];
+  const A=X.allOffices([{offices:['North'], lines:[{id:'1',v:'x',a:10.10,c:'a'},{id:'2',v:'y',a:5,c:'b'}], ans:{'2':{cat:'a',note:'n'}}}, {offices:TW, lines:[{id:'1',v:'x',a:3.01,c:'a'},{id:'2',v:'z',a:7,c:'b'}], ans:{'1':{place:'all'}}}], set);
+  const a=A.rows.find(r=>r.k==='a'), b=A.rows.find(r=>r.k==='b');
+  t('every office side by side, by its own name', eq(A.offices, ['North','River East','River West']) && a.per.North===15.10 && a.per['River East']===1.51 && a.per['River West']===1.50);
+  t('...what has no office yet is shown, and it all adds up', b.none===7 && b.total===7 && A.total.total===25.11 && Math.round((A.total.per.North+A.total.per['River East']+A.total.per['River West']+A.total.none)*100)===2511); }
 
 const V=rd('expenses.html'), U=rd('user.js');
 t('sandbox only: the menu entry never shows on the live site', /\{k:'exp',[^}]*href:'expenses\.html',\s*show:\(\)=>env\(\)!=='live'\}/.test(U));
@@ -51,4 +55,5 @@ t('no office is written into the page (Admin -> Locations)', ['Carlsbad','Clovis
 t('kept in this browser only', !/PH_STORE|fetch\(|XMLHttpRequest/.test(V) && /const KEY='ph_exp_demo'/.test(V));
 t('payroll, doctor pay and loans start hidden from offices', ['payroll','ptax','benefits','drpay','loan','draw'].every(k=>new RegExp("\\{k:'"+k+"',[^}]*see:false").test(V)));
 t('no native month box, no dollar rules worked out in the page', !/type="month"/.test(V) && /X=window\.PH_EXP/.test(V) && /X\.byOffice\(/.test(V) && /X\.changes\(/.test(V));
+t('by office, never by brand: the page shows office names, no shortened ones', !/shortNames|[\w)\]]\.brand\b/.test(V));
 console.log('\n'+pass+' passed, '+fail+' failed'); if(fail) process.exit(1);

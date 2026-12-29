@@ -92,12 +92,15 @@
   const cell=v=>{ if(typeof v==='number') return String(v); let s=String(v==null?'':v); if(/^[=+\-@\t\r]/.test(s)) s="'"+s; return /[",\n\r]/.test(s) ? '"'+s.replace(/"/g,'""')+'"' : s; };
   const csv=rows=>'\ufeff'+rows.map(r=>r.map(cell).join(',')).join('\r\n')+'\r\n';
 
-  /* "Cruces LCO", "Cruces FFO" -> LCO, FFO: the words they share are dropped from the buttons. */
-  function shortNames(offices){
-    const w=(offices||[]).map(o=>String(o).split(' ')); let n=0;
-    if(w.length>1) while(w.every(x=>x.length>n+1 && x[n]===w[0][n])) n++;
-    const o={}; (offices||[]).forEach((x,i)=>{ o[x]=w[i].slice(n).join(' '); }); return o;
+  /* Every office side by side. ALWAYS BY OFFICE, NEVER BY BRAND (Cory 29/12/2026): two offices of one city can be two brands, and
+     one brand has many offices, so a brand's letters never stand in for an office. ledgers = [{lines, ans, offices}]. */
+  function allOffices(ledgers, set){
+    const R={}, T={k:'', per:{}, none:0, total:0}, offs=[], order=((set && set.cats)||[]).map(c=>c.k), at=k=>{ const i=order.indexOf(k); return i<0?999:i; };
+    (ledgers||[]).forEach(g=>{ offs.push(...g.offices); byOffice(g.lines, g.ans, g.offices, set).rows.forEach(x=>{ const r=R[x.k]||(R[x.k]={k:x.k, per:{}, none:0, total:0});
+      g.offices.forEach(o=>{ const c=cents(g.offices.length>1?x.per[o]:x.total); r.per[o]=c; T.per[o]=(T.per[o]||0)+c; }); r.none+=cents(x.none); r.total+=cents(x.total); T.none+=cents(x.none); T.total+=cents(x.total); }); });
+    const out=r=>({k:r.k, per:Object.fromEntries(offs.map(o=>[o, back(r.per[o]||0)])), none:back(r.none), total:back(r.total)});
+    return {offices:offs, rows:Object.values(R).filter(r=>r.total || r.none || Object.values(r.per).some(Boolean)).sort((a,b)=>at(a.k)-at(b.k)).map(out), total:out(T)};
   }
-  global.PH_EXP={shared, catOf, seen, status, finalCat, check, usual, suggest, counts, changes, parts, byOffice, csv, shortNames};
+  global.PH_EXP={shared, catOf, seen, status, finalCat, check, usual, suggest, counts, changes, parts, byOffice, csv, allOffices};
   if(typeof module!=='undefined' && module.exports) module.exports=global.PH_EXP;
 })(typeof window!=='undefined'?window:globalThis);

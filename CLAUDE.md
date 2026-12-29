@@ -8,6 +8,8 @@
 
 ## 0. WHERE WE ARE RIGHT NOW (read before anything else)
 
+**hc386 (SANDBOX ONLY, 29/12/2026): EXPENSES GO BY OFFICE, NEVER BY BRAND** (Cory: "I meant brand like FFO or whatever.. It should be by office"). Buttons, rows and columns use the office's own name from Admin -> Locations
+("Cruces LCO", not "LCO"); one row per office; "By office" = all offices side by side (PH_EXP.allOffices) or one alone. Offices on one Xero company still share one LIST until a line has its office. Same rule for anything new.
 **hc385 (SANDBOX ONLY, 29/12/2026): CONFIRM EXPENSES, a MOCK-UP for Jessica** (v1/expenses.html, rules in v1/expenses.js, test/expenses.test.js; NAV 'exp', show env()!=='live', the live guard shuts the page).
 The CPA codes every transaction in Xero and isn't always right. Each office goes over its own list: "Right", or (Cory's words) FLAG it -> CHOOSE the right category -> EXPLAIN what it's for (all three needed; "I don't recognize this one"
 also needs a word). Offices that share one company also say which office it was for (one tap = right + office; "Both" = split evenly). What repeats (same company + category, within 10%) is confirmed in one tap. COO: who's done, one list

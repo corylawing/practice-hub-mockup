@@ -158,7 +158,7 @@
   .tx .c .why{display:block;font-size:12.5px;color:var(--soft);margin-top:2px;overflow-wrap:anywhere}
   .tx .do{display:flex;gap:7px;align-items:center;justify-content:flex-end;flex-wrap:wrap}
   .tx .do .q{flex-basis:100%;font-size:12px;color:var(--soft);font-weight:600;text-align:right}
-  .tx.two{grid-template-columns:50px minmax(0,1.15fr) 92px minmax(0,1fr) 330px;gap:12px}
+  .tx.two{grid-template-columns:50px minmax(0,1.15fr) 92px minmax(0,1fr) 392px;gap:12px}
   .tx.two .do{gap:6px}
   .usual{border-left:5px solid var(--good)}
   .usual .top{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
@@ -195,6 +195,11 @@
   .t .n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
   .t tr.sum td{font-weight:800;color:var(--navy);background:#F7F9FB}
   .t .none{color:#7a4b00}
+  .t.every th,.t.every td{padding:10px 8px} .t.every th.n{white-space:normal;font-size:11px;text-transform:none;letter-spacing:0;color:var(--navy)} .t.every td{font-size:13.5px}
+  .t.every th:first-child,.t.every td:first-child{position:sticky;left:0;background:#fff;padding-left:14px;z-index:1} .t.every th:first-child,.t.every tr.sum td:first-child{background:#F7F9FB}
+  .t.every .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px}
+  .t.one{max-width:640px}
+  .offrow .nm small{flex-basis:100%;font-size:12.5px;font-weight:500;color:var(--soft)}
   .t .mv{display:block;font-size:12px;color:var(--soft);font-weight:500}
   .offrow{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1.4fr) minmax(0,1fr) auto;gap:14px;align-items:center;padding:13px 16px;border-bottom:1px solid var(--line)}
   .offrow:last-child{border-bottom:none}
@@ -212,6 +217,7 @@
     .tx .c{grid-column:1/-1;margin-top:5px}
     .tx .do{grid-column:1/-1;justify-content:flex-start;margin-top:8px}
     .tx .do .q{text-align:left}
+    .tx.two .do:has(.q){display:grid;grid-template-columns:1fr 1fr;gap:8px} .tx.two .do .q{grid-column:1/-1} .tx.two .do .btn{justify-content:center}
     .offrow{grid-template-columns:minmax(0,1fr) auto}
     .offrow .pg{grid-column:1/-1;grid-row:2} .offrow .fl{grid-column:1/-1;grid-row:3} .offrow .fl:empty{display:none}
   }
@@ -226,7 +232,7 @@
     .usual .top .btn{width:100%;justify-content:center}
     .usual li{grid-template-columns:minmax(0,1fr) auto} .usual li .pill{display:none}
     .t th,.t td{padding:9px 10px}
-    .t.by th,.t.by td{padding:9px 7px;font-size:13px} .t.by th{font-size:10.5px} .t.by th.n{white-space:normal} .t.by.shared .was{display:none}
+    .t.by th,.t.by td{padding:9px 7px;font-size:13px} .t.by th{font-size:10.5px} .t.by th.n{white-space:normal}
     .t.chg thead{display:none}
     .t.chg,.t.chg tbody{display:block}
     .t.chg tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:13px 14px;border-top:1px solid var(--line)}
@@ -239,12 +245,12 @@
     .topline{gap:0 12px} .topline .btn{width:100%;justify-content:center;margin-bottom:12px}
   }
 </style>
-<script src="user.js?v=hc385"></script>
+<script src="user.js?v=hc386"></script>
   <script src="https://cdn.jsdelivr.net/npm/@azure/msal-browser@3.30.0/lib/msal-browser.min.js"></script>
-  <script src="store.js?v=hc385"></script>
-  <script src="expenses.js?v=hc385"></script>
-  <script src="gate.js?v=hc385"></script>
-  <script src="_staff.js?v=hc385"></script>
+  <script src="store.js?v=hc386"></script>
+  <script src="expenses.js?v=hc386"></script>
+  <script src="gate.js?v=hc386"></script>
+  <script src="_staff.js?v=hc386"></script>
 </head>
 <body>
 <div class="ribbon">MOCK-UP — made-up companies, people and amounts, kept in this browser only. Use “Try it as” to see it as an office manager or the COO.</div>
@@ -379,7 +385,7 @@
   function monthOf(led, ym){ if(!DB.l[led.id]){ DB.l[led.id]=seedLedger(led, DB.months); save(); } return DB.l[led.id][ym]||null; }
 
   /* ---------- where we are ---------- */
-  let ym=ymAdd(THIS_YM,-1), tab='offices', open=null, show='todo', byLed=null, showUsual=false;
+  let ym=ymAdd(THIS_YM,-1), tab='offices', open=null, show='todo', byOff='', showUsual=false;
   const cur=()=>R().all ? (open?ledgerOf(open):null) : ledgerOf(R().led);
   const countsOf=(led,m)=>X.counts(m.lines, m.ans, led.offs, DB.set);
   function toast(t){ const e=el('toast'); e.textContent=t; e.classList.add('on'); clearTimeout(toast.t); toast.t=setTimeout(()=>e.classList.remove('on'), 2600); }
@@ -387,9 +393,9 @@
   const kpi=(k,v,s)=>'<div class="kpi"><div class="k">'+esc(k)+'</div><div class="v">'+esc(v)+'</div><div class="s">'+esc(s||'')+'</div></div>';
 
   /* ---------- one office's list ---------- */
-  function placeName(led,p){ const s=X.shortNames(led.offs); return p==='all'?(led.offs.length===2?'Both':'All of them'):(s[p]||p||''); }
+  function placeName(led,p){ return p==='all'?(led.offs.length===2?'Both':'All of them'):(p||''); }    // the office's own name, never its brand
   function lineRow(led, m, l, hist){
-    const a=m.ans[l.id], s=X.status(l, a, led.offs), two=X.shared(led.offs), kept=!X.seen(DB.set,l.c), sug=s==='todo'&&!kept?X.suggest(l,hist):null, sh=X.shortNames(led.offs);
+    const a=m.ans[l.id], s=X.status(l, a, led.offs), two=X.shared(led.offs), kept=!X.seen(DB.set,l.c), sug=s==='todo'&&!kept?X.suggest(l,hist):null;
     let c='<span class="lab">'+(s==='changed'?'Changed':'The CPA put it in')+'</span>';
     if(s==='changed') c+='<span class="old">'+esc(catN(l.c))+'</span> <b>'+esc(catN(a.cat))+'</b>'; else c+='<b>'+esc(catN(l.c))+'</b>';
     if(sug) c+='<span class="tip">Last time you chose '+esc(catN(sug))+'</span>';
@@ -433,9 +439,12 @@
     let h='<div class="row topline" style="justify-content:space-between;align-items:flex-start">'+mbar()+'<button class="btn'+(have?' ghost':'')+'" data-act="addfile">＋ Add a General Ledger</button></div>';
     if(!have) return h+'<div class="card empty">'+esc(ymName(ym))+'’s General Ledger isn’t in yet.<br>When the CPA has closed the month, add the file and each office gets its list.</div>';
     const N=L.map(l=>({l, n:countsOf(l, monthOf(l,ym))})), sum=k=>N.reduce((a,x)=>a+x.n[k],0);
-    h+='<div class="kpis" style="margin-bottom:14px">'+kpi('Offices done', N.filter(x=>!x.n.todo).length+' of '+N.length)+kpi('Still to check', sum('todo'), 'of '+sum('all')+' transactions')+kpi('Changed', sum('changed'), 'wrong category')+kpi('Not recognized', sum('unknown'), sum('unknown')?'look at these first':'none')+'</div>';
-    h+='<div class="list">'+N.map(x=>{ const p=x.n.all?Math.round(x.n.done/x.n.all*100):100;
-      return '<div class="offrow"><div class="nm">'+x.l.offs.map(o=>'<span class="dot" style="background:'+esc(colorOf(o).dot)+'"></span>'+esc(o)).join(' <span class="muted">+</span> ')+'</div><div class="pg"><span class="bar" role="img" aria-label="'+p+'% checked"><span style="width:'+p+'%"></span></span>'+(x.n.todo?x.n.done+' of '+x.n.all:'<span class="pill p-done">✓ Done</span>')+'</div><div class="fl">'+(x.n.changed?'<span class="pill p-go">'+x.n.changed+' changed</span>':'')+(x.n.unknown?'<span class="pill p-late">'+x.n.unknown+' not recognized</span>':'')+'</div><button class="btn ghost sm" data-act="open" data-v="'+esc(x.l.id)+'">Open</button></div>'; }).join('')+'</div>'+
+    const O=[].concat(...N.map(x=>x.l.offs.map(o=>({o, l:x.l, n:x.n})))).sort((a,b)=>a.o.localeCompare(b.o));
+    h+='<div class="kpis" style="margin-bottom:14px">'+kpi('Offices done', O.filter(x=>!x.n.todo).length+' of '+O.length)+kpi('Still to check', sum('todo'), 'of '+sum('all')+' transactions')+kpi('Changed', sum('changed'), 'wrong category')+kpi('Not recognized', sum('unknown'), sum('unknown')?'look at these first':'none')+'</div>';
+    h+='<div class="list">'+O.map(x=>{ const p=x.n.all?Math.round(x.n.done/x.n.all*100):100, two=X.shared(x.l.offs), m=monthOf(x.l,ym);
+      // offices on one ledger: a change counts for the office it was for; what nobody recognizes has no office, so both see it
+      const C=X.changes(m.lines, m.ans, x.l.offs, DB.set).filter(c=>!two || !c.place || c.place==='all' || c.place===x.o), ch=C.filter(c=>!c.unk).length, un=C.length-ch;
+      return '<div class="offrow"><div class="nm"><span class="dot" style="background:'+esc(colorOf(x.o).dot)+'"></span>'+esc(x.o)+(two?'<small>One list with '+esc(x.l.offs.filter(o=>o!==x.o).join(' and '))+'</small>':'')+'</div><div class="pg"><span class="bar" role="img" aria-label="'+p+'% checked"><span style="width:'+p+'%"></span></span>'+(x.n.todo?x.n.done+' of '+x.n.all:'<span class="pill p-done">✓ Done</span>')+'</div><div class="fl">'+(ch?'<span class="pill p-go">'+ch+' changed</span>':'')+(un?'<span class="pill p-late">'+un+' not recognized</span>':'')+'</div><button class="btn ghost sm" data-act="open" data-v="'+esc(x.l.id)+'" aria-label="Open '+esc(x.o)+'">Open</button></div>'; }).join('')+'</div>'+
       '<p class="small muted" style="margin:10px 2px 0">'+plural(sum('kept'),'line')+' (payroll, doctor pay, loans…) '+(sum('kept')===1?'is':'are')+' kept from offices. <button class="link small" data-act="tab" data-v="settings">Choose what they see</button></p>';
     return h;
   }
@@ -451,16 +460,24 @@
     if(ch.length) h+='<div class="grp"><h2>Wrong category <span class="pill p-go">'+ch.length+'</span></h2>'+table(ch,false)+'</div>';
     return h;
   }
+  function byAll(){ return X.allOffices(ledgers().map(l=>{ const m=monthOf(l,ym); return {offices:l.offs, lines:m.lines, ans:m.ans}; }), DB.set); }
   function byView(){
-    const L=ledgers().sort((a,b)=>b.offs.length-a.offs.length||a.n.localeCompare(b.n)), led=L.find(l=>l.id===byLed)||L[0], m=monthOf(led,ym), two=X.shared(led.offs), sh=X.shortNames(led.offs);
-    let h='<div class="row topline" style="justify-content:space-between;align-items:flex-start">'+mbar()+(m?'<button class="btn ghost" data-act="byfile">↓ Download</button>':'')+'</div><div class="offs" style="margin:0 0 14px">'+L.map(l=>'<button class="ochip'+(l.id===led.id?' on':'')+'" data-act="by" data-v="'+esc(l.id)+'" aria-pressed="'+(l.id===led.id)+'">'+l.offs.map(o=>'<span class="dot" style="background:'+esc(colorOf(o).dot)+'"></span>').join('')+esc(l.n)+'</button>').join('')+'</div>';
-    if(!m) return h+'<div class="card empty">'+esc(ymName(ym))+'’s General Ledger isn’t in yet.</div>';
-    const B=X.byOffice(m.lines, m.ans, led.offs, DB.set), n=countsOf(led,m), none=two && B.total.none;
-    if(n.todo || none) h+='<div class="note warn" style="margin-bottom:12px">'+(n.todo?esc(led.n)+' still '+(two?'have':'has')+' '+plural(n.todo,'transaction')+' to check, so this can still change. ':'')+(none?esc(money(B.total.none))+' has no office yet. <button class="link" data-act="openkept" data-v="'+esc(led.id)+'">Pick the office for payroll and the rest</button>':'')+'</div>';
-    const cellN=v=>'<td class="n">'+(v?esc(money(v)):'<span class="muted">–</span>')+'</td>';
-    const r=(x,sum)=>'<tr'+(sum?' class="sum"':'')+'><td>'+(sum?'Total':esc(catN(x.k)))+'</td>'+(two?led.offs.map(o=>cellN(x.per[o])).join('')+(none?'<td class="n none">'+(x.none?esc(money(x.none)):'–')+'</td>':''):'')+'<td class="n"><b>'+esc(money(x.total))+'</b></td><td class="n was">'+(Math.abs(x.was-x.total)<0.005?'<span class="muted">same</span>':esc(money(x.was)))+'</td></tr>';
-    h+='<div class="tw"><table class="t by'+(two?' shared':'')+'"><thead><tr><th>Category</th>'+(two?led.offs.map(o=>'<th class="n">'+esc(sh[o])+'</th>').join('')+(none?'<th class="n">No office yet</th>':''):'')+'<th class="n">Total</th><th class="n was">The CPA had</th></tr></thead><tbody>'+B.rows.map(x=>r(x)).join('')+r(B.total,true)+'</tbody></table></div>';
-    return h+'<p class="small muted" style="margin:10px 2px 0">With the offices’ changes in.'+(two?' “'+esc(placeName(led,'all'))+'” is split evenly.':'')+' Expenses only, no revenue yet.</p>';
+    const O=OFFICES(), have=DB.months.indexOf(ym)>=0; if(byOff && O.indexOf(byOff)<0) byOff='';
+    const chip=(v,n,c)=>'<button class="ochip'+(byOff===v?' on':'')+'" data-act="by" data-v="'+esc(v)+'" aria-pressed="'+(byOff===v)+'">'+(c?'<span class="dot" style="background:'+esc(c)+'"></span>':'')+esc(n)+'</button>';
+    let h='<div class="row topline" style="justify-content:space-between;align-items:flex-start">'+mbar()+(have?'<button class="btn ghost" data-act="byfile">↓ Download</button>':'')+'</div><div class="offs" style="margin:0 0 14px">'+chip('','All offices')+O.map(o=>chip(o,o,colorOf(o).dot)).join('')+'</div>';
+    if(!have) return h+'<div class="card empty">'+esc(ymName(ym))+'’s General Ledger isn’t in yet.</div>';
+    const A=byAll(), offs=O.filter(o=>A.offices.indexOf(o)>=0), led=byOff?ledgerFor(byOff):null, two=led&&X.shared(led.offs), cellN=v=>'<td class="n">'+(v?esc(money(v)):'<span class="muted">–</span>')+'</td>';
+    const wait=(led?[led]:ledgers()).reduce((a,l)=>a+countsOf(l,monthOf(l,ym)).todo,0), sharedLed=led?(two?led:null):ledgers().find(l=>X.shared(l.offs)), none=led&&!two?0:A.total.none;
+    if(wait || none) h+='<div class="note warn" style="margin-bottom:12px">'+(wait?plural(wait,'transaction')+' still to check'+(two?' between '+esc(led.offs.join(' and ')):'')+', so this can still change. ':'')+(none&&sharedLed?esc(money(none))+' from '+esc(sharedLed.offs.join(' and '))+' has no office yet. <button class="link" data-act="openkept" data-v="'+esc(sharedLed.id)+'">Pick the office for payroll and the rest</button>':'')+'</div>';
+    const foot='<p class="small muted" style="margin:10px 2px 0">With the offices’ changes in.'+(sharedLed?' “'+esc(placeName(sharedLed,'all'))+'” is split evenly.':'')+' Expenses only, no revenue yet.</p>';
+    if(!byOff){
+      const r=(x,sum)=>'<tr'+(sum?' class="sum"':'')+'><td>'+(sum?'Total':esc(catN(x.k)))+'</td>'+offs.map(o=>cellN(x.per[o])).join('')+(none?'<td class="n none">'+(x.none?esc(money(x.none)):'–')+'</td>':'')+'<td class="n"><b>'+esc(money(x.total))+'</b></td></tr>';
+      return h+'<div class="tw"><table class="t every"><thead><tr><th>Category</th>'+offs.map(o=>{ const w=o.split(' '); return '<th class="n"><span style="white-space:nowrap"><span class="dot" style="background:'+esc(colorOf(o).dot)+'"></span>'+esc(w[0])+'</span>'+esc(w.length>1?' '+w.slice(1).join(' '):'')+'</th>'; }).join('')+(none?'<th class="n">No office yet</th>':'')+'<th class="n">Total</th></tr></thead><tbody>'+A.rows.map(x=>r(x)).join('')+r(A.total,true)+'</tbody></table></div>'+foot;
+    }
+    const m=monthOf(led,ym), B=X.byOffice(m.lines, m.ans, led.offs, DB.set);      // what the CPA had is only known per company, so not for an office that shares one
+    const r=(x,sum)=>{ const v=two?x.per[byOff]:x.total; return '<tr'+(sum?' class="sum"':'')+'><td>'+(sum?'Total':esc(catN(x.k)))+'</td><td class="n"><b>'+(v?esc(money(v)):'–')+'</b></td>'+(two?'':'<td class="n">'+(Math.abs(x.was-x.total)<0.005?'<span class="muted">same</span>':esc(money(x.was)))+'</td>')+'</tr>'; };
+    const rows=B.rows.filter(x=>!two || x.per[byOff]);
+    return h+(rows.length?'<div class="tw t one"><table class="t"><thead><tr><th>Category</th><th class="n">'+esc(byOff)+'</th>'+(two?'':'<th class="n">The CPA had</th>')+'</tr></thead><tbody>'+rows.map(x=>r(x)).join('')+r(B.total,true)+'</tbody></table></div>':'<div class="card empty">Nothing is marked as '+esc(byOff)+' yet.</div>')+foot;
   }
   let ORDER=null;    // the kept ones first when the tab opens; a row doesn't move under your finger when you answer it
   function catOrder(){ if(!ORDER) ORDER=cats().slice().sort((a,b)=>(a.see===b.see?0:a.see?1:-1)).map(c=>c.k); return ORDER.map(k=>X.catOf(DB.set,k)).filter(Boolean); }
@@ -469,7 +486,7 @@
     const n=cats().filter(c=>c.see).length, O=OFFICES(), sh=Object.assign(startShare(), DB.set.share||{});
     let h='<div class="stack"><div class="card"><h2>Which categories can offices see?</h2><p class="sub">'+n+' of '+cats().length+' now. These are also the ones they can choose from. A category that’s new in a file starts on No.</p>'+
       catOrder().map(c=>'<div class="crow"><div><b>'+esc(c.n)+'</b>'+(c.hint?'<div class="small muted">'+esc(c.hint)+'</div>':'')+'</div>'+yes(c.k,!!c.see)+'</div>').join('')+'</div>';
-    h+='<div class="card"><h2>Which offices share one company in Xero?</h2><p class="sub">They get one list together, and pick the office for each transaction.</p>'+
+    h+='<div class="card"><h2>Which offices share one company in Xero?</h2><p class="sub">They get one list together, and pick the office for each transaction. Always by office, not by brand.</p>'+
       O.map(o=>{ const g=ledgerFor(o), w=g.offs.filter(x=>x!==o); return '<div class="crow"><b>'+esc(o)+'</b><select data-share="'+esc(o)+'" aria-label="'+esc(o)+' shares a company with"><option value="">Its own company</option>'+O.filter(x=>x!==o).map(x=>'<option value="'+esc(x)+'"'+(w.indexOf(x)>=0?' selected':'')+'>With '+esc(x)+'</option>').join('')+'</select></div>'; }).join('')+'</div></div>';
     return h;
   }
@@ -527,7 +544,7 @@
   const ACT={
     month(b){ const v=ymAdd(ym,+b.dataset.v); if(v<DB.months[0]||v>THIS_YM) return; ym=v; showUsual=false; render(); },
     tab(b){ tab=b.dataset.v; open=null; show='todo'; ORDER=null; render(); }, open(b){ open=b.dataset.v; show='todo'; render(); window.scrollTo(0,0); }, back(){ open=null; render(); },
-    openkept(b){ tab='offices'; open=b.dataset.v; show='kept'; render(); window.scrollTo(0,0); }, by(b){ byLed=b.dataset.v; render(); },
+    openkept(b){ tab='offices'; open=b.dataset.v; show='kept'; render(); window.scrollTo(0,0); }, by(b){ byOff=b.dataset.v; render(); },
     show(b){ show=b.dataset.v; render(); }, usual(){ showUsual=!showUsual; render(); },
     right(b){ const led=cur(), m=monthOf(led,ym), l=m.lines.find(x=>x.id===b.dataset.id), a=b.dataset.v?{place:b.dataset.v}:{}; if(!l || X.check(l,a,led.offs)) return; m.ans[l.id]=Object.assign(a,stamp()); save(); render(); toast('✓ '+l.v); },
     allright(){ const led=cur(), m=monthOf(led,ym), us=usualLines(led,m); us.forEach(x=>{ m.ans[x.l.id]=Object.assign({}, x.u, stamp()); }); save(); render(); toast('✓ '+us.length+' checked'); },
@@ -537,8 +554,9 @@
     addfile:addFile, usefile(){ DB.months.push(THIS_YM); ledgers().forEach(l=>{ monthOf(l,THIS_YM); const raw=seedMonth(l,THIS_YM); DB.l[l.id][THIS_YM]={at:new Date().toISOString(), by:R().name, lines:raw.map(strip), ans:{}}; }); ym=THIS_YM; save(); closeDlg(); render(); toast('Each office has its list for '+ymName(THIS_YM)); },
     see(b){ const c=X.catOf(DB.set,b.dataset.k); c.see=b.dataset.v==='1'; save(); render(); toast(c.n+(c.see?': offices see it':': kept from offices')); },
     cpafile(){ download('changes-for-the-cpa-'+ym+'.csv', [['Date','Company','Bank text','Paid with','Amount','Office','Category now','Category should be','What it was for','Checked by']].concat(changesAll().map(c=>[c.line.d,c.line.v,c.line.m,c.line.p,c.line.a,c.place&&c.place!=='all'?c.place:c.led.n,catN(c.from),c.unk?'NOT RECOGNIZED':catN(c.to),c.note,c.by]))); },
-    byfile(){ const L=ledgers().sort((a,b)=>b.offs.length-a.offs.length||a.n.localeCompare(b.n)), led=L.find(l=>l.id===byLed)||L[0], m=monthOf(led,ym), B=X.byOffice(m.lines,m.ans,led.offs,DB.set), two=X.shared(led.offs);
-      const r=(x,n)=>[n].concat(two?led.offs.map(o=>x.per[o]).concat(x.none):[], x.total, x.was); download('expenses-by-office-'+ym+'.csv', [['Category'].concat(two?led.offs.concat('No office yet'):[],'Total','The CPA had')].concat(B.rows.map(x=>r(x,catN(x.k))), [r(B.total,'Total')])); },
+    byfile(){ const A=byAll(), offs=OFFICES().filter(o=>A.offices.indexOf(o)>=0), R=A.rows.map(x=>[catN(x.k),x]).concat([['Total',A.total]]);
+      if(byOff) download('expenses-'+byOff.toLowerCase().replace(/[^a-z0-9]+/g,'-')+'-'+ym+'.csv', [['Category',byOff]].concat(R.filter(x=>x[1].per[byOff]).map(x=>[x[0],x[1].per[byOff]])));
+      else download('expenses-by-office-'+ym+'.csv', [['Category'].concat(offs,'No office yet','Total')].concat(R.map(x=>[x[0]].concat(offs.map(o=>x[1].per[o]),x[1].none,x[1].total)))); },
     reset(){ DB={v:VER, start:THIS_YM, set:defaultSet(), months:FIRST(), l:{}}; ym=ymAdd(THIS_YM,-1); open=null; show='todo'; tab='offices'; save(); personas(); render(); toast('Sample data is back'); }
   };
   document.addEventListener('click', e=>{ if(e.target===el('dlg')) return closeDlg(); const b=e.target.closest('[data-act]'); if(b && ACT[b.dataset.act]) ACT[b.dataset.act](b); });
