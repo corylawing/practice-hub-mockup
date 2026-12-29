@@ -10,6 +10,8 @@
 
 **SANDBOX AHEAD (27/12/2026): hc382 = Selene's NEW PATIENT FUNNEL on TC Tracker -> Numbers (notes after hc376; hc382 = two funnels side by
 side, leads followed in Practice Beacon itself). SANDBOX ONLY - production (hc383, 27/12) does NOT have it; it deploys only when Cory says "deploy" for it. NEXT STAMP >= hc385.
+**Funnel rule settled (Selene, 29/12)**: existing patients are NOT leads (they called the Google number instead of the direct line, so they land in Practice Beacon). Leads = cards CREATED that month minus "Existing Patient" - hc384 already does this. To compare an office by hand, filter Practice Beacon by CREATED, never updated.
+
 **hc384 (28/12, SANDBOX, waits for "deploy" + the keys)**: THE REAL PRACTICE BEACON CONNECTION. api-push/leads = POST /api/leads {idt, ym} -> counts per office list (cards, existing, booked, won), never a
 person; all or nothing (a key or page that fails = an error, never a low number); kept 10 min. Keys = Azure site settings PRACTICE_BEACON_KEY (lists carry the office in their name) and
 PRACTICE_BEACON_KEY_<OFFICE> for an account that is one office (PRACTICE_BEACON_KEY_MANSFIELD). funnel.js askLeads/leadsOf: leads = cards - "Existing Patient"; "Las Cruces" list = Cruces FFO (LIST_IS); a list or step
