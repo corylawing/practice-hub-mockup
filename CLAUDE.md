@@ -8,11 +8,11 @@
 
 ## 0. WHERE WE ARE RIGHT NOW (read before anything else)
 
-**SANDBOX AHEAD (27/12/2026): hc382 = Selene's NEW PATIENT FUNNEL on TC Tracker -> Numbers (notes after hc376; hc382 = two funnels side by
-side, leads followed in Practice Beacon itself). SANDBOX ONLY - production (hc383, 27/12) does NOT have it; it deploys only when Cory says "deploy" for it. NEXT STAMP >= hc385.
+**hc384 LIVE 29/12/2026 (Cory "deploy"; prodpatch80, commit 71c4109, verified 96/96): Selene's NEW PATIENT FUNNEL on TC Tracker -> Numbers with the REAL PRACTICE BEACON LEADS (notes after hc376; hc382 = two funnels side by
+side). Both keys are in Azure (Cory typed them); checked on the live page: November leads and existing patients equal the agreed numbers for all 7 lists, no unknown steps, ~1 s. SANDBOX = PRODUCTION. NEXT STAMP >= hc385, next deploy folder prodpatch81.** Practice Beacon accounts by Selene's names: Farnsworth = the six offices (PRACTICE_BEACON_KEY), Sunflower = Mansfield (PRACTICE_BEACON_KEY_MANSFIELD).
 **Funnel rule settled (Selene, 29/12)**: existing patients are NOT leads (they called the Google number instead of the direct line, so they land in Practice Beacon). Leads = cards CREATED that month minus "Existing Patient" - hc384 already does this. To compare an office by hand, filter Practice Beacon by CREATED, never updated.
 
-**hc384 (28/12, SANDBOX, waits for "deploy" + the keys)**: THE REAL PRACTICE BEACON CONNECTION. api-push/leads = POST /api/leads {idt, ym} -> counts per office list (cards, existing, booked, won), never a
+**hc384 (28/12; LIVE 29/12)**: THE REAL PRACTICE BEACON CONNECTION. api-push/leads = POST /api/leads {idt, ym} -> counts per office list (cards, existing, booked, won), never a
 person; all or nothing (a key or page that fails = an error, never a low number); kept 10 min. Keys = Azure site settings PRACTICE_BEACON_KEY (lists carry the office in their name) and
 PRACTICE_BEACON_KEY_<OFFICE> for an account that is one office (PRACTICE_BEACON_KEY_MANSFIELD). funnel.js askLeads/leadsOf: leads = cards - "Existing Patient"; "Las Cruces" list = Cruces FFO (LIST_IS); a list or step
 Home-Brace doesn't know is said to managers. No keys yet -> "Coming from Practice Beacon" as before. SELENE 28/12: Pending = came for the exam, didn't start (stays in booked); everyone who starts should be moved to
