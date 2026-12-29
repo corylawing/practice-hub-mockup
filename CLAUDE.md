@@ -8,7 +8,7 @@
 
 ## 0. WHERE WE ARE RIGHT NOW (read before anything else)
 
-**hc387 (SANDBOX, 29/12/2026; NOT LIVE - needs "deploy"): FUNNEL -> TAP AN OFFICE -> "WHERE DECEMBER'S LEADS ARE NOW"** (Selene, about an office's low bookings: "can you tell me how you figure that out? or can we add that to Home-Brace?").
+**hc387 LIVE 29/12/2026 (Cory "deploy"; prodpatch81, commit d92d3b4, verified 98/98; NEXT STAMP >= hc388, next deploy folder prodpatch82; Expenses stays hidden and closed on live): FUNNEL -> TAP AN OFFICE -> "WHERE DECEMBER'S LEADS ARE NOW"** (Selene, about an office's low bookings: "can you tell me how you figure that out? or can we add that to Home-Brace?").
 /api/leads now also sends each list's steps [{s,n,k}] (counts only, existing patients out, k = booked | open | later | out); PH_FUNNEL.where groups them and shows NOTHING if they don't add up to the leads and to "booked". Tests: leads 34, funnel 69.
 A deploy of this must leave Expenses hidden on live (hc385/386 already do: show + guard). OPEN: does "Virtual Consult" count as booked? (today no).
 **hc386 (SANDBOX ONLY, 29/12/2026): EXPENSES GO BY OFFICE, NEVER BY BRAND** (Cory: "I meant brand like FFO or whatever.. It should be by office"). Buttons, rows and columns use the office's own name from Admin -> Locations
