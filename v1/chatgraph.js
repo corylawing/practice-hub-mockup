@@ -207,6 +207,15 @@
       rich:m.deletedDateTime ? '' : richOf(m.body), reactions:m.deletedDateTime ? [] : reactionsOf(m.reactions)};
   }
   /* A chat as the list needs it. Meeting chats and chats hidden in Teams are left out. */
+  /* A BLANK CHAT (29/12/2026, Cory: "I got a chat from this person but its blank. It was never there before"). Picking a name
+     in New chat makes the chat at Microsoft right away, so the OTHER person saw an empty, unread chat though nobody had
+     written. Blank = a 1:1 whose newest thing is still Microsoft's own "members added" note from the moment it was made.
+     Anything else (a message, a call, a chat with no preview) is never blank, so a real conversation can't be hidden.
+     The page leaves blank ones out of the list; user.js chatUnreadCheck leaves them out of the red number. */
+  function isBlank(c){
+    const lp=c && c.lastMessagePreview; if(!lp || c.chatType!=='oneOnOne') return false;
+    return /membersAdded/i.test(String((lp.eventDetail||{})['@odata.type']||'')) && Math.abs((Date.parse(lp.createdDateTime)||0)-(Date.parse(c.createdDateTime)||1e15))<60e3;
+  }
   function mapChat(c, meId){
     if(!c || (c.chatType!=='oneOnOne' && c.chatType!=='group')) return null;
     if(c.viewpoint && c.viewpoint.isHidden) return null;
@@ -217,11 +226,11 @@
     const at=lp ? Date.parse(lp.createdDateTime)||0 : Date.parse(c.lastUpdatedDateTime||c.createdDateTime)||0;
     const read=c.viewpoint && c.viewpoint.lastMessageReadDateTime ? Date.parse(c.viewpoint.lastMessageReadDateTime)||0 : 0;
     const fromMe=!!(lpFrom && lpFrom.id===meId);
-    const unread=!!(lp && !lp.isDeleted && !fromMe && at>read);
+    const blank=isBlank(c), unread=!!(lp && !lp.isDeleted && !fromMe && at>read && !blank);
     let pv='';
     if(lp){ const pp=parts(lp.body); pv=pp.text || (pp.images.length ? '📷 Photo' : /attachment/i.test((lp.body&&lp.body.content)||'') ? '📎 File' : ''); }
     return {id:c.id, type:c.chatType==='oneOnOne'?'person':'group', name, topic:c.topic||'', people, webUrl:c.webUrl||'',
-      last:{at, text:pv, mine:fromMe, from:(lpFrom && byId(lpFrom.id, lpFrom.displayName))||'', id:lp?lp.id:''}, read, unread};
+      last:{at, text:pv, mine:fromMe, from:(lpFrom && byId(lpFrom.id, lpFrom.displayName))||'', id:lp?lp.id:''}, read, unread, blank};
   }
 
   /* ---------------- chats ---------------- */

@@ -278,6 +278,23 @@ const chatWith=(...people)=>({id:'19:abc@thread.v2', type:people.length>2?'group
     t('a group keeps its name', MC(Object.assign({}, base, {chatType:'group', topic:'Carlsbad office'}), ME.id).name==='Carlsbad office');
     t('meeting chats are left out', MC(Object.assign({}, base, {chatType:'meeting'}), ME.id)===null);
     t('chats hidden in Teams are left out', MC(Object.assign({}, base, {viewpoint:{isHidden:true}}), ME.id)===null);
+    /* A BLANK CHAT (29/12/2026, Cory: "I got a chat from this person but its blank. It was never there before"). Someone picked
+       his name and never wrote: all Microsoft has is "members added", at the moment the chat was made. Exactly what it sent: */
+    const added={id:'p0', createdDateTime:'2026-12-29T15:54:03.716Z', messageType:'unknownFutureValue', from:null, body:{contentType:'html', content:'<systemEventMessage/>'}, eventDetail:{'@odata.type':'#microsoft.graph.membersAddedEventMessageDetail'}};
+    const bl=(over, lp)=>MC(Object.assign({}, base, {createdDateTime:'2026-12-29T15:54:03Z', viewpoint:{}, lastMessagePreview:lp===undefined ? added : lp}, over||{}), ME.id);
+    t('blank: a 1:1 someone opened and never wrote in is marked blank, and never unread', bl().blank===true && bl().unread===false);
+    t('...a real message, a call, or no preview at all is NEVER blank (a real conversation can’t be hidden)', !c.blank && !bl({}, base.lastMessagePreview).blank && !bl({}, null).blank &&
+      !bl({}, Object.assign({}, added, {eventDetail:{'@odata.type':'#microsoft.graph.callEndedEventMessageDetail'}})).blank);
+    t('...nor a chat where people were added long after it was made, nor a group you were just added to', !bl({createdDateTime:'2026-11-01T10:00:00Z'}).blank && !bl({chatType:'group', topic:'T'}).blank && bl({chatType:'group', topic:'T'}).unread===true);
+    /* the page's own list refresh, run on it */
+    const src=CHAT.slice(CHAT.indexOf('  async function doList(first){'), CHAT.indexOf('\n  }\n', CHAT.indexOf('  async function doList(first){'))+4);
+    const run=async (got, had, openId)=>{ const x={CG:{listChats:async()=>got}, had, openId};
+      return new Function('x', 'let CHATS=x.had, open=x.openId, loadedOnce=true; const MEID="u-me", ME="Me", CG=x.CG, nop=()=>{}, know=nop, photoOf=()=>"", notify=nop, renderList=nop, pollOpen=nop, problem=e=>{ throw e; }, document={visibilityState:"visible"}, cur=()=>null, hashChat=()=>"", hashTo=()=>({}), openChat=nop, firstOpen=nop, countUnread=nop, el=()=>({}), openFromLink=nop;\n'+src+'\nreturn doList(false).then(()=>CHATS.map(c=>c.id));')(x); };
+    const real=Object.assign({}, c), blank=Object.assign(bl(), {id:'c9'});
+    t('the list: a blank chat from someone else isn’t shown; the real one is', (await run([real, blank], [], null)).join()==='c1');
+    t('...one you just started yourself, or have open, stays', (await run([real, blank], [{id:'c9', local:true, msgs:[]}], null)).sort().join()==='c1,c9' && (await run([real, blank], [{id:'c9', msgs:[]}], 'c9')).sort().join()==='c1,c9');
+    t('...and it shows, unread, as soon as they write', (await run([real, Object.assign(bl({}, base.lastMessagePreview), {id:'c9'})], [], null)).sort().join()==='c1,c9' && bl({}, base.lastMessagePreview).unread===true);
+    t('an empty conversation says so', /No messages yet\./.test(CHAT));
   }
   /* ---- 6. The list, reading, people ---- */
   {

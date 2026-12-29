@@ -1948,6 +1948,8 @@
         const lp=c.lastMessagePreview; if(!lp || lp.isDeleted) return;
         const from=lp.from && lp.from.user; if(from && from.id===PROFILE.id) return;
         const at=Date.parse(lp.createdDateTime)||0, read=c.viewpoint && c.viewpoint.lastMessageReadDateTime ? Date.parse(c.viewpoint.lastMessageReadDateTime)||0 : 0;
+        /* a 1:1 someone opened and never wrote in is nothing new (29/12; same rule as chatgraph.js isBlank) */
+        if(c.chatType==='oneOnOne' && /membersAdded/i.test(String((lp.eventDetail||{})['@odata.type']||'')) && Math.abs(at-(Date.parse(c.createdDateTime)||1e15))<60e3) return;
         if(at>read) m[c.id]=1;
       });
       try{ sessionStorage.setItem('ph_chat_unread', JSON.stringify(m)); }catch(_){}

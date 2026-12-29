@@ -15,13 +15,14 @@ const fnOf=(src,name)=>{ const i=src.indexOf('function '+name+'('); if(i<0) retu
     {id:'c', chatType:'oneOnOne', viewpoint:{lastMessageReadDateTime:iso(now-3600000)}, lastMessagePreview:{createdDateTime:iso(now-60000), from:{user:{id:'u-me'}}}},           // mine
     {id:'d', chatType:'oneOnOne', viewpoint:{isHidden:true, lastMessageReadDateTime:iso(now-3600000)}, lastMessagePreview:{createdDateTime:iso(now-60000), from:{user:{id:'u-q'}}}}, // hidden
     {id:'e', chatType:'meeting', viewpoint:{}, lastMessagePreview:{createdDateTime:iso(now-60000), from:{user:{id:'u-q'}}}},                                                          // a meeting chat
-    {id:'f', chatType:'group', viewpoint:{}, lastMessagePreview:{createdDateTime:iso(now-60000), isDeleted:true, from:{user:{id:'u-q'}}}}];                                          // deleted
+    {id:'f', chatType:'group', viewpoint:{}, lastMessagePreview:{createdDateTime:iso(now-60000), isDeleted:true, from:{user:{id:'u-q'}}}},                                          // deleted
+    {id:'g', chatType:'oneOnOne', createdDateTime:iso(now-60500), viewpoint:{}, lastMessagePreview:{createdDateTime:iso(now-60000), messageType:'unknownFutureValue', from:null, eventDetail:{'@odata.type':'#microsoft.graph.membersAddedEventMessageDetail'}}}];   // opened, nobody wrote (29/12)
   let asked=null, badge=0;
   const run=new Function('env','chatPilotMe','PROFILE','window','PH_AUTH','fetch','document','sessionStorage','chatBadge','location',
     'let cuBusy=false;\n'+'async '+fnOf(U,'chatUnreadCheck')+'\nreturn chatUnreadCheck();');
   await run(()=>'live', ()=>true, {id:'u-me'}, {PH_AUTH:{tokenFor:x=>(asked=x, Promise.resolve('T'))}}, {tokenFor:x=>(asked=x, Promise.resolve('T'))},
     async url=>({ok:true, json:async ()=>({value:chats}), url}), {visibilityState:'visible'}, {setItem:(k,v)=>{ SS[k]=v; }}, ()=>{ badge++; }, {pathname:'/v1/home.html'});
-  t('counts only chats with something new for YOU: not read yet, not yours, not hidden, not deleted, not a meeting chat',
+  t('counts only chats with something new for YOU: not read yet, not yours, not hidden, not deleted, not a meeting chat, not a blank one',
     JSON.stringify(JSON.parse(SS.ph_chat_unread))==='{"a":1}' && badge===1 && asked.join()==='Chat.ReadWrite');
   t('on every page on the live site for whoever has chat (the Chat page keeps its own count); never the mock-up’s made-up 3 on live',
     /if\(env\(\)!=='live' \|\| !chatPilotMe\(\) \|\| \/chat\\\.html\$\/\.test\(location\.pathname\)/.test(fnOf(U,'chatUnreadCheck')) && /let n=env\(\)==='live' \? 0 : 3;/.test(fnOf(U,'chatBadge')));

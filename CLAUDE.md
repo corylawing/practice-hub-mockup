@@ -8,9 +8,13 @@
 
 ## 0. WHERE WE ARE RIGHT NOW (read before anything else)
 
-**CURRENT STATE (29/12/2026): production = sandbox = hc387, commit `d92d3b4`, 98 files. Next stamp hc388, next deploy folder prodpatch82. Nothing half done. Open work and how-to: `HANDOFF.md` (private, on Cory's Mac only).
+**CURRENT STATE (29/12/2026): production = hc387 (commit `d92d3b4`, 98 files). SANDBOX = hc388 (blank chats), waiting for Cory's "deploy". Next stamp hc389, next deploy folder prodpatch82. Open work and how-to: `HANDOFF.md` (private, on Cory's Mac only).
 Older notes below each say what was true on their own date.**
 
+**hc388 (SANDBOX ONLY, 29/12/2026): NO MORE BLANK CHATS** (Cory: "I got a chat from this person but its blank. It was never there before"). Picking a name in New chat makes the chat at Microsoft at once, so the other person saw an
+empty, unread chat though nobody had written. chatgraph.js isBlank: a 1:1 whose newest thing is still Microsoft's "members added" note from the moment it was made (within 60 s). Those stay out of the list, out of unread and out of
+the red number (user.js chatUnreadCheck) until someone writes. A message, a call, or no preview is never blank, so a real chat can't be hidden; one you started yourself or have open stays. An empty chat says "No messages yet."
+Microsoft sends messageType 'unknownFutureValue' (not 'systemEventMessage') for its own notes: read eventDetail. Nothing is deleted at Microsoft. Tests: chat 147, chatbadge 7. Read-only try on real chats: 1 of 5 left out, the blank one.
 **hc387 LIVE 29/12/2026 (Cory "deploy"; prodpatch81, commit d92d3b4, verified 98/98; NEXT STAMP >= hc388, next deploy folder prodpatch82; Expenses stays hidden and closed on live): FUNNEL -> TAP AN OFFICE -> "WHERE DECEMBER'S LEADS ARE NOW"** (Selene, about an office's low bookings: "can you tell me how you figure that out? or can we add that to Home-Brace?").
 /api/leads now also sends each list's steps [{s,n,k}] (counts only, existing patients out, k = booked | open | later | out); PH_FUNNEL.where groups them and shows NOTHING if they don't add up to the leads and to "booked". Tests: leads 34, funnel 69.
 A deploy of this must leave Expenses hidden on live (hc385/386 already do: show + guard). OPEN: does "Virtual Consult" count as booked? (today no).

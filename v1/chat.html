@@ -386,13 +386,13 @@
   .lb .lbnav.p{left:14px}.lb .lbnav.n{right:14px}
   .lb .lbnav[hidden]{display:none}
 </style>
-<script src="user.js?v=hc387"></script>
+<script src="user.js?v=hc388"></script>
   <script src="https://cdn.jsdelivr.net/npm/@azure/msal-browser@3.30.0/lib/msal-browser.min.js"></script>
-  <script src="store.js?v=hc387"></script>
-  <script src="gate.js?v=hc387"></script>
-  <script src="_staff.js?v=hc387"></script>
-  <script src="alerts.js?v=hc387"></script>
-  <script src="chatgraph.js?v=hc387"></script>
+  <script src="store.js?v=hc388"></script>
+  <script src="gate.js?v=hc388"></script>
+  <script src="_staff.js?v=hc388"></script>
+  <script src="alerts.js?v=hc388"></script>
+  <script src="chatgraph.js?v=hc388"></script>
 </head>
 <body>
 <div class="ribbon" id="ribbon">MOCK-UP for Heather and Dr. Jae — made-up people, messages and videos. Nothing is sent anywhere.</div>
@@ -647,6 +647,7 @@
       (V2() ? '<button class="btn ghost sm" data-act="chatmenu" title="More" aria-label="More">⋯</button>' : '')+'</div><div class="msgs" id="msgs">';
     if(REALCHAT && c.next) h+='<button class="btn ghost sm more" data-act="more">Load earlier messages</button>';
     if(REALCHAT && !c.loaded) h+='<div class="empty">Loading…</div>';
+    else if(!c.msgs.length && !c.next) h+='<div class="empty">No messages yet.</div>';
     let prev=null;
     c.msgs.forEach(m=>{ if(!prev || dayKey(prev.at)!==dayKey(m.at)) h+='<div class="day">'+esc(dayLabel(m.at))+'</div>'; h+=msgHTML(m,c,prev); prev=m; });
     /* THE TEST LOCK: in a chat with anyone who isn't a tester there is no message box at all (chatgraph.js checks again). */
@@ -751,7 +752,7 @@
   function emoLoad(){
     if(window.PH_EMOJI) return Promise.resolve(window.PH_EMOJI);
     if(emoP) return emoP;
-    emoP=new Promise((res, rej)=>{ const sc=document.createElement('script'); sc.src='emoji.js?v=hc387'; sc.async=true;
+    emoP=new Promise((res, rej)=>{ const sc=document.createElement('script'); sc.src='emoji.js?v=hc388'; sc.async=true;
       sc.onload=()=>window.PH_EMOJI ? res(window.PH_EMOJI) : rej(new Error('no emoji')); sc.onerror=()=>{ emoP=null; sc.remove(); rej(new Error('no emoji')); };
       document.head.appendChild(sc); });
     return emoP;
@@ -1235,7 +1236,7 @@
   function loadList(first){ if(listP) return listP; listP=doList(first).finally(()=>{ listP=null; }); return listP; }
   async function doList(first){
     let got;
-    try{ got=await CG.listChats(MEID); }
+    try{ got=(await CG.listChats(MEID)).filter(g=>!g.blank); }      // opened by someone who never wrote: not shown until they do (29/12, chatgraph.js isBlank); one made here or open stays, below
     catch(e){ if(first || !CHATS.length) problem(e); return; }
     const before={}; CHATS.forEach(c=>{ before[c.id]=c; });
     CHATS=got.map(g=>{
