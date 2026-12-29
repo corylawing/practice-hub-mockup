@@ -8,6 +8,13 @@
 
 ## 0. WHERE WE ARE RIGHT NOW (read before anything else)
 
+**hc385 (SANDBOX ONLY, 29/12/2026): CONFIRM EXPENSES, a MOCK-UP for Jessica** (v1/expenses.html, rules in v1/expenses.js, test/expenses.test.js; NAV 'exp', show env()!=='live', the live guard shuts the page).
+The CPA codes every transaction in Xero and isn't always right. Each office goes over its own list: "Right", or (Cory's words) FLAG it -> CHOOSE the right category -> EXPLAIN what it's for (all three needed; "I don't recognize this one"
+also needs a word). Offices that share one company also say which office it was for (one tap = right + office; "Both" = split evenly). What repeats (same company + category, within 10%) is confirmed in one tap. COO: who's done, one list
+of changes for the CPA (CSV), expenses by office, settings as questions (which categories offices see - payroll, taxes, benefits, doctor pay, loans, draws start on No; which offices share a company). Expenses only, no revenue.
+Made-up data for any office in Admin -> Locations, this browser only (ph_exp_demo). REAL VERSION waits for: a real General Ledger file (its layout), Jessica's list of hidden categories. The screens are the same whether the numbers come
+from the monthly file or a Xero connection (the CPA has to approve one; uncoded bank lines don't come through it, coded ones do). In a page, don't name a table class "two" (a shared grid style). LIVE stays hc384.
+
 **hc384 LIVE 29/12/2026 (Cory "deploy"; prodpatch80, commit 71c4109, verified 96/96): Selene's NEW PATIENT FUNNEL on TC Tracker -> Numbers with the REAL PRACTICE BEACON LEADS (notes after hc376; hc382 = two funnels side by
 side). Both keys are in Azure (Cory typed them); checked on the live page: November leads and existing patients equal the agreed numbers for all 7 lists, no unknown steps, ~1 s. SANDBOX = PRODUCTION. NEXT STAMP >= hc385, next deploy folder prodpatch81.** Practice Beacon accounts by Selene's names: Farnsworth = the six offices (PRACTICE_BEACON_KEY), Sunflower = Mansfield (PRACTICE_BEACON_KEY_MANSFIELD).
 **Funnel rule settled (Selene, 29/12)**: existing patients are NOT leads (they called the Google number instead of the direct line, so they land in Practice Beacon). Leads = cards CREATED that month minus "Existing Patient" - hc384 already does this. To compare an office by hand, filter Practice Beacon by CREATED, never updated.

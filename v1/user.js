@@ -86,7 +86,7 @@
      "added a bit of life" but looked a bit amateur; plain line icons were too basic). A scheme
      whose bar is light enough to wash a colour out gets it lightened until it reads (3:1). */
   const TAB_IC={home:'#2BC0B8', dashboard:'#6CB4F5', production:'#F7A25E', tc:'#B49CFB', schedule:'#F48C7F',
-                marketing:'#F27FC0', documents:'#F5C85C', team:'#6FD39A', chat:'#7FD4F0', payroll:'#B6E36B', monthly:'#F9E26B', tasks:'#F0ABFC', academy:'#8FA2FF', vend:'#D9B88F', admin:'#AEBBD0'};
+                marketing:'#F27FC0', documents:'#F5C85C', team:'#6FD39A', chat:'#7FD4F0', payroll:'#B6E36B', monthly:'#F9E26B', tasks:'#F0ABFC', academy:'#8FA2FF', vend:'#D9B88F', exp:'#7ED9B4', admin:'#AEBBD0'};
   const THEME_VARS=['--navy','--navy2','--navy-mute','--teal','--teal2','--teal-600','--teal-soft',
                     '--teal-line','--teal-ink','--teal-wash','--ink','--soft','--line','--canvas'];
   function hexRgb(h){ h=String(h).replace('#',''); if(h.length===3) h=h.split('').map(c=>c+c).join('');
@@ -2952,6 +2952,9 @@
        vendors as well as the companies they use". Sandbox: everyone (made-up data, its own "Try it as"). Live: VEND_LIVE, then
        admins and the Teams & Access Vendors column. Key 'vend': 'vendors' is already a Documents section's key. */
     {k:'vend',       n:'\ud83c\udfe2 Vendors',           href:'vendors.html',    show:()=>env()!=='live' || (vendOn() && (isAdmin(me()) || atLeast('vend','view')))},
+    /* CONFIRM EXPENSES (29/12/2026), a mock-up for Jessica: each office goes over the CPA's coding of what it spent - right, or
+       flag it, choose the category, explain. Sandbox only: never a tab on the live site, and the page is shut there (guard). */
+    {k:'exp',        n:'\ud83e\uddfe Expenses',          href:'expenses.html',   show:()=>env()!=='live'},
     /* A MOCK-UP for Selene (20/10/2026) - role-based training with quizzes. Sandbox only:
        never on the live site, where the page is shut too (guard). */
     {k:'chat',       n:'\ud83d\udcac Chat',              href:'chat.html',       show:()=>env()!=='live' || chatPilotMe(), tab:false},   // live: the chat pilot only (chatPilotMe)   // mock-up (22/10/2026), sandbox only; the header's chat button, not a tab
@@ -3526,7 +3529,7 @@
      "Enter P..." - which reads as broken. Short forms for the bar; the sheet and the
      top nav keep the full names. */
   const TAB_SHORT={home:'Home',dashboard:'Dashboard',production:'Enter Prod',tc:'TC Tracker',schedule:'Schedule',
-                   marketing:'Marketing',documents:'Documents',team:'Team',chat:'Chat',payroll:'Payroll',monthly:'Monthly',tasks:'Tasks',academy:'Academy',vend:'Vendors',admin:'Admin'};
+                   marketing:'Marketing',documents:'Documents',team:'Team',chat:'Chat',payroll:'Payroll',monthly:'Monthly',tasks:'Tasks',academy:'Academy',vend:'Vendors',exp:'Expenses',admin:'Admin'};
   /* Line icons for the phone bar instead of emoji - emoji render differently on every
      phone and read as casual. 24-unit grid, stroke follows the text colour. */
   const ICON={
@@ -3545,6 +3548,7 @@
     insights:'<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>',
     tasks:'<path d="M10 6h10M10 12h10M10 18h10"/><path d="M3.5 6.2l1.3 1.3L7.3 5M3.5 12.2l1.3 1.3L7.3 11M3.5 18.2l1.3 1.3L7.3 17"/>',
     vend:'<path d="M3 21h18"/><path d="M5 21V8l7-4 7 4v13"/><path d="M9 21v-5h6v5"/><path d="M9 10h.01M15 10h.01"/>',
+    exp:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>',
     academy:'<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c0 1.4 2.7 3 6 3s6-1.6 6-3v-5"/><path d="M22 9v6"/>',
     more:'<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>'
   };

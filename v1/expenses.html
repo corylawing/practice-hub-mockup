@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Home-Brace · Expenses</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="icon" href="../assets/favicon.png?v=2" type="image/png">
+<meta name="theme-color" content="#0F2A4A">
+<meta name="apple-mobile-web-app-title" content="Home-Brace">
+<link rel="apple-touch-icon" sizes="180x180" href="../assets/icons/apple-touch-icon.png?v=3">
+<meta name="robots" content="noindex">
+<!-- CONFIRM EXPENSES - A MOCK-UP (29/12/2026), sandbox only (user.js NAV 'exp': no tab on the live site, and the page is shut there).
+     Asked for by Jessica: the CPA firm codes every bank and card transaction in Xero, and it isn't always right. Each office
+     goes over its own and says "Right", or FLAGS it, CHOOSES the right category and EXPLAINS what it was for. Offices that
+     share one company in Xero also say which office it was for, so there are expenses by office. The CPA gets one list of changes.
+     The rules are in expenses.js. Made-up companies, people and amounts, kept in this browser only (ph_exp_demo). -->
+<style>
+  :root{
+    --navy:#0F2A4A; --navy2:#25456e; --teal:#149B96; --teal2:#2BC0B8; --teal-soft:#E5F4F3; --teal-600:#0F827E;
+    --ink:#1F2D3D; --soft:#56627A; --line:#E4E8EE; --canvas:#F4F6F8; --white:#fff;
+    --good:#2E9E6B; --good-soft:#E7F4EE; --bad:#D7503A; --bad-soft:#FBEAE7; --amber:#F2A03D; --amber-soft:#FFF4E2;
+    --blue:#1f6f9e; --blue-soft:#E3F0FA; --plum:#6b3fd0; --plum-soft:#F0EAFB;
+    --shadow:0 1px 2px rgba(15,42,74,.06),0 6px 18px rgba(15,42,74,.06);
+    --shadow-lg:0 10px 30px rgba(15,42,74,.12); --radius:14px; --maxw:1080px;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;font-family:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--canvas);line-height:1.5;-webkit-font-smoothing:antialiased}
+  h1{color:var(--navy);margin:0}
+  button{font-family:inherit}
+  .ribbon{background:var(--amber);color:#3a2400;text-align:center;font-size:13px;font-weight:600;padding:6px 14px}
+  .hdr{background:var(--navy);color:#fff}
+  .hdr-in{max-width:var(--maxw);margin:0 auto;display:flex;align-items:center;gap:12px;padding:13px 20px}
+  .mark{width:34px;height:34px;flex:none;display:block}
+  .mark img{width:34px;height:34px;display:block;border-radius:50%}
+  .brand{font-weight:700;font-size:18px;color:#fff;line-height:1.1}
+  .brand i{font-style:normal;color:var(--teal2)}
+  .brand small{display:block;font-weight:500;font-size:12px;color:var(--navy-mute,#9fb4d0)}
+  .v1{background:rgba(255,255,255,.15);color:#eaf1fb;font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px;margin-left:6px}
+  .v1nav{background:var(--navy2)}
+  .v1nav-in{max-width:var(--maxw);margin:0 auto;display:flex;gap:2px;padding:0 12px;overflow-x:auto}
+  .v1nav a{color:var(--navy-mute,#cdd9ea);font-size:14px;font-weight:600;padding:13px 15px;text-decoration:none;border-bottom:3px solid transparent;white-space:nowrap}
+  .v1nav a:hover{color:#fff;background:rgba(255,255,255,.05)}
+  .v1nav a.active{color:#fff;border-bottom-color:var(--teal)}
+  .wrap{max-width:var(--maxw);margin:0 auto;padding:22px 20px 90px}
+  .viewas{background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:13px 16px;display:flex;align-items:center;gap:13px;flex-wrap:wrap;margin-bottom:16px;border-left:5px solid var(--teal)}
+  .viewas .lab{font-size:12px;color:var(--soft);font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+  .viewas select{padding:9px 12px;border:1px solid var(--line);border-radius:10px;font-size:14px;font-family:inherit;font-weight:700;color:var(--navy);background:#fff;max-width:100%;min-width:0}
+  .viewas .demo{margin-left:auto}
+  .page-head h1{font-size:25px}
+  .page-head p{margin:4px 0 0;color:var(--soft);font-size:14.5px;max-width:66ch}
+  .offs{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0 0}
+  .ochip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 13px 7px 10px;font-size:13px;font-weight:700;color:var(--navy);cursor:pointer;display:inline-flex;align-items:center;gap:7px}
+  .ochip .dot{width:10px;height:10px;border-radius:50%;flex:none}
+  .ochip.on{background:var(--navy);border-color:var(--navy);color:#fff}
+  .tabs{display:flex;gap:4px;margin:14px 0 18px;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
+  .tabs::-webkit-scrollbar{display:none}
+  .tab{background:none;border:none;border-bottom:3px solid transparent;padding:11px 14px;font-size:14.5px;font-weight:700;color:var(--soft);cursor:pointer;white-space:nowrap}
+  .tab.on{color:var(--navy);border-bottom-color:var(--teal)}
+  .tab .ct{display:inline-block;min-width:20px;padding:0 6px;margin-left:5px;border-radius:999px;background:#EEF1F5;color:#46546b;font-size:11.5px;line-height:19px;text-align:center}
+  .card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px}
+  .card h2{margin:0 0 3px;font-size:16px;color:var(--navy)}
+  .card .sub{font-size:12.5px;color:var(--soft);margin:0 0 12px}
+  .stack{display:flex;flex-direction:column;gap:16px}
+  .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  .grow{flex:1}
+  .muted{color:var(--soft)}
+  .small{font-size:12.5px}
+  .btn{background:var(--teal);color:#fff;border:none;border-radius:10px;padding:11px 18px;font-weight:700;font-size:14.5px;cursor:pointer;display:inline-flex;align-items:center;gap:7px;text-decoration:none;white-space:nowrap}
+  .btn:hover{background:var(--teal-600)}
+  .btn.ghost{background:#fff;color:var(--navy);border:1px solid var(--line);font-weight:600}
+  .btn.ghost:hover{border-color:var(--teal);background:var(--teal-soft)}
+  .btn.danger{background:#fff;color:#9a2f1e;border:1px solid #f0c7bf;font-weight:600}
+  .btn.danger:hover{background:var(--bad-soft)}
+  .btn.sm{padding:7px 11px;font-size:13px;border-radius:9px}
+  .link{background:none;border:none;color:var(--teal-600);font-weight:700;cursor:pointer;padding:0;font-size:inherit;text-decoration:none}
+  .link.small{font-size:12.5px}
+  .note{border-radius:12px;padding:11px 14px;font-size:13.5px;line-height:1.5}
+  .note a{color:var(--teal-600,#0F827E);font-weight:700}
+  .note.info{background:var(--blue-soft);border:1px solid #c3ddf2;color:#14496c}
+  .note.good{background:var(--good-soft);border:1px solid #bfe3cf;color:#1d6b47}
+  .note.warn{background:var(--amber-soft);border:1px solid #f3d7a6;color:#7a4b00}
+  .note.bad{background:var(--bad-soft);border:1px solid #f0c7bf;color:#8a2b1b}
+  .pill{display:inline-block;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:700;white-space:nowrap}
+  .p-done{background:var(--good-soft);color:#1d6b47}
+  .p-go{background:var(--amber-soft);color:#7a4b00}
+  .p-new{background:#EEF1F5;color:#46546b}
+  .p-late{background:var(--bad-soft);color:#9a2f1e}
+  .p-info{background:var(--blue-soft);color:#14496c}
+  .kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}
+  .kpi{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;box-shadow:var(--shadow)}
+  .kpi .k{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--soft)}
+  .kpi .v{font-size:24px;font-weight:800;color:var(--navy);line-height:1.2;font-variant-numeric:tabular-nums}
+  .kpi .s{font-size:12px;color:var(--soft)}
+  .toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+  .search{flex:1;min-width:200px;padding:10px 12px 10px 36px;border:1px solid var(--line);border-radius:10px;font-size:14.5px;font-family:inherit;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2356627A' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-3.5-3.5'/%3E%3C/svg%3E") no-repeat 12px center}
+
+  .empty{padding:26px 18px;text-align:center;color:var(--soft);font-size:14px}
+
+  /* ---- monthly bills ---- */
+  .mbar{display:flex;align-items:center;gap:8px;margin:0 0 14px}
+  .mbar .lab{font-weight:800;color:var(--navy);font-size:17px;min-width:150px;text-align:center}
+  .mbar button{border:1px solid var(--line);background:#fff;border-radius:9px;width:36px;height:36px;font-size:18px;color:var(--navy);cursor:pointer}
+  .mbar button:disabled{opacity:.35;cursor:default}
+  /* ---- settings ---- */
+  .srow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+  .srow:last-child{border-bottom:none}
+  .srow .nm{font-weight:700;color:var(--ink)}
+  .srow .s{font-size:12.5px;color:var(--soft)}
+  .seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:#fff}
+  .seg button{border:none;background:none;padding:6px 11px;font-size:12.5px;font-weight:700;color:var(--soft);cursor:pointer;white-space:nowrap}
+  .seg button.on{background:var(--navy);color:#fff}
+  .seg button:disabled{cursor:default}
+  /* ---- dialogs ---- */
+  .dm{position:fixed;inset:0;background:rgba(15,42,74,.45);display:none;align-items:flex-start;justify-content:center;padding:28px 14px;z-index:60;overflow-y:auto}
+  .dm.open{display:flex}
+  .dmc{background:#fff;border-radius:16px;box-shadow:var(--shadow-lg);width:100%;max-width:600px}
+  .dm-top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:16px 20px;border-bottom:1px solid var(--line)}
+  .dm-top h3{margin:0;font-size:17px;color:var(--navy)}
+  .dm-top .x{background:none;border:none;font-size:24px;line-height:1;color:var(--soft);cursor:pointer;padding:2px 6px}
+  .dm-body{padding:16px 20px;display:flex;flex-direction:column;gap:12px}
+  .dm-foot{display:flex;gap:8px;justify-content:flex-end;padding:14px 20px;border-top:1px solid var(--line);flex-wrap:wrap;align-items:center}
+  .fld{display:flex;flex-direction:column;gap:4px;min-width:0}
+  .fld label{font-size:12.5px;font-weight:700}
+  .fld .hint{font-size:12px;color:var(--soft)}
+  .fld input,.fld select,.fld textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font-size:14.5px;font-family:inherit;color:var(--ink);background:#fff}
+  .fld textarea{min-height:70px;resize:vertical}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .box{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:#FBFCFD;display:flex;flex-direction:column;gap:10px}
+  .box h4{margin:0;font-size:14px;color:var(--navy)}
+  .switch{display:flex;align-items:center;gap:10px;font-weight:700;font-size:14px;cursor:pointer}
+  .switch[hidden]{display:none}
+  .switch input{width:18px;height:18px;accent-color:var(--teal)}
+  .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--navy);color:#fff;padding:11px 18px;border-radius:12px;font-weight:700;font-size:14px;box-shadow:var(--shadow-lg);z-index:80;opacity:0;pointer-events:none;transition:opacity .2s;width:max-content;max-width:calc(100vw - 32px)}
+  .toast.on{opacity:1}
+  .bar{height:8px;border-radius:999px;background:#EDF1F5;overflow:hidden;flex:1;min-width:60px}
+  .bar > span{display:block;height:100%;border-radius:999px;background:var(--teal)}
+  .list{background:#fff;border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
+  .btn.ok{background:var(--good-soft);color:#1d6b47;border:1px solid #bfe3cf}
+  .btn.ok:hover{background:#d6ecdf}
+  .btn.flag{background:#fff;color:#7a4b00;border:1px solid #f3d7a6;font-weight:700}
+  .btn.flag:hover{background:var(--amber-soft)}
+  .btn:focus-visible,.link:focus-visible,.tab:focus-visible,.seg button:focus-visible,.opt input:focus-visible,.mbar button:focus-visible{outline:3px solid var(--teal2);outline-offset:2px}
+
+  /* ---- one transaction ---- */
+  .tx{display:grid;grid-template-columns:54px minmax(0,1.35fr) 104px minmax(0,1.15fr) auto;gap:14px;align-items:center;padding:13px 16px;border-bottom:1px solid var(--line)}
+  .tx:last-child{border-bottom:none}
+  .tx .d{font-size:12.5px;font-weight:700;color:var(--soft);white-space:nowrap}
+  .tx .nm{font-weight:700;font-size:15px;color:var(--ink);overflow-wrap:anywhere}
+  .tx .s{font-size:12.5px;color:var(--soft);overflow-wrap:anywhere}
+  .tx .a{font-weight:800;color:var(--navy);text-align:right;font-variant-numeric:tabular-nums;font-size:15px}
+  .tx .c .lab{display:block;font-size:11px;font-weight:700;color:var(--soft);text-transform:uppercase;letter-spacing:.04em}
+  .tx .c b{color:var(--ink);font-size:14.5px}
+  .tx .c .tip{display:block;font-size:12.5px;color:#7a4b00;margin-top:2px}
+  .tx .c .old{text-decoration:line-through;color:var(--soft);font-size:13px}
+  .tx .c .why{display:block;font-size:12.5px;color:var(--soft);margin-top:2px;overflow-wrap:anywhere}
+  .tx .do{display:flex;gap:7px;align-items:center;justify-content:flex-end;flex-wrap:wrap}
+  .tx .do .q{flex-basis:100%;font-size:12px;color:var(--soft);font-weight:600;text-align:right}
+  .tx.two{grid-template-columns:50px minmax(0,1.15fr) 92px minmax(0,1fr) 330px;gap:12px}
+  .tx.two .do{gap:6px}
+  .usual{border-left:5px solid var(--good)}
+  .usual .top{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+  .usual .top > div{flex:1;min-width:220px}
+  .usual ul{list-style:none;margin:12px 0 0;padding:0;border-top:1px solid var(--line)}
+  .usual li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:12px;padding:8px 0;border-bottom:1px solid var(--line);font-size:13.5px;align-items:center}
+  .usual li:last-child{border-bottom:none;padding-bottom:0}
+  .usual li .am{font-weight:700;font-variant-numeric:tabular-nums}
+
+  /* ---- flag, choose, explain ---- */
+  .step{display:flex;gap:10px;align-items:flex-start}
+  .step > i{flex:none;width:24px;height:24px;border-radius:50%;background:var(--navy);color:#fff;font:800 13px/24px "Inter",sans-serif;text-align:center}
+  .step > div{flex:1;min-width:0}
+  .step h4{margin:1px 0 7px;font-size:14.5px;color:var(--navy)}
+  .opts{border:1px solid var(--line);border-radius:12px;max-height:252px;overflow-y:auto;margin-top:8px}
+  .opt{display:flex;gap:10px;align-items:flex-start;padding:9px 12px;border-bottom:1px solid var(--line);cursor:pointer;font-size:14px}
+  .opt:last-child{border-bottom:none}
+  .opt:hover{background:#F9FBFC}
+  .opt.on{background:var(--teal-soft)}
+  .opt input{margin:2px 0 0;width:17px;height:17px;accent-color:var(--teal);flex:none}
+  .opt b{display:block;color:var(--ink)}
+  .opt small{color:var(--soft);font-size:12.5px}
+  .opt .pill{margin-left:auto;align-self:center}
+  .was{background:#F7F9FB;border-radius:12px;padding:11px 14px;font-size:14px}
+  .err{color:#9a2f1e;font-weight:700;font-size:13.5px}
+
+  /* ---- tables ---- */
+  .grp{margin-top:22px}
+  .grp h2{margin:0 0 10px;font-size:18px;color:var(--navy);display:flex;gap:8px;align-items:center}
+  .tw{overflow-x:auto;background:#fff;border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+  table.t{width:100%;border-collapse:collapse;font-size:14px}
+  .t th{background:#F7F9FB;color:var(--soft);font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;text-align:left;padding:10px 14px;vertical-align:bottom}
+  .t td{padding:11px 14px;border-top:1px solid var(--line);vertical-align:middle}
+  .t .n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .t tr.sum td{font-weight:800;color:var(--navy);background:#F7F9FB}
+  .t .none{color:#7a4b00}
+  .t .mv{display:block;font-size:12px;color:var(--soft);font-weight:500}
+  .offrow{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1.4fr) minmax(0,1fr) auto;gap:14px;align-items:center;padding:13px 16px;border-bottom:1px solid var(--line)}
+  .offrow:last-child{border-bottom:none}
+  .offrow .nm{font-weight:700;display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+  .offrow .dot{width:10px;height:10px;border-radius:50%;flex:none}
+  .offrow .pg{display:flex;gap:10px;align-items:center;font-size:12.5px;color:var(--soft);font-weight:600;white-space:nowrap}
+  .offrow .fl{display:flex;gap:6px;flex-wrap:wrap}
+  .crow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+  .crow:last-child{border-bottom:none}
+  .crow select{padding:8px 10px;border:1px solid var(--line);border-radius:10px;font:600 13.5px "Inter",sans-serif;color:var(--navy);background:#fff;max-width:100%}
+  @media(max-width:900px){
+    .tx,.tx.two{grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:start}
+    .tx .d{grid-column:1/-1;grid-row:1}
+    .tx .w{grid-column:1;grid-row:2} .tx .a{grid-column:2;grid-row:2}
+    .tx .c{grid-column:1/-1;margin-top:5px}
+    .tx .do{grid-column:1/-1;justify-content:flex-start;margin-top:8px}
+    .tx .do .q{text-align:left}
+    .offrow{grid-template-columns:minmax(0,1fr) auto}
+    .offrow .pg{grid-column:1/-1;grid-row:2} .offrow .fl{grid-column:1/-1;grid-row:3} .offrow .fl:empty{display:none}
+  }
+  @media(max-width:640px){
+    .wrap{padding:16px 14px 136px}
+    .dm{padding:0} .dmc{border-radius:0;min-height:100%}
+    .mbar .lab{min-width:0;flex:1}
+    .kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+    .kpi{padding:10px 12px} .kpi .v{font-size:20px}
+    .tx .do .btn{padding:10px 14px}
+    .tx .do .btn.big{flex:1;justify-content:center}
+    .usual .top .btn{width:100%;justify-content:center}
+    .usual li{grid-template-columns:minmax(0,1fr) auto} .usual li .pill{display:none}
+    .t th,.t td{padding:9px 10px}
+    .t.by th,.t.by td{padding:9px 7px;font-size:13px} .t.by th{font-size:10.5px} .t.by th.n{white-space:normal} .t.by.shared .was{display:none}
+    .t.chg thead{display:none}
+    .t.chg,.t.chg tbody{display:block}
+    .t.chg tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:13px 14px;border-top:1px solid var(--line)}
+    .t.chg tr:first-child{border-top:none}
+    .t.chg td{border:none;padding:0;grid-column:1/-1}
+    .t.chg td.co{grid-column:1;grid-row:1} .t.chg td.n{grid-column:2;grid-row:1;font-weight:800;color:var(--navy)}
+    .t.chg td.dt{font-size:12.5px;color:var(--soft);font-weight:600}
+    .t.chg td[data-l]::before{content:attr(data-l) ": ";color:var(--soft);font-size:12.5px;font-weight:600}
+    .t.chg td.wy{margin-top:4px}
+    .topline{gap:0 12px} .topline .btn{width:100%;justify-content:center;margin-bottom:12px}
+  }
+</style>
+<script src="user.js?v=hc385"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@azure/msal-browser@3.30.0/lib/msal-browser.min.js"></script>
+  <script src="store.js?v=hc385"></script>
+  <script src="expenses.js?v=hc385"></script>
+  <script src="gate.js?v=hc385"></script>
+  <script src="_staff.js?v=hc385"></script>
+</head>
+<body>
+<div class="ribbon">MOCK-UP — made-up companies, people and amounts, kept in this browser only. Use “Try it as” to see it as an office manager or the COO.</div>
+<header class="hdr">
+  <div class="hdr-in">
+    <span class="mark" aria-label="Home-Brace"><img src="../assets/logo-mark.png?v=2" alt="" width="34" height="34"></span>
+    <span class="brand">Home-<i>Brace</i><small>Expenses</small></span>
+    <span class="v1">V1 preview</span>
+  </div>
+</header>
+<nav class="v1nav"><div class="v1nav-in" id="nav"></div></nav>
+
+<div class="wrap">
+  <div class="viewas">
+    <span class="lab">👤 Try it as</span>
+    <select id="persona" aria-label="Try it as"></select>
+    <button class="btn ghost sm demo" data-act="reset" title="Put the made-up expenses back the way they started">↺ Reset sample data</button>
+  </div>
+  <div class="page-head">
+    <h1>Expenses</h1>
+    <p id="lede"></p>
+  </div>
+  <div id="tabs" class="tabs" role="tablist"></div>
+  <div id="view"></div>
+</div>
+
+<div class="dm" id="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgt"><div class="dmc" id="dlgcard"></div></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  'use strict';
+  const X=window.PH_EXP, el=id=>document.getElementById(id);
+  const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const KEY='ph_exp_demo', VER=1;
+  const NOW=new Date(), MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const MONTH=['January','February','March','April','May','June','July','August','September','October','November','December'];
+  const ymOf=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'), THIS_YM=ymOf(NOW);
+  const ymAdd=(ym,n)=>{ const [y,m]=ym.split('-').map(Number); return ymOf(new Date(y,m-1+n,1)); };
+  const ymLabel=ym=>{ const [y,m]=ym.split('-').map(Number); return MONTH[m-1]+' '+y; }, ymName=ym=>MONTH[+ym.slice(5,7)-1];
+  const day=d=>MON[+d.slice(5,7)-1]+' '+(+d.slice(8,10));
+  const money2=n=>(n<0?'−$':'$')+Math.abs(+n||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+  const money=n=>(n<0?'−$':'$')+Math.abs(Math.round(+n||0)).toLocaleString('en-US');
+  const plural=(n,a,b)=>n+' '+(n===1?a:(b||a+'s'));
+
+  /* ---------- offices: Admin -> Locations, never a list in this page (a 9th office just works) ---------- */
+  const OFFICES=()=>{ const l=(window.PH&&PH.officeNames)?PH.officeNames().slice():[]; return l.sort((a,b)=>a.localeCompare(b)); };
+  const colorOf=o=>(window.PH&&PH.colorForOffice)?PH.colorForOffice(o):{dot:'#94a3b8'};
+  /* A LEDGER = one company in Xero: usually one office; offices with one tax ID share one. Who shares is a setting. To start,
+     the made-up data puts together offices whose names differ only by a short code in capitals (the same start, then "ABC"). */
+  function startShare(){ const g={}; OFFICES().forEach(o=>{ const m=/^(.+) ([A-Z]{2,4})$/.exec(o); g[o]=m?m[1]:o; }); return g; }
+  function ledgers(){
+    const s=Object.assign(startShare(), DB.set.share||{}), g={}; OFFICES().forEach(o=>{ const k=s[o]||o; (g[k]=g[k]||[]).push(o); });
+    return Object.values(g).map(offs=>({id:offs.join('+'), offs, n:offs.join(' + ')})).sort((a,b)=>a.n.localeCompare(b.n));
+  }
+  const ledgerOf=id=>ledgers().find(l=>l.id===id)||ledgers()[0];
+  const ledgerFor=o=>ledgers().find(l=>l.offs.indexOf(o)>=0);
+
+  /* ---------- who is looking (made-up people) ---------- */
+  function roles(){
+    const L=ledgers(), one=L.find(l=>l.offs.length===1)||L[0], two=L.find(l=>l.offs.length>1), r={};
+    r.om={label:'Gabriela Garrison — office manager, '+(one?one.n:'the office'), name:'Gabriela Garrison', all:false, led:one&&one.id};
+    if(two) r.om2={label:'Imogen Marlowe — office manager, '+two.n+' (one company, two offices)', name:'Imogen Marlowe', all:false, led:two.id};
+    r.coo={label:'Priya Tatum — COO (Everything)', name:'Priya Tatum', all:true};
+    return r;
+  }
+  let as='om'; try{ as=localStorage.getItem('ph_exp_as')||'om'; }catch(_){}
+  const R=()=>{ const r=roles(); return r[as]||r.om; };
+
+  /* ---------- the categories: in the real version, the chart of accounts that comes with the ledger ---------- */
+  const DEF_CATS=[
+    {k:'rent',n:'Rent',hint:'The building lease',see:true},{k:'util',n:'Utilities',hint:'Power, water, gas, trash',see:true},
+    {k:'phone',n:'Phone & internet',hint:'Office lines, internet, cell phones',see:true},{k:'osup',n:'Office supplies',hint:'Paper, toner, pens, small items',see:true},
+    {k:'dsup',n:'Orthodontic supplies',hint:'Brackets, wires, gloves',see:true},{k:'lab',n:'Lab fees',hint:'Retainers, appliances, aligners',see:true},
+    {k:'equip',n:'Equipment repair',hint:'Chairs, compressor, scanner',see:true},{k:'maint',n:'Building repairs & cleaning',hint:'Plumber, cleaners, lawn, alarm',see:true},
+    {k:'soft',n:'Computers & software',hint:'Subscriptions, computers, IT help',see:true},{k:'ads',n:'Advertising & marketing',hint:'Ads, signs, sponsorships',see:true},
+    {k:'gift',n:'Patient gifts & events',hint:'Prizes, contests, patient parties',see:true},{k:'team',n:'Team meals & events',hint:'Lunches, birthdays, team outings',see:true},
+    {k:'ce',n:'Training & education',hint:'Courses, licenses, seminars',see:true},{k:'travel',n:'Travel',hint:'Flights, hotels, fuel, mileage',see:true},
+    {k:'uni',n:'Uniforms',hint:'Scrubs, jackets',see:true},{k:'post',n:'Postage & shipping',hint:'Stamps, packages',see:true},
+    {k:'fees',n:'Bank & card fees',hint:'Card machine, bank charges',see:true},{k:'ins',n:'Insurance',hint:'Building and business insurance',see:true},
+    {k:'payroll',n:'Payroll',hint:'',see:false},{k:'ptax',n:'Payroll taxes',hint:'',see:false},{k:'benefits',n:'Employee benefits',hint:'',see:false},
+    {k:'drpay',n:'Doctor pay',hint:'',see:false},{k:'loan',n:'Loan payments',hint:'',see:false},{k:'draw',n:'Owner draws',hint:'',see:false}
+  ];
+  const defaultSet=()=>({cats:DEF_CATS.map(c=>Object.assign({},c)), share:{}});
+  const cats=()=>DB.set.cats, catN=k=>{ const c=X.catOf(DB.set,k); return c?c.n:'No category'; };
+
+  /* ---------- made-up ledgers, for ANY office the practice has ---------- */
+  function hash(s){ let h=2166136261; for(let i=0;i<s.length;i++){ h^=s.charCodeAt(i); h=Math.imul(h,16777619); } return h>>>0; }
+  function rng(seed){ let a=seed||1; return ()=>{ a|=0; a=a+0x6D2B79F5|0; let t=Math.imul(a^a>>>15,1|a); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+  // every month: [company, what the bank said, category, from, to, day]
+  const MONTHLY=[['Copperleaf Property Group','ACH LEASE','rent',4800,9800,1],['Blue Mesa Electric Co-op','AUTOPAY','util',600,1300,8],['City Water Department','WEB PMT','util',90,240,11],
+    ['Juniper Waste Services','AUTOPAY','util',120,240,5],['Skyward Fiber','AUTOPAY','phone',180,320,3],['Clearpath Voice','AUTOPAY','phone',220,460,3],['Ironwood Alarm Systems','AUTOPAY','maint',60,120,2],
+    ['Handy Facility Pros','INV CLEANING','maint',420,880,15],['Bracket & Wire Lab','STATEMENT','lab',900,2600,20],['Northstar Ortho Supply','ORDER','dsup',1400,3900,18],['Pinecrest Payments','DISCOUNT FEE','fees',45,160,30]];
+  // now and then: [company, what the bank said, the RIGHT category, what it was for, the CPA's guess, from, to]
+  const NOWTHEN=[['Riverbend Online','MKTPL ORDER 114-88','osup','Printer paper and toner','ads',40,190],['Riverbend Online','MKTPL ORDER 114-93','gift','Prizes for the patient contest','osup',30,120],
+    ['Sunny Side Bakery','POS 0417','team','Birthday breakfast for the team','travel',28,74],['Tumbleweed Print & Sign','INV 2291','ads','Banner for the school fair','ads',120,480],
+    ['Hilltop Hardware','POS 3302','maint','Parts for the bathroom sink','equip',18,95],['OrthoLearn Seminars','REG FEE','ce','Assistant course','ce',149,395],
+    ['Precision Chair Repair','INV 7741','equip','Chair 3 wouldn’t go up','equip',240,760],['Parcel Post Depot','POS 1180','post','Retainers mailed to patients','osup',12,48],
+    ['Threadline Uniforms','ORDER 5520','uni','New scrubs for two assistants','team',140,360],['Green Fork Café','ORDER 88','team','Lunch for the new-hire training','ce',62,140],
+    ['Brightdesk Software','SUBSCRIPTION','soft','Monthly plan for the front desk','ads',29,89],['Corner Fuel Stop','PUMP 4','travel','Drive to the other office','travel',32,61]];
+  const HIDDEN=[['Payroll run','PAYROLL','payroll',21000,46000,6],['Payroll run','PAYROLL','payroll',21000,46000,20],['Payroll taxes','TAX PMT','ptax',5200,9800,7],['Doctor pay','TRANSFER','drpay',14000,26000,15],['Equipment loan','LOAN PMT','loan',1800,3400,12]];
+  const CARDS=['Card ••4410','Card ••7025','Checking ••3318'];
+  function seedMonth(led, ym){
+    const r0=rng(hash(led.id)), out=[], two=led.offs.length>1, n=new Date(+ym.slice(0,4), +ym.slice(5,7), 0).getDate(), rm=rng(hash(led.id+ym));
+    const put=(v,m,a,c,d,p,right,why,place)=>out.push({id:ym+'-'+out.length, d:ym+'-'+String(Math.min(d,n)).padStart(2,'0'), v, m, a:Math.round(a*100)/100, c, p, right, why, place});
+    led.offs.forEach((o,oi)=>MONTHLY.forEach((t,i)=>{ const base=t[3]+r0()*(t[4]-t[3]), v=two&&oi&&(i===0)?'Mesa Verde Holdings':t[0], big=rm()<.12, move=t[2]==='rent'?1:big?1.3:.96+rm()*.08;
+      if(two && oi && i>7 && i!==9) return;                                            // the lab, card fees… come once for the company
+      put(v, t[1]+(two?' '+(oi+1):''), base*move, t[2], t[5]+(two?oi:0), t[2]==='rent'?CARDS[2]:CARDS[i%2], t[2], '', two?(i>7&&i!==9?'all':o):undefined); }));
+    const pool=NOWTHEN.slice().sort((a,b)=>hash(a[1]+led.id+ym)-hash(b[1]+led.id+ym)).slice(0, two?9:8);
+    pool.forEach((t,i)=>put(t[0], t[1], t[5]+rm()*(t[6]-t[5]), t[4], 2+Math.floor(rm()*26), CARDS[i%2], t[2], t[3], two?(i%4===3?'all':led.offs[i%led.offs.length]):undefined));
+    put('Riverbend Online','REFUND', -(12+rm()*30), 'osup', 24, CARDS[0], 'osup', 'Sent back the wrong toner', two?led.offs[0]:undefined);
+    if(hash(led.id+ym)%3!==0) put('SQ *QRT HLDG 8829','PURCHASE', 74+rm()*160, 'osup', 19, CARDS[1], null, 'Never seen it. Nobody here bought this.');
+    HIDDEN.forEach(t=>put(t[0], t[1], t[3]+rm()*(t[4]-t[3]), t[2], t[5], CARDS[2], t[2], ''));
+    return out.sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0);
+  }
+  function answered(l, by, at){ return l.right===null ? {unk:true, note:l.why, by, at} : Object.assign({by, at, note:l.right!==l.c||l.why?l.why:''}, l.right!==l.c?{cat:l.right}:{}, l.place?{place:l.place}:{}); }
+  function strip(l){ const x={id:l.id,d:l.d,v:l.v,m:l.m,a:l.a,c:l.c,p:l.p}; return x; }
+  /* 3 months are in (the newest one is being checked); this month's ledger isn't in yet */
+  function seedLedger(led, months){
+    const L={}; const by=led.offs.length>1?'Imogen Marlowe':(ledgers().find(l=>l.offs.length===1)||{}).id===led.id?'Gabriela Garrison':['Rowan Ellery','Tamsin Boyd','Corin Hale','Odette Finch','Bram Lister'][hash(led.id)%5];
+    months.forEach((ym,i)=>{ const raw=seedMonth(led, ym), ans={}, newest=i===months.length-1, mine=roles0(led);
+      const show=raw.filter(l=>DEF_CATS.find(c=>c.k===l.c).see), far=newest?(mine?3:[1,1,.62,.35,0][hash(led.id+'x')%5]):1, upto=far>1?far:Math.round(show.length*far);
+      show.forEach((l,j)=>{ if(newest && mine ? j===4||j===9||j===13 : j<upto) ans[l.id]=answered(l, by, new Date(+ym.slice(0,4), +ym.slice(5,7), 3+(j%4), 9+(j%8), 10).toISOString()); });
+      L[ym]={at:new Date(+ym.slice(0,4), +ym.slice(5,7), 2, 9).toISOString(), by:'Priya Tatum', lines:raw.map(strip), ans}; });
+    return L;
+  }
+  const roles0=led=>{ const all=ledgers(), one=all.find(l=>l.offs.length===1)||all[0], two=all.find(l=>l.offs.length>1); return (one&&one.id===led.id)||(two&&two.id===led.id); };
+  const FIRST=()=>[ymAdd(THIS_YM,-3), ymAdd(THIS_YM,-2), ymAdd(THIS_YM,-1)];
+  let DB={v:VER, start:THIS_YM, set:defaultSet(), months:FIRST(), l:{}};
+  try{ const x=JSON.parse(localStorage.getItem(KEY)||'null'); if(x && x.v===VER && x.start===THIS_YM) DB=x; }catch(_){}
+  function save(){ try{ localStorage.setItem(KEY, JSON.stringify(DB)); localStorage.setItem('ph_exp_as', as); }catch(_){} }
+  function monthOf(led, ym){ if(!DB.l[led.id]){ DB.l[led.id]=seedLedger(led, DB.months); save(); } return DB.l[led.id][ym]||null; }
+
+  /* ---------- where we are ---------- */
+  let ym=ymAdd(THIS_YM,-1), tab='offices', open=null, show='todo', byLed=null, showUsual=false;
+  const cur=()=>R().all ? (open?ledgerOf(open):null) : ledgerOf(R().led);
+  const countsOf=(led,m)=>X.counts(m.lines, m.ans, led.offs, DB.set);
+  function toast(t){ const e=el('toast'); e.textContent=t; e.classList.add('on'); clearTimeout(toast.t); toast.t=setTimeout(()=>e.classList.remove('on'), 2600); }
+  function mbar(){ return '<div class="mbar"><button data-act="month" data-v="-1" aria-label="Previous month"'+(ym<=DB.months[0]?' disabled':'')+'>‹</button><span class="lab">'+esc(ymLabel(ym))+'</span><button data-act="month" data-v="1" aria-label="Next month"'+(ym>=THIS_YM?' disabled':'')+'>›</button></div>'; }
+  const kpi=(k,v,s)=>'<div class="kpi"><div class="k">'+esc(k)+'</div><div class="v">'+esc(v)+'</div><div class="s">'+esc(s||'')+'</div></div>';
+
+  /* ---------- one office's list ---------- */
+  function placeName(led,p){ const s=X.shortNames(led.offs); return p==='all'?(led.offs.length===2?'Both':'All of them'):(s[p]||p||''); }
+  function lineRow(led, m, l, hist){
+    const a=m.ans[l.id], s=X.status(l, a, led.offs), two=X.shared(led.offs), kept=!X.seen(DB.set,l.c), sug=s==='todo'&&!kept?X.suggest(l,hist):null, sh=X.shortNames(led.offs);
+    let c='<span class="lab">'+(s==='changed'?'Changed':'The CPA put it in')+'</span>';
+    if(s==='changed') c+='<span class="old">'+esc(catN(l.c))+'</span> <b>'+esc(catN(a.cat))+'</b>'; else c+='<b>'+esc(catN(l.c))+'</b>';
+    if(sug) c+='<span class="tip">Last time you chose '+esc(catN(sug))+'</span>';
+    if(a && a.note) c+='<span class="why">“'+esc(a.note)+'”</span>';
+    let d='';
+    if(kept) d=two ? '<span class="q">Which office is it for?</span>'+led.offs.concat('all').map(p=>'<button class="btn sm '+(a&&a.place===p?'':'ghost')+'" data-act="keptplace" data-id="'+esc(l.id)+'" data-v="'+esc(p)+'" aria-pressed="'+(a&&a.place===p?'true':'false')+'">'+esc(placeName(led,p))+'</button>').join('') : '<span class="pill p-new">Kept from the office</span>';
+    else if(s==='todo'){
+      d=two ? '<span class="q">Right category? Tap the office it was for</span>'+led.offs.concat('all').map(p=>'<button class="btn ok sm" data-act="right" data-id="'+esc(l.id)+'" data-v="'+esc(p)+'">✓ '+esc(placeName(led,p))+'</button>').join('')
+            : '<button class="btn ok sm big" data-act="right" data-id="'+esc(l.id)+'">✓ Right</button>';
+      d+='<button class="btn flag sm big" data-act="flag" data-id="'+esc(l.id)+'">⚑ Flag</button>';
+    } else {
+      d='<span class="pill '+(s==='right'?'p-done':s==='changed'?'p-go':'p-late')+'">'+(s==='right'?'✓ Right':s==='changed'?'⚑ Changed':'⚑ Not recognized')+'</span>'+(two&&a.place?'<span class="pill p-info">'+esc(placeName(led,a.place))+'</span>':'')+'<button class="link small" data-act="flag" data-id="'+esc(l.id)+'">Edit</button>';
+    }
+    return '<div class="tx'+(two?' two':'')+'"><div class="d">'+esc(day(l.d))+'</div><div class="w"><div class="nm">'+esc(l.v)+'</div><div class="s">'+esc(l.m)+' · '+esc(l.p)+(l.a<0?' · money back':'')+'</div></div><div class="a">'+esc(money2(l.a))+'</div><div class="c">'+c+'</div><div class="do">'+d+'</div></div>';
+  }
+  const histOf=(led)=>DB.months.filter(x=>x<ym).sort().reverse().map(x=>monthOf(led,x)).filter(Boolean).map(x=>({lines:x.lines, ans:x.ans}));
+  function usualLines(led, m){ const p=monthOf(led, ymAdd(ym,-1)); if(!p) return [];
+    return m.lines.filter(l=>X.seen(DB.set,l.c) && X.status(l, m.ans[l.id], led.offs)==='todo').map(l=>({l, u:X.usual(l, p.lines, p.ans, led.offs)})).filter(x=>x.u); }
+  function officeView(led){
+    const m=monthOf(led, ym), coo=R().all;
+    let h=(coo?'<p style="margin:0 0 12px"><button class="link" data-act="back">‹ All offices</button></p><h2 style="margin:0 0 12px;font-size:19px;color:var(--navy)">'+esc(led.n)+'</h2>':'')+mbar();
+    if(!m) return h+'<div class="card empty">'+esc(ymName(ym))+'’s expenses aren’t here yet.<br>They come in once the CPA closes the month and '+(coo?'you add':'Priya Tatum adds')+' the General Ledger.</div>';
+    const n=countsOf(led,m), hist=histOf(led), pct=n.all?Math.round(n.done/n.all*100):100, st=l=>X.status(l, m.ans[l.id], led.offs), vis=m.lines.filter(l=>X.seen(DB.set,l.c));
+    if(!coo && show==='kept') show='todo';
+    h+='<div class="card" style="margin-bottom:14px"><div class="row"><b style="color:var(--navy);font-size:15px">'+(n.todo?plural(n.todo,'transaction')+' to check':'✓ '+esc(ymName(ym))+' is done')+'</b><span class="bar" role="img" aria-label="'+pct+'% checked"><span style="width:'+pct+'%"></span></span><span class="small muted">'+n.done+' of '+n.all+' checked</span></div>'+
+      (n.todo?'':'<p class="small muted" style="margin:8px 0 0">Nothing else to do. Your changes go to the CPA on one list.</p>')+'</div>';
+    const us=show==='todo'?usualLines(led,m):[];
+    if(us.length>1) h+='<div class="card usual" style="margin-bottom:14px"><div class="top"><div><h2>'+us.length+' are the same as last month</h2><p class="sub" style="margin:0">Same company, same category, about the same amount. <button class="link small" data-act="usual" aria-expanded="'+showUsual+'">'+(showUsual?'Hide them':'See them')+'</button></p></div><button class="btn" data-act="allright">✓ All '+us.length+' are right</button></div>'+
+      (showUsual?'<ul>'+us.map(x=>'<li><span><b>'+esc(x.l.v)+'</b> <span class="muted">· '+esc(catN(x.l.c))+'</span></span><span class="pill p-info"'+(x.u.place?'':' style="visibility:hidden"')+'>'+esc(x.u.place?placeName(led,x.u.place):'-')+'</span><span class="am">'+esc(money2(x.l.a))+'</span></li>').join('')+'</ul>':'')+'</div>';
+    const hide=new Set(us.length>1?us.map(x=>x.l.id):[]), kept=m.lines.filter(l=>!X.seen(DB.set,l.c));
+    const list=show==='kept'?kept:vis.filter(l=>show==='todo'?st(l)==='todo'&&!hide.has(l.id):st(l)!=='todo');
+    h+='<div class="row" style="margin:0 0 10px"><span class="seg" role="group" aria-label="Show">'+[['todo','To check '+n.todo],['done','Checked '+n.done]].concat(coo&&n.kept?[['kept','Kept from offices '+n.kept]]:[]).map(x=>'<button data-act="show" data-v="'+x[0]+'" class="'+(show===x[0]?'on':'')+'" aria-pressed="'+(show===x[0])+'">'+esc(x[1])+'</button>').join('')+'</span></div>';
+    if(show==='kept') h+='<div class="note info" style="margin-bottom:10px">Offices never see these.'+(X.shared(led.offs)?' Pick the office here so “By office” is complete.':'')+'</div>';
+    h+=list.length?'<div class="list">'+list.map(l=>lineRow(led,m,l,hist)).join('')+'</div>':'<div class="card empty">'+(show==='todo'?(us.length>1?'Only the '+us.length+' above are left.':'Nothing left to check.'):'Nothing checked yet.')+'</div>';
+    return h;
+  }
+
+  /* ---------- the COO's tabs ---------- */
+  function officesView(){
+    const L=ledgers(), have=DB.months.indexOf(ym)>=0;
+    let h='<div class="row topline" style="justify-content:space-between;align-items:flex-start">'+mbar()+'<button class="btn'+(have?' ghost':'')+'" data-act="addfile">＋ Add a General Ledger</button></div>';
+    if(!have) return h+'<div class="card empty">'+esc(ymName(ym))+'’s General Ledger isn’t in yet.<br>When the CPA has closed the month, add the file and each office gets its list.</div>';
+    const N=L.map(l=>({l, n:countsOf(l, monthOf(l,ym))})), sum=k=>N.reduce((a,x)=>a+x.n[k],0);
+    h+='<div class="kpis" style="margin-bottom:14px">'+kpi('Offices done', N.filter(x=>!x.n.todo).length+' of '+N.length)+kpi('Still to check', sum('todo'), 'of '+sum('all')+' transactions')+kpi('Changed', sum('changed'), 'wrong category')+kpi('Not recognized', sum('unknown'), sum('unknown')?'look at these first':'none')+'</div>';
+    h+='<div class="list">'+N.map(x=>{ const p=x.n.all?Math.round(x.n.done/x.n.all*100):100;
+      return '<div class="offrow"><div class="nm">'+x.l.offs.map(o=>'<span class="dot" style="background:'+esc(colorOf(o).dot)+'"></span>'+esc(o)).join(' <span class="muted">+</span> ')+'</div><div class="pg"><span class="bar" role="img" aria-label="'+p+'% checked"><span style="width:'+p+'%"></span></span>'+(x.n.todo?x.n.done+' of '+x.n.all:'<span class="pill p-done">✓ Done</span>')+'</div><div class="fl">'+(x.n.changed?'<span class="pill p-go">'+x.n.changed+' changed</span>':'')+(x.n.unknown?'<span class="pill p-late">'+x.n.unknown+' not recognized</span>':'')+'</div><button class="btn ghost sm" data-act="open" data-v="'+esc(x.l.id)+'">Open</button></div>'; }).join('')+'</div>'+
+      '<p class="small muted" style="margin:10px 2px 0">'+plural(sum('kept'),'line')+' (payroll, doctor pay, loans…) '+(sum('kept')===1?'is':'are')+' kept from offices. <button class="link small" data-act="tab" data-v="settings">Choose what they see</button></p>';
+    return h;
+  }
+  const changesAll=()=>[].concat(...ledgers().map(led=>{ const m=monthOf(led,ym); return m?X.changes(m.lines, m.ans, led.offs, DB.set).map(c=>Object.assign({led},c)):[]; }));
+  function changesView(){
+    const C=changesAll(), unk=C.filter(c=>c.unk), ch=C.filter(c=>!c.unk);
+    let h='<div class="row topline" style="justify-content:space-between;align-items:flex-start">'+mbar()+(C.length?'<button class="btn" data-act="cpafile">↓ Download for the CPA</button>':'')+'</div>';
+    if(DB.months.indexOf(ym)<0 || !C.length) return h+'<div class="card empty">No changes for '+esc(ymLabel(ym))+(DB.months.indexOf(ym)<0?' yet: its General Ledger isn’t in.':' so far.')+'</div>';
+    const off=c=>c.led.offs.length>1?(c.place?(c.place==='all'?c.led.n:c.place):c.led.n):c.led.n;
+    const row=c=>'<tr><td class="dt" style="white-space:nowrap">'+esc(day(c.line.d))+'</td><td class="co"><b>'+esc(c.line.v)+'</b><span class="mv">'+esc(off(c))+'</span></td><td class="n">'+esc(money2(c.line.a))+'</td><td data-l="The CPA had">'+esc(catN(c.from))+'</td>'+(c.unk?'':'<td data-l="Should be"><b>'+esc(catN(c.to))+'</b></td>')+'<td class="wy">'+esc(c.note)+'<span class="mv">'+esc(c.by)+'</span></td></tr>';
+    const table=(rows,u)=>'<div class="tw"><table class="t chg"><thead><tr><th>Date</th><th>Company</th><th class="n">Amount</th><th>The CPA had</th>'+(u?'':'<th>Should be</th>')+'<th>'+(u?'What the office said':'What it was for')+'</th></tr></thead><tbody>'+rows.map(row).join('')+'</tbody></table></div>';
+    if(unk.length) h+='<div class="grp"><h2>Nobody recognizes these <span class="pill p-late">'+unk.length+'</span></h2>'+table(unk,true)+'</div>';
+    if(ch.length) h+='<div class="grp"><h2>Wrong category <span class="pill p-go">'+ch.length+'</span></h2>'+table(ch,false)+'</div>';
+    return h;
+  }
+  function byView(){
+    const L=ledgers().sort((a,b)=>b.offs.length-a.offs.length||a.n.localeCompare(b.n)), led=L.find(l=>l.id===byLed)||L[0], m=monthOf(led,ym), two=X.shared(led.offs), sh=X.shortNames(led.offs);
+    let h='<div class="row topline" style="justify-content:space-between;align-items:flex-start">'+mbar()+(m?'<button class="btn ghost" data-act="byfile">↓ Download</button>':'')+'</div><div class="offs" style="margin:0 0 14px">'+L.map(l=>'<button class="ochip'+(l.id===led.id?' on':'')+'" data-act="by" data-v="'+esc(l.id)+'" aria-pressed="'+(l.id===led.id)+'">'+l.offs.map(o=>'<span class="dot" style="background:'+esc(colorOf(o).dot)+'"></span>').join('')+esc(l.n)+'</button>').join('')+'</div>';
+    if(!m) return h+'<div class="card empty">'+esc(ymName(ym))+'’s General Ledger isn’t in yet.</div>';
+    const B=X.byOffice(m.lines, m.ans, led.offs, DB.set), n=countsOf(led,m), none=two && B.total.none;
+    if(n.todo || none) h+='<div class="note warn" style="margin-bottom:12px">'+(n.todo?esc(led.n)+' still '+(two?'have':'has')+' '+plural(n.todo,'transaction')+' to check, so this can still change. ':'')+(none?esc(money(B.total.none))+' has no office yet. <button class="link" data-act="openkept" data-v="'+esc(led.id)+'">Pick the office for payroll and the rest</button>':'')+'</div>';
+    const cellN=v=>'<td class="n">'+(v?esc(money(v)):'<span class="muted">–</span>')+'</td>';
+    const r=(x,sum)=>'<tr'+(sum?' class="sum"':'')+'><td>'+(sum?'Total':esc(catN(x.k)))+'</td>'+(two?led.offs.map(o=>cellN(x.per[o])).join('')+(none?'<td class="n none">'+(x.none?esc(money(x.none)):'–')+'</td>':''):'')+'<td class="n"><b>'+esc(money(x.total))+'</b></td><td class="n was">'+(Math.abs(x.was-x.total)<0.005?'<span class="muted">same</span>':esc(money(x.was)))+'</td></tr>';
+    h+='<div class="tw"><table class="t by'+(two?' shared':'')+'"><thead><tr><th>Category</th>'+(two?led.offs.map(o=>'<th class="n">'+esc(sh[o])+'</th>').join('')+(none?'<th class="n">No office yet</th>':''):'')+'<th class="n">Total</th><th class="n was">The CPA had</th></tr></thead><tbody>'+B.rows.map(x=>r(x)).join('')+r(B.total,true)+'</tbody></table></div>';
+    return h+'<p class="small muted" style="margin:10px 2px 0">With the offices’ changes in.'+(two?' “'+esc(placeName(led,'all'))+'” is split evenly.':'')+' Expenses only, no revenue yet.</p>';
+  }
+  let ORDER=null;    // the kept ones first when the tab opens; a row doesn't move under your finger when you answer it
+  function catOrder(){ if(!ORDER) ORDER=cats().slice().sort((a,b)=>(a.see===b.see?0:a.see?1:-1)).map(c=>c.k); return ORDER.map(k=>X.catOf(DB.set,k)).filter(Boolean); }
+  function settingsView(){
+    const yes=(k,on)=>'<span class="seg" role="group" aria-label="Can offices see it?"><button data-act="see" data-k="'+esc(k)+'" data-v="1" class="'+(on?'on':'')+'" aria-pressed="'+on+'">Yes</button><button data-act="see" data-k="'+esc(k)+'" data-v="0" class="'+(on?'':'on')+'" aria-pressed="'+!on+'">No</button></span>';
+    const n=cats().filter(c=>c.see).length, O=OFFICES(), sh=Object.assign(startShare(), DB.set.share||{});
+    let h='<div class="stack"><div class="card"><h2>Which categories can offices see?</h2><p class="sub">'+n+' of '+cats().length+' now. These are also the ones they can choose from. A category that’s new in a file starts on No.</p>'+
+      catOrder().map(c=>'<div class="crow"><div><b>'+esc(c.n)+'</b>'+(c.hint?'<div class="small muted">'+esc(c.hint)+'</div>':'')+'</div>'+yes(c.k,!!c.see)+'</div>').join('')+'</div>';
+    h+='<div class="card"><h2>Which offices share one company in Xero?</h2><p class="sub">They get one list together, and pick the office for each transaction.</p>'+
+      O.map(o=>{ const g=ledgerFor(o), w=g.offs.filter(x=>x!==o); return '<div class="crow"><b>'+esc(o)+'</b><select data-share="'+esc(o)+'" aria-label="'+esc(o)+' shares a company with"><option value="">Its own company</option>'+O.filter(x=>x!==o).map(x=>'<option value="'+esc(x)+'"'+(w.indexOf(x)>=0?' selected':'')+'>With '+esc(x)+'</option>').join('')+'</select></div>'; }).join('')+'</div></div>';
+    return h;
+  }
+
+  /* ---------- Flag, choose, explain ---------- */
+  let F=null;
+  function flag(id){
+    const led=cur(), m=monthOf(led,ym), l=m.lines.find(x=>x.id===id), a=m.ans[id]; if(!l) return;
+    F={led, l, had:!!a, cat:a?(a.cat||l.c):null, unk:!!(a&&a.unk), place:a?a.place||null:null, note:a?a.note||'':'', q:'', err:''}; if(F.unk) F.cat=null; drawFlag(); el('dlg').classList.add('open'); document.body.style.overflow='hidden';
+    const s=el('fq'); if(s && window.innerWidth>760) s.focus();
+  }
+  function optsHtml(){
+    const sug=X.suggest(F.l, histOf(F.led)), q=F.q.trim().toLowerCase(), all=cats().filter(c=>c.see);
+    const L=all.filter(c=>!q || (c.n+' '+(c.hint||'')).toLowerCase().indexOf(q)>=0).sort((a,b)=>(b.k===sug)-(a.k===sug));
+    const o=(v,on,n,hint,pill)=>'<label class="opt'+(on?' on':'')+'"><input type="radio" name="fcat" value="'+esc(v)+'"'+(on?' checked':'')+'><span><b>'+esc(n)+'</b>'+(hint?'<small>'+esc(hint)+'</small>':'')+'</span>'+(pill?'<span class="pill '+pill[1]+'">'+esc(pill[0])+'</span>':'')+'</label>';
+    return L.map(c=>o(c.k, !F.unk&&F.cat===c.k, c.n, c.hint, c.k===sug?['Your choice last time','p-done']:c.k===F.l.c?['The CPA’s','p-new']:null)).join('')+
+      (L.length?'':'<div class="empty" style="padding:14px">No category with “'+esc(F.q)+'”.</div>')+o('__unk', F.unk, 'I don’t recognize this one', 'Someone will look into it');
+  }
+  function drawFlag(){
+    const l=F.l, two=X.shared(F.led.offs), s=n=>'<i>'+n+'</i>'; let k=1;
+    el('dlgcard').innerHTML='<div class="dm-top"><h3 id="dlgt">⚑ '+(F.had?'Edit':'Flag')+' this transaction</h3><button class="x" data-act="close" aria-label="Close">×</button></div><div class="dm-body">'+
+      '<div class="was"><b>'+esc(l.v)+'</b> · '+esc(money2(l.a))+'<div class="small muted">'+esc(day(l.d))+' · '+esc(l.m)+' · '+esc(l.p)+'</div><div style="margin-top:5px">The CPA put it in <b>'+esc(catN(l.c))+'</b></div></div>'+
+      '<div class="step">'+s(k++)+'<div><h4>Choose the right category</h4><input class="search" id="fq" style="width:100%" placeholder="Search, like “lunch” or “paper”" aria-label="Search the categories" value="'+esc(F.q)+'"><div class="opts" id="fopts">'+optsHtml()+'</div></div></div>'+
+      (two?'<div class="step">'+s(k++)+'<div><h4>Which office was it for?</h4><span class="seg">'+F.led.offs.concat('all').map(p=>'<button data-act="fplace" data-v="'+esc(p)+'" class="'+(F.place===p?'on':'')+'" aria-pressed="'+(F.place===p)+'">'+esc(placeName(F.led,p))+'</button>').join('')+'</span></div></div>':'')+
+      '<div class="step">'+s(k++)+'<div class="fld"><h4 style="margin-bottom:3px"><label for="fnote" style="font-size:inherit">Explain what it was for</label></h4><input id="fnote" maxlength="200" placeholder="Like “lunch for the new-hire training”" value="'+esc(F.note)+'"></div></div>'+
+      '<div class="err" id="ferr" role="alert">'+esc(F.err)+'</div></div><div class="dm-foot">'+(F.had?'<button class="btn danger" data-act="undo" style="margin-right:auto">Put back to check</button>':'')+'<button class="btn ghost" data-act="close">Cancel</button><button class="btn" data-act="saveflag">Save</button></div>';
+  }
+  function closeDlg(){ el('dlg').classList.remove('open'); document.body.style.overflow=''; F=null; }
+  const stamp=()=>({by:R().name, at:new Date().toISOString()});
+  function saveFlag(){
+    F.note=el('fnote').value; const a=F.unk?{unk:true, note:F.note.trim()}:F.cat?Object.assign({note:F.note.trim()}, F.cat!==F.l.c?{cat:F.cat}:{}, F.place?{place:F.place}:{}):null;
+    const err=a?X.check(F.l, a, F.led.offs):'Choose a category, or “I don’t recognize this one”.';
+    if(err){ F.err=err; el('ferr').textContent=err; el('ferr').scrollIntoView({block:'nearest'}); return; }
+    if(F.unk && F.place) a.place=F.place;
+    monthOf(F.led,ym).ans[F.l.id]=Object.assign(a, stamp()); save(); const s=X.status(F.l,a,F.led.offs); closeDlg(); render(); toast(s==='changed'?'Changed to '+catN(a.cat):s==='unknown'?'Flagged: nobody recognizes it':'Saved');
+  }
+  function addFile(){
+    const next=DB.months.indexOf(THIS_YM)<0;
+    el('dlgcard').innerHTML='<div class="dm-top"><h3 id="dlgt">Add a General Ledger</h3><button class="x" data-act="close" aria-label="Close">×</button></div><div class="dm-body"><ol style="margin:0;padding-left:20px;font-size:14.5px;line-height:1.7"><li>In Xero, open the <b>General Ledger</b> report for the month.</li><li>Export it to <b>Excel</b>.</li><li>Drop the file here, one per company.</li></ol>'+
+      '<div class="note info">Home-Brace sorts out which company it is, gives each office its list, and keeps payroll, doctor pay and loans to itself. In this mock-up no real file is read.</div></div><div class="dm-foot"><button class="btn ghost" data-act="close">Cancel</button>'+(next?'<button class="btn" data-act="usefile">Use made-up files for '+esc(ymName(THIS_YM))+'</button>':'')+'</div>';
+    el('dlg').classList.add('open'); document.body.style.overflow='hidden';
+  }
+  function download(name, rows){ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([X.csv(rows)],{type:'text/csv'})); a.download=name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),4000); toast('Downloaded '+name); }
+
+  /* ---------- drawing ---------- */
+  function personas(){ const r=roles(); el('persona').innerHTML=Object.keys(r).map(k=>'<option value="'+k+'"'+(k===as?' selected':'')+'>'+esc(r[k].label)+'</option>').join(''); if(!r[as]) as='om'; }
+  function render(){
+    const coo=R().all, C=coo?changesAll().length:0;
+    el('lede').textContent=coo?'What each office spent, checked by the office. Their changes go to the CPA on one list.':'What your office spent. Check that each one is in the right category.';
+    el('tabs').style.display=coo?'':'none';
+    el('tabs').innerHTML=coo?[['offices','Offices'],['changes','Changes for the CPA',C],['by','By office'],['settings','Settings']].map(t=>'<button class="tab'+(tab===t[0]?' on':'')+'" role="tab" aria-selected="'+(tab===t[0])+'" data-act="tab" data-v="'+t[0]+'">'+esc(t[1])+(t[2]?'<span class="ct">'+t[2]+'</span>':'')+'</button>').join(''):'';
+    const on=el('tabs').querySelector('.on'); if(on) el('tabs').scrollLeft=on.offsetLeft-el('tabs').offsetLeft-16;    // on a phone, the open tab is in view
+    el('view').innerHTML=!OFFICES().length?'<div class="card empty">No offices yet. They come from Admin, Locations.</div>':!coo?'<div style="height:16px"></div>'+officeView(cur()):tab==='offices'?(open?officeView(cur()):officesView()):tab==='changes'?changesView():tab==='by'?byView():settingsView();
+  }
+  const ACT={
+    month(b){ const v=ymAdd(ym,+b.dataset.v); if(v<DB.months[0]||v>THIS_YM) return; ym=v; showUsual=false; render(); },
+    tab(b){ tab=b.dataset.v; open=null; show='todo'; ORDER=null; render(); }, open(b){ open=b.dataset.v; show='todo'; render(); window.scrollTo(0,0); }, back(){ open=null; render(); },
+    openkept(b){ tab='offices'; open=b.dataset.v; show='kept'; render(); window.scrollTo(0,0); }, by(b){ byLed=b.dataset.v; render(); },
+    show(b){ show=b.dataset.v; render(); }, usual(){ showUsual=!showUsual; render(); },
+    right(b){ const led=cur(), m=monthOf(led,ym), l=m.lines.find(x=>x.id===b.dataset.id), a=b.dataset.v?{place:b.dataset.v}:{}; if(!l || X.check(l,a,led.offs)) return; m.ans[l.id]=Object.assign(a,stamp()); save(); render(); toast('✓ '+l.v); },
+    allright(){ const led=cur(), m=monthOf(led,ym), us=usualLines(led,m); us.forEach(x=>{ m.ans[x.l.id]=Object.assign({}, x.u, stamp()); }); save(); render(); toast('✓ '+us.length+' checked'); },
+    keptplace(b){ const m=monthOf(cur(),ym); m.ans[b.dataset.id]=Object.assign({place:b.dataset.v},stamp()); save(); render(); },
+    flag(b){ flag(b.dataset.id); }, fplace(b){ F.place=b.dataset.v; F.note=el('fnote').value; const y=el('fopts').scrollTop; drawFlag(); el('fopts').scrollTop=y; }, saveflag:saveFlag, close:closeDlg,
+    undo(){ delete monthOf(F.led,ym).ans[F.l.id]; save(); closeDlg(); render(); toast('Back in “To check”'); },
+    addfile:addFile, usefile(){ DB.months.push(THIS_YM); ledgers().forEach(l=>{ monthOf(l,THIS_YM); const raw=seedMonth(l,THIS_YM); DB.l[l.id][THIS_YM]={at:new Date().toISOString(), by:R().name, lines:raw.map(strip), ans:{}}; }); ym=THIS_YM; save(); closeDlg(); render(); toast('Each office has its list for '+ymName(THIS_YM)); },
+    see(b){ const c=X.catOf(DB.set,b.dataset.k); c.see=b.dataset.v==='1'; save(); render(); toast(c.n+(c.see?': offices see it':': kept from offices')); },
+    cpafile(){ download('changes-for-the-cpa-'+ym+'.csv', [['Date','Company','Bank text','Paid with','Amount','Office','Category now','Category should be','What it was for','Checked by']].concat(changesAll().map(c=>[c.line.d,c.line.v,c.line.m,c.line.p,c.line.a,c.place&&c.place!=='all'?c.place:c.led.n,catN(c.from),c.unk?'NOT RECOGNIZED':catN(c.to),c.note,c.by]))); },
+    byfile(){ const L=ledgers().sort((a,b)=>b.offs.length-a.offs.length||a.n.localeCompare(b.n)), led=L.find(l=>l.id===byLed)||L[0], m=monthOf(led,ym), B=X.byOffice(m.lines,m.ans,led.offs,DB.set), two=X.shared(led.offs);
+      const r=(x,n)=>[n].concat(two?led.offs.map(o=>x.per[o]).concat(x.none):[], x.total, x.was); download('expenses-by-office-'+ym+'.csv', [['Category'].concat(two?led.offs.concat('No office yet'):[],'Total','The CPA had')].concat(B.rows.map(x=>r(x,catN(x.k))), [r(B.total,'Total')])); },
+    reset(){ DB={v:VER, start:THIS_YM, set:defaultSet(), months:FIRST(), l:{}}; ym=ymAdd(THIS_YM,-1); open=null; show='todo'; tab='offices'; save(); personas(); render(); toast('Sample data is back'); }
+  };
+  document.addEventListener('click', e=>{ if(e.target===el('dlg')) return closeDlg(); const b=e.target.closest('[data-act]'); if(b && ACT[b.dataset.act]) ACT[b.dataset.act](b); });
+  document.addEventListener('keydown', e=>{ if(e.key==='Escape' && el('dlg').classList.contains('open')) closeDlg(); });
+  document.addEventListener('input', e=>{ if(e.target.id==='fq'){ F.q=e.target.value; el('fopts').innerHTML=optsHtml(); } });
+  document.addEventListener('change', e=>{ const t=e.target;
+    if(t.id==='persona'){ as=t.value; open=null; show='todo'; tab='offices'; showUsual=false; save(); render(); }
+    else if(t.name==='fcat'){ F.unk=t.value==='__unk'; F.cat=F.unk?null:t.value; const y=el('fopts').scrollTop; el('fopts').innerHTML=optsHtml(); el('fopts').scrollTop=y; el('ferr').textContent=''; const r=el('fopts').querySelector('input:checked'); if(r) r.focus({preventScroll:true}); }
+    else if(t.dataset && t.dataset.share){ const o=t.dataset.share, s=Object.assign(startShare(), DB.set.share||{}); s[o]=t.value?(s[t.value]||t.value):'own: '+o; DB.set.share=s; save(); personas(); render(); toast(t.value?o+' shares with '+t.value:o+' has its own company'); }
+  });
+  personas(); render();
+  document.addEventListener('ph-identity', ()=>{ personas(); render(); });
+  window.__expDemo={get DB(){ return DB; }};    // for checks (this page is sandbox only)
+})();
+</script>
+<script>PH.nav('exp');PH.dechrome();document.addEventListener('ph-signed-in',function(){PH.mount();PH.dechrome();if(PH.reloadPeople)PH.reloadPeople();if(PH.reloadAccess)PH.reloadAccess();});</script>
+</body>
+</html>

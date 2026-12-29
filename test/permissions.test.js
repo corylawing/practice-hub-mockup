@@ -194,7 +194,7 @@ const t=(n,v)=>{ (v?ok:bad).push(n); };
   /* Monthly Report (18/11/2026) waits for its own switch (MONTHLY_LIVE) for staff - but ADMINS see it on the live site
      since 24/11/2026 (Cory: "make sure heather and jessica have access in production"; monthly.test.js checks the rule). */
   /* Tasks (19/11/2026) had its own switch; LIVE since 20/11/2026 (TASKS_LIVE, tasks.test.js). */
-  t('and her menu has every tab, Payroll since 04/11, Tasks since 20/11, the Monthly Report since 24/11 and Vendors since 21/12 for admins (the Academy, Chat and OrthoFi insights are sandbox mock-ups)', H.tabs().length===H.PH.NAV.filter(x=>x.k!=='academy' && x.k!=='chat' && x.k!=='insights').length && H.tabs().indexOf('monthly')>=0 && H.tabs().indexOf('tasks')>=0 && H.tabs().indexOf('vend')>=0 && H.tabs().indexOf('insights')<0);
+  t('and her menu has every tab, Payroll since 04/11, Tasks since 20/11, the Monthly Report since 24/11 and Vendors since 21/12 for admins (the Academy, Chat, OrthoFi insights and Expenses are sandbox mock-ups)', H.tabs().length===H.PH.NAV.filter(x=>x.k!=='academy' && x.k!=='exp' && x.k!=='chat' && x.k!=='insights').length && H.tabs().indexOf('monthly')>=0 && H.tabs().indexOf('tasks')>=0 && H.tabs().indexOf('vend')>=0 && H.tabs().indexOf('insights')<0);
   t('the Chat mock-up never shows on the live site', H.tabs().indexOf('chat')<0);
   t('...and neither does its chat button beside the bell', H.PH.NAV.find(x=>x.k==='chat').show()===false);
   const CH=load({page:'chat'});
