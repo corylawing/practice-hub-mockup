@@ -8,10 +8,10 @@
 
 ## 0. WHERE WE ARE RIGHT NOW (read before anything else)
 
-**CURRENT STATE (30/12/2026): production = hc394 (commit `736a319`, 98 files, prodpatch86). SANDBOX = hc395, waiting for Cory's "deploy". Next stamp hc396, next deploy folder prodpatch87. Open work and how-to: `HANDOFF.md` (private, on Cory's Mac only).
+**CURRENT STATE (30/12/2026): production = hc395 (commit `b36dd17`, 98 files, prodpatch87). Sandbox = the same. Next stamp hc396, next deploy folder prodpatch88. Open work and how-to: `HANDOFF.md` (private, on Cory's Mac only).
 Older notes below each say what was true on their own date.**
 
-**hc395 (30/12/2026, SANDBOX): A SEARCH BOX ON DOCUMENTS** (Cory: "documents should definatley have a search so users can search for what they have access to").
+**hc395 LIVE 30/12/2026 (Cory "deploy"; prodpatch87, commit b36dd17, verified 98/98 and on the real Documents page: results, no match, Show in folder): A SEARCH BOX ON DOCUMENTS** (Cory: "documents should definatley have a search so users can search for what they have access to").
 - One search, not two: the page calls the top bar's `PH.searchDocs(q, true)` (names and inside the files, same access rules: section level, own office/brand, "Only certain people", Sensitive Material's own list). `true` = every match: up to 5 pages of 200 from SharePoint, 100 shown, name matches first, "mentioned inside the file" said. The top bar keeps its first 12.
 - SharePoint's next page comes as a whole address; `PH_AUTH.graph` wants what follows `/v1.0` (measured live, read-only). Access, links or folders changed on the page -> `PH.docsChanged()`, the next search reads the rules again.
 - Results stand in for the folders while something is typed. "Show in folder" opens the section and folders down to the file and marks it (`SHOWN`). The sandbox searches its sample files by the "Viewing as" person. Tests: `test/docsearch.test.js` (45).
