@@ -77,6 +77,24 @@
   .folder.open .fbody{display:block}
   .subfold{font-size:12.5px;font-weight:700;color:var(--teal-600);background:var(--teal-soft);display:inline-block;border-radius:8px;padding:3px 10px;margin:12px 0 4px}
   .subfold.brand{color:var(--purple);background:var(--purple-soft)}
+  /* THE SEARCH BOX (30/12/2026) */
+  .dsearch{position:relative;margin:16px 0 14px}
+  .dsearch input{width:100%;height:48px;box-sizing:border-box;border:1px solid var(--line);border-radius:14px;background:#fff;padding:0 46px 0 44px;font:inherit;font-size:16px;color:var(--ink);box-shadow:0 1px 2px rgba(15,42,74,.05);-webkit-appearance:none;appearance:none}
+  .dsearch input::-webkit-search-cancel-button{display:none}
+  .dsearch input:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 3px var(--teal-soft)}
+  .dsi{position:absolute;left:15px;top:0;height:48px;display:flex;align-items:center;color:var(--soft);pointer-events:none}
+  .dsearch button{position:absolute;right:5px;top:4px;width:40px;height:40px;border:none;background:none;border-radius:10px;font-size:22px;line-height:1;color:var(--soft);cursor:pointer}
+  .dsearch button:hover{background:#F4F6F9;color:var(--ink)}
+  .dsbox{background:#fff;border:1px solid var(--line);border-radius:14px;padding:6px 16px 8px}
+  .dsbox .dsn{font-size:12.5px;color:var(--soft);padding:9px 2px 7px;border-bottom:1px solid var(--line)}
+  .dsbox .file:last-child{border-bottom:none}
+  .dsbox .file .nm{min-width:0;overflow-wrap:anywhere}
+  .dsname{border:none;background:none;padding:0;font:inherit;font-weight:500;color:var(--ink);cursor:pointer;text-align:left}
+  .dsname:hover{color:var(--teal-600);text-decoration:underline}
+  .dsbox .lv-link{text-decoration:none;font-size:12.5px;font-weight:600;white-space:nowrap}
+  .dsbox .lv-link:hover{text-decoration:underline}
+  @media(max-width:560px){ .dsbox .file{flex-wrap:wrap;row-gap:0} .dsbox .file .nm{flex:1 1 calc(100% - 40px)} .dsbox .file .lv-link,.dsbox .file .sp{padding:9px 0 3px} .dsbox .file .nm + *{margin-left:28px} .dsbox .file .lv-link + .sp{margin-left:8px} }
+  .file.hit{background:var(--teal-soft);border-radius:8px}
   .file{display:flex;align-items:center;gap:11px;padding:10px 2px;border-bottom:1px solid var(--line);font-size:14px}
   .file:last-child{border-bottom:none}
   .file .fic{font-size:16px}
@@ -241,11 +259,11 @@
   }
 
 </style>
-<script src="user.js?v=hc394"></script>
+<script src="user.js?v=hc395"></script>
   <script src="https://cdn.jsdelivr.net/npm/@azure/msal-browser@3.30.0/lib/msal-browser.min.js"></script>
-  <script src="store.js?v=hc394"></script>
-  <script src="gate.js?v=hc394"></script>
-  <script src="docs.js?v=hc394"></script>
+  <script src="store.js?v=hc395"></script>
+  <script src="gate.js?v=hc395"></script>
+  <script src="docs.js?v=hc395"></script>
 </head>
 <body>
 <div class="ribbon">PROTOTYPE — Documents. You see only the folders your role, location &amp; team allow. Files open on the Microsoft drive.</div>
@@ -271,6 +289,12 @@
     <p id="sub">The folders and files you can open. Click a folder to see what's inside.</p>
   </div>
 
+  <div class="dsearch" role="search">
+    <span class="dsi" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg></span>
+    <input id="dsq" type="search" placeholder="Search documents" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="Search the documents you can open" aria-controls="dsres">
+    <button id="dsx" type="button" aria-label="Clear the search" hidden>×</button>
+  </div>
+  <div id="dsres" aria-live="polite" hidden></div>
   <div id="folders"></div>
 
   <div class="synced">📎 <b>Nothing here is a copy.</b> Files are kept in the practice's <b>SharePoint</b> (Home-Brace › Documents). <b>Open</b> shows the real file, and any change saves straight to it.</div>
@@ -645,12 +669,61 @@
       e=>{ NODES[path]={state:'error',status:e&&e.status}; liveRender(); });
   }
   function loadExtras(){
-    if(extras!=='no') return; extras='loading';
+    if(extras!=='no') return; extras='loading'; if(PH.docsChanged) PH.docsChanged();     // the search reads who may see what again too
     const teams=(window.PH_STORE?PH_STORE.get('ph_teams'):Promise.resolve(null)).catch(()=>null);
     Promise.all([PH_DOCS.links(),PH_DOCS.meta(),teams]).then(r=>{ LINKS=r[0]; META=r[1]; if(Array.isArray(r[2])&&r[2].length) LIVE_TEAMS=r[2]; extras='yes'; liveRender(); },
       ()=>{ extras='yes'; liveRender(); });
   }
-  function forget(path){ Object.keys(NODES).forEach(k=>{ if(k===path || k.indexOf(path+'/')===0) delete NODES[k]; }); }
+  /* SEARCH ON THE PAGE (30/12/2026, Cory: "documents should definitely have a search so users can search for what they have
+     access to"). The same search as the top bar's (user.js searchDocs: file names and what's inside them, and ONLY what this
+     person could open here), every match instead of the first few. While something is typed the results stand in for the
+     folders; cleared, the folders are as they were. "Show in folder" opens the section and folders down to it. */
+  let SHOWN='', shownAt=false, dsRun=0, dsTimer=null;
+  function dsRow(d, i){
+    const nm=d.name, a=d.folder ? '' : ' href="'+escH(d.href)+'" target="_blank" rel="noopener"'+(d.word && PH.wordAttrs ? PH.wordAttrs(nm, d.word.item, d.word.drive) : '');
+    return '<div class="file"><span class="fic">'+(d.folder ? '\u{1F4C1}' : d.segs===null ? '\u{1F517}' : fileIcon(nm))+'</span><span class="nm">'+
+      (d.folder ? '<button class="dsname"'+attr('ds',i)+'>'+escH(nm)+'</button>' : '<a'+a+'>'+escH(nm)+'</a>')+
+      '<span class="lv-meta">'+escH(d.where)+(d.inside && !d.folder ? ' · mentioned inside the file' : '')+'</span></span>'+
+      (d.folder ? '<button class="lv-link"'+attr('ds',i)+'>Open folder</button>' : (d.sec ? '<button class="lv-link dsin"'+attr('ds',i)+'>Show in folder</button>' : '')+'<a class="sp"'+a+'>Open ↗</a>')+'</div>';
+  }
+  let DSLIST=[];
+  function dsShow(html){ const b=el('dsres'); b.innerHTML='<div class="dsbox">'+html+'</div>'; b.hidden=false; el('folders').hidden=true; }
+  function dsClear(focus){ dsRun++; clearTimeout(dsTimer); DSLIST=[]; el('dsq').value=''; el('dsx').hidden=true; el('dsres').hidden=true; el('dsres').innerHTML=''; el('folders').hidden=false; if(focus) el('dsq').focus(); }
+  function dsPaint(q, list){
+    DSLIST=list; const n=list.length, said='“'+escH(q)+'”';
+    dsShow(n ? '<div class="dsn">'+(list.more ? 'The first '+n+' for '+said+'. Add a word to narrow it down.' : n+(n===1 ? ' match' : ' matches')+' for '+said+' in what you can open')+'</div>'+list.map(dsRow).join('')
+      : '<div class="lv-msg">Nothing you can open matches '+said+'. Try another word'+(isLive() ? ' — a file added in the last few minutes may not show up yet' : '')+'.</div>');
+  }
+  function dsGo(now){
+    const q=el('dsq').value.trim(), run=++dsRun; el('dsx').hidden=!el('dsq').value; clearTimeout(dsTimer);
+    if(q.length<2){ DSLIST=[]; el('dsres').hidden=true; el('dsres').innerHTML=''; el('folders').hidden=false; return; }
+    if(!isLive()){ dsPaint(q, demoFind(q)); return; }
+    if(el('dsres').hidden) dsShow('<div class="lv-msg">Searching…</div>');
+    dsTimer=setTimeout(()=>{ PH.searchDocs(q, true).then(list=>{ if(run===dsRun) dsPaint(q, list); },
+      ()=>{ if(run===dsRun) dsShow('<div class="lv-msg err">The search didn’t answer. <button class="lv-link" data-dsagain="1">Try again</button></div>'); }); }, now ? 0 : 280);
+  }
+  /* The sandbox's sample files, by the same person's access as the folders below. */
+  function demoFind(q){
+    const W=q.toLowerCase().split(/\s+/).filter(Boolean), out=[];
+    const put=(f,n,where)=>{ if(W.every(w=>String(n).toLowerCase().indexOf(w)>=0)) out.push({name:n, folder:false, href:'#', where:[f.n].concat(where||[]).join(' › '), demo:true, inside:false}); };
+    accessibleSections(cur).forEach(({f})=>{
+      if(f.perLocation) (cur.scope==='all'?LOCS:[cur.scope]).forEach(o=>f.files.forEach(x=>put(f,x,o)));
+      else if(f.perBrand) (cur.scope==='all'?BRANDS:[cur.brand]).forEach(b=>f.files.forEach(x=>put(f,x,b)));
+      else f.files.filter(x=>matchScope(x.scope,cur,x.teams)).forEach(x=>put(f,x.n));
+    });
+    return out;
+  }
+  /* Open the section, the office/brand and every folder down to a result; the row itself is marked. */
+  function dsReveal(d){
+    const s=liveSecs().find(x=>x.k===d.sec); if(!s) return;
+    openSet=openSet||new Set(); openSet.add(s.k); SHOWN=''; shownAt=false;
+    if(d.segs){ const root=PH_DOCS.path(s.folder), in_=d.segs.slice(1), at=(s.perLocation||s.perBrand) ? 1 : 0;
+      for(let i=at+1; i<=in_.length-(d.folder?0:1); i++) OPENF.add([root].concat(in_.slice(0,i)).join('/'));
+      if(in_.length>at) SHOWN=[root].concat(in_).join('/'); }
+    dsClear(); liveRender();
+    if(!shownAt){ const o=document.querySelector('#folders .folder.open'); if(o && !SHOWN) o.scrollIntoView({block:'start'}); }
+  }
+  function forget(path){ if(PH.docsChanged) PH.docsChanged(); Object.keys(NODES).forEach(k=>{ if(k===path || k.indexOf(path+'/')===0) delete NODES[k]; }); }
   function itemIn(path,id){ const n=NODES[path]; return n&&n.state==='ok' ? n.folders.concat(n.files).find(x=>x.id===id) : null; }
   const attr=(k,v)=>' data-'+k+'="'+escH(v)+'"';
 
@@ -666,7 +739,7 @@
     n.folders.filter(f=>seesItem(f.id,cur,ctx.cap)).forEach(f=>{
       const fp=path+'/'+f.name, open=OPENF.has(fp);
       const here=attr('k',ctx.k)+attr('sub',ctx.sub)+attr('path',fp), ipad=' style="padding-left:'+((depth+1)*20)+'px"';
-      rows.push('<div class="file lv-fold'+(open?' open':'')+(ctx.canAdd?' dropz':'')+'"'+(ctx.canAdd?here:'')+pad+'>'+
+      rows.push('<div class="file lv-fold'+(SHOWN===fp ? ' hit' : '')+(open?' open':'')+(ctx.canAdd?' dropz':'')+'"'+(ctx.canAdd?here:'')+pad+'>'+
         '<button class="lv-tw"'+attr('act','openf')+attr('path',fp)+' aria-expanded="'+open+'"><span class="car">▶</span><span class="fic">\u{1F4C1}</span><span class="nm">'+escH(f.name)+'</span></button>'+
         audChip(f.id)+(ctx.canManage?(ctx.sensitive?'':'<button class="lv-rm lv-rep"'+attr('act','aud')+attr('id',f.id)+attr('k',ctx.k)+attr('sub',ctx.sub)+attr('path',path)+attr('name',f.name)+attr('kind','folder')+'>Access</button>'+'<button class="lv-rm lv-rep"'+attr('act','mv')+attr('path',path)+attr('id',f.id)+attr('k',ctx.k)+attr('sub',ctx.sub)+'>Move</button>')+'<button class="lv-rm"'+attr('act','rm')+attr('path',path)+attr('id',f.id)+'>Remove</button>':'')+'</div>'+
         (open?'<div class="lv-in'+(ctx.canAdd?' dropz':'')+'"'+(ctx.canAdd?here:'')+'>'+folderHTML(fp,depth+1,ctx)+
@@ -674,7 +747,7 @@
             (ctx.canEdit?'<button class="lv-link"'+attr('act','newf')+here+'>+ New folder here</button>':'')+'</div>':'')+'</div>':''));
     });
     n.files.filter(f=>seesItem(f.id,cur,ctx.cap)).forEach(f=>{
-      rows.push('<div class="file"'+pad+'><span class="fic">'+fileIcon(f.name)+'</span>'+
+      rows.push('<div class="file'+(SHOWN===path+'/'+f.name ? ' hit' : '')+'"'+pad+'><span class="fic">'+fileIcon(f.name)+'</span>'+
         '<span class="nm"><a href="'+escH(openUrl(f.webUrl))+'" target="_blank" rel="noopener"'+wordA(f)+'>'+escH(f.name)+'</a><span class="lv-meta">'+escH(whenBy(f))+'</span></span>'+
         audChip(f.id)+'<a class="sp" href="'+escH(openUrl(f.webUrl))+'" target="_blank" rel="noopener"'+wordA(f)+'>Open ↗</a>'+
         (ctx.canEdit && wordA(f) ? '<a class="sp" href="'+escH(safeUrl(f.webUrl))+'" target="_blank" rel="noopener" title="Opens it in Word to change it - it’s locked for moving or removing while it’s open">Edit ↗</a>' : '')+
@@ -728,6 +801,7 @@
         '<span class="cap '+cap+'">'+CAPTXT[cap]+'</span></div>'+
         '<div class="fbody">'+body+'</div></div>';
     }).join('')+'</div>';
+    if(SHOWN && !shownAt){ const h=document.querySelector('#folders .file.hit'); if(h){ shownAt=true; h.scrollIntoView({block:'center'}); } }
     const n=secs.length;
     el('sub').innerHTML='You can open <b>'+n+'</b> document folder'+(n===1?'':'s')+'. Tap one to see what’s inside.';
   }
@@ -1157,6 +1231,14 @@
     });
   }
   el('folders').addEventListener('click',onAct);
+  el('dsq').addEventListener('input',()=>dsGo());
+  el('dsq').addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); dsGo(true); } else if(e.key==='Escape' && el('dsq').value){ e.stopPropagation(); dsClear(true); } });
+  el('dsq').addEventListener('focus',()=>{ if(isLive() && PH.warmDocs) PH.warmDocs(); });
+  el('dsx').addEventListener('click',()=>dsClear(true));
+  el('dsres').addEventListener('click',e=>{
+    if(e.target.closest('[data-dsagain]')){ dsGo(true); return; }
+    const b=e.target.closest('[data-ds]'); if(b){ const d=DSLIST[+b.dataset.ds]; if(d) dsReveal(d); return; }
+    if(!isLive()){ const a=e.target.closest('a'); if(a){ e.preventDefault(); const r=a.closest('.file').querySelector('.nm a'); openDoc(escH(r.textContent)); } } });
   el('docmodal').addEventListener('click',e=>{ if(isLive() && DLG) onAct(e); });
   el('docmodal').addEventListener('change',e=>{ if(isLive() && DLG && e.target.matches('input[type=radio][data-act]')) onAct(e); });
   [el('folders'),el('docmodal')].forEach(z=>{ z.addEventListener('dragover',onDragOver); z.addEventListener('dragleave',onDragLeave); z.addEventListener('drop',onDrop); });
@@ -1195,10 +1277,11 @@ document.addEventListener('ph-identity',function(){
   });
 });
 PH.nav('documents');PH.dechrome();document.addEventListener('ph-signed-in',function(){PH.mount();PH.dechrome();if(PH.reloadPeople)PH.reloadPeople();if(PH.reloadAccess)PH.reloadAccess();});</script>
-<script src="tour.js?v=hc394"></script>
+<script src="tour.js?v=hc395"></script>
 <script>
 Tour.init([
   {sel:'.crumb', title:'Everything in one place', body:'This replaces \u201cwho has the latest copy?\u201d. Every policy, form and office file lives here \u2014 and people only ever see the folders meant for them.'},
+  {sel:'.dsearch', title:'Search', body:'Type a word: it looks at file names and inside the files, and only ever shows what you can open.'},
   {sel:'#folders .folder', title:'Your folders', body:'Tap a folder to open it. The badge on the right (<b>View only</b>, <b>You can add files</b>, <b>Add &amp; edit</b>, <b>Full control</b>) says what you can do there. If you can add, drag files straight onto the open folder.'},
   {sel:'#folders .file .sp', title:'Files open in Microsoft', body:'<b>Open</b> shows the real file in Word, Excel or your browser \u2014 not a copy. Change it there and everyone sees the change.'},
   {sel:'.viewas', title:'Prove it to yourself', body:'Switch to <b>Front Desk / Staff</b>: the folder list shrinks and the restricted payroll files vanish. Switch back to Administrator and they return.'},

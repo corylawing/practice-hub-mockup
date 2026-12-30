@@ -1670,6 +1670,9 @@
     }).catch(function(e){ DOCX=null; throw e; });
     return DOCX;
   }
+  /* Find the library and the rules before the first search; look them up again after access, links or places changed. */
+  function warmDocs(){ if(isLive() && window.PH_AUTH) docContext().catch(function(){}); }
+  function docsChanged(){ DOCX=null; Object.keys(FOLDER_AT).forEach(function(k){ delete FOLDER_AT[k]; }); Object.keys(PARENT_OF).forEach(function(k){ delete PARENT_OF[k]; }); }
   function docSecLevel(sec){
     const m=me(), mine=offices();
     if(sec.locMode==='some' && !isAdmin() && mine!=='all' && !(Array.isArray(mine) && mine.some(function(o){ return (sec.locs||[]).indexOf(o)>=0; }))) return 'none';
@@ -1726,8 +1729,12 @@
     return parent.then(function(id){ return id ? folderAt(ctx.driveId, id) : null; })
       .then(function(at){ return at ? at+'/'+it.name : null; }, function(){ return null; });
   }
-  function searchDocs(q){
-    q=String(q||'').trim();
+  /* all = the Documents page's own search box (30/12/2026, Cory: "documents should definitely have a search so users can
+     search for what they have access to"): the same search and the same rules, but every match, not the header's first 12.
+     What someone may not open is taken out AFTER SharePoint answers, so it reads on (5 pages of 200) - otherwise a page
+     full of files they can't open would look like "nothing found". The list's .more = there is still more. */
+  function searchDocs(q, all){
+    q=String(q||'').trim(); const TOP=all ? 200 : 50, MOST=all ? 100 : 12; let cut=false;
     if(q.length<2) return Promise.resolve([]);
     return docContext().then(function(ctx){
       if(!ctx) return [];
@@ -1737,11 +1744,15 @@
       const at='/drives/'+ctx.driveId+'/items/'+ctx.baseId+"/search(q='"+encodeURIComponent(q.replace(/'/g,"''"))+"')";
       /* Asking for parentReference saves a lookup per Office file. Should SharePoint ever
          refuse it, search the way it always did - each file is then asked for its folder. */
-      return PH_AUTH.graph(at+'?$select=id,name,webUrl,file,folder,parentReference&$top=50')
+      const rest=function(r, n){ const nx=r && r['@odata.nextLink'], got=(r && r.value)||[];
+        if(!all || !nx) return Promise.resolve(got); if(n>=5){ cut=true; return Promise.resolve(got); }
+        /* SharePoint gives the next page as a whole address; graph() wants what comes after /v1.0 (measured live 30/12). */
+        return PH_AUTH.graph(String(nx).replace(/^https:\/\/graph\.microsoft\.com\/v1\.0/i,'')).then(function(r2){ return rest(r2, n+1); }).then(function(x){ return got.concat(x); }, function(){ cut=true; return got; }); };
+      return PH_AUTH.graph(at+'?$select=id,name,webUrl,file,folder,parentReference&$top='+TOP)
         .catch(function(e){ if(!/\b400\b/.test(String(e && e.message))) throw e;
-          return PH_AUTH.graph(at+'?$select=id,name,webUrl,file,folder&$top=50'); })
-        .then(function(r){
-          const found=(r && r.value) || [];
+          return PH_AUTH.graph(at+'?$select=id,name,webUrl,file,folder&$top='+TOP); })
+        .then(function(r){ return rest(r, 1); })
+        .then(function(found){
           return Promise.all(found.map(function(it){ return placeOf(ctx, it); }))
             .then(function(rels){ return found.map(function(it, i){ return {it:it, rel:rels[i]}; }); });
         })
@@ -1765,7 +1776,7 @@
             out.push({name:isSection?sec.n:it.name, folder:!!it.folder,
               href:it.folder ? 'documents.html#'+encodeURIComponent(sec.k) : viewLink(it.webUrl), newTab:!it.folder,
               word:(!it.folder && isWordName(it.name)) ? {item:it.id, drive:ctx.driveId} : null,
-              where:isSection?'Section in Documents':place(sec, segs.slice(1, -1))});
+              where:isSection?'Section in Documents':place(sec, segs.slice(1, -1)), sec:sec.k, segs:segs, inside:!words.every(function(w){ return String(isSection?sec.n:it.name).toLowerCase().indexOf(w)>=0; })});
           });
           /* Files linked in from elsewhere: matched by name, shown by the same rules. */
           ctx.links.forEach(function(l){
@@ -1777,9 +1788,12 @@
             if(lvl!=='manage' && !docAudOk(ctx.meta[l.id])) return;
             if(!/^https:\/\//i.test(String(l.webUrl||''))) return;
             seen[l.id]=1;
-            out.push({name:l.name, folder:false, href:viewLink(l.webUrl), newTab:true, where:place(sec, l.sub?[l.sub]:[])+' \u00b7 linked'});
+            out.push({name:l.name, folder:false, href:viewLink(l.webUrl), newTab:true, where:place(sec, l.sub?[l.sub]:[])+' \u00b7 linked', sec:sec.k, segs:null, inside:false});
           });
-          return out.slice(0,12);
+          if(!all) return out.slice(0,MOST);
+          /* the ones whose name says it first, then the ones that only mention it inside */
+          const list=out.filter(function(x){ return !x.inside; }).concat(out.filter(function(x){ return x.inside; })), top=list.slice(0,MOST);
+          top.more=cut || list.length>MOST; return top;
         });
     });
   }
@@ -4657,7 +4671,7 @@
     if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', start, {once:true}); else setTimeout(start, 0);
   })();
 
-  window.PH={PEOPLE,newHiresOn,pickOn,staffName,namesNote,knownName,knownMail,namesRefresh,chatPilotMe,chatEveryone:()=>CHAT_EVERYONE,chatPilotKnown:()=>CHATPILOT!==null,chatGuest,reloadChatPilot,cleanChatPilot,CHAT_PILOT_KEY,me,name,initials,email,face,faceStyle,can,atLeast,offices,locations,saveLocations,officeNames,teamNames,drivePicker,DRIVE,setMe,mount,nav,NAV,guard,profile,pickPhoto,clearPhoto,saveProfile,setColor,closeProfile,readOnlyBanner,palette:()=>PALETTE.slice(), colorOf, colorForOffice, env, isLive, setProfile, profileOf:()=>PROFILE, dechrome, realMe, isAdmin, viewAs, stopViewAs, impersonating, personFromStaff, DEPT_CAN, logActivity, activity, loadActivity, ago, reloadAccess, reloadPeople, reloadLocations, personKey, asPersona, rosterRows, rosterView, leftView,removedRows, saveRosterExtra, reloadRosterExtra, notifications, unreadCount, markSeen, markAllSeen, loadSeen, refreshBell:bellBadge, chatBadge, identityChanged, photoFor, loadPhotos, rosterReady, WORKBOOK, notesHTML, searchHTML, searchDocs, searchDocsHTML, levelForTeams, teamsSeeAll, switches:()=>({tc:TC_LIVE, payroll:PAY_LIVE, tasks:TASKS_LIVE, monthly:MONTHLY_LIVE, chat:CHAT_EVERYONE /* chat for everyone since 30/11/2026 (guests excepted) */}), tcOn, tcRoleFor, payOn, monthlyOn, tasksOn, vendOn, partyOn, partyPref, partySeen, PARTY_KEY, holOn, payRoleFor, paySenders, reloadPaySenders, paySenderOffices, payLevel, payReminders, payMark, reloadPayStatus, payRulesReady, payAlertPlan, payAlertsTick, signOut, centralNow, alertsReady, saveFace, faceOf, avatar, viewLink, isWordName, wordAttrs, wordPdfInto,
+  window.PH={PEOPLE,newHiresOn,pickOn,staffName,namesNote,knownName,knownMail,namesRefresh,chatPilotMe,chatEveryone:()=>CHAT_EVERYONE,chatPilotKnown:()=>CHATPILOT!==null,chatGuest,reloadChatPilot,cleanChatPilot,CHAT_PILOT_KEY,me,name,initials,email,face,faceStyle,can,atLeast,offices,locations,saveLocations,officeNames,teamNames,drivePicker,DRIVE,setMe,mount,nav,NAV,guard,profile,pickPhoto,clearPhoto,saveProfile,setColor,closeProfile,readOnlyBanner,palette:()=>PALETTE.slice(), colorOf, colorForOffice, env, isLive, setProfile, profileOf:()=>PROFILE, dechrome, realMe, isAdmin, viewAs, stopViewAs, impersonating, personFromStaff, DEPT_CAN, logActivity, activity, loadActivity, ago, reloadAccess, reloadPeople, reloadLocations, personKey, asPersona, rosterRows, rosterView, leftView,removedRows, saveRosterExtra, reloadRosterExtra, notifications, unreadCount, markSeen, markAllSeen, loadSeen, refreshBell:bellBadge, chatBadge, identityChanged, photoFor, loadPhotos, rosterReady, WORKBOOK, notesHTML, searchHTML, warmDocs,docsChanged,searchDocs, searchDocsHTML, levelForTeams, teamsSeeAll, switches:()=>({tc:TC_LIVE, payroll:PAY_LIVE, tasks:TASKS_LIVE, monthly:MONTHLY_LIVE, chat:CHAT_EVERYONE /* chat for everyone since 30/11/2026 (guests excepted) */}), tcOn, tcRoleFor, payOn, monthlyOn, tasksOn, vendOn, partyOn, partyPref, partySeen, PARTY_KEY, holOn, payRoleFor, paySenders, reloadPaySenders, paySenderOffices, payLevel, payReminders, payMark, reloadPayStatus, payRulesReady, payAlertPlan, payAlertsTick, signOut, centralNow, alertsReady, saveFace, faceOf, avatar, viewLink, isWordName, wordAttrs, wordPdfInto,
     sensRecord, reloadSensitive, sensLevelFor, sensitiveLevel, sensConfirmOk,
     setTheme, theme:()=>THEME, setLayout, layout:()=>LAYOUT, layouts:()=>LAYOUTS.map(l=>({k:l.k, n:l.n})), themes:()=>THEMES.map(t=>({k:t.k, n:t.n})), schemeTokens:k=>schemeTokens(themeOf(k)), contrast,
     feedback:openFeedback, feedbackText, feedbackContext, learning:stillLearning, fbReady, myFeedback, fbTick, usageReady, did, rosterName, useEmail, useTrackMe, loadHold, loadDone};

@@ -74,6 +74,14 @@ function load(host, profile, opt){
       if(p==='/drives/D1/items/Y?$select=id,parentReference') return Promise.resolve({id:'Y',parentReference:{driveId:'D1',id:'P2'}});
       if(opt.refuseParent && /parentReference/.test(p) && /search\(q=/.test(p)) return Promise.reject(new Error('Graph 400: Invalid $select'));
       if(opt.refuseParent && /^\/drives\/D1\/items\/W2?\?\$select=id,parentReference$/.test(p)) return Promise.resolve({id:p.slice(15,17).replace('?',''),parentReference:{driveId:'D1',id:'P1'}});
+      /* A search over several pages: SharePoint gives the next one as a WHOLE address (measured live 30/12/2026). Page 1 is only
+         files Sam may not open - what he may is on page 2. 'endless' never stops. */
+      const NEXT=n=>'https://graph.microsoft.com/v1.0/drives/D1/items/BASE/search(q=\'paged\')?$skiptoken='+n;
+      if(/search\(q='paged'\)\?\$select/.test(p)) return Promise.resolve({value:[FOUND[1],FOUND[3]].map(x=>Object.assign({},x)),'@odata.nextLink':NEXT(2)});
+      if(p==="/drives/D1/items/BASE/search(q='paged')?$skiptoken=2") return Promise.resolve({value:[{id:'PG',name:'Second page.pdf',file:{},webUrl:U('Policies & Handbook/Second page.pdf')},
+        {id:'PG2',name:'Paged list.pdf',file:{},webUrl:U('Policies & Handbook/New hires/Paged list.pdf')}]});
+      if(/search\(q='endless'\)/.test(p)) return Promise.resolve({value:[...Array(60)].map((_,i)=>({id:'N'+calls.length+'-'+i,name:'Endless '+i+'.pdf',file:{},webUrl:U('Policies & Handbook/Endless '+i+'.pdf')})),
+        '@odata.nextLink':'https://graph.microsoft.com/v1.0/drives/D1/items/BASE/search(q=\'endless\')?$skiptoken=x'});
       if(/^\/drives\/D1\/items\/BASE\/search\(q='hygiene'/.test(p)) return Promise.resolve({value:JSON.parse(JSON.stringify(FOUND_OFFICE)).map(x=>{ if(opt.refuseParent) delete x.parentReference; return x; })});
       if(/^\/drives\/D1\/items\/BASE\/search\(q='/.test(p)) return Promise.resolve({value:JSON.parse(JSON.stringify(FOUND))});
       return Promise.reject(new Error('Graph 404: '+p)); }}};
@@ -142,6 +150,31 @@ const names=list=>list.map(x=>x.name).sort();
     await PH.searchDocs("o'brien policy");
     const q=calls.find(c=>/search\(q=/.test(c))||'';
     t('a quote in what is typed is escaped for SharePoint', q.indexOf("o''brien")>=0 || q.indexOf(encodeURIComponent("o''brien"))>=0); }
+
+  /* THE DOCUMENTS PAGE'S OWN SEARCH BOX (30/12/2026): the same search and rules, every match. */
+  { const {PH,calls}=load(LIVE, person('Sam Staff','Staff','Hobbs')); await settle();
+    const head=names(await PH.searchDocs('uniform')), page=names(await PH.searchDocs('uniform', true));
+    t('the page finds exactly what the header search may show, nothing more', JSON.stringify(head)===JSON.stringify(page));
+    const n=calls.length, r=await PH.searchDocs('paged', true), rn=r.map(x=>x.name);
+    t('it reads on when the first page is all files they can’t open', rn.includes('Second page.pdf') && !rn.includes('Payroll 2026.xlsx') && !rn.includes('Lease Carlsbad.pdf') && r.more===false);
+    t('...the next page is asked for the way Microsoft’s service takes it', calls.slice(n).some(c=>c==="/drives/D1/items/BASE/search(q='paged')?$skiptoken=2") && !calls.some(c=>/^https:/.test(c)));
+    t('a file whose NAME has the word comes before one that only mentions it', rn[0]==='Paged list.pdf' && !r[0].inside && r.find(x=>x.name==='Second page.pdf').inside);
+    t('each result says which section and folders it is in, so "Show in folder" can open them', r[0].sec==='policies' && r[0].segs.join('/')==='Policies & Handbook/New hires/Paged list.pdf');
+    t('the header search still asks once and shows a few', (await PH.searchDocs('paged')).length===0);
+    const m=calls.length, e=await PH.searchDocs('endless', true);
+    t('it stops after five pages and a hundred results, and says there is more', e.length===100 && e.more===true && calls.length-m===5); }
+  { const {PH}=load('localhost', person('Sam Staff','Staff','Hobbs')); await settle();
+    t('the sandbox never searches SharePoint from the page either', (await PH.searchDocs('uniform', true)).length===0); }
+  { /* Access changed on the page: the next search reads the rules again. */
+    const {PH,calls}=load(LIVE, person('Sam Staff','Staff','Hobbs')); await settle();
+    await PH.searchDocs('uniform', true); const n=calls.filter(c=>/\/root:\//.test(c)).length; await PH.searchDocs('uniform', true);
+    const same=calls.filter(c=>/\/root:\//.test(c)).length===n; PH.docsChanged(); await PH.searchDocs('uniform', true);
+    t('who may see what is looked up once, and again after something changed', same && calls.filter(c=>/\/root:\//.test(c)).length===n+1); }
+  { const D=fs.readFileSync(path.join(__dirname,'..','v1','documents.html'),'utf8');
+    t('Documents has one search box, and it uses the one search', /<input id="dsq" type="search"/.test(D) && /PH\.searchDocs\(q, true\)/.test(D) && !/\/search\(q=/.test(D));
+    t('...changes to access, links or folders make it read the rules again', /extras='loading'; if\(PH\.docsChanged\) PH\.docsChanged\(\)/.test(D) && /function forget\(path\)\{ if\(PH\.docsChanged\) PH\.docsChanged\(\);/.test(D));
+    t('...an answer that comes late never replaces a newer one', /if\(run===dsRun\) dsPaint/.test(D));
+    t('...names and folders are shown as text, never as code', /escH\(nm\)/.test(D) && /escH\(d\.where\)/.test(D) && /escH\(d\.href\)/.test(D) && /said='“'\+escH\(q\)/.test(D)); }
 
   /* viewLink (12/11/2026): only Microsoft's Office-viewer links change, and only their action=. */
   { const {PH}=load(LIVE, person('Sam Staff','Staff','Hobbs')); await settle(); const V=PH.viewLink;
