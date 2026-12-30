@@ -40,6 +40,7 @@ function page(list, ENT, oldPage, BX){
     const get=(n,k)=>SH[k]||{status:'none', rows:{}, docs:{}}, rowPeople=(n,k)=>Object.keys((SH[k]||{rows:{}}).rows).map(id=>PEOPLE[id]);
     const adds=()=>list, nOfP=k=>k, entOff=(n,k)=>ENT[k]||null, enteredOf=()=>null;
     const bonusOf=p=>p.bonus, rt=()=>PR.RATES, eligible=(p,d)=>PR.eligible(p.start,d), specUsd=()=>0, TOGON=()=>true, togGroups=()=>[];
+    const perMile=PR.perMile, milesFrom=()=>'', comPay=()=>null;      // no commutes here (test/paycommutes.test.js has them)
     const S={boxes:BX}, LIVEPAY=false, LIVE={}, RECENT=0, CUR=25, NEXT=26, FIRST_N=25, NOW='2026-12-01';
     const lab=n=>'#'+n, esc=s=>String(s), span=()=>'span', fmt=()=>'date', hrs=n=>String(n), money=n=>'<<'+n+'>>', disp=p=>p.n, poss=n=>n+'’s', byLast=(a,b)=>a.n<b.n?-1:1;
     const R=()=>({ro:false}), offTint=()=>'', entTick=()=>'', whoSends=()=>'Someone', combHead=()=>'<tr class="hd"></tr>', hin=(k,p,f,v,on)=>on ? '<input data-hf="'+f+'" data-p="'+p.id+'" value="'+(v||'')+'">' : '<<'+(v||0)+'>>';

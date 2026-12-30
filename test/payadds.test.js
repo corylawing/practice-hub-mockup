@@ -18,7 +18,7 @@ t('Heather’s side adds it up with the list: the combined sheet, its running to
   /c=calc\(p,withAdds\(n,o\.k,p,x\),pr, ob \? \(o\.k===ob\.home \? ob\.amt : 0\) : undefined, !!ob && o\.k!==ob\.home\); hours\+=/.test(fn('histList')) && /an=en\.parts\.map\(q=>addsNote\(n,q\.k,p\)\)/.test(fn('csv')));
 t('an office’s own sheet never does (they never see pay added on Heather’s side)', /const x=s\.rows\[p\.id\]\|\|blank\(\), c=calc\(p,x,pr\);/.test(fn('sheetTable')) && !/withAdds|addLines|addsCard/.test(fn('sheetTable')+fn('viewOmSheet')+fn('viewOmPast')));
 t('the list is read from Heather’s folder, and only when this person isn’t a sender',
-  /lv==='send' \? null : Promise\.all\(\[store\('_h'\)\.get\('settings'\), store\('_h'\)\.getAll\('cols_', \{partial:true, only:isRecent\}\), store\('_h'\)\.get\('adds'\)\]\)/.test(H));
+  /lv==='send' \? null : Promise\.all\(\[store\('_h'\)\.get\('settings'\), store\('_h'\)\.getAll\('cols_', \{partial:true, only:isRecent\}\), store\('_h'\)\.get\('adds'\), loadMiles\(\)\]\)/.test(H));
 t('it is saved in Heather’s folder only (adds.json), never in an office file', /liveQueue\('_h', 'adds',/.test(H) && (H.match(/'adds'/g)||[]).length===2);
 t('withAdds never changes the row it is given (a copy is added up)', /const y=Object\.assign\(\{\}, x\);/.test(fn('withAdds')) && !/x\[a\.col\]\s*=/.test(fn('withAdds')));
 t('taking one off only marks it - nothing is deleted', /i\.gone=gone; i\.goneBy=by;/.test(H) && !/\.items\.splice|items=.*filter\(/.test(H.slice(H.indexOf('function liveAdds'), H.indexOf('function liveAdds')+600)));

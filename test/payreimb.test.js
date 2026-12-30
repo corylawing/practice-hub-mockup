@@ -39,6 +39,7 @@ function page(list, ENT, oldPage){
     const get=(n,k)=>SH[k]||{status:'none', rows:{}, docs:{}}, rowPeople=(n,k)=>Object.keys((SH[k]||{rows:{}}).rows).map(id=>PEOPLE[id]);
     const adds=()=>list, nOfP=k=>k, entOff=(n,k)=>ENT[k]||null, enteredOf=()=>null;
     const bonusOf=p=>p.bonus, rt=()=>PR.RATES, eligible=(p,d)=>PR.eligible(p.start,d), specUsd=()=>0, TOGON=()=>true, togGroups=()=>[];
+    const perMile=PR.perMile, milesFrom=()=>'', comPay=()=>null;      // no commutes here (test/paycommutes.test.js has them)
     const S={}, LIVEPAY=false, LIVE={}, RECENT=0, CUR=25, NEXT=26, FIRST_N=25, NOW='2026-12-01';
     const lab=n=>'#'+n, esc=s=>String(s), span=()=>'span', fmt=()=>'date', hrs=n=>String(n), money=n=>'<<'+n+'>>', disp=p=>p.n, poss=n=>n+'’s', byLast=(a,b)=>a.n<b.n?-1:1;
     const R=()=>({ro:false}), offTint=()=>'', entTick=()=>'', whoSends=()=>'Someone', combHead=()=>'<tr class="hd"></tr>', hin=(k,p,f,v)=>'<i>'+(v||'')+'</i>';
@@ -161,10 +162,10 @@ const RATE=PR.RATES.mile;
   t('a bonus reads as before ("gets $45 in Goal on #25.", the usual e.g.)', G.aprev.innerHTML==='Avery Example · Carlsbad gets <b>$45</b> in Goal on #25.' && G.awhat.placeholder==='e.g. Team hit goal, pilot bonus');
 }
 t('Reimburse’s info tip names it, and the note under the sheet too',
-  /info\('Reimburse','Mileage: marketing and other miles × '\+money\(RATE\.mile\)\+' a mile \(the IRS rate\), plus what the office reimbursed \(the line under it says what for\) and reimbursements added in Add to payroll\. Kept out of Total\.'\)/.test(H) &&
-  /Reimburse is mileage at '\+money\(RATE\.mile\)\+' a mile \(the IRS rate\) plus what the office reimbursed and any reimbursement from Add to payroll/.test(fn('combined')));
+  /info\('Reimburse','Mileage: marketing and other miles × '\+perMile\(RATE\.mile\)\+' a mile \(the IRS rate\)\. Commuter pay: the round-trip miles between the two offices × the same rate\. Plus what the office reimbursed \(the line under it says what for\) and reimbursements added in Add to payroll\. Kept out of Total\.'\)/.test(H) &&
+  /Reimburse is mileage at '\+perMile\(RATE\.mile\)\+' a mile \(the IRS rate\)'\+\(before \? '' : ', commuter pay [^']*'\)\+' plus what the office reimbursed and any reimbursement from Add to payroll/.test(fn('combined')));
 t('the Reimburse cell shows the reimbursement lines (addLines for radd), like Goal / TC/OM / Extra show theirs',
-  /money\(c\.reimb\)\+\(num\(x\.rmb\)>0 \? [^\n]*?: ''\)\+en\.parts\.map\(q=>addLines\(n,q\.k,p,'radd'\)\)\.join\(''\)/.test(fn('combined')));
+  /money\(c\.reimb\)\+\(num\(x\.rmb\)>0 \? [^\n]*?: ''\)\+cline\+en\.parts\.map\(q=>addLines\(n,q\.k,p,'radd'\)\)\.join\(''\)/.test(fn('combined')));
 t('the dialog: picking Reimbursement asks "e.g. Scrubs, CE course, supplies", says it goes in Reimburse and stays out of Total',
   /wf\.placeholder=r\.col==='radd' \? 'e\.g\. Scrubs, CE course, supplies' : 'e\.g\. Team hit goal, pilot bonus'/.test(fn('paintAddPrev')) &&
   /placeholder="e\.g\. Team hit goal, pilot bonus"/.test(fn('addDlg')) && (fn('paintAddPrev').match(/esc\(addInto\(r\.col\)\)/g)||[]).length===3 &&

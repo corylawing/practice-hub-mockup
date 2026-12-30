@@ -69,11 +69,15 @@
      before it keeps the rate it was paid at. Kept in the shared list 'ph_pay_rates' {changes:[{id, from, r:{mile:0.7},
      at, by}]} - amounts only. Applied in order of their start (the later one wins when two start together). */
   const RATE_LIMITS={onCall:[0,2000], holiday:[0,5000], holidayHrs:[0,24], mile:[0,5], dibs:[0,1000]};
+  /* THE MILEAGE RATE KEEPS TENTHS OF A CENT (30/12/2026): the IRS sets rates like 76.5 cents, and 0.765 was saved as 0.77 -
+     too much on every mile. The other rates are whole cents. */
+  const roundRate=(k,n)=>{ const f=k==='mile' ? 1000 : 100; return Math.round(n*f+1e-6)/f; };
+  const perMile=v=>{ const n=roundRate('mile', num(v)); return '$'+(Math.abs(n*100-Math.round(n*100))>1e-6 ? n.toFixed(3) : n.toFixed(2)); };
   function cleanRates(x){
     const out=[]; ((x && Array.isArray(x.changes)) ? x.changes : []).forEach(c=>{
       if(!c || typeof c!=='object' || !/^\d{4}-\d{2}-\d{2}$/.test(String(c.from||''))) return;
       const r={}; Object.keys(RATE_LIMITS).forEach(k=>{ const v=c.r && c.r[k]; if(v===undefined || v===null || v==='') return;
-        const n=Number(v); if(isFinite(n) && n>=RATE_LIMITS[k][0] && n<=RATE_LIMITS[k][1]) r[k]=Math.round(n*100)/100; });
+        const n=Number(v); if(isFinite(n) && n>=RATE_LIMITS[k][0] && n<=RATE_LIMITS[k][1]) r[k]=roundRate(k, n); });
       if(!Object.keys(r).length) return;
       out.push({id:String(c.id||('r'+out.length)).slice(0,40), from:c.from, r, at:String(c.at||'').slice(0,40), by:String(c.by||'').slice(0,120)});
     });
@@ -82,6 +86,41 @@
   function ratesOn(base, changes, day){
     const out=Object.assign({}, base||RATES);
     (changes||[]).forEach(c=>{ if(c && c.from<=day) Object.assign(out, c.r); });
+    return out;
+  }
+  /* COMMUTER PAY (30/12/2026). Heather: "This is what I use per trip to a location" - her Office to Office Mileage Chart:
+     round-trip miles between two offices x the mileage rate (the same one as every other mile, RATES.mile). It's a
+     REIMBURSEMENT, never in Total: Business Travel & Mileage Reimbursement Policy, "The travel pay will now be a tax-free
+     reimbursement ... the standard rate off the chart with no other reimbursements" - and her own #20 sheet had it there.
+     0 = the two offices are too close for commuter pay (that policy: "within 15 miles"). A pair that isn't here has no
+     miles yet: nothing is paid and Home-Brace asks for them - never a guess (Lubbock-Cruces LCO: her chart has 716 one
+     way round and 768 the other).
+     SHE CHANGES IT HERSELF (Cory: "remember scalable, so she should have the ability to change this in the future"):
+     Payroll -> Settings -> Commuter pay. Like a rate, a change says which pay period it starts in and every one before it
+     keeps what it was paid. Shared list 'ph_pay_miles' {changes:[{id, from, m:{'clovis|hobbs':264}, at, by}]} - offices
+     and miles only. An office added later is in the chart by itself, with empty boxes. These are only the STARTING miles. */
+  const MILES_FROM='2026-12-27';      // #2 of 2027, the first one no office had been entered for: the ones before keep what they were
+  const pairKey=(a,b)=>[String(a),String(b)].sort().join('|');
+  const MILES={'clovis|hobbs':264, 'carlsbad|clovis':368, 'clovis|cruceslco':590, 'clovis|crucesffo':598, 'clovis|mansfield':874, 'clovis|sanangelo':606, 'clovis|lubbock':188,
+    'carlsbad|hobbs':142, 'cruceslco|hobbs':506, 'crucesffo|hobbs':514, 'hobbs|mansfield':762, 'hobbs|sanangelo':418, 'hobbs|lubbock':206,
+    'carlsbad|cruceslco':422, 'carlsbad|crucesffo':412, 'carlsbad|mansfield':888, 'carlsbad|sanangelo':520, 'carlsbad|lubbock':346,
+    'crucesffo|cruceslco':0, 'cruceslco|mansfield':1334, 'cruceslco|sanangelo':892, 'crucesffo|mansfield':1326, 'crucesffo|sanangelo':884, 'crucesffo|lubbock':724,
+    'mansfield|sanangelo':524, 'lubbock|mansfield':690, 'lubbock|sanangelo':432};
+  const MILES_MAX=9999;
+  function cleanMiles(x){
+    const out=[]; ((x && Array.isArray(x.changes)) ? x.changes : []).forEach(c=>{
+      if(!c || typeof c!=='object' || !/^\d{4}-\d{2}-\d{2}$/.test(String(c.from||''))) return;
+      const m={}; Object.keys(c.m && typeof c.m==='object' ? c.m : {}).slice(0,2000).forEach(k=>{ const q=k.split('|'), v=c.m[k], n=Number(v);
+        if(q.length!==2 || !q[0] || !q[1] || q[0]===q[1] || v===null || v==='' || !isFinite(n) || n<0 || n>MILES_MAX) return;
+        m[pairKey(q[0],q[1])]=Math.round(n*10)/10; });
+      if(!Object.keys(m).length) return;
+      out.push({id:String(c.id||('m'+out.length)).slice(0,40), from:c.from, m, at:String(c.at||'').slice(0,40), by:String(c.by||'').slice(0,120)});
+    });
+    return out.slice(-400).sort((a,b)=>a.from<b.from?-1:a.from>b.from?1:0);    // stable: same start keeps the order made
+  }
+  function milesOn(changes, day){
+    const out=Object.assign({}, MILES);
+    (changes||[]).forEach(c=>{ if(c && c.from<=day) Object.assign(out, c.m); });
     return out;
   }
   /* Until Heather keeps her own list in Settings. */
@@ -211,17 +250,30 @@
     const pt=ptOn(p, per.start), holN=holDates(per.hol).filter(d=>eligible(p.start, d, pt)).length, hol=!p.holHrs?holN*rates.holiday:0, holH=p.holHrs?holN*rates.holidayHrs:0;
     const oc=num(x.oncall)*rates.onCall, own=r2(num(x.phone)+num(x.dibs)*num(rates.dibs==null ? RATES.dibs : rates.dibs)+num(x.pog)), extra=r2(num(cols.extra)+num(x.exc)+num(x.spb));   // spb: the office's special bonus (payroll.html SPECIAL_LIVE)
     return {hours:w1+w2, reg:r2(w1+w2-ot1-ot2), ot1:r2(ot1), ot2:r2(ot2), ppb, pto:num(x.pto), sick:num(x.sick), hol, holH, oc,
-            goal:num(cols.goal), tcom:num(cols.tcom), own, extra, exc:num(x.exc), reimb:r2((num(x.mkt)+num(x.oth))*rates.mile+num(x.radd)),   // + reimbursements from Add to payroll (x.radd), out of Total (23/11/2026, Heather: reimbursements in Add to payroll)
+            goal:num(cols.goal), tcom:num(cols.tcom), own, extra, exc:num(x.exc), reimb:r2((num(x.mkt)+num(x.oth))*rates.mile+num(x.radd)+num(x.cpay)),   // + reimbursements from Add to payroll (x.radd), out of Total (23/11/2026, Heather: reimbursements in Add to payroll)
             total:r2(ppb+num(cols.goal)+num(cols.tcom)+hol+oc+own+extra)};
   }
 
   /* COMMUTES IN WORDS (hc389, 30/12/2026). Heather: an office's commutes never reached her main sheet. x = a row (com =
-     round trips, comTo = the office gone to) -> {n, to, short, long}, or null when there are none. WORDS ONLY: Home-Brace
-     has no commuter rate (her form says "based on the federal guidelines"), so no amount is worked out from it. */
+     round trips, comTo = the office gone to) -> {n, to, short, long}, or null when there are none. The money: commutePay. */
   function commutes(x){
     const n=num(x && x.com); if(!(n>0)) return null;
     const to=String((x && x.comTo)||'').trim(), one=n===1;
     return {n, to, short:n+(one?' commute':' commutes')+(to?' · '+to:''), long:n+(one?' round trip':' round trips')+(to?' to '+to:'')};
+  }
+  /* WHAT A ROW'S COMMUTES PAY (see MILES). from = the key of the office whose sheet it is, miles = milesOn(...), rate = $ a
+     mile, offices = OFFICES. -> null (no commutes), or {n, to, short, long, toKey, miles, rate, each, amt, why}: each = one
+     round trip, amt = all of them. why = '' paid, 'close' no commuter pay between those two (0 miles), 'where' no office
+     picked, 'miles' the chart has none for the two - then amt is 0 and whoever manages payroll is told. */
+  function commutePay(x, from, miles, rate, offices){
+    const c=commutes(x); if(!c) return null;
+    const o=(offices||OFFICES).find(q=>q.n===c.to), out=Object.assign(c, {toKey:o ? o.k : '', miles:null, rate:num(rate), each:0, amt:0, why:''});
+    if(!c.to || !o || o.k===from){ out.why='where'; return out; }
+    const m=(miles||{})[pairKey(from, o.k)];
+    if(m===undefined || m===null){ out.why='miles'; return out; }
+    out.miles=num(m); if(!(out.miles>0)){ out.why='close'; return out; }
+    out.each=r2(out.miles*out.rate); out.amt=r2(out.each*c.n);
+    return out;
   }
 
   /* ---------- who may open which payroll folder (Admin hands these out: docs.js paySync) ----------
@@ -308,8 +360,8 @@
   const gustoName=(cos, pay)=>(cos||[]).map(c=>String(c||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase()
     .replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'')).filter(Boolean).join('-')+'-timesheet-'+pay+'.csv';
 
-  const api={OFFICES, OFF, OFFEXTRA, BASE_OFFICES, BYS, keyFor, cleanOffices, setOffices, newOffices, syncOffices, OFF_KEY:'ph_pay_offices', SAFE_NAME, RATES, RATE_LIMITS, RATE_KEY:'ph_pay_rates', cleanRates, ratesOn, HOLIDAYS, EDITS, holidaysFor, holidaysThrough, holIn, holDates, cleanEdits, withEdits, setHolidayEdits, HOL_KEY:'ph_pay_holidays', ANCHOR, FIRST, addDays, dow, days, todayISO, workdayBefore, payOf, numberOf, period, currentIndex, indexOfKey,
-    eligibleOn, eligible, HOL_WAIT, addYears, cleanEmp, ptOn, setEmp, num, r2, cutVal, cutBy, otOK, calc, commutes, wanted, dropSender, GUSTO_COLS, gustoRow, gustoCsv, gustoCode, gustoName, gustoNames};
+  const api={OFFICES, OFF, OFFEXTRA, BASE_OFFICES, BYS, keyFor, cleanOffices, setOffices, newOffices, syncOffices, OFF_KEY:'ph_pay_offices', SAFE_NAME, RATES, RATE_LIMITS, roundRate, perMile, RATE_KEY:'ph_pay_rates', cleanRates, ratesOn, MILES, MILES_FROM, MILES_MAX, MILES_KEY:'ph_pay_miles', pairKey, cleanMiles, milesOn, HOLIDAYS, EDITS, holidaysFor, holidaysThrough, holIn, holDates, cleanEdits, withEdits, setHolidayEdits, HOL_KEY:'ph_pay_holidays', ANCHOR, FIRST, addDays, dow, days, todayISO, workdayBefore, payOf, numberOf, period, currentIndex, indexOfKey,
+    eligibleOn, eligible, HOL_WAIT, addYears, cleanEmp, ptOn, setEmp, num, r2, cutVal, cutBy, otOK, calc, commutes, commutePay, wanted, dropSender, GUSTO_COLS, gustoRow, gustoCsv, gustoCode, gustoName, gustoNames};
   global.PAYRULES=api;
   if(typeof module!=='undefined' && module.exports) module.exports=api;
 })(typeof window!=='undefined' ? window : globalThis);

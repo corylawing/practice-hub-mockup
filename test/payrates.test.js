@@ -28,9 +28,17 @@ const per={hol:null}, p={start:'2020-01-01'};
 t('100 marketing miles: $76 in the pay period before, $71 from the change - the earlier one never moves',
   R.calc(p, {mkt:100}, per, on('2026-11-01'), 0, {}).reimb===76 && R.calc(p, {mkt:100}, per, on('2026-11-15'), 0, {}).reimb===71);
 
+/* THE MILEAGE RATE KEEPS TENTHS OF A CENT (30/12/2026): the IRS rate for 2027 is 76.5 cents, and 0.765 was saved as 0.77 */
+{ const c=R.cleanRates({changes:[{from:'2026-12-27', r:{mile:0.765, onCall:50.555, dibs:'10.1'}}]})[0].r;
+  t('76.5 cents a mile is kept as it was typed; the other rates are still whole cents', c.mile===0.765 && c.onCall===50.56 && c.dibs===10.1);
+  t('…saved from the box the same way (0.77 was too much on every mile), and the box takes it', R.roundRate('mile',0.765)===0.765 && R.roundRate('mile','0.7654')===0.765 && R.roundRate('onCall',50.555)===50.56 &&
+    /const v2=PR\.roundRate\(k, amt\);/.test(H) && /step="'\+\(k==='mile'\?'0\.001':'0\.01'\)\+'"/.test(fn('rateDlg')));
+  t('…and shown in full: $0.765 a mile, and $0.76 as before', R.perMile(0.765)==='$0.765' && R.perMile(0.76)==='$0.76' && R.perMile(0.7)==='$0.70' && R.perMile(1)==='$1.00' && !/money\(RATE\.mile\)/.test(H));
+  t('…100 miles are $76.50', R.calc({start:'2020-01-01'}, {mkt:100}, {hol:null}, Object.assign({}, R.RATES, c), 0, {}).reimb===76.5); }
+
 /* the page: every sum and every "$x each" uses its own pay period's rates */
 t('the sums use the rates of the pay period they’re for (holiday, on call, DIBS, mileage)',
-  /const RT=rt\(pr\.start\);/.test(fn('calc')) && !/RATE\./.test(fn('calc')) && /reimb:r2\(\(num\(x\.mkt\)\+num\(x\.oth\)\)\*RT\.mile\+num\(x\.radd\)\+num\(x\.rmb\)\)/.test(fn('calc')));   // + Add to payroll reimbursements (23/11/2026, Heather: reimbursements in Add to payroll)
+  /const RT=rt\(pr\.start\);/.test(fn('calc')) && !/RATE\./.test(fn('calc')) && /reimb:r2\(\(num\(x\.mkt\)\+num\(x\.oth\)\)\*RT\.mile\+num\(x\.radd\)\+num\(x\.rmb\)\+num\(x\.cpay\)\)/.test(fn('calc')));   // + Add to payroll reimbursements (23/11/2026, Heather: reimbursements in Add to payroll)
 t('…and so does what’s shown: the office sheet, its rules, the combined sheet, the download, the holiday box, the second look',
   /RATE=rt\(pr\.start\)/.test(fn('sheetTable')) && /RATE=rt\(pr\.start\)/.test(fn('combined')) && /RATE=rt\(pr\.start\)/.test(fn('csv')) &&
   /const RATE=rt\(pr\.start\);/.test(fn('holHTML')) && /RATE=rt\(pr\.start\)/.test(fn('flags')) && /money\(rtN\(n\)\[c\.each\]\)/.test(H) &&
