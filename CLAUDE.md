@@ -8,15 +8,15 @@
 
 ## 0. WHERE WE ARE RIGHT NOW (read before anything else)
 
-**CURRENT STATE (30/12/2026): production = hc387 (commit `d92d3b4`, 98 files). SANDBOX = hc389 (commutes on the main payroll sheet, plus hc388 blank chats), waiting for Cory's "deploy". Next stamp hc390, next deploy folder prodpatch82. Open work and how-to: `HANDOFF.md` (private, on Cory's Mac only).
+**CURRENT STATE (30/12/2026): production = hc389 (commit `e013622`, 98 files, prodpatch82) = SANDBOX. Next stamp hc390, next deploy folder prodpatch83. Open work and how-to: `HANDOFF.md` (private, on Cory's Mac only).
 Older notes below each say what was true on their own date.**
 
-**hc389 (SANDBOX ONLY, 30/12/2026): COMMUTES SHOW ON THE MAIN PAYROLL SHEET** (Heather: "when someone commutes, it does not translate over to the main payroll sheet ... there is nothing to indicate that on the main sheet").
+**hc389 LIVE 30/12/2026 (Cory "Deploy"; prodpatch82, commit e013622, verified 98/98 and on the real Payroll page): COMMUTES SHOW ON THE MAIN PAYROLL SHEET** (Heather: "when someone commutes, it does not translate over to the main payroll sheet ... there is nothing to indicate that on the main sheet").
 The office's Commutes + To were saved since the first mock-up but read nowhere on Heather's side (only the rare "exception commuter $" was). Now: "🚙 1 commute · Hobbs" beside the name on the combined sheet, a Commutes group in "Worth a
 second look" ("1 round trip to Hobbs", tag "Not in Total"), "[Commuted: ...]" in the Excel download's Notes, and in the look-up by person. Pay periods already entered show it too (it was always saved). PR.commutes(row) has the words.
 NO AMOUNT: nothing says how commuter pay is worked out (her form: "based on the federal guidelines at the time of your commute"), so no Total, no Gusto change, and the page says the pay isn't added. OPEN for Heather: how much per round trip
 (miles between offices x the IRS rate?) and which column (Extra = in Total, or Reimburse = not in Total). When she answers, build it. Tests: paycommutes 20.
-**hc388 (SANDBOX ONLY, 29/12/2026): NO MORE BLANK CHATS** (Cory: "I got a chat from this person but its blank. It was never there before"). Picking a name in New chat makes the chat at Microsoft at once, so the other person saw an
+**hc388 (LIVE 30/12/2026 with hc389): NO MORE BLANK CHATS** (Cory: "I got a chat from this person but its blank. It was never there before"). Picking a name in New chat makes the chat at Microsoft at once, so the other person saw an
 empty, unread chat though nobody had written. chatgraph.js isBlank: a 1:1 whose newest thing is still Microsoft's "members added" note from the moment it was made (within 60 s). Those stay out of the list, out of unread and out of
 the red number (user.js chatUnreadCheck) until someone writes. A message, a call, or no preview is never blank, so a real chat can't be hidden; one you started yourself or have open stays. An empty chat says "No messages yet."
 Microsoft sends messageType 'unknownFutureValue' (not 'systemEventMessage') for its own notes: read eventDetail. Nothing is deleted at Microsoft. Tests: chat 147, chatbadge 7. Read-only try on real chats: 1 of 5 left out, the blank one.
