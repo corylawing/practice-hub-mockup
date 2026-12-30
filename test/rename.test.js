@@ -115,7 +115,7 @@ const read=f=>fs.readFileSync(path.join(V1,f),'utf8');
   /* Payroll keeps its own list: a renamed person is never added a second time */
   const PAY=read('payroll.html');
   t('Payroll: a person renamed in Admin is matched by the old name too (never added twice, still suggested)',
-    /nm\(r\._was\)/.test(PAY) && /r\._was && have\[String\(r\._was\)\.trim\(\)\.toLowerCase\(\)\]\) \|\| !key/.test(PAY) && /!\(r\._was && have\[String\(r\._was\)\.trim\(\)\.toLowerCase\(\)\]\)\)/.test(PAY));
+    /nm\(r\._was\)/.test(PAY) && /r\._was && have\[String\(r\._was\)\.trim\(\)\.toLowerCase\(\)\]\) \|\| !key/.test(PAY) && /!\(r\._was && have\[String\(r\._was\)\.trim\(\)\.toLowerCase\(\)\]\) && !here\.some\(p=>PR\.sameName\(p, r\)\)\)/.test(PAY));
 
   /* Payroll follows Admin (Cory 01/12: "yes build it and deploy") - shown on top, Payroll's own list never rewritten */
   { const a=PAY.indexOf('function adminNames(){'), b=PAY.indexOf('const ownFirst=');
@@ -123,7 +123,7 @@ const read=f=>fs.readFileSync(path.join(V1,f),'utf8');
                   {id:'c', first:'Sam', last:'Stone', email:''}, {id:'d', first:'Lexi', last:'Espinosa', email:''}];
     let ROSTER=[{name:'Brooke Hale', _was:'Brooke Barrow', email:''}, {name:'Alexandra Rivera-Cole', _was:'Alexandra Rivera', email:'alex@x.com'},
                 {name:'Alexandra "Lexi" Hale', _was:'Alexandra "Lexi" Espinosa', email:''}];
-    const PHX={rosterView:()=>ROSTER}, C={everyone:()=>people, PH:PHX, window:{PH:PHX}}; vm.createContext(C); vm.runInContext(PAY.slice(a,b)+';this.adminNames=adminNames;', C);
+    const PHX={rosterView:()=>ROSTER}, C={everyone:()=>people, PH:PHX, window:{PH:PHX}, PR:require(path.join(V1,'payrules.js')), LIVEPAY:true, S:{removed:{}}}; vm.createContext(C); vm.runInContext(PAY.slice(a,b)+';this.adminNames=adminNames;', C);
     const ch=C.adminNames();
     t('Payroll: a last name changed in Admin shows on the payroll sheet (matched by the old name)', ch && people[0].first==='Brooke' && people[0].last==='Hale');
     t('...matched by email, only the part that changed: Payroll\u2019s own "Alex" stays, the new last name shows', people[1].first==='Alex' && people[1].last==='Rivera-Cole');

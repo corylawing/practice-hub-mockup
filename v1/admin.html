@@ -307,26 +307,26 @@
   }
 
 </style>
-<script src="user.js?v=hc393"></script>
+<script src="user.js?v=hc394"></script>
   <script src="https://cdn.jsdelivr.net/npm/@azure/msal-browser@3.30.0/lib/msal-browser.min.js"></script>
-  <script src="_staff.js?v=hc393"></script>
-  <script src="store.js?v=hc393"></script>
-  <script src="gate.js?v=hc393"></script>
-  <script src="docs.js?v=hc393"></script>
-  <script src="seclock.js?v=hc393"></script>
-  <script src="payrules.js?v=hc393"></script>
-  <script src="holidays.js?v=hc393"></script>
-  <script src="workbook.js?v=hc393"></script>
-  <script src="prodbook.js?v=hc393"></script>
-  <script src="party.js?v=hc393"></script>
-  <script src="prodfx.js?v=hc393"></script>
-  <script src="prodstore.js?v=hc393"></script>
-<script src="schedrec.js?v=hc393"></script>
-<script src="proddays.js?v=hc393"></script>
-<script src="goalsimport.js?v=hc393"></script>
-  <script src="prodadmin.js?v=hc393"></script>
-  <script src="yourday.js?v=hc393"></script>
-  <script src="review.js?v=hc393"></script>
+  <script src="_staff.js?v=hc394"></script>
+  <script src="store.js?v=hc394"></script>
+  <script src="gate.js?v=hc394"></script>
+  <script src="docs.js?v=hc394"></script>
+  <script src="seclock.js?v=hc394"></script>
+  <script src="payrules.js?v=hc394"></script>
+  <script src="holidays.js?v=hc394"></script>
+  <script src="workbook.js?v=hc394"></script>
+  <script src="prodbook.js?v=hc394"></script>
+  <script src="party.js?v=hc394"></script>
+  <script src="prodfx.js?v=hc394"></script>
+  <script src="prodstore.js?v=hc394"></script>
+<script src="schedrec.js?v=hc394"></script>
+<script src="proddays.js?v=hc394"></script>
+<script src="goalsimport.js?v=hc394"></script>
+  <script src="prodadmin.js?v=hc394"></script>
+  <script src="yourday.js?v=hc394"></script>
+  <script src="review.js?v=hc394"></script>
 </head>
 <body>
 <div class="ribbon">PROTOTYPE — admin console concept for validation. Real build: people sync from Microsoft 365; access is managed here.</div>
@@ -1455,9 +1455,10 @@
   function removePerson(){
     const u=users[tmpU.gi]; if(!u || !u.ovrid) return;
     if(!confirm('Remove '+u.f+' '+u.l+' from the hub?\n\nThey disappear from the Team page and from this list. '+
+                'If they\u2019re on Payroll, they stay on the pay period they\u2019re in for their last hours, and they\u2019re off from the next one.\n\n'+
                 'Nothing is deleted \u2014 you can put them back from the Removed list at any time.')) return;
-    const key=u.ovrid;
-    PH.saveRosterExtra(function(ex){ if(ex.removed.indexOf(key)<0) ex.removed.push(key); return ex; }).then(function(r){
+    const key=u.ovrid, day=(window.PAYRULES && PAYRULES.todayISO) ? PAYRULES.todayISO(new Date()) : new Date().toISOString().slice(0,10);
+    PH.saveRosterExtra(function(ex){ if(ex.removed.indexOf(key)<0) ex.removed.push(key); ex.left[key]=day; return ex; }).then(function(r){
       if(r && (r.blocked||r.error)){ alert('That did not save to SharePoint. '+(r.why||r.error||'')); return; }
       closeModal();
       dropPaySender(u);          // and off "who sends each payroll sheet" (21/11/2026, code review)
@@ -1489,7 +1490,7 @@
       });
   }
   function restorePerson(key){
-    PH.saveRosterExtra(function(ex){ ex.removed=ex.removed.filter(k=>k!==key); return ex; }).then(function(r){
+    PH.saveRosterExtra(function(ex){ ex.removed=ex.removed.filter(k=>k!==key); delete ex.left[key]; return ex; }).then(function(r){
       if(r && (r.blocked||r.error)){ alert('That did not save to SharePoint. '+(r.why||r.error||'')); return; }
       /* ph-identity has already repainted the (now shorter) removed list by the time
          we get here; if it is empty, flip back to everyone and paint again. */
@@ -3042,7 +3043,7 @@ function sizeWatch(){
   }).catch(()=>{});
 }
 </script>
-<script src="tour.js?v=hc393"></script>
+<script src="tour.js?v=hc394"></script>
 <script>
 Tour.init([
   {sel:'#tabs', title:'This is your control room', body:'Four tabs and you can run the whole hub: <b>People</b>, <b>Teams &amp; Access</b>, <b>Document Sections</b> and <b>Locations</b>. No developer, no consultant.', pre:()=>AD.tab('users')},

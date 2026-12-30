@@ -102,7 +102,7 @@ const noPopups=s=>!/\b(alert|confirm|prompt)\(/.test(s);
 /* ---------- 3. Nobody typed anything for someone: still flagged ---------- */
 {
   const src=[line(/const blank=[^\n]*/), line(/const num=[^\n]*/), line(/const r2=[^\n]*/), line(/const cutVal=[^\n]*/), line(/const otOK=[^\n]*/), fn('issues')].join('\n');
-  const mk=rows=>new Function('rows', `const CUR=25, esc=s=>String(s), disp=p=>p.n, money=n=>'$'+n, spbHas=x=>!!(x&&x.spb), spbTypes=()=>[], docRows=()=>[], daySet=v=>v!==''&&v!=null;
+  const mk=rows=>new Function('rows', `const LEFT={}, leftDay=()=>'', CUR=25, esc=s=>String(s), disp=p=>p.n, money=n=>'$'+n, spbHas=x=>!!(x&&x.spb), spbTypes=()=>[], docRows=()=>[], daySet=v=>v!==''&&v!=null;
     const get=()=>({rows}), rowPeople=()=>[{id:'a', n:'Ellis, Avery'}];
     ${src}
     return issues;`)(rows);

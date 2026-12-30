@@ -42,7 +42,7 @@ function page(rowsC, rowsH, together, typedLook, O){     // O.before = a pay per
   return new Function('PR','OFF','OFFICES','PEOPLE','SH','P','CAP','GROUPS','look','O', `
     const get=(n,k)=>(n===25 && SH[k])||{status:'none', rows:{}, docs:{}}, rowPeople=(n,k)=>Object.keys(get(n,k).rows).map(id=>PEOPLE[id]);
     const adds=()=>[], nOfP=k=>k, entOff=()=>({at:'2026-12-29'}), enteredOf=()=>({at:'2026-12-29'}), everyone=()=>Object.values(PEOPLE);
-    const bonusOf=p=>p.bonus, rt=()=>Object.assign({}, PR.RATES, O.mile ? {mile:O.mile} : {}), milesFrom=()=>O.before ? '9999-01-01' : '', milesCh=()=>PR.cleanMiles({changes:O.ch||[]}), milesCan=()=>true, eligible=(p,d)=>PR.eligible(p.start,d), specUsd=()=>0, TOGON=()=>true, togGroups=()=>GROUPS;
+    const bonusOf=p=>p.bonus, rt=()=>Object.assign({}, PR.RATES, O.mile ? {mile:O.mile} : {}), milesFrom=()=>O.before ? '9999-01-01' : '', milesCh=()=>PR.cleanMiles({changes:O.ch||[]}), milesCan=()=>true, leftPill=()=>'', eligible=(p,d)=>PR.eligible(p.start,d), specUsd=()=>0, TOGON=()=>true, togGroups=()=>GROUPS;
     const S={added:[], bonus:{}, removed:{}}, LIVEPAY=false, LIVE={}, RECENT=0, CUR=25, NEXT=26, FIRST_N=25, NOW='2026-12-29';
     const lab=n=>'#'+n, esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;'), span=()=>'span', fmt=()=>'date', hrs=n=>String(n), money=n=>'$'+n, disp=p=>p.n, poss=n=>n+'’s', byLast=(a,b)=>a.n<b.n?-1:1;
     const R=()=>({ro:false}), offTint=()=>'', entTick=()=>'', whoSends=()=>'Someone', combHead=()=>'<tr class="hd"></tr>', hin=(k,p,f,v)=>'<i>'+(v||'')+'</i>';

@@ -242,7 +242,14 @@
      permissions in this file - takes rosterRows(), so a person added here can sign in
      and get their team's rights the same as anyone in the file.
      ------------------------------------------------------------------ */
-  let ROSTER_FILE=null, ROSTER_EXTRA={added:[],removed:[]};
+  let ROSTER_FILE=null, ROSTER_EXTRA={added:[],removed:[],left:{}};
+  /* left = the day each one was removed, {personKey: '2026-12-30'} (30/12/2026: Payroll keeps them on the pay period
+     they left in, for their last hours, and off from the next - payroll.html isOff). */
+  function cleanExtra(r){
+    r=r && typeof r==='object' ? r : {};
+    return {added:Array.isArray(r.added)?r.added.slice():[], removed:Array.isArray(r.removed)?r.removed.slice():[],
+            left:Object.assign({}, r.left && typeof r.left==='object' && !Array.isArray(r.left) ? r.left : {})};
+  }
   const EXTRA_KEY='ph_roster_extra';
   /* NEW HIRES (17/11/2026, hc170; ON for the live site hc171 - Cory: "push ... the new hires").
      false = the live site goes back to exactly how it was before (the sandbox keeps it either way).
@@ -297,8 +304,10 @@
      still shows as Clinic Lead" - the Team page and the search read the bare file.
      For SHOWING people only. rosterRows() stays the bare roster: Admin keys each
      person's settings off it, and sign-in matches people against it. */
-  function rosterView(){
-    return rosterRows().map(function(r){
+  function rosterView(){ return rosterRows().map(asShown); }
+  /* The people removed in Admin, shown the same way, each with the day (_left; '' = removed before the day was kept). */
+  function leftView(){ return removedRows().map(function(r){ return Object.assign({}, asShown(r), {_left:String(ROSTER_EXTRA.left[personKey(r)]||'')}); }); }
+  function asShown(r){
       const o=overrideForRow(r); if(!o) return r;
       const v=Object.assign({}, r);
       if(typeof o.role==='string') v.role=o.role;
@@ -312,7 +321,6 @@
          list; _was keeps the staff list's own name so anything matched or keyed by the old name still finds them. */
       if(typeof o.name==='string' && o.name.trim() && o.name.trim()!==String(r.name||'').trim()){ v._was=r.name; v.name=o.name.trim(); }
       return v;
-    });
   }
   /* The people hidden by a removal, so it can be undone. */
   function removedRows(){
@@ -325,7 +333,7 @@
     if(!window.PH_STORE || !isLive()) return Promise.resolve(false);
     return window.PH_STORE.get(EXTRA_KEY).then(function(r){
       if(r && typeof r==='object'){
-        ROSTER_EXTRA={added:Array.isArray(r.added)?r.added:[], removed:Array.isArray(r.removed)?r.removed:[]};
+        ROSTER_EXTRA=cleanExtra(r);
         applyExtra(); return true;
       }
       return false;
@@ -336,8 +344,7 @@
   function saveRosterExtra(mutate){
     if(!window.PH_STORE || !window.PH_STORE.update) return Promise.resolve({local:true});
     return window.PH_STORE.update(EXTRA_KEY, function(cur){
-      const ex={ added:(cur&&Array.isArray(cur.added))?cur.added.slice():[],
-                 removed:(cur&&Array.isArray(cur.removed))?cur.removed.slice():[] };
+      const ex=cleanExtra(cur);
       const next=mutate(ex)||ex;
       ROSTER_EXTRA=next; applyExtra();
       return next;
@@ -355,7 +362,7 @@
     // Whatever this browser already knows about additions and removals, until the
     // shared copy is pulled after sign-in.
     try{ const ex=JSON.parse(localStorage.getItem(EXTRA_KEY));
-         if(ex && typeof ex==='object') ROSTER_EXTRA={added:ex.added||[], removed:ex.removed||[]}; }catch(_){}
+         if(ex && typeof ex==='object') ROSTER_EXTRA=cleanExtra(ex); }catch(_){}
     applyExtra();
     return ROSTER_BY_MAIL;
   }
@@ -4650,7 +4657,7 @@
     if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', start, {once:true}); else setTimeout(start, 0);
   })();
 
-  window.PH={PEOPLE,newHiresOn,pickOn,staffName,namesNote,knownName,knownMail,namesRefresh,chatPilotMe,chatEveryone:()=>CHAT_EVERYONE,chatPilotKnown:()=>CHATPILOT!==null,chatGuest,reloadChatPilot,cleanChatPilot,CHAT_PILOT_KEY,me,name,initials,email,face,faceStyle,can,atLeast,offices,locations,saveLocations,officeNames,teamNames,drivePicker,DRIVE,setMe,mount,nav,NAV,guard,profile,pickPhoto,clearPhoto,saveProfile,setColor,closeProfile,readOnlyBanner,palette:()=>PALETTE.slice(), colorOf, colorForOffice, env, isLive, setProfile, profileOf:()=>PROFILE, dechrome, realMe, isAdmin, viewAs, stopViewAs, impersonating, personFromStaff, DEPT_CAN, logActivity, activity, loadActivity, ago, reloadAccess, reloadPeople, reloadLocations, personKey, asPersona, rosterRows, rosterView, removedRows, saveRosterExtra, reloadRosterExtra, notifications, unreadCount, markSeen, markAllSeen, loadSeen, refreshBell:bellBadge, chatBadge, identityChanged, photoFor, loadPhotos, rosterReady, WORKBOOK, notesHTML, searchHTML, searchDocs, searchDocsHTML, levelForTeams, teamsSeeAll, switches:()=>({tc:TC_LIVE, payroll:PAY_LIVE, tasks:TASKS_LIVE, monthly:MONTHLY_LIVE, chat:CHAT_EVERYONE /* chat for everyone since 30/11/2026 (guests excepted) */}), tcOn, tcRoleFor, payOn, monthlyOn, tasksOn, vendOn, partyOn, partyPref, partySeen, PARTY_KEY, holOn, payRoleFor, paySenders, reloadPaySenders, paySenderOffices, payLevel, payReminders, payMark, reloadPayStatus, payRulesReady, payAlertPlan, payAlertsTick, signOut, centralNow, alertsReady, saveFace, faceOf, avatar, viewLink, isWordName, wordAttrs, wordPdfInto,
+  window.PH={PEOPLE,newHiresOn,pickOn,staffName,namesNote,knownName,knownMail,namesRefresh,chatPilotMe,chatEveryone:()=>CHAT_EVERYONE,chatPilotKnown:()=>CHATPILOT!==null,chatGuest,reloadChatPilot,cleanChatPilot,CHAT_PILOT_KEY,me,name,initials,email,face,faceStyle,can,atLeast,offices,locations,saveLocations,officeNames,teamNames,drivePicker,DRIVE,setMe,mount,nav,NAV,guard,profile,pickPhoto,clearPhoto,saveProfile,setColor,closeProfile,readOnlyBanner,palette:()=>PALETTE.slice(), colorOf, colorForOffice, env, isLive, setProfile, profileOf:()=>PROFILE, dechrome, realMe, isAdmin, viewAs, stopViewAs, impersonating, personFromStaff, DEPT_CAN, logActivity, activity, loadActivity, ago, reloadAccess, reloadPeople, reloadLocations, personKey, asPersona, rosterRows, rosterView, leftView,removedRows, saveRosterExtra, reloadRosterExtra, notifications, unreadCount, markSeen, markAllSeen, loadSeen, refreshBell:bellBadge, chatBadge, identityChanged, photoFor, loadPhotos, rosterReady, WORKBOOK, notesHTML, searchHTML, searchDocs, searchDocsHTML, levelForTeams, teamsSeeAll, switches:()=>({tc:TC_LIVE, payroll:PAY_LIVE, tasks:TASKS_LIVE, monthly:MONTHLY_LIVE, chat:CHAT_EVERYONE /* chat for everyone since 30/11/2026 (guests excepted) */}), tcOn, tcRoleFor, payOn, monthlyOn, tasksOn, vendOn, partyOn, partyPref, partySeen, PARTY_KEY, holOn, payRoleFor, paySenders, reloadPaySenders, paySenderOffices, payLevel, payReminders, payMark, reloadPayStatus, payRulesReady, payAlertPlan, payAlertsTick, signOut, centralNow, alertsReady, saveFace, faceOf, avatar, viewLink, isWordName, wordAttrs, wordPdfInto,
     sensRecord, reloadSensitive, sensLevelFor, sensitiveLevel, sensConfirmOk,
     setTheme, theme:()=>THEME, setLayout, layout:()=>LAYOUT, layouts:()=>LAYOUTS.map(l=>({k:l.k, n:l.n})), themes:()=>THEMES.map(t=>({k:t.k, n:t.n})), schemeTokens:k=>schemeTokens(themeOf(k)), contrast,
     feedback:openFeedback, feedbackText, feedbackContext, learning:stillLearning, fbReady, myFeedback, fbTick, usageReady, did, rosterName, useEmail, useTrackMe, loadHold, loadDone};

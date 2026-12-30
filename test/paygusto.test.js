@@ -73,7 +73,7 @@ if(has){
 }
 
 /* ---- Admin's Employee ID reaches Payroll without changing any existing key ---- */
-const rv=fn(U, 'rosterView');
+const rv=fn(U, 'asShown');
 t('rosterView passes Admin’s Employee ID as empAdmin (a new field)', /if\(typeof o\.emp==='string'\) v\.empAdmin=o\.emp\.trim\(\);/.test(rv));
 t('…and never touches empId (celebrations and usage are keyed by it)', !/v\.empId\s*=/.test(rv) && !/v\.emp\s*=/.test(rv));
 

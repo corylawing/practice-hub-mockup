@@ -345,12 +345,42 @@
     const b=gLow(raw.replace(/"[^"]*"|\([^)]*\)/g,' ').replace(/^\s*dr\.?\s+/i,'')).split(' ').filter(Boolean);
     return b.length ? [b[0]+' '+b.slice(1).join(' ')].concat(nick ? [gLow(nick)+' '+b.slice(1).join(' ')] : []) : [];
   }
+  const sameName=(p, r)=>{ const mine=gustoNames((p && p.first || '')+' '+(p && p.last || '')), t=gustoNames(r.name).concat(r._was ? gustoNames(r._was) : []); return mine.some(m=>t.indexOf(m)>=0); };
+  /* The staff list rows that can be this payroll person: the same email, else the same name (the one from before a change too). */
+  function teamRows(p, roster){
+    const list=(roster||[]).filter(r=>r && typeof r==='object'), em=String(p && p.email || '').trim().toLowerCase();
+    const hit=em ? list.filter(r=>String(r.email||'').trim().toLowerCase()===em) : [];
+    return hit.length ? hit : list.filter(r=>sameName(p, r));
+  }
+  /* ADMIN -> PEOPLE AND PAYROLL ARE LINKED (30/12/2026, Heather: "when I remove someone from Home brace they do not
+     automatically get removed from payroll ... if I update someone's name on the admin side, it does not update on the
+     payroll side"). Payroll keeps its own list (bonus, start date, hours - private); WHO someone is comes from Admin.
+     teamRow = their one row there (two could be them = nobody: never a guess). */
+  const teamRow=(p, roster)=>{ const h=teamRows(p, roster); return h.length===1 ? h[0] : null; };
+  /* Taken off in Admin: {on: the day ('' = from before the day was kept), row}. null = still there, or never was. */
+  function leftRow(p, roster, left){
+    if(teamRows(p, roster).length) return null;            // removed and added again = still here
+    const h=teamRows(p, left).map(r=>({row:r, on:/^\d{4}-\d{2}-\d{2}$/.test(r._left||'') ? r._left : ''})).sort((a,b)=>b.on.localeCompare(a.on));
+    return h[0] || null;
+  }
+  /* The name to show: Payroll's own, with what Admin changed on top. Payroll splits a name its own way ("Mary Ann" +
+     "Smith") and may hold a nickname ("Ana (Annie)"): both stay as they are unless Admin changed that part. */
+  function shownName(f0, l0, r){
+    if(!r || !r._was) return {first:f0, last:l0};
+    const W=s=>String(s||'').split(' ').filter(Boolean), low=s=>String(s||'').trim().toLowerCase(), eq=(a,b)=>a.length===b.length && a.every((w,i)=>low(w)===low(b[i]));
+    const bits=raw=>{ raw=String(raw||''); const nick=((raw.match(/"([^"]*)"/)||raw.match(/\(([^)]*)\)/)||[])[1]||'').trim();
+      return {nick, w:W(raw.replace(/"[^"]*"|\([^)]*\)/g,' ').replace(/^\s*dr\.?\s+/i,'').replace(/\s+/g,' '))}; };
+    const was=bits(r._was), now=bits(r.name), own=bits(f0), F=own.w, L=W(l0), n=now.w; let first=own.w.join(' '), last=l0, moved=false;
+    if(eq(was.w, F.concat(L)) && n.length>F.length && eq(n.slice(0,F.length), F)) last=n.slice(F.length).join(' ');          // only the last name changed
+    else if(eq(was.w, F.concat(L)) && L.length && n.length>L.length && eq(n.slice(-L.length), L)){ first=n.slice(0,-L.length).join(' '); moved=true; }   // only the first
+    else { if(low(n[0])!==low(was.w[0])){ first=n[0]||''; moved=true; } if(low(n.slice(1).join(' '))!==low(was.w.slice(1).join(' '))) last=n.slice(1).join(' '); }
+    if(!moved && !(own.nick && low(now.nick)!==low(was.nick))) first=f0;
+    else if(own.nick && now.nick) first+=/"/.test(f0) ? ' "'+now.nick+'"' : ' ('+now.nick+')';
+    return {first, last};
+  }
   /* The staff list row for a payroll person: by email, else by name (one match only - never a guess between two). */
   function gustoCode(p, roster){
-    const list=(roster||[]).filter(r=>r && typeof r==='object'), em=String(p && p.email || '').trim().toLowerCase();
-    let hit=em ? list.filter(r=>String(r.email||'').trim().toLowerCase()===em) : [];
-    if(!hit.length){ const mine=gustoNames((p && p.first || '')+' '+(p && p.last || ''));
-      hit=list.filter(r=>{ const t=gustoNames(r.name).concat(r._was ? gustoNames(r._was) : []); return mine.some(m=>t.indexOf(m)>=0); }); }
+    const hit=teamRows(p, roster);
     if(hit.length>1) return {why:'two'};
     if(!hit.length) return {why:'none'};
     const r=hit[0], code=String(typeof r.empAdmin==='string' ? r.empAdmin : (r.empId||'')).trim();
@@ -361,7 +391,7 @@
     .replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'')).filter(Boolean).join('-')+'-timesheet-'+pay+'.csv';
 
   const api={OFFICES, OFF, OFFEXTRA, BASE_OFFICES, BYS, keyFor, cleanOffices, setOffices, newOffices, syncOffices, OFF_KEY:'ph_pay_offices', SAFE_NAME, RATES, RATE_LIMITS, roundRate, perMile, RATE_KEY:'ph_pay_rates', cleanRates, ratesOn, MILES, MILES_FROM, MILES_MAX, MILES_KEY:'ph_pay_miles', pairKey, cleanMiles, milesOn, HOLIDAYS, EDITS, holidaysFor, holidaysThrough, holIn, holDates, cleanEdits, withEdits, setHolidayEdits, HOL_KEY:'ph_pay_holidays', ANCHOR, FIRST, addDays, dow, days, todayISO, workdayBefore, payOf, numberOf, period, currentIndex, indexOfKey,
-    eligibleOn, eligible, HOL_WAIT, addYears, cleanEmp, ptOn, setEmp, num, r2, cutVal, cutBy, otOK, calc, commutes, commutePay, wanted, dropSender, GUSTO_COLS, gustoRow, gustoCsv, gustoCode, gustoName, gustoNames};
+    eligibleOn, eligible, HOL_WAIT, addYears, cleanEmp, ptOn, setEmp, num, r2, cutVal, cutBy, otOK, calc, commutes, commutePay, wanted, dropSender, GUSTO_COLS, gustoRow, gustoCsv, gustoCode, gustoName, gustoNames, teamRow, leftRow, shownName, sameName};
   global.PAYRULES=api;
   if(typeof module!=='undefined' && module.exports) module.exports=api;
 })(typeof window!=='undefined' ? window : globalThis);

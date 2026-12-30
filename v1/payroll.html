@@ -339,15 +339,15 @@
     .perhead .when{font-size:17px}
   }
 </style>
-<script src="user.js?v=hc393"></script>
+<script src="user.js?v=hc394"></script>
   <script src="https://cdn.jsdelivr.net/npm/@azure/msal-browser@3.30.0/lib/msal-browser.min.js"></script>
-  <script src="store.js?v=hc393"></script>
-  <script src="gate.js?v=hc393"></script>
-  <script src="alerts.js?v=hc393"></script>
-  <script src="_staff.js?v=hc393"></script>
-  <script src="payrules.js?v=hc393"></script>
-  <script src="paystore.js?v=hc393"></script>
-  <script src="docs.js?v=hc393"></script>
+  <script src="store.js?v=hc394"></script>
+  <script src="gate.js?v=hc394"></script>
+  <script src="alerts.js?v=hc394"></script>
+  <script src="_staff.js?v=hc394"></script>
+  <script src="payrules.js?v=hc394"></script>
+  <script src="paystore.js?v=hc394"></script>
+  <script src="docs.js?v=hc394"></script>
 </head>
 <body>
 <div class="ribbon">MOCK-UP for Heather — made-up people and amounts. Try it as the Carlsbad TC first, then as Heather.</div>
@@ -639,32 +639,39 @@
   /* A NAME CHANGED IN ADMIN -> PEOPLE SHOWS HERE TOO (01/12/2026, Cory: "yes build it and deploy" - Heather changes a name in
      ONE place; Heather's ask: "One of our girls got divorced and wants to update her last name"). Payroll's own list is
      never rewritten: what it holds stays in _pf/_pl, and the part Admin changed (first and/or last) is shown on top -
-     every sheet, the lists, the download. Linked by email, else by the staff list's old name (with or without the
-     nickname); a name two staff-list people could own is left alone. Put back in Admin = Payroll's own name again.
+     every sheet, the lists, the download. Linked by email, else by name, the one from before the change included, with or
+     without the nickname (30/12/2026: Payroll's own "Ana (Annie)" with no email was never matched - payrules.js teamRow);
+     a name two staff-list people could own is left alone. Put back in Admin = Payroll's own name again.
      true = something changed (so the page redraws once). */
   function adminNames(){
-    const all=everyone(), low=x=>String(x||'').trim().toLowerCase(), norm=x=>low(x).replace(/\s+/g,' ');
-    const ren=((window.PH && PH.rosterView && PH.rosterView())||[]).filter(r=>r && r._was && r.name);
-    const parts=raw=>{ raw=String(raw||''); const nick=((raw.match(/"([^"]*)"/)||raw.match(/\(([^)]*)\)/)||[])[1]||'').trim();
-      const b=raw.replace(/"[^"]*"|\([^)]*\)/g,' ').replace(/^\s*dr\.?\s+/i,'').replace(/\s+/g,' ').trim().split(' ');
-      return {first:b[0]||'', last:b.slice(1).join(' '), nick}; };
-    const was=ren.map(r=>{ const w=parts(r._was); return {r, w, now:parts(r.name), names:[norm(w.first+' '+w.last)].concat(w.nick ? [norm(w.nick+' '+w.last)] : [])}; });
-    let changed=false;
+    const all=everyone(), team=((window.PH && PH.rosterView && PH.rosterView())||[]).filter(r=>r && r.name), left=(LIVEPAY && window.PH && PH.leftView && PH.leftView())||[];
+    const L={}, out={}; let changed=false;
     all.forEach(p=>{
-      const f0=p._pf!==undefined ? p._pf : p.first, l0=p._pl!==undefined ? p._pl : p.last;     // Payroll's own name
-      const em=low(p.email), full=norm(f0+' '+l0);
-      const hit=was.filter(x=>(em && low(x.r.email)===em) || x.names.indexOf(full)>=0), h=hit.length===1 ? hit[0] : null;
-      const f=h && low(h.now.first)!==low(h.w.first) ? h.now.first : f0, l=h && low(h.now.last)!==low(h.w.last) ? h.now.last : l0;
-      if(f===p.first && l===p.last) return;
+      const f0=p._pf!==undefined ? p._pf : p.first, l0=p._pl!==undefined ? p._pl : p.last, own={first:f0, last:l0, email:p.email};     // Payroll's own name
+      const r=PR.teamRow(own, team), g=r || !left.length ? null : PR.leftRow(own, team, left), nm=PR.shownName(f0, l0, r || (g && g.row));
+      if(g && !(p.stay && (!g.on || p.stay>=g.on))) L[p.id]={on:g.on};       // stay: she kept them on payroll after that
+      if(LIVEPAY && team.length && !r && !g) out[p.id]=1;
+      if(nm.first===p.first && nm.last===p.last) return;
       if(p._pf===undefined){ p._pf=f0; p._pl=l0; }
-      p.first=f; p.last=l; if(p.n!==undefined) p.n=f+' '+l; changed=true;
+      p.first=nm.first; p.last=nm.last; if(p.n!==undefined) p.n=nm.first+' '+nm.last; changed=true;
     });
+    if(JSON.stringify([L,out])!==JSON.stringify([LEFT,NOTIN])){ LEFT=L; NOTIN=out; changed=true; }
     return changed;
   }
+  /* REMOVED IN ADMIN -> PEOPLE = OFF PAYROLL (30/12/2026, Heather: "when I remove someone from Home brace they do not
+     automatically get removed from payroll"). Worked out each time from Admin's list, never saved here. They stay on the
+     pay period they were removed in (their last hours still have to be paid) and are off from the next one; anything
+     already typed keeps its row, and past sheets never change. Put back in Admin = back here. "Keep on payroll" (stay)
+     keeps someone who left Home-Brace but is still paid. NOTIN = on payroll, not in Admin: their name is changed here. */
+  let LEFT={}, NOTIN={};
+  const isOff=(p,n)=>!!S.removed[p.id] || !!(LEFT[p.id] && !(n!==undefined && LEFT[p.id].on && LEFT[p.id].on>=P(n).start));
+  const leftDay=p=>LEFT[p.id] && LEFT[p.id].on ? ' '+fmt(LEFT[p.id].on) : '';
+  const lastOn=p=>{ const m=[NEXT,CUR].filter(n=>(n!==CUR || !BEFORE) && !isOff(p,n)); return S.removed[p.id] || !m.length ? null : m[0]; };     // the last sheet they're still on
+  const leftPill=(p,n)=>!LEFT[p.id] || n<CUR || !isOff(p,n+1) ? '' : ' <span class="pill p-late left" title="'+esc('Removed in Admin'+(leftDay(p) ? ' on'+leftDay(p) : '')+'. This is their last sheet: they’re off from the next one.')+'">Left'+esc(leftDay(p))+'</span>';
   const ownFirst=p=>p._pf!==undefined ? p._pf : p.first, ownLast=p=>p._pl!==undefined ? p._pl : p.last;   // what Payroll's own list holds
   const bonusOf=p=>S.bonus[p.id]!==undefined ? num(S.bonus[p.id]) : num(p.bonus);
   const basePeopleAt=o=>PEOPLE.filter(p=>p.offices.indexOf(o)>=0).sort(byLast);
-  const activeAt=o=>everyone().filter(p=>p.offices.indexOf(o)>=0 && !S.removed[p.id]).sort(byLast);
+  const activeAt=(o,n)=>everyone().filter(p=>p.offices.indexOf(o)>=0 && !isOff(p,n)).sort(byLast);
   if(!LIVEPAY) Object.keys(S.also).forEach(id=>{ const p=who(id); if(p) S.also[id].forEach(k=>{ if(OFF[k] && p.offices.indexOf(k)<0) p.offices.push(k); }); });
   const everyDoc=()=>DOCS.concat(S.docAdd);
 
@@ -789,7 +796,7 @@
   function rowPeople(n,o){
     const s=get(n,o);
     if(n<CUR) return Object.keys(s.rows).map(who).filter(Boolean).sort(byLast);     // this one and the one in progress: everyone there now
-    const a=activeAt(o);
+    const a=activeAt(o, n);
     everyone().forEach(p=>{ const x=s.rows[p.id]; if(a.indexOf(p)<0 && p.offices.indexOf(o)>=0 && typedRow(x)) a.push(p); });
     return a.sort(byLast);
   }
@@ -885,7 +892,7 @@
     const s=get(n,o), out=[];
     rowPeople(n,o).forEach(p=>{
       const x=s.rows[p.id]||blank(), nm=esc(disp(p));     // nobody typed anything for them yet = a blank row, so "has no hours" asks (21/11/2026, code review)
-      if(!(num(x.w1)+num(x.w2)) && !x.notes) out.push({p, t:'<b>'+nm+'</b> has no hours. On leave or not working this period? Add a note.'});
+      if(!(num(x.w1)+num(x.w2)) && !x.notes) out.push({p, t:'<b>'+nm+'</b> has no hours. '+(LEFT[p.id] ? 'They left'+esc(leftDay(p))+': type their last hours, or add a note if they had none.' : 'On leave or not working this period? Add a note.')});
       [1,2].forEach(w=>{ const h=num(x['w'+w]);
         if(h>40 && !otOK(x,w)) out.push({p, t:'<b>'+nm+'</b>: '+r2(h-40)+' hours of overtime in week '+w+'. Overtime needs the payroll manager’s OK first — tick “Approved”, or fix the hours.'}); });
       if(x.mg==='Y' && x.bonus==='full' && !x.notes) out.push({p, t:'<b>'+nm+'</b> missed a green day but keeps the full bonus. That’s allowed for time off asked 3+ months ahead — say so in Notes.'});
@@ -1101,7 +1108,7 @@
     const tint=offTint(o);
     ppl.forEach((p,i)=>{
       const x=s.rows[p.id]||blank(), c=calc(p,x,pr);
-      h+='<tr data-row="'+p.id+'" class="pr'+(i%2?' alt':'')+'" style="'+tint+'"><td class="nm">'+esc(disp(p))+
+      h+='<tr data-row="'+p.id+'" class="pr'+(i%2?' alt':'')+'" style="'+tint+'"><td class="nm">'+esc(disp(p))+leftPill(p,n)+
           (isNew(p,n)?' <span class="pill p-go">New</span>'+(edit && p.byKind==='om'?' <button class="link small" data-act="unadd" data-v="'+p.id+'">Remove</button>':''):'')+
           (p.offices.length>1?'<div class="small muted" style="font-weight:600">also '+esc(p.offices.filter(q=>q!==o).map(q=>OFF[q].n).join(', '))+'</div>':'')+'</td>'+
         '<td class="n gl">'+cell(p,'w1',66,x.w1)+'</td><td class="n">'+cell(p,'w2',66,x.w2)+'</td>'+
@@ -1248,7 +1255,7 @@
         F.two.push({p, o:OFF[parts[0].k], t:'Worked at '+parts.map(q=>OFF[q.k].n+' ('+hrs(q.w1+q.w2)+' h)').join(' and ')+' → <b>'+hrs(w1+w2)+' h combined</b>'+(w1>40||w2>40?' — over 40 in a week once combined':' — no overtime once combined'), bad:w1>40||w2>40,
           on:parts.map(q=>OFF[q.k].n).join(' + '), w:parts.map(q=>hrs(q.w1+q.w2)+' h').join(' + '), g:hrs(w1+w2)+' h combined', k:w1>40||w2>40?'bad':'info', nt:w1>40||w2>40?'Over 40 in a week once combined':'No overtime once combined'}); }
     });
-    if(n===CUR) S.added.filter(p=>p.byKind==='om' && S.bonus[p.id]===undefined && !num(p.bonus) && !S.removed[p.id]).forEach(p=>{
+    if(n===CUR) S.added.filter(p=>p.byKind==='om' && S.bonus[p.id]===undefined && !num(p.bonus) && !isOff(p,CUR)).forEach(p=>{
       const o=OFF[p.offices[0]];
       F.add.push({p, o, t:'Added by '+esc(sender(o.k))+', started '+esc(fmt(p.start))+'. Set their pay-period bonus in Settings.', bad:true,
         w:'Added by '+sender(o.k)+', started '+fmt(p.start), g:'Set their bonus', k:'bad', nt:'Settings → their pay-period bonus'}); });
@@ -1413,7 +1420,7 @@
           cline=cps.map(q=>q.c.why==='' ? '<div class="small muted rmbl" title="'+esc(comSay(q.c,q.k))+'">incl. '+money(q.c.amt)+' · '+esc(q.c.n===1 ? 'commute' : q.c.n+' commutes')+' to '+esc(q.c.to)+'</div>'
             : q.c.why==='miles' || q.c.why==='where' ? '<div class="small rmbl nomi" title="'+esc(comSay(q.c,q.k))+'">Commute not paid: '+(q.c.why==='miles' ? 'no miles to '+esc(q.c.to)+' yet' : 'which office?')+'</div>' : '').join('');
         const bnote=r.ob ? (r.here ? '<div class="small muted">one bonus, all offices</div>' : '<div class="small muted">on '+esc(poss(OFF[r.ob.home].n))+' row</div>') : '';
-        h+='<tr class="pr'+((ri++)%2?' alt':'')+'" style="'+tint+'"><td class="nm"><b>'+esc(disp(p))+'</b>'+pill+cpill+'</td>'+
+        h+='<tr class="pr'+((ri++)%2?' alt':'')+'" style="'+tint+'"><td class="nm"><b>'+esc(disp(p))+'</b>'+leftPill(p,n)+pill+cpill+'</td>'+
           '<td class="n">'+hrs(c.reg)+'</td><td class="n">'+otCell(x,c,1)+'</td><td class="n">'+otCell(x,c,2)+'</td>'+
           '<td class="n">'+hrs(c.pto)+'</td><td class="n">'+money(c.ppb)+bnote+'</td>'+
           '<td class="n">'+typed('goal')+'</td><td class="n">'+typed('tcom')+'</td>'+
@@ -1517,7 +1524,7 @@
   function addPeriods(){ const out=[]; for(let m=(BEFORE?NEXT:CUR); m<=NEXT+7; m++){ if(!enteredOf(m)) out.push(m); } return out; }
   function addDlg(){
     const ps=addPeriods(), def=ps.indexOf(per)>=0 ? per : ps[0];
-    const ppl=k=>activeAt(k);
+    const ppl=k=>activeAt(k, ps[0]);
     openDlg(top('Add to payroll')+'<div class="dm-body"><div class="stack" style="gap:12px">'+
       /* SEVERAL PEOPLE (Heather 17/11: "select multiple people from an office but not everyone") - with the new picker
          (PH.pickOn): tick as many as you like; "Everyone at ..." and "Everyone, every office" stand alone. */
@@ -1543,7 +1550,7 @@
     }
     const w=picked ? String(picked[0]||'') : String((el('aw')||{}).value||''), bits=w.split(':'), amt=r2(num((el('aa')||{}).value)), col=(el('ac')||{}).value, n=+((el('ap')||{}).value), what=String((el('awhat')||{}).value||'').trim().slice(0,80);
     const to=bits[0]==='all' ? {k:'all'} : bits[0]==='office' && OFF[bits[1]] ? {k:'office', o:bits[1]} : bits[0]==='person' && OFF[bits[1]] && who(bits.slice(2).join(':')) ? {k:'person', o:bits[1], pid:bits.slice(2).join(':')} : null;
-    const howMany=!to ? 0 : to.k==='person' ? 1 : to.k==='office' ? activeAt(to.o).length : (()=>{ const seen={}; OFFICES.filter(o=>!o.self).forEach(o=>activeAt(o.k).forEach(p=>{ seen[p.id]=1; })); return Object.keys(seen).length; })();
+    const howMany=!to ? 0 : to.k==='person' ? 1 : to.k==='office' ? activeAt(to.o, n).length : (()=>{ const seen={}; OFFICES.filter(o=>!o.self).forEach(o=>activeAt(o.k, n).forEach(p=>{ seen[p.id]=1; })); return Object.keys(seen).length; })();
     return {to, amt, col, n, what, howMany};
   }
   function paintAddPrev(){
@@ -1839,7 +1846,7 @@
      is office manager or TC. Matched by email, else by name. The mock-up's made-up people carry a made-up role. */
   const isTCOM=t=>/office manager|treatment coord|^tcs?$/i.test(String(t||'').trim());
   function tcomSuggest(){
-    const ppl=everyone().filter(p=>!S.removed[p.id]);
+    const ppl=everyone().filter(p=>!isOff(p,CUR));
     if(!LIVEPAY) return ppl.filter(p=>p.role==='om' || p.role==='tc').map(p=>p.id);
     const ro=(PH.rosterView && PH.rosterView())||[], low=s=>String(s||'').trim().toLowerCase(), nm=s=>low(s).replace(/[^a-z ]/g,'').replace(/\s+/g,' ');
     const sends=new Set([].concat(...Object.values((PH.paySenders && PH.paySenders().offices)||{})).map(low));
@@ -1855,7 +1862,7 @@
     liveFlushAll().then(ok=>{ render(); toast(ok ? done : 'Not saved yet - Home-Brace keeps trying'); });
   }
   function boxCard(){
-    const b=boxes(), can=holCan(), ppl=everyone().filter(p=>!S.removed[p.id]);
+    const b=boxes(), can=holCan(), ppl=everyone().filter(p=>!isOff(p,CUR));
     const yn=(on,o)=>'<button type="button" class="yn'+(on?' on':'')+'" role="switch" aria-checked="'+on+'" aria-label="'+esc(o.n+': a Goal box')+'" data-act="goalbox" data-v="'+o.k+'"'+(can?'':' disabled')+'><span class="sw"></span>'+(on?'Yes':'No')+'</button>';
     const opt=(on,act,t,s)=>'<button type="button" class="bxopt'+(on?' on':'')+'" aria-pressed="'+on+'" data-act="'+act+'"'+(can?'':' disabled')+'><span class="dot"></span><span><b>'+t+'</b><span class="small muted">'+s+'</span></span></button>';
     const at=o=>ppl.filter(p=>p.offices[0]===o.k).sort(byLast);       // listed once, under their first office
@@ -1905,15 +1912,15 @@
     h+=colsCard();
     h+=spbCard();
     h+=holCard();
-    const act=everyone().filter(p=>!S.removed[p.id]).sort(byLast), gone=everyone().filter(p=>S.removed[p.id]).sort(byLast), tw=twins();
+    const act=everyone().filter(p=>!isOff(p)).sort(byLast), gone=everyone().filter(p=>isOff(p)).sort(byLast), tw=twins();
     if(tw.length) h+='<div class="note warn"><b>Listed twice?</b> These people are on two offices’ lists as two separate people, so their hours won’t add up. Make each one person and both offices still type their own hours.'+
       tw.map(g=>'<div class="row" style="margin-top:8px;gap:8px;flex-wrap:wrap"><b>'+esc(disp(g[0]))+'</b><span class="small muted">'+esc(g.map(p=>p.offices.map(k=>OFF[k].n).join(' + ')).join(' · '))+'</span>'+
         (R().ro ? '' : '<button class="btn sm" data-act="oneperson" data-v="'+esc(twinKey(g))+'">Make them one person</button>')+'</div>').join('')+'</div>';
-    h+='<div class="card"><div class="row" style="margin-bottom:8px"><div class="grow"><h2>People</h2><p class="sub" style="margin:0">By last name, like the payroll software. Their office, their pay-period bonus, full or part time, and when holiday pay starts: 90 days after a full-time start, 1 year after a part-time start (part time = 20 hours a week or less).</p></div><button class="btn ghost sm" data-act="addp" data-v="">＋ Add a person</button></div>'+
+    h+='<div class="card"><div class="row" style="margin-bottom:8px"><div class="grow"><h2>People</h2><p class="sub" style="margin:0">By last name, like the payroll software. Their office, their pay-period bonus, full or part time, and when holiday pay starts: 90 days after a full-time start, 1 year after a part-time start (part time = 20 hours a week or less). <b>Names come from <a href="admin.html" style="color:var(--teal-600)">Admin → People</a></b>: change one there and it changes here. Remove someone there and they’re off payroll after that pay period.</p></div><button class="btn ghost sm" data-act="addp" data-v="">＋ Add a person</button></div>'+
       (LIVEPAY ? '<div class="row" style="margin-bottom:10px;flex-wrap:wrap;gap:6px"><span class="small muted">Fill from the Home-Brace team list:</span>'+OFFICES.filter(o=>!o.self).map(o=>'<button class="btn ghost sm" data-act="fill" data-v="'+o.k+'">＋ '+esc(o.n)+'</button>').join('')+
         OFFICES.filter(o=>o.self).map(o=>'<span class="small muted">'+esc(o.n)+': add its people with <b>＋ Add a person</b>.</span>').join('')+'</div>' : '')+skippedHTML()+
       '<div class="tblwrap"><table class="t"><thead><tr><th>Name</th><th>Office</th><th class="n">PP bonus</th><th>Started</th><th>Full or part time</th><th>Holiday pay from</th><th></th><th></th></tr></thead><tbody>'+
-      act.map(p=>'<tr><td><b>'+esc(disp(p))+'</b></td><td>'+esc(p.offices.map(k=>OFF[k].n).join(' + '))+
+      act.map(p=>'<tr><td><b>'+esc(disp(p))+'</b>'+(nameCan(p) ? '<br><span class="small muted">'+(LIVEPAY ? 'Not in Admin · ' : '')+'</span><button class="link small" data-act="nameedit" data-v="'+esc(p.id)+'">Edit name</button>' : '')+'</td><td>'+esc(p.offices.map(k=>OFF[k].n).join(' + '))+
         (R().ro ? '' : '<br><select class="in alsoat" data-alsoat="'+p.id+'" aria-label="Also works at another office: '+esc(disp(p))+'"><option value="">＋ Also works at…</option>'+
           OFFICES.filter(o=>p.offices.indexOf(o.k)<0).map(o=>'<option value="'+o.k+'">'+esc(o.n)+'</option>').join('')+'</select>')+'</td>'+
         '<td class="n">$ <input class="in" style="width:76px" type="number" min="0" step="5" inputmode="decimal" data-sb="'+p.id+'" value="'+(bonusOf(p)||'')+'" aria-label="Pay-period bonus for '+esc(disp(p))+'"></td>'+
@@ -1922,7 +1929,10 @@
         '<td>'+(p.start ? esc(fmt(eligibleOn(p),{year:'numeric'}))+(eligibleOn(p)>TODAY?' <span class="pill p-go">soon</span>':'') : '<span class="pill p-late">Add the start date</span>')+'</td>'+
         '<td class="small">'+(p.sick?'<span class="pill p-new">Sick hours from before · holiday hours</span>':'')+(p.byKind==='om'&&S.bonus[p.id]===undefined&&!num(p.bonus)?' <span class="pill p-go">New — set the bonus</span>':'')+'</td>'+
         '<td class="n"><button class="link small" data-act="rmp" data-v="'+p.id+'">Take off</button></td></tr>').join('')+
-      gone.map(p=>'<tr class="gone"><td>'+esc(disp(p))+'</td><td>'+esc(p.offices.map(k=>OFF[k].n).join(' + '))+'</td><td colspan="5" class="small muted">Taken off '+esc(fmt(S.removed[p.id]))+' — their past sheets are kept</td><td class="n"><button class="link small" data-act="backp" data-v="'+p.id+'">Bring back</button></td></tr>').join('')+
+      gone.map(p=>{ const m=lastOn(p), L=!S.removed[p.id];
+        return '<tr class="gone"><td>'+esc(disp(p))+'</td><td>'+esc(p.offices.map(k=>OFF[k].n).join(' + '))+'</td><td colspan="5" class="small muted">'+
+          (L ? 'Removed in Admin'+esc(leftDay(p))+(m ? ' — still on '+esc(lab(m))+' for their last hours, off after that' : ' — their past sheets are kept') : 'Taken off '+esc(fmt(S.removed[p.id]))+' — their past sheets are kept')+'</td><td class="n">'+
+          (R().ro ? '' : (m ? '<button class="link small" data-act="rmp" data-v="'+p.id+'">Take off now</button><br>' : '')+'<button class="link small" data-act="backp" data-v="'+p.id+'">'+(m ? 'Keep on payroll' : 'Bring back')+'</button>')+'</td></tr>'; }).join('')+
       '</tbody></table></div></div>';
     const docs=everyDoc().slice().sort((a,b)=>(OFF[a.office].n+a.n).localeCompare(OFF[b.office].n+b.n));
     h+='<div class="card"><div class="row" style="margin-bottom:8px"><div class="grow"><h2>Doctors paid by the day</h2><p class="sub" style="margin:0">Not on salary: their office enters their days worked each week. Doctors on salary aren’t listed.</p></div><button class="btn ghost sm" data-act="adddoc" data-v="">＋ Add a doctor</button></div>'+
@@ -1932,6 +1942,26 @@
           : '<tr><td><b>'+esc(d.n)+'</b></td><td>'+esc(OFF[d.office].n)+'</td>'+(DOCPAYON()?'<td>'+docRateCell(d)+'</td>':'')+'<td class="n"><button class="link small" data-act="deldoc" data-v="'+d.id+'">Take off</button></td></tr>').join('')+'</tbody></table></div>'
         :'<div class="small muted">None yet.</div>')+'</div>';
     return h+'</div>';
+  }
+
+  /* A NAME CHANGED HERE (30/12/2026, Heather: "I can't change last names on the payroll side of things at all ... I will need
+     the ability to edit names"). Only for someone who isn't in Admin -> People: everyone else's name comes from there, one
+     place to change it. The name before is kept in their entry (names). */
+  const nameCan=p=>!R().ro && (LIVEPAY ? !!NOTIN[p.id] : S.added.indexOf(p)>=0);
+  function nameDlg(p){
+    openDlg(top('Edit name')+'<div class="dm-body"><div class="row" style="gap:10px;flex-wrap:wrap"><label class="fld grow">First name<input class="in" id="enf" maxlength="60" autocomplete="off" value="'+esc(ownFirst(p))+'"></label>'+
+      '<label class="fld grow">Last name<input class="in" id="enl" maxlength="60" autocomplete="off" value="'+esc(ownLast(p))+'"></label></div>'+
+      '<p class="small muted" style="margin:0">It changes on every sheet they’re on.'+(LIVEPAY ? ' If they’re in Admin → People under another spelling, type it the way it is there and the two are linked.' : '')+'</p><div class="small" id="enerr" style="color:#9a2f1e;font-weight:700" role="alert"></div></div>'+
+      '<div class="dm-foot"><button class="btn ghost" data-act="close">Cancel</button><button class="btn" data-act="nameok" data-v="'+esc(p.id)+'">Save</button></div>');
+    const f=el('enl'); if(f){ f.focus(); f.select(); }
+  }
+  function nameSave(p){
+    const c=id=>String((el(id)||{}).value||'').replace(/\s+/g,' ').trim(), first=c('enf'), last=c('enl'), f0=ownFirst(p), l0=ownLast(p);
+    if(!first || !last){ el('enerr').textContent='Their first and last name, please.'; return; }
+    if(first===f0 && last===l0){ closeDlg(); return; }
+    delete p._pf; delete p._pl; p.first=first; p.last=last; p.n=first+' '+last;
+    if(LIVEPAY) livePerson(p.id, q=>{ q.names=(Array.isArray(q.names) ? q.names : []).concat([{first:q.first, last:q.last, till:nowISO(), by:(PH.email && PH.email(PH.me()))||''}]); q.first=first; q.last=last; });
+    save(); closeDlg(); render(); toast(disp(p)+' - name changed');
   }
 
   /* Settings: add a column for a special circumstance, take it off when it's over (EXTRA COLUMNS, above). */
@@ -2044,7 +2074,9 @@
      combined sheet (offices entered together = one file), only sheets that were sent, doctors left out (Heather: "leave
      doctors out"). The columns and the worker code: payrules.js gustoRow / gustoCode (the staff list's Employee ID). */
   function gustoRoster(){
-    if(LIVEPAY) return (PH.rosterView && PH.rosterView())||[];
+    if(LIVEPAY){ const team=(PH.rosterView && PH.rosterView())||[], left=(PH.leftView && PH.leftView())||[];
+      return team.concat(left.filter(r=>!team.some(q=>PR.sameName({first:q.name}, r))));      // someone who left still has their code for the last pay
+    }
     /* the mock-up: made-up codes for the made-up people, except the newest at each office (a new hire with no ID yet) */
     const newest={}; everyone().forEach(p=>{ const o=p.offices[0]; if(!newest[o] || String(p.start||'')>String(newest[o].start||'')) newest[o]=p; });
     const code=id=>{ let h=5381; String(id).split('').forEach(ch=>{ h=((h*33)^ch.charCodeAt(0))>>>0; }); return ('00000'+h.toString(36)).slice(-6); };
@@ -2455,6 +2487,7 @@
       if(LIVEPAY){ livePerson(v, q=>{ q.mistake=nowISO(); }); }   // kept in the file, marked: nothing is deleted
       save(); render(); toast(disp(p)+' taken off'); return;
     }
+    if(act==='nameedit' || act==='nameok'){ const p=who(v); if(p && nameCan(p)) (act==='nameok' ? nameSave : nameDlg)(p); return; }
     if(act==='rmp'){
       const p=who(v); if(!p) return;
       openDlg(top('Take '+esc(disp(p))+' off the sheets?')+'<div class="dm-body"><p style="margin:0">From now on they won’t be on '+esc(p.offices.map(k=>OFF[k].n).join(' or '))+'’s sheet. Every sheet they’re already on stays exactly as it is, and you can bring them back.</p></div>'+
@@ -2462,7 +2495,8 @@
       return;
     }
     if(act==='rmpok'){ S.removed[v]=TODAY; if(LIVEPAY) livePerson(v, q=>{ q.gone=TODAY; }); save(); closeDlg(); render(); toast('Taken off — past sheets kept'); return; }
-    if(act==='backp'){ delete S.removed[v]; if(LIVEPAY) livePerson(v, q=>{ delete q.gone; }); save(); render(); toast('Back on the sheets'); return; }
+    if(act==='backp'){ const p=who(v), stay=p && LEFT[v] ? TODAY : ''; delete S.removed[v]; if(stay) p.stay=stay;     // removed in Admin, still paid
+      if(LIVEPAY) livePerson(v, q=>{ delete q.gone; if(stay) q.stay=stay; }); save(); render(); toast('Back on the sheets'); return; }
     if(act==='adddoc'){ addDocDlg(v); return; }
     if(act==='adddocok'){
       let name=(el('dn').value||'').trim(); const o=v||(el('do')&&el('do').value);
@@ -2609,10 +2643,10 @@
     const out=[];
     OFFICES.filter(o=>!o.self).forEach(o=>{
       const have={}, skip=(S.notPaid && S.notPaid[o.k])||[];
-      everyone().filter(p=>p.offices.indexOf(o.k)>=0).forEach(p=>{ have[(p.first+' '+p.last).toLowerCase()]=1; if(p.email) have[String(p.email).toLowerCase()]=1; });
+      const here=everyone().filter(p=>p.offices.indexOf(o.k)>=0); here.forEach(p=>{ have[(p.first+' '+p.last).toLowerCase()]=1; if(p.email) have[String(p.email).toLowerCase()]=1; });
       ro.filter(r=>(r.offices||[]).indexOf(o.n)>=0).forEach(r=>{
         const em=String(r.email||'').toLowerCase(), nm=String(r.name||'').trim(), key=rkey(r);
-        if((em && have[em]) || have[nm.toLowerCase()] || (r._was && have[String(r._was).trim().toLowerCase()]) || !key || skip.indexOf(key)>=0) return;   // _was: renamed in Admin, already here
+        if((em && have[em]) || have[nm.toLowerCase()] || (r._was && have[String(r._was).trim().toLowerCase()]) || !key || skip.indexOf(key)>=0 || here.some(p=>PR.sameName(p, r))) return;   // _was: renamed in Admin, already here
         out.push({k:o.k, key, em, nm});
       });
     });
@@ -2644,9 +2678,9 @@
      there. */
   function liveFill(k){
     const name=OFF[k].n, have={};
-    everyone().filter(p=>p.offices.indexOf(k)>=0).forEach(p=>{ have[(p.first+' '+p.last).toLowerCase()]=1; if(p.email) have[p.email]=1; });
+    const here=everyone().filter(p=>p.offices.indexOf(k)>=0); here.forEach(p=>{ have[(p.first+' '+p.last).toLowerCase()]=1; if(p.email) have[p.email]=1; });
     let add=((PH.rosterView && PH.rosterView())||[]).filter(r=>(r.offices||[]).indexOf(name)>=0 && !(r.teams||[]).some(t=>/doctor/i.test(t)))
-      .filter(r=>!have[String(r.email||'').toLowerCase()] && !have[String(r.name||'').toLowerCase()] && !(r._was && have[String(r._was).trim().toLowerCase()]));   // renamed in Admin = still the same person
+      .filter(r=>!have[String(r.email||'').toLowerCase()] && !have[String(r.name||'').toLowerCase()] && !(r._was && have[String(r._was).trim().toLowerCase()]) && !here.some(p=>PR.sameName(p, r)));   // renamed in Admin = still the same person
     if(!add.length){ toast('Everyone on '+name+'’s team list is already here'); return; }
     const linked=[];
     add=add.filter(r=>{ const p=elsewhere(String(r.email||'').toLowerCase(), k); if(!p) return true; addToOffice(p, k); linked.push(p); return false; });
@@ -2662,7 +2696,7 @@
      see both for the same employee"). The same person - the same id - goes into each office's list: each office's sheet
      has them, each sender types only their own office's hours, and Heather's side adds them up (overtime on the total,
      "2 offices", "Working two offices"). Nothing is ever deleted: an entry made one person with another is only marked. */
-  const elsewhere=(em, k)=>!em ? null : everyone().find(p=>String(p.email||'').toLowerCase()===em && p.offices.indexOf(k)<0 && !S.removed[p.id]) || null;
+  const elsewhere=(em, k)=>!em ? null : everyone().find(p=>String(p.email||'').toLowerCase()===em && p.offices.indexOf(k)<0 && !isOff(p)) || null;
   function addToOffice(p, k){
     if(!p || !OFF[k] || p.offices.indexOf(k)>=0) return false;
     p.offices.push(k);
@@ -2679,12 +2713,12 @@
   function twins(){
     const by={}, out=[], seen={};
     const add=g=>{ const k=twinKey(g); if(g.length>1 && !seen[k]){ seen[k]=1; out.push(g); } };
-    everyone().filter(p=>p.email && !S.removed[p.id]).forEach(p=>{ const e=String(p.email).toLowerCase(); (by[e]=by[e]||[]).push(p); });
+    everyone().filter(p=>p.email && !isOff(p)).forEach(p=>{ const e=String(p.email).toLowerCase(); (by[e]=by[e]||[]).push(p); });
     Object.keys(by).forEach(e=>add(by[e]));
     /* The same name at DIFFERENT offices, with no two different emails (TOGETHER_LIVE: Heather's Yvonne and Erica, 17/11) -
        offered, never done by itself: she presses "Make them one person". */
     if(TOGON()){ const bn={};
-      everyone().filter(p=>!S.removed[p.id]).forEach(p=>{ const k=(String(p.first||'')+' '+String(p.last||'')).replace(/\s+/g,' ').trim().toLowerCase(); if(k) (bn[k]=bn[k]||[]).push(p); });
+      everyone().filter(p=>!isOff(p)).forEach(p=>{ const k=(String(p.first||'')+' '+String(p.last||'')).replace(/\s+/g,' ').trim().toLowerCase(); if(k) (bn[k]=bn[k]||[]).push(p); });
       Object.keys(bn).forEach(k=>{ const g=bn[k], ems=[...new Set(g.map(p=>String(p.email||'').toLowerCase()).filter(Boolean))];
         const apart=g.every((p,i)=>g.every((q,j)=>i===j || !p.offices.some(o=>q.offices.indexOf(o)>=0)));
         if(g.length>1 && ems.length<=1 && apart) add(g); }); }
@@ -2899,7 +2933,7 @@
 })();
 </script>
 <script>PH.nav('payroll');PH.dechrome();document.addEventListener('ph-signed-in',function(){PH.mount();PH.dechrome();if(PH.reloadPeople)PH.reloadPeople();if(PH.reloadAccess)PH.reloadAccess();});</script>
-<script src="tour.js?v=hc393"></script>
+<script src="tour.js?v=hc394"></script>
 <script>
 Tour.init([
   ...((window.PH && PH.isLive && PH.isLive()) || (()=>{ try{ return localStorage.getItem('ph_pay_real')==='1'; }catch(_){ return false; } })() ? [] : [{sel:'#persona', title:'A mock-up', body:'Made-up people and amounts. Start as the <b>Carlsbad TC</b>, who sends Carlsbad’s sheet, then switch to <b>Heather</b>.'}]),

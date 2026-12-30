@@ -119,8 +119,9 @@ const NEW=[
 
   /* ---- Payroll: who "New on the team list" offers ---- */
   const block=H.slice(H.indexOf('  const NEWON='), H.indexOf('  function newOnCard('));
-  const run=(env)=>new Function('window','LIVEPAY','PH','R','OFFICES','everyone','S', block+'; return newOnList();')
-    ({PH:env.PH}, env.LIVEPAY, env.PH, ()=>env.R||{kind:'coo', ro:false}, env.OFFICES, ()=>env.people, env.S||{});
+  const PR=require(path.join(V1,'payrules.js'));
+  const run=(env)=>new Function('window','LIVEPAY','PH','R','OFFICES','everyone','S','PR', block+'; return newOnList();')
+    ({PH:env.PH}, env.LIVEPAY, env.PH, ()=>env.R||{kind:'coo', ro:false}, env.OFFICES, ()=>env.people, env.S||{}, PR);
   const OFFS=[{k:'clovis', n:'Clovis'}, {k:'hobbs', n:'Hobbs'}, {k:'zihua', n:'Zihua Partners', self:true}];
   const ROSTER=[
     {name:'Avery Zzbrooks', offices:['Clovis'], teams:['Staff'], _added:true},
