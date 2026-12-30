@@ -8,8 +8,13 @@
 
 ## 0. WHERE WE ARE RIGHT NOW (read before anything else)
 
-**CURRENT STATE (30/12/2026): production = hc395 (commit `b36dd17`, 98 files, prodpatch87). Sandbox = the same. Next stamp hc396, next deploy folder prodpatch88. Open work and how-to: `HANDOFF.md` (private, on Cory's Mac only).
+**CURRENT STATE (30/12/2026): production = hc395 (commit `b36dd17`, 98 files, prodpatch87). SANDBOX = hc396 (Mardi Gras), waiting for Cory's "deploy". Next stamp hc397, next deploy folder prodpatch88. Open work and how-to: `HANDOFF.md` (private, on Cory's Mac only).
 Older notes below each say what was true on their own date.**
+
+**hc396 (30/12/2026, SANDBOX): MARDI GRAS** (Jessica via Cory: "a Mardi Gras dress up ... the icon not having a hat but having a mask"; Cory: "Also the banner and house inside the app too like the rest of the dress ups").
+- v1/holidays.js only: a 14th holiday `mardi`, 47 days before Easter (always a Tuesday; Feb 9, 2027), usual days Wednesday before to Mardi Gras, greeting "Happy Mardi Gras", purple/green/gold. ONE mask drawing (MASKART, on the logo's own 512 x 512) worn by the logo (class `mk`, laid exactly over the logo, above the wire so the brackets are the smile), the house and the garland (with beads and doubloons). House: street lamp with beads, king cake.
+- WHEN TWO OVERLAP changed (`over`): the holiday whose own day comes first shows, and a one-day holiday shows over a week or month (`long`); else the one that started last, as before. Why: in 2027 Valentine's starts dressing up on Mardi Gras day itself. Nothing else moved (tested day by day for 20 years).
+- Never put the pop-in (a-pop) on something that must be there: a page opened in the background pauses it at its first, invisible frame. Tests: test/holidays.test.js (68).
 
 **hc395 LIVE 30/12/2026 (Cory "deploy"; prodpatch87, commit b36dd17, verified 98/98 and on the real Documents page: results, no match, Show in folder): A SEARCH BOX ON DOCUMENTS** (Cory: "documents should definatley have a search so users can search for what they have access to").
 - One search, not two: the page calls the top bar's `PH.searchDocs(q, true)` (names and inside the files, same access rules: section level, own office/brand, "Only certain people", Sensitive Material's own list). `true` = every match: up to 5 pages of 200 from SharePoint, 100 shown, name matches first, "mentioned inside the file" said. The top bar keeps its first 12.

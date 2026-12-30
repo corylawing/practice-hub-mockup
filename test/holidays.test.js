@@ -11,7 +11,7 @@ const ok=[],bad=[]; const t=(n,v)=>{ (v?ok:bad).push(n); };
 const on=d=>{ const s=P.showing(d, null); return s ? s.key : null; };
 
 /* the holidays: TW Ops' 13, worked out for any year */
-t('the same 13 holidays as TW Ops, in calendar order', P.HOLIDAYS.map(h=>h.k).join(',')==='newyear,valentine,ortho,darw,stpat,easter,memorial,july4,labor,halloween,veterans,thanks,season');
+t('the same 13 holidays as TW Ops, plus Mardi Gras, in calendar order', P.HOLIDAYS.map(h=>h.k).join(',')==='newyear,mardi,valentine,ortho,darw,stpat,easter,memorial,july4,labor,halloween,veterans,thanks,season');
 t('Easter by its rule (2026 Apr 5, 2027 Mar 28, 2028 Apr 16)', P.anchor('easter',2026)==='2026-04-05' && P.anchor('easter',2027)==='2027-03-28' && P.anchor('easter',2028)==='2028-04-16');
 t('Thanksgiving = 4th Thursday of November (2026 Nov 26, 2027 Nov 25)', P.anchor('thanks',2026)==='2026-11-26' && P.anchor('thanks',2027)==='2027-11-25');
 t('Memorial Day = last Monday of May, Labor Day = first Monday of September', P.anchor('memorial',2026)==='2026-05-25' && P.anchor('memorial',2027)==='2027-05-31' && P.anchor('labor',2026)==='2026-09-07' && P.anchor('labor',2027)==='2027-09-06');
@@ -111,6 +111,30 @@ t('the preview is Home as it will look: your initials and first name, the holida
   t('…every holiday’s garland differs from the others', new Set(gs.map(([k,s])=>s)).size===gs.length);
   t('…the strip is 46px on the page and in Admin’s preview', /\.hol-garland\{display:flex;align-items:flex-start;gap:10px;height:46px;/.test(J) && /\.hol-garland \.gl\{flex:1;min-width:0;overflow:hidden;height:46px\}/.test(J) && /\.hol-admin \.sgar\{position:relative;height:46px;/.test(J));
   t('…a swaying ornament never carries its own position (the animation would wipe it out)', gs.every(([k,s])=>!/<g transform="[^"]*" class="a-(sway|wave)"/.test(s)));
+}
+/* MARDI GRAS (30/12/2026, Jessica via Cory: "the icon not having a hat but having a mask"; "Also the banner and house inside
+   the app too like the rest of the dress ups") */
+{
+  const days=['2025-03-04','2026-02-17','2027-02-09','2028-02-29','2029-02-13','2030-03-05','2032-02-10'];
+  t('Mardi Gras = 47 days before Easter, always a Tuesday (2025-2032 as the calendars print it)', days.every(d=>P.anchor('mardi',+d.slice(0,4))===d) &&
+    [...Array(40)].every((_,i)=>new Date(P.anchor('mardi',2026+i)+'T00:00:00Z').getUTCDay()===2));
+  t('2027: Mardi Gras Feb 3 to its own day Feb 9 (the day Valentine’s starts dressing up), then Valentine’s to Feb 14', on('2027-02-02')===null && on('2027-02-03')==='mardi' && on('2027-02-09')==='mardi' && on('2027-02-10')==='valentine' && on('2027-02-14')==='valentine');
+  t('2026: Valentine’s keeps its own day, Mardi Gras after it', on('2026-02-11')==='valentine' && on('2026-02-14')==='valentine' && on('2026-02-15')==='mardi' && on('2026-02-17')==='mardi' && on('2026-02-18')===null);
+  t('in March it shows over the week and the month (2030)', on('2030-03-01')==='mardi' && on('2030-03-05')==='mardi' && on('2030-03-06')==='darw' && on('2030-03-10')==='ortho');
+  const days20=[...Array(365*20)].map((_,i)=>new Date(Date.UTC(2026,0,1+i)).toISOString().slice(0,10));
+  t('20 years: every one-day holiday shows on its own day (in 2040 Mardi Gras IS Valentine’s Day: Valentine’s shows)', P.HOLIDAYS.filter(h=>!h.long).every(h=>[...Array(20)].every((_,i)=>on(P.anchor(h.k,2026+i))===h.k || (h.k==='mardi' && P.anchor('mardi',2026+i)==='2040-02-14'))));
+  t('…and with Mardi Gras switched off nothing else moved (the one that started last)', days20.every(d=>{ const s=P.showing(d,{h:{mardi:{on:false}}}), k=s && s.key;
+    const w=P.HOLIDAYS.filter(h=>h.k!=='mardi').map(h=>P.windows(h.k,{s:h.s,e:h.e},d).find(x=>x.starts<=d && d<=x.ends)).filter(Boolean).sort((a,b)=>a.starts<b.starts?1:a.starts>b.starts?-1:a.ends<b.ends?-1:1)[0];
+    return (w ? w.key : null)===(k||null); }));
+  const m=P.hatSVG('mardi');
+  t('the logo wears a mask, not a hat: drawn on the logo’s own 512 x 512 and laid exactly over it', /class="hol-fx mk" viewBox="0 0 512 512"/.test(m) && /\.hol-hat\.mk\{transform:none\}/.test(J) &&
+    /\.ph-sb-brand>\.hol-hat\.mk\{left:18px;top:50%;width:34px;height:34px;margin-top:-17px\}/.test(J) && /\.hdr \.mark>\.hol-hat\.mk\{left:0;top:0;width:100%;height:100%\}/.test(J) && /\.slogo \.hol-hat\.mk\{/.test(J));
+  t('…every other holiday keeps its hat or sticker', P.HOLIDAYS.filter(h=>h.k!=='mardi').every(h=>/viewBox="0 0 40 32"/.test(P.hatSVG(h.k)) && !/ mk"/.test(P.hatSVG(h.k))));
+  const mask=/M256 146C296 122/;
+  t('…the house and the garland wear the same mask, and the garland has beads and doubloons in purple, green and gold', mask.test(m) && mask.test(P.sceneSVG('mardi',2027,{})) && mask.test(P.garlandSVG('mardi',1800)) &&
+    ['#7A37B4','#27A35E','#F6BC36'].every(c=>P.garlandSVG('mardi',300).includes(c)));
+  t('…nothing starts invisible: a page opened in the background pauses the motion, and the mask must be there', !/a-pop/.test(P.sceneSVG('mardi',2027,{})));
+  t('…the greeting says Happy Mardi Gras', GR.mardi==='Happy Mardi Gras');
 }
 console.log(ok.map(s=>'  PASS  '+s).join('\n'));
 if(bad.length) console.log(bad.map(s=>'  FAIL  '+s).join('\n'));

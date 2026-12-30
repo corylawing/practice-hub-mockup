@@ -6,7 +6,8 @@
    braces wire, snow on the roof, a tree; pumpkins and bats at Halloween; fireworks on the Fourth...), Home's glow takes
    the holiday's colours, a garland (the braces wire from the logo, brackets and all, with the holiday hanging from it)
    runs across the top of every page, and the logo wears a little hat. For everyone who signs in.
-   THE HOLIDAYS = TW Ops' 13 (app/holidays.py there), same rules, same usual days. Worked out for ANY year (Easter, the
+   THE HOLIDAYS = TW Ops' 13 (app/holidays.py there), same rules, same usual days, plus MARDI GRAS (30/12/2026, Jessica
+   via Cory: "a Mardi Gras dress up ... the icon not having a hat but having a mask"): 47 days before Easter, always a Tuesday. Worked out for ANY year (Easter, the
    Monday holidays and Thanksgiving by their rule) - no list of dates to keep up to date.
    THE CONTROL = Admin -> Holidays (mountAdmin below), plain questions with the answer showing: dress up at all? where?
    which holidays and on which days? Only admins change it. One small shared record, 'ph_holidays':
@@ -14,8 +15,9 @@
    - only what an admin CHANGED is kept; the days are kept as days counted from the holiday (s = first, e = last, within
    6 weeks), so next year they move with it. Every change = PH_STORE.update (read the shared copy, change one thing,
    write), so two admins never undo each other.
-   WHEN TWO OVERLAP the one that started last shows (St. Patrick's in the middle of Orthodontic Health Month); on a tie,
-   the one that ends first. Today = this device's date (like the greeting). Sandbox: Admin -> Holidays previews any day,
+   WHEN TWO OVERLAP the holiday whose own day comes first shows (Mardi Gras, Feb 9 2027, then Valentine's Day - which
+   starts dressing up that same Feb 9), and a holiday shows over a whole week or month (`long`: St. Patrick's in the middle
+   of Orthodontic Health Month). Neither says = the one that started last; on a tie, the one that ends first. Today = this device's date (like the greeting). Sandbox: Admin -> Holidays previews any day,
    on that page or ("See it on every page") in this tab only.
    RULES: never during the loading screen (html.ph-loading), never over content (the garland and the house take their
    own room), never in the way of a click (pointer-events:none), still for anyone whose device asks for less motion,
@@ -38,14 +40,16 @@
       month=Math.floor((h+l-7*m+114)/31), day=(h+l-7*m+114)%31+1;
     return D(y,month,day);
   }
-  /* The 13 holidays - TW Ops' list (Cory: "it should have the same holidays"), in calendar order. start/end = the usual
+  /* TW Ops' 13 holidays (Cory: "it should have the same holidays") and Mardi Gras, in calendar order. long = a week or a
+     month, not one day. start/end = the usual
      first and last day, counted from the holiday itself. */
   const HOLIDAYS=[
     {k:'newyear',   n:'New Year’s Day',                     a:y=>D(y,1,1),       s:-2,  e:1,  usual:'Dec 30 to Jan 2', greet:'Happy New Year'},
+    {k:'mardi',     n:'Mardi Gras',                         a:y=>addDays(easter(y),-47), s:-6, e:0, usual:'Wednesday before to Mardi Gras', greet:'Happy Mardi Gras', moves:true},
     {k:'valentine', n:'Valentine’s Day',                    a:y=>D(y,2,14),      s:-5,  e:0,  usual:'Feb 9 to Feb 14', greet:'Happy Valentine’s Day'},
     /* AAO moved National Orthodontic Health Month from October to March, starting in 2027 (as in TW Ops). */
-    {k:'ortho',     n:'National Orthodontic Health Month',  a:y=>D(y,3,1),       s:0,   e:30, usual:'All of March', greet:'Happy Orthodontic Health Month'},
-    {k:'darw',      n:'Dental Assistants Recognition Week', a:y=>nth(y,3,SUN,1), s:0,   e:6,  usual:'First full week of March, Sunday to Saturday', greet:'Happy Dental Assistants Week', moves:true},
+    {k:'ortho',     n:'National Orthodontic Health Month',  a:y=>D(y,3,1),       s:0,   e:30, usual:'All of March', greet:'Happy Orthodontic Health Month', long:true},
+    {k:'darw',      n:'Dental Assistants Recognition Week', a:y=>nth(y,3,SUN,1), s:0,   e:6,  usual:'First full week of March, Sunday to Saturday', greet:'Happy Dental Assistants Week', moves:true, long:true},
     {k:'stpat',     n:'St. Patrick’s Day',                  a:y=>D(y,3,17),      s:-3,  e:0,  usual:'Mar 14 to Mar 17', greet:'Happy St. Patrick’s Day'},
     {k:'easter',    n:'Easter',                             a:easter,            s:-6,  e:1,  usual:'Monday before to Easter Monday', greet:'Happy Spring', moves:true},
     {k:'memorial',  n:'Memorial Day',                       a:y=>last(y,5,MON),  s:-4,  e:0,  usual:'Thursday before to Memorial Day', greet:'Have a meaningful Memorial Day', moves:true},
@@ -84,13 +88,21 @@
   function windows(k, set, day){ const y=+String(day).slice(0,4), out=[];
     for(let yy=y-1; yy<=y+2; yy++){ const a=BY[k].a(yy); out.push({key:k, name:BY[k].n, year:yy, day:iso(a), starts:iso(addDays(a,set.s)), ends:iso(addDays(a,set.e))}); }
     return out; }
+  /* Two at once on this day: does w show rather than b? (WHEN TWO OVERLAP, at the top) */
+  function over(w, b, day){
+    const W=BY[w.key], B=BY[b.key], wa=!W.long && w.day>=day, ba=!B.long && b.day>=day;      // its own day is today or still to come
+    if(wa && ba && w.day!==b.day) return w.day<b.day;
+    if(wa && B.long) return true;
+    if(ba && W.long) return false;
+    return w.starts>b.starts || (w.starts===b.starts && (w.ends<b.ends || (w.ends===b.ends && W.i<B.i)));
+  }
   /* The holiday decorating Home-Brace on a day (yyyy-mm-dd), or null. Everything off = null. */
   function showing(day, rec){
     const r=clean(rec); if(!r.on || !fromISO(day)) return null;
     let best=null;
     HOLIDAYS.forEach(H=>{ const set=setting(r, H.k); if(!set.on) return;
       windows(H.k, set, day).forEach(w=>{ if(w.starts<=day && day<=w.ends){
-        if(!best || w.starts>best.starts || (w.starts===best.starts && (w.ends<best.ends || (w.ends===best.ends && H.i<BY[best.key].i)))) best=w; } }); });
+        if(!best || over(w, best, day)) best=w; } }); });
     return best;
   }
   /* the next window that hasn't ended yet - what Admin shows and edits */
@@ -149,6 +161,30 @@
     [[4,4],[10,4],[16,4],[7,8],[13,8],[4,12],[10,12],[16,12]].map(([x,y])=>'<circle cx="'+x+'" cy="'+y+'" r=".9" fill="#fff"/>').join('');
   const pennant=(c,s)=>'<path d="M-4 0H4L0 '+(7*(s||1))+'Z" fill="'+c+'"'+(c==='#fff'?' stroke="#D5DEE3" stroke-width=".6"':'')+'/>';
   const fan=(x,y,r)=>'<g transform="translate('+x+' '+y+')"><path d="M'+(-r)+' 0A'+r+' '+r+' 0 0 0 '+r+' 0Z" fill="'+K.navy2+'"/><path d="M'+(-r*.72)+' 0A'+r*.72+' '+r*.72+' 0 0 0 '+r*.72+' 0Z" fill="#fff"/><path d="M'+(-r*.46)+' 0A'+r*.46+' '+r*.46+' 0 0 0 '+r*.46+' 0Z" fill="#C8463A"/><circle r="'+f1(r*.16)+'" fill="'+K.navy2+'"/></g>';
+
+  /* MARDI GRAS (30/12/2026): purple, green and gold. The mask is drawn on the logo's own 512 x 512, so it sits exactly on its
+     face: across the roof, right above the wire - the four brackets become the smile. The house, the garland and the logo all
+     wear this one drawing. */
+  const MG={p:'#7A37B4', pl:'#A463DE', pd:'#5A2389', g:'#27A35E', gd:'#14703B', y:'#F6BC36', yd:'#D9951C'}, MGC=[MG.p,MG.g,MG.y];
+  const feather=(x,y,rot,len,w,b,c,c2)=>'<g transform="translate('+x+' '+y+') rotate('+rot+')"><path d="M0 0C'+f1(-w*.7)+' '+f1(-len*.22)+' '+f1(-w*1.25+b*.4)+' '+f1(-len*.72)+' '+b+' '+(-len)+'C'+f1(w*1.15+b*.8)+' '+f1(-len*.74)+' '+f1(w*.95)+' '+f1(-len*.26)+' 0 0Z" fill="'+c+'"/>'+
+    '<path d="M0 0Q'+f1(b*.1)+' '+f1(-len*.55)+' '+f1(b*.85)+' '+f1(-len*.86)+'" fill="none" stroke="'+c2+'" stroke-width="9" stroke-linecap="round"/></g>';
+  const MASKART=(()=>{ const eye=s=>{ const X=v=>256+s*v; return '<path d="M'+X(38)+' 181C'+X(56)+' 147 '+X(114)+' 138 '+X(150)+' 156C'+X(140)+' 200 '+X(82)+' 218 '+X(38)+' 181Z" fill="#0B4F4C" stroke="'+MG.y+'" stroke-width="12" stroke-linejoin="round"/>'; };
+    return feather(406,134,66,172,34,26,MG.g,'#A5EBC0')+feather(398,130,39,208,38,30,MG.y,'#FFF0C0')+feather(384,128,12,192,36,26,MG.pl,'#E9D3FB')+
+      '<path d="M256 146C296 122 354 114 398 126C424 133 446 124 468 102C470 168 432 236 364 238C318 239 294 217 278 204Q266 195 256 195Q246 195 234 204C218 217 194 239 148 238C80 236 42 168 44 102C66 124 88 133 114 126C158 114 216 122 256 146Z" fill="'+MG.p+'" stroke="'+MG.y+'" stroke-width="13" stroke-linejoin="round"/>'+
+      '<path d="M84 142C104 152 124 146 150 140M428 142C408 152 388 146 362 140" fill="none" stroke="'+MG.pl+'" stroke-width="9" stroke-linecap="round"/>'+eye(1)+eye(-1)+
+      '<path d="M256 132L277 158L256 186L235 158Z" fill="'+MG.g+'" stroke="'+MG.y+'" stroke-width="9" stroke-linejoin="round"/><circle cx="398" cy="126" r="24" fill="'+MG.y+'" stroke="'+MG.yd+'" stroke-width="6"/>'; })();
+  /* the mask on a scene: sc = its size, centred on 0,0 between the eyes */
+  const maskAt=sc=>'<g transform="scale('+sc+') translate(-256 -176)">'+MASKART+'</g>';
+  /* a loop of beads, hung from its top */
+  const beads=(rx,ry,n,r)=>[...Array(n)].map((_,i)=>{ const a=-Math.PI/2+i*2*Math.PI/n; return '<circle cx="'+f1(Math.cos(a)*rx)+'" cy="'+f1(ry+Math.sin(a)*ry)+'" r="'+r+'" fill="'+MGC[i%3]+'"/>'; }).join('');
+  /* a king cake: the ring, white icing, sugar in the three colours */
+  const kingcake=()=>'<ellipse cy="1" rx="16" ry="4" fill="#fff" stroke="#C9D4DA" stroke-width=".7"/><path d="M-13-4V-1.4C-13 3 13 3 13-1.4V-4Z" fill="#B87333"/><ellipse cy="-4" rx="13" ry="5" fill="#DDA052"/>'+
+    '<ellipse cy="-4.6" rx="8.8" ry="3.1" fill="none" stroke="#fff" stroke-width="4.6"/>'+
+    [0,1,2,3,4,5].map(i=>'<ellipse cy="-4.6" rx="8.8" ry="3.1" fill="none" stroke="'+MGC[i%3]+'" stroke-width="3.2" pathLength="60" stroke-dasharray="7 53" stroke-dashoffset="'+(-i*10-1)+'"/>').join('')+'<ellipse cy="-4.2" rx="4.6" ry="1.3" fill="#8F5626"/>';
+  /* a New Orleans street lamp with beads thrown over it */
+  const LAMP=x=>'<g class="side" transform="translate('+x+' 0)"><path d="M0 105V56" stroke="#22384A" stroke-width="2.6" stroke-linecap="round"/><path d="M-5 105H5L3 100H-3Z" fill="#22384A"/><path d="M-7 60H7" stroke="#22384A" stroke-width="1.8" stroke-linecap="round"/>'+
+    '<radialGradient id="'+G+'lg"><stop offset="0" stop-color="#FFD76A"/><stop offset="1" stop-color="#FFD76A" stop-opacity="0"/></radialGradient><circle cy="46" r="17" fill="url(#'+G+'lg)" class="a-glow"/><path d="M-5.4 40H5.4L3.6 54H-3.6Z" fill="#FFE9A8" stroke="#22384A" stroke-width="1.4" stroke-linejoin="round"/><path d="M-7 40H7L3 35H-3Z" fill="#22384A"/><circle cy="33.6" r="1.6" fill="#22384A"/>'+
+    '<g transform="translate(-5.6 60)">'+beads(3.4,7.4,13,1.25)+'</g><g transform="translate(5.4 60)">'+beads(3,5.4,11,1.25)+'</g></g>';
 
   /* layers shared by every scene */
   const GLOW=(c,o)=>'<radialGradient id="'+G+'sg"><stop offset="0" stop-color="'+c+'" stop-opacity="'+o+'"/><stop offset=".6" stop-color="'+c+'" stop-opacity="'+f1(o*.35)+'"/><stop offset="1" stop-color="'+c+'" stop-opacity="0"/></radialGradient><ellipse cx="120" cy="66" rx="118" ry="66" fill="url(#'+G+'sg)"/>';
@@ -222,7 +258,7 @@
     '<path d="M-5.6 1.6H5.6" stroke="#9FB0B8" stroke-width=".6"/><rect x="-1.4" y=".6" width="2.8" height="2.2" rx=".5" fill="#EEF3F5" stroke="#9FB0B8" stroke-width=".4"/>';
   const bracketChain=(c)=>'<path d="M0 2Q14 6 28 2T56 2" stroke="'+c+'" stroke-width="1.5" fill="none"/>'+[[5,.6],[19,1.6],[33,-1.6],[47,-2.4]].map(([x,y])=>'<rect x="'+(x-2.8)+'" y="'+y+'" width="5.6" height="4.6" rx="1.2" fill="#fff" stroke="#9FB0B8" stroke-width=".6"/>').join('');
 
-  /* ---------- the 13 scenes ----------
+  /* ---------- the scenes ----------
      pal: [glow behind the house, Home's two glow colours (home.html --g1/--g2)]; art(year): the scene;
      gar(i): what hangs from the garland; hat: what the logo wears. */
   const SNOW=['#FFFFFF','#E6F0F5'], GRASS=['#8FCB97','#6FB57E'], LAWN=['#9ED3A0','#7CBF86'], AUTUMN=['#E7B062','#C98A3A'], NIGHTG=['#5E7A4E','#3E5638'];
@@ -245,6 +281,12 @@
           door:doorSign(star(4.6,K.gold)), hang:i=>i%2 ? '<path d="M0 0V2" stroke="#9FB0B8" stroke-width=".6"/><g transform="translate(0 6)">'+star(3.4,K.gold)+'</g>' : '<path d="M0 0V2" stroke="#9FB0B8" stroke-width=".6"/><circle cy="5.6" r="2.6" fill="#C9D6DC"/><circle cx="-.8" cy="4.8" r=".7" fill="#fff"/>'})+
         balloon(172,70,K.gold,0)+balloon(182,74,K.teal2,1.2)+balloon(62,72,K.orange,.6); },
       hat:'party'},
+    mardi:{pal:[K.lilac,.5,'rgba(164,99,222,.36)','rgba(255,212,84,.36)'],
+      art:()=>{ seed=17; return falling(16,i=>i%4===3 ? '<circle r="1.7" fill="'+MGC[i%3]+'"/>' : '<rect x="-1.4" y="-2.4" width="2.8" height="4.8" rx=".7" fill="'+MGC[i%3]+'"/>',{d:7.5,rot:1,op:.95})+
+        twinkles([[34,28,3.4,MG.y],[204,24,4,MG.y],[206,62,2.6,'#fff'],[76,24,2.2,'#fff']],(r,c)=>sparkle(r,c))+GROUND(GRASS[0],GRASS[1])+LAMP(46)+SHADOW+
+        house({tie:i=>MGC[i%3], hang:i=>[0,1,2].map(j=>'<circle cy="'+f1(2+j*2.5)+'" r="1.3" fill="'+MGC[(i+j)%3]+'"/>').join(''), door:wreath(MGC,MG.y), front:'<circle cx="120" cy="48.6" r="7.6" fill="#20B0A9"/>'+at(120,49,maskAt(.15),'a-bob')})+
+        '<g transform="translate(173 104)">'+kingcake()+'</g>'+at(194,104,G2.dbl(MG.y,MG.yd),'','',-14,.62)+at(203,105,G2.dbl(MG.p,MG.pd),'','',12,.54); },
+      hat:'mask'},
     valentine:{pal:[K.pink,.42,'rgba(236,101,130,.32)','rgba(247,182,194,.4)'],
       art:()=>{ seed=8; let s=''; for(let i=0;i<10;i++){ const x=i<5 ? 16+i*13 : 166+(i-5)*13, y=70+rnd()*30;
           s+=at(x,y,heart([K.rose,K.pink,K.orange][i%3]),'a-rise','--d:'+(4.6+rnd()*2.4).toFixed(1)+'s;--w:'+(-rnd()*6).toFixed(1)+'s;--dx:'+((rnd()-.5)*14).toFixed(0)+'px',0,.8+(i%3)*.15); }
@@ -336,6 +378,7 @@
 
   /* the little hat on the logo (or a sticker, for holidays without one) - 40 x 32 */
   const HATS={
+    mask:MASKART,
     santa:'<path d="M5 25C7 12 17 5 28 6C34 7 38 11 39 17L35 18C33 14 30 13 27 13C29 16 30 20 30 24Z" fill="#E0533A"/><rect x="3" y="22" width="29" height="6.5" rx="3.2" fill="#fff" stroke="#DFE8EC" stroke-width=".6"/><circle cx="37.6" cy="18" r="3.6" fill="#fff" stroke="#DFE8EC" stroke-width=".6"/>',
     party:'<path d="M9 28L19 2L29 28Z" fill="'+K.orange+'"/><path d="M12 20H26L27.4 24H10.6Z" fill="#fff" opacity=".9"/><path d="M15 12H23L24.2 15H13.8Z" fill="'+K.gold+'"/><circle cx="19" cy="2.4" r="3" fill="'+K.gold+'"/>',
     tophat:'<g transform="rotate(-8 20 24)"><ellipse cx="20" cy="26" rx="16" ry="3.6" fill="#2F7D4F"/><path d="M11 26L12 6H28L29 26Z" fill="'+K.green+'"/><ellipse cx="20" cy="6" rx="8" ry="2.4" fill="#57B077"/><rect x="11.6" y="19" width="16.8" height="4" fill="#1D5634"/><rect x="17.6" y="18.4" width="4.8" height="5.2" rx=".8" fill="none" stroke="'+K.gold+'" stroke-width="1.2"/></g>',
@@ -351,6 +394,8 @@
     leaf:'<g transform="translate(20 16) rotate(-25) scale(2)">'+leaf(K.orange)+'</g>'
   };
   const STICKER={heart:1, bracket:1, star:1, flag:1, starbadge:1, leaf:1};
+  /* st = a sticker on the corner; mk = a mask over the logo's face, the same size as the logo (its feathers reach past it) */
+  const hatCls=k=>{ const x=H[k] && H[k].hat; return STICKER[x] ? ' st' : x==='mask' ? ' mk' : ''; };
 
   /* ---------- drawn into a page ---------- */
   /* the scene's SVG. vb: '0 0 240 120' (wide) or the closer crop round the house (phones); still = no motion (Admin's list) */
@@ -358,7 +403,7 @@
   function sceneSVG(k, year, o){ o=o||{}; const h=H[k]; if(!h) return ''; G='hz'+(++UID)+'-';
     const vb=o.vb || '0 0 240 120';
     return '<svg class="hol-svg'+(o.still ? '' : ' hol-fx')+'" viewBox="'+vb+'" preserveAspectRatio="xMidYMax meet" aria-hidden="true" focusable="false">'+GLOW(h.pal[0],h.pal[1])+h.art(year||new Date().getFullYear())+'</svg>'; }
-  function hatSVG(k){ const h=H[k]; if(!h) return ''; return '<svg class="hol-fx'+(STICKER[h.hat] ? ' st' : '')+'" viewBox="0 0 40 32" aria-hidden="true" focusable="false">'+HATS[h.hat]+'</svg>'; }
+  function hatSVG(k){ const h=H[k]; if(!h) return ''; return '<svg class="hol-fx'+hatCls(k)+'" viewBox="'+(h.hat==='mask' ? '0 0 512 512' : '0 0 40 32')+'" aria-hidden="true" focusable="false">'+HATS[h.hat]+'</svg>'; }
   /* THE GARLAND, REDONE (02/12/2026, Cory: "Its quite light and easily missed"; "I would redo all the garlands for each
      holiday"; mock-up approved: "build it in the sandbox"). The braces wire from the logo, darker and thicker; at every
      dip a bracket wearing the holiday's elastic tie colours (the way patients pick red and green ties at Christmas);
@@ -371,6 +416,10 @@
   const gStr=l=>'<path d="M0 0V'+(l||4)+'" stroke="'+GW+'" stroke-width="1.1"/>';
   const gSway=(i,d,inner)=>'<g class="a-sway" style="--o:50% 0%;--d:'+d+'s;--w:'+f1(-i*.5)+'s">'+inner+'</g>';
   const G2={
+    /* a doubloon: the coin thrown from the floats, a crown on it */
+    dbl:(c,d)=>'<circle r="7.4" fill="'+c+'" stroke="'+d+'" stroke-width="1.1"/><circle r="5.5" fill="none" stroke="'+d+'" stroke-width=".7" stroke-dasharray="1 1.3"/><path d="M-3.4 2.4L-3.8-2L-1.6-.2L0-3.2L1.6-.2L3.8-2L3.4 2.4Z" fill="#fff" opacity=".92"/>',
+    mask:i=>gSway(i,4,'<g transform="translate(0 18)">'+maskAt(.096)+'</g>'),
+    beads:i=>gSway(i,3.6,beads(7.4,13,18,2.1)),
     bulb:(c,i)=>gStr(3)+'<g transform="translate(0 3)"><rect x="-2.4" y="0" width="4.8" height="4" rx="1" fill="#6B7C86"/><g transform="translate(0 11)">'+
       '<circle r="11" fill="'+c+'" opacity=".26" class="a-halo" style="--w:'+f1(-i*.4)+'s"/><ellipse rx="5" ry="7.2" fill="'+c+'"/><ellipse cx="-1.7" cy="-2.2" rx="1.3" ry="2.2" fill="#fff" opacity=".6"/></g></g>',
     star:(c,r,i)=>gStr(4)+gSway(i,3.6,'<g transform="translate(0 '+f1(4+r)+')">'+star(r,c)+'<path d="M0 '+f1(-r*.45)+'L'+f1(r*.18)+' '+f1(-r*.1)+'" stroke="#fff" stroke-width="1" opacity=".55" stroke-linecap="round"/></g>'),
@@ -400,6 +449,7 @@
   const GAR={
     season:   {ties:[K.red,K.dgreen], g:i=>G2.bulb([K.red,K.gold,K.dgreen,K.blue][i%4],i)},
     newyear:  {ties:[K.gold,K.navy2], g:i=>[G2.star(K.gold,8.6,i), G2.disco(i), G2.star('#B8C8D2',7,i)][i%3]},
+    mardi:    {ties:MGC, g:i=>[G2.mask(i), G2.beads(i), gStr(3)+'<g transform="translate(0 11)">'+[G2.dbl(MG.y,MG.yd),G2.dbl(MG.g,MG.gd),G2.dbl(MG.p,MG.pd)][Math.floor(i/4)%3]+'</g>', G2.beads(i)][i%4]},
     valentine:{ties:[K.rose,K.red], g:i=>G2.heart([K.red,K.rose,K.pink][i%3],i,[1.7,1.45,1.55][i%3])},
     ortho:    {ties:[K.teal2,K.orange,K.purple,K.rose], g:i=>i%2 ? G2.tie([K.teal2,K.orange,K.purple,K.rose][((i-1)/2)%4]) : G2.tooth(i)},
     darw:     {ties:[K.gold,K.teal], g:i=>i%2 ? G2.pen([K.teal2,K.gold,K.orange][((i-1)/2)%3],i) : G2.medal(i)},
@@ -438,6 +488,10 @@
 .hol-hat.st{width:17px;height:14px;transform:rotate(10deg)}
 .ph-sb-brand>.hol-hat{left:29px;top:2px}.ph-sb-brand>.hol-hat.st{left:42px;top:9px}
 .hdr .mark>.hol-hat{left:11px;top:-11px}.hdr .mark>.hol-hat.st{left:22px;top:-4px}
+/* a mask covers the logo's face: exactly the logo's own box (the menu's logo is 34px, 18px in, centred in its bar) */
+.hol-hat.mk{transform:none}
+.ph-sb-brand>.hol-hat.mk{left:18px;top:50%;width:34px;height:34px;margin-top:-17px}
+.hdr .mark>.hol-hat.mk{left:0;top:0;width:100%;height:100%}
 /* Home: the little house beside the greeting, in room of its own; Home's glow takes the holiday's colours */
 .whoami>.hol-scene{flex:none;margin:-30px 0 -8px auto;width:290px;height:140px;position:relative;
   -webkit-mask-image:radial-gradient(ellipse 52% 56% at 50% 52%,#000 66%,transparent 100%);mask-image:radial-gradient(ellipse 52% 56% at 50% 52%,#000 66%,transparent 100%)}
@@ -530,7 +584,7 @@ html.hol-lite .hol-deco .x2{display:none}
 .hol-admin .shead{display:flex;align-items:center;gap:10px;height:52px;padding:0 16px;background:var(--navy,#0F2A4A)}
 .hol-admin .slogo{position:relative;flex:none;width:30px;height:30px}
 .hol-admin .slogo img{width:30px;height:30px;border-radius:50%;display:block}
-.hol-admin .slogo .hol-hat{left:11px;top:-12px;width:24px;height:20px}.hol-admin .slogo .hol-hat.st{left:20px;top:-5px;width:15px;height:13px}
+.hol-admin .slogo .hol-hat{left:11px;top:-12px;width:24px;height:20px}.hol-admin .slogo .hol-hat.st{left:20px;top:-5px;width:15px;height:13px}.hol-admin .slogo .hol-hat.mk{left:0;top:0;width:30px;height:30px}
 .hol-admin .sbrand{color:#fff;font-weight:800;font-size:16px}.hol-admin .sbrand i{font-style:normal;color:var(--teal2,#2BC0B8)}
 .hol-admin .scanvas{position:relative;isolation:isolate;padding:6px 22px 12px;overflow:hidden;--g1:rgba(255,206,120,.55);--g2:rgba(255,166,140,.46)}
 .hol-admin .scanvas::before,.hol-admin .scanvas::after{content:"";position:absolute;left:-260px;top:-200px;width:900px;height:560px;pointer-events:none;z-index:-1;background:radial-gradient(closest-side,var(--g1),var(--g1) 12%,transparent 100%)}
@@ -641,7 +695,7 @@ html.hol-lite .hol-deco .x2{display:none}
     }
     /* the hat on the logo: the menu's and the phone header's */
     if(c && REC.where.hat) ['.ph-sidenav .ph-sb-brand', '.hdr .mark'].forEach(sel=>{ const host=document.querySelector(sel); if(!host || host.querySelector(':scope > .hol-hat')) return;
-      const s=document.createElement('span'); s.className='hol-hat hol-deco'+(STICKER[H[c.key].hat] ? ' st' : ''); s.setAttribute('aria-hidden','true'); s.innerHTML=hatSVG(c.key);
+      const s=document.createElement('span'); s.className='hol-hat hol-deco'+hatCls(c.key); s.setAttribute('aria-hidden','true'); s.innerHTML=hatSVG(c.key);
       host.classList.add('hol-at'); host.appendChild(s); });
   }
   function paint(rec){ if(rec!==undefined) REC=clean(rec); if(global.document) document.documentElement.dataset.holSig=''; ensure(); }
@@ -674,7 +728,7 @@ html.hol-lite .hol-deco .x2{display:none}
     function draw(){
       const R=st.rec, day=localToday(), now=showing(day, R);
       let h='<div class="hol-admin">';
-      h+='<div class="intro">Home-Brace dresses up for the holidays: its little house beside the greeting on Home, Home’s greeting saying the holiday (“Happy Holidays, …” instead of “Good morning”), a garland across the top of every page and a hat on the logo. Everyone who signs in sees it. '+
+      h+='<div class="intro">Home-Brace dresses up for the holidays: its little house beside the greeting on Home, Home’s greeting saying the holiday (“Happy Holidays, …” instead of “Good morning”), a garland across the top of every page and a hat on the logo (a mask for Mardi Gras). Everyone who signs in sees it. '+
         (can() ? 'You pick' : 'Admins pick')+' the days. Next year the days move with each holiday by themselves.</div>';
       h+='<div class="card hcard now"><span>'+(!R.on ? '<span class="pill">Off</span> Decorations are off. Nothing shows anywhere.' : now ? '<span class="pill live">Showing now</span> <b>'+esc(now.name)+'</b>, through '+esc(nice(now.ends))+'.' :
         (()=>{ const nx=HOLIDAYS.map(x=>upcoming(x.k,R,day)).filter((w,i)=>setting(R,HOLIDAYS[i].k).on).sort((a,b)=>a.starts<b.starts?-1:1)[0]; return 'Nothing is showing today.'+(nx ? ' Next: <b>'+esc(nx.name)+'</b>, from '+esc(nice(nx.starts))+'.' : ''); })())+'</span>'+
@@ -688,7 +742,7 @@ html.hol-lite .hol-deco .x2{display:none}
       const who=String(C().who||'').trim().split(/\s+/).filter(Boolean), first=who[0]||'', ini=(who.length ? who[0][0]+(who.length>1 ? who[who.length-1][0] : '') : '').toUpperCase();
       const hello=(pvShow && R.where.greet ? BY[pvShow.key].greet : 'Good morning')+(first ? ', '+first : '');
       h+='<div class="card hcard"><h2>Preview any day</h2><div class="sub">What Home-Brace looks like on a day. Only you see this.</div>'+
-        '<div class="stage"><div class="shead"><span class="slogo"><img src="../assets/logo-mark.png?v=2" alt="">'+(pvShow && R.where.hat ? '<span class="hol-hat'+(STICKER[H[pvShow.key].hat]?' st':'')+'">'+hatSVG(pvShow.key)+'</span>' : '')+'</span><span class="sbrand">Home-<i>Brace</i></span></div>'+
+        '<div class="stage"><div class="shead"><span class="slogo"><img src="../assets/logo-mark.png?v=2" alt="">'+(pvShow && R.where.hat ? '<span class="hol-hat'+hatCls(pvShow.key)+'">'+hatSVG(pvShow.key)+'</span>' : '')+'</span><span class="sbrand">Home-<i>Brace</i></span></div>'+
         '<div class="scanvas"'+(P ? ' style="--g1:'+P[2]+';--g2:'+P[3]+'"' : '')+'>'+'<div class="sgar">'+(pvShow && R.where.garland ? garlandSVG(pvShow.key, 1400) : '')+'</div>'+
         '<div class="sbody"><div class="shi"><span class="sav" aria-hidden="true">'+esc(ini)+'</span><b class="sh1">'+esc(hello)+'</b></div>'+
         (pvShow && R.where.home ? '<div class="sscene">'+sceneSVG(pvShow.key, pvShow.year, {vb:HOMEVB})+'</div>' : '')+'</div></div></div>'+
@@ -705,18 +759,18 @@ html.hol-lite .hol-deco .x2{display:none}
       h+='<div class="two"><div class="card hcard"><h2>Does Home-Brace dress up for holidays?</h2><div class="sub">For everyone, on every page.</div><div class="picks" role="radiogroup" aria-label="Does Home-Brace dress up for holidays">'+
         pick(R.on,'on1','Yes, on the days below','Each holiday that says Yes, on its days.')+pick(!R.on,'on0','No, never','Nothing shows, whatever the list says.')+'</div></div>';
       h+='<div class="card hcard"><h2>Where do the decorations show?</h2><div class="sub">On a holiday, for everyone.</div><div class="where">'+
-        [['greet','Home’s greeting says the holiday','“Happy Holidays, …” instead of “Good morning”'],['home','The little house beside the greeting on Home','Home’s glow takes the holiday’s colours too'],['garland','A garland across the top of every page','The braces wire from the logo, with the holiday hanging from it'],['hat','A hat on the Home-Brace logo','The logo itself never changes; the hat sits on its corner']]
+        [['greet','Home’s greeting says the holiday','“Happy Holidays, …” instead of “Good morning”'],['home','The little house beside the greeting on Home','Home’s glow takes the holiday’s colours too'],['garland','A garland across the top of every page','The braces wire from the logo, with the holiday hanging from it'],['hat','A hat on the Home-Brace logo','A mask for Mardi Gras. The logo itself never changes']]
         .map(([k,t,d])=>'<div class="wr"><span>'+t+'<small>'+d+'</small></span>'+yn(R.where[k],'where:'+k,t)+'</div>').join('')+'</div></div></div>';
       /* the list */
       const rows=HOLIDAYS.map(x=>({x, set:setting(R,x.k), w:upcoming(x.k,R,day)})).sort((a,b)=>a.w.starts<b.w.starts?-1:a.w.starts>b.w.starts?1:a.w.ends<b.w.ends?-1:1);
       const paid=C().paid || (()=>[]);
-      h+='<div class="card hcard"><h2>Which holidays, and on which days?</h2><div class="sub">In the order they come up. When two overlap, the one that started last shows (St. Patrick’s Day in the middle of Orthodontic Health Month).</div><div class="hlist">';
+      h+='<div class="card hcard"><h2>Which holidays, and on which days?</h2><div class="sub">In the order they come up. When two overlap, the holiday whose day comes first shows (Mardi Gras, then Valentine’s Day). A holiday also shows over a whole week or month (St. Patrick’s Day over Orthodontic Health Month).</div><div class="hlist">';
       rows.forEach(({x,set,w})=>{
         const usual=windows(x.k,{s:x.s,e:x.e},day).find(u=>u.year===w.year), isNow=now && now.key===x.k, isPaid=paid(w.year).indexOf(w.day)>=0;
         h+='<div class="hrow'+(set.on?'':' off')+'" id="hol-'+x.k+'"><div class="thumb" aria-hidden="true">'+sceneSVG(x.k, w.year, {vb:THUMB, still:true})+'</div>'+
           '<div class="hn"><b>'+esc(x.n)+'</b><div class="d">'+(set.on ? 'Shows ' : 'Off. Would show ')+esc(span(w.starts,w.ends))+'</div>'+
           '<div class="says2">Home says <b>“'+esc(x.greet)+', …”</b></div>'+
-          '<div class="u">'+(set.changed ? 'Usual days: '+esc(x.usual)+(x.moves ? ' ('+esc(span(usual.starts,usual.ends))+')' : '') : 'The usual days'+(x.moves ? ' ('+esc(x.usual.charAt(0).toLowerCase()+x.usual.slice(1))+')' : ''))+'</div>'+
+          '<div class="u">'+(set.changed ? 'Usual days: '+esc(x.usual)+(x.moves ? ' ('+esc(span(usual.starts,usual.ends))+')' : '') : 'The usual days'+(x.moves ? ' ('+esc((/^(Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day/.test(x.usual) ? x.usual : x.usual.charAt(0).toLowerCase()+x.usual.slice(1)))+')' : ''))+'</div>'+
           ((isNow || isPaid || set.changed) ? '<div class="tags">'+(isNow ? '<span class="pill live">Showing now</span>' : '')+(isPaid ? '<span class="pill paid">Paid holiday in Payroll</span>' : '')+(set.changed ? '<span class="pill chg">Days changed</span>' : '')+'</div>' : '')+'</div>'+
           '<div class="acts2">'+yn(set.on,'hon:'+x.k,x.n+': show it')+(can() ? '<button type="button" class="btn ghost sm chd" data-act="open:'+x.k+'">'+(st.open===x.k ? 'Close' : 'Change days')+'</button>' : '')+'</div>';
         if(st.open===x.k && can()){ const a=anchor(x.k,w.year);
