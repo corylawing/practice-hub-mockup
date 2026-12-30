@@ -215,6 +215,15 @@
             total:r2(ppb+num(cols.goal)+num(cols.tcom)+hol+oc+own+extra)};
   }
 
+  /* COMMUTES IN WORDS (hc389, 30/12/2026). Heather: an office's commutes never reached her main sheet. x = a row (com =
+     round trips, comTo = the office gone to) -> {n, to, short, long}, or null when there are none. WORDS ONLY: Home-Brace
+     has no commuter rate (her form says "based on the federal guidelines"), so no amount is worked out from it. */
+  function commutes(x){
+    const n=num(x && x.com); if(!(n>0)) return null;
+    const to=String((x && x.comTo)||'').trim(), one=n===1;
+    return {n, to, short:n+(one?' commute':' commutes')+(to?' · '+to:''), long:n+(one?' round trip':' round trips')+(to?' to '+to:'')};
+  }
+
   /* ---------- who may open which payroll folder (Admin hands these out: docs.js paySync) ----------
      roster: [{email, teams, name}]; roleOf(teams) -> 'write' (manages payroll: everything), 'read' (sees everything),
      '' (neither); senders: {office name: [email]} (Heather's "Who sends each office's sheet", ph_pay_senders).
@@ -300,7 +309,7 @@
     .replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'')).filter(Boolean).join('-')+'-timesheet-'+pay+'.csv';
 
   const api={OFFICES, OFF, OFFEXTRA, BASE_OFFICES, BYS, keyFor, cleanOffices, setOffices, newOffices, syncOffices, OFF_KEY:'ph_pay_offices', SAFE_NAME, RATES, RATE_LIMITS, RATE_KEY:'ph_pay_rates', cleanRates, ratesOn, HOLIDAYS, EDITS, holidaysFor, holidaysThrough, holIn, holDates, cleanEdits, withEdits, setHolidayEdits, HOL_KEY:'ph_pay_holidays', ANCHOR, FIRST, addDays, dow, days, todayISO, workdayBefore, payOf, numberOf, period, currentIndex, indexOfKey,
-    eligibleOn, eligible, HOL_WAIT, addYears, cleanEmp, ptOn, setEmp, num, r2, cutVal, cutBy, otOK, calc, wanted, dropSender, GUSTO_COLS, gustoRow, gustoCsv, gustoCode, gustoName, gustoNames};
+    eligibleOn, eligible, HOL_WAIT, addYears, cleanEmp, ptOn, setEmp, num, r2, cutVal, cutBy, otOK, calc, commutes, wanted, dropSender, GUSTO_COLS, gustoRow, gustoCsv, gustoCode, gustoName, gustoNames};
   global.PAYRULES=api;
   if(typeof module!=='undefined' && module.exports) module.exports=api;
 })(typeof window!=='undefined' ? window : globalThis);

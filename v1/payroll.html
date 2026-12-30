@@ -320,15 +320,15 @@
     .perhead .when{font-size:17px}
   }
 </style>
-<script src="user.js?v=hc388"></script>
+<script src="user.js?v=hc389"></script>
   <script src="https://cdn.jsdelivr.net/npm/@azure/msal-browser@3.30.0/lib/msal-browser.min.js"></script>
-  <script src="store.js?v=hc388"></script>
-  <script src="gate.js?v=hc388"></script>
-  <script src="alerts.js?v=hc388"></script>
-  <script src="_staff.js?v=hc388"></script>
-  <script src="payrules.js?v=hc388"></script>
-  <script src="paystore.js?v=hc388"></script>
-  <script src="docs.js?v=hc388"></script>
+  <script src="store.js?v=hc389"></script>
+  <script src="gate.js?v=hc389"></script>
+  <script src="alerts.js?v=hc389"></script>
+  <script src="_staff.js?v=hc389"></script>
+  <script src="payrules.js?v=hc389"></script>
+  <script src="paystore.js?v=hc389"></script>
+  <script src="docs.js?v=hc389"></script>
 </head>
 <body>
 <div class="ribbon">MOCK-UP for Heather — made-up people and amounts. Try it as the Carlsbad TC first, then as Heather.</div>
@@ -1171,7 +1171,7 @@
 
   /* ---------- Heather: this pay period ---------- */
   function flags(n){
-    const pr=P(n), RATE=rt(pr.start), F={ot:[], er:[], two:[], green:[], pay:[], spb:[], miles:[], rmb:[], add:[], doc:[]};
+    const pr=P(n), RATE=rt(pr.start), F={ot:[], er:[], two:[], green:[], com:[], pay:[], spb:[], miles:[], rmb:[], add:[], doc:[]};
     OFFICES.forEach(o=>{ const s=get(n,o.k); if(s.status!=='sent') return;
       rowPeople(n,o.k).forEach(p=>{ const x=s.rows[p.id]; if(!x) return;
         [1,2].forEach(w=>{ const hh=num(x['w'+w]); if(hh>40) F.ot.push({p,o,t:r2(hh-40)+' h of overtime in week '+w+(otOK(x,w)?' — marked approved':' — <b>not</b> marked approved'), bad:!otOK(x,w),
@@ -1181,6 +1181,8 @@
         if(num(x.ers)>0) F.er.push({p,o,t:num(x.ers)+' ER'+(num(x.ers)>1?'s':'')+' taken → <b>'+num(x.ers)+' hour'+(num(x.ers)>1?'s':'')+' of pay</b>'+(num(x.oncall)?'':' · not marked on call'),
           w:num(x.ers)+' ER'+(num(x.ers)>1?'s':'')+' taken', g:'+'+num(x.ers)+' h pay', k:'info', nt:num(x.oncall)?'':'Not marked on call'});
         if(spbHas(x)) F.spb.push({p,o,t:'Special bonus '+spbLine(x), w:'Special bonus'+(x.spbType?' · '+x.spbType:''), g:money(num(x.spb)), k:'info', nt:String(x.spbWhy||'').trim()});
+        const cm=PR.commutes(x);   // hc389, Heather: a commute was on the office's sheet but nowhere on hers
+        if(cm) F.com.push({p,o,t:'Commuted: '+esc(cm.long)+' - the pay isn’t in Total', w:cm.long, g:'Not in Total', k:'info', nt:x.notes||''});
         if(num(x.exc)>0) F.pay.push({p,o,t:'Exception commuter pay '+money(num(x.exc))+(x.notes?' · “'+esc(x.notes)+'”':''), w:'Exception commuter pay', g:money(num(x.exc)), k:'info', nt:x.notes||''});
         if(num(x.rmb)>0) F.rmb.push({p,o,t:'Reimbursed '+money(num(x.rmb))+(String(x.rmbWhy||'').trim()?' · “'+esc(String(x.rmbWhy).trim())+'”':''), w:'Reimbursed', g:money(num(x.rmb)), k:'info', nt:String(x.rmbWhy||'').trim()});
         if(num(x.mkt)+num(x.oth)>0) F.miles.push({p,o,t:(num(x.mkt)?num(x.mkt)+' marketing mi':'')+(num(x.mkt)&&num(x.oth)?' + ':'')+(num(x.oth)?num(x.oth)+' other mi':'')+' → '+money(r2((num(x.mkt)+num(x.oth))*RATE.mile))+' reimbursement'+(num(x.oth)&&x.notes?' · “'+esc(x.notes)+'”':''),
@@ -1358,8 +1360,9 @@
         const pill=en.parts.length>1
           ? ' <span class="pill p-go" title="'+esc('Hours added: '+en.parts.map(q=>OFF[q.k].n+' '+hrs(num(q.raw.w1)+num(q.raw.w2))+' h').join(' + '))+'">'+en.parts.length+' offices · hours added</span>'
           : (p.offices.length>1?' <span class="pill p-go" title="Combine hours across offices">2 offices</span>':'');
+        const cm=PR.commutes(x), cpill=cm ? ' <span class="pill p-info com" title="'+esc(cm.long+'. Commuter pay isn’t added for you - it isn’t in Total.')+'">🚙 '+esc(cm.short)+'</span>' : '';   // beside the name: that column never scrolls away
         const bnote=r.ob ? (r.here ? '<div class="small muted">one bonus, all offices</div>' : '<div class="small muted">on '+esc(poss(OFF[r.ob.home].n))+' row</div>') : '';
-        h+='<tr class="pr'+((ri++)%2?' alt':'')+'" style="'+tint+'"><td class="nm"><b>'+esc(disp(p))+'</b>'+pill+'</td>'+
+        h+='<tr class="pr'+((ri++)%2?' alt':'')+'" style="'+tint+'"><td class="nm"><b>'+esc(disp(p))+'</b>'+pill+cpill+'</td>'+
           '<td class="n">'+hrs(c.reg)+'</td><td class="n">'+otCell(x,c,1)+'</td><td class="n">'+otCell(x,c,2)+'</td>'+
           '<td class="n">'+hrs(c.pto)+'</td><td class="n">'+money(c.ppb)+bnote+'</td>'+
           '<td class="n">'+typed('goal')+'</td><td class="n">'+typed('tcom')+'</td>'+
@@ -1383,7 +1386,7 @@
     });
     h+='<tr class="grand"><td class="nm">All offices</td><td class="n">'+hrs(grand.reg)+'</td><td class="n">'+hrs(grand.ot1)+'</td><td class="n">'+hrs(grand.ot2)+'</td><td class="n" id="cgpto">'+hrs(grand.pto)+'</td><td colspan="9"></td><td class="n" id="cgt">'+money(grand.total)+'</td><td class="n">'+money(grand.reimb)+'</td>'+(anySp?'<td></td>':'')+'<td></td></tr>';
     return h+'</tbody></table></div><p class="small muted" style="margin:8px 2px 0">Total = PP bonus + Goal + TC/OM + holiday ('+money(RATE.holiday)+') + on call ('+money(RATE.onCall)+' a weekend) + Phone, DIBS, POG + Extra'+(anySp?' + any extra $ column added to Total':'')+'. A line under Goal, TC/OM or Extra (“+ $100 · Team hit goal”) is from <b>Add to payroll</b> - it’s in Total. ER hrs: 1 hour of pay for each patient seen on an ER - hours, kept out of Total. '+
-      'Reimburse is mileage at '+money(RATE.mile)+' a mile (the IRS rate) plus what the office reimbursed and any reimbursement from Add to payroll (the lines under it), and stays out of Total. <b>Goal, TC/OM and Extra are yours to fill in</b> — the offices don’t see them. Phone, DIBS and POG come from the offices’ own sheets.</p>';
+      'Reimburse is mileage at '+money(RATE.mile)+' a mile (the IRS rate) plus what the office reimbursed and any reimbursement from Add to payroll (the lines under it), and stays out of Total. <b>Goal, TC/OM and Extra are yours to fill in</b> — the offices don’t see them. Phone, DIBS and POG come from the offices’ own sheets. 🚙 beside a name = they commuted to another office (round trips); its pay isn’t added for you.</p>';
   }
   /* Totals follow as Heather types, without redrawing the box she is typing in. */
   function combTotals(n){
@@ -1409,7 +1412,7 @@
         ? '⏰ Each office’s sender gets a reminder in their bell from the workday before it’s due, until it’s sent. At 2 pm on the due day your bell lists any still to come.'+(PHONE()?' Senders who turn alerts on (the bell → Turn on) get them on their phone too: the workday before at 9 am, the due day at 9 am and 1 pm.':' Reminders on phones come with Chat.')
         : '⏰ Reminders go out on their own to whoever sends each sheet: the workday before, the morning it’s due, and at 1 pm if it isn’t sent yet - in Home-Brace, and on their phone once alerts are on. <b>Send a reminder</b> sends one right now.')+'</div>':'')+'</div>';
     h+=addsCard(n);
-    const groups=[['doc','🩺 Doctors to pay (paid by the day)'],['add','🆕 New people'],['ot','⏱ Overtime'],['er','🚑 ERs taken'],['two','🏢 Working two offices — hours combined'],['green','🟢 Missed green days'],['pay','💵 Exception commuter pay'],['spb','🎁 Special bonuses'],['miles','🚗 Mileage'],['rmb','🧾 Reimbursements']];
+    const groups=[['doc','🩺 Doctors to pay (paid by the day)'],['add','🆕 New people'],['ot','⏱ Overtime'],['er','🚑 ERs taken'],['two','🏢 Working two offices — hours combined'],['green','🟢 Missed green days'],['com','🚙 Commutes'],['pay','💵 Exception commuter pay'],['spb','🎁 Special bonuses'],['miles','🚗 Mileage'],['rmb','🧾 Reimbursements']];
     const count=groups.reduce((a,g)=>a+F[g[0]].length,0);
     /* EASIER TO READ (Cory 18/11: "I don't like the layout its not userfriendly" -> the mock-up -> "build it"): chips at
        the top show one kind at a time; each row is who + office | what happened (a note in grey under it) | the pay
@@ -1542,7 +1545,7 @@
     for(let n=CUR;n>=CUR-9;n--){ const pr=P(n);
       const ob=oneBonus(n,p);
       p.offices.forEach(k=>{ const s=get(n,k), x=s.status==='sent'&&s.rows[p.id]; if(!x) return; const c=calc(p,x,pr, ob ? (k===ob.home ? ob.amt : 0) : undefined);
-        h+='<tr><td>'+lab(n)+' · '+esc(span(pr.start,pr.end))+'</td><td>'+esc(OFF[k].n)+'</td><td class="n">'+hrs(c.reg)+'</td><td class="n">'+hrs(c.ot1+c.ot2)+'</td><td class="n">'+hrs(c.pto)+'</td><td class="n">'+hrs(c.sick)+'</td><td class="n">'+money(c.ppb)+'</td><td class="n">'+money(c.oc)+'</td><td style="white-space:normal">'+esc(x.notes||'')+'</td></tr>'; }); }
+        h+='<tr><td>'+lab(n)+' · '+esc(span(pr.start,pr.end))+'</td><td>'+esc(OFF[k].n)+'</td><td class="n">'+hrs(c.reg)+'</td><td class="n">'+hrs(c.ot1+c.ot2)+'</td><td class="n">'+hrs(c.pto)+'</td><td class="n">'+hrs(c.sick)+'</td><td class="n">'+money(c.ppb)+'</td><td class="n">'+money(c.oc)+'</td><td style="white-space:normal">'+[esc(x.notes||''), PR.commutes(x) ? '🚙 '+esc(PR.commutes(x).long) : ''].filter(Boolean).join('<br>')+'</td></tr>'; }); }
     return h+'</tbody></table></div>';
   }
 
@@ -1916,6 +1919,7 @@
       combEntries(n, sentKs).forEach(en=>{ const p=en.p, r=entryCalc(n,pr,en), c=r.c, x=r.x, an=en.parts.map(q=>addsNote(n,q.k,p)).filter(Boolean).join('; ');
         lines.push([disp(p), c.reg, c.ot1||'', c.ot2||'', c.ppb||'', c.pto||'', c.goal||'', c.tcom||'', c.holH?c.holH+' hrs':(c.hol||''), c.reimb||'', c.oc||'', c.ers||'']
           .concat(own.map(col=>col.hrs?(c.sick||''):(ownUsd(col,x,RATE)||'')), sp.map(col=>num(x['sc_'+col.id])||''), [c.extra||'', c.total, [x.notes||'', an ? '[Added to payroll: '+an+']' : '', spbHas(x) ? '[Special bonus '+money(num(x.spb))+(x.spbType?' - '+x.spbType:'')+': '+String(x.spbWhy||'').trim()+']' : '',
+            PR.commutes(x) ? '[Commuted: '+PR.commutes(x).long+']' : '',
             num(x.rmb)>0 ? '[Reimbursed '+money(num(x.rmb))+': '+String(x.rmbWhy||'').trim()+']' : '',
             en.parts.length>1 ? '[Hours added: '+en.parts.map(q=>OFF[q.k].n+' '+hrs(num(q.raw.w1)+num(q.raw.w2))+' h').join(' + ')+']' : '', r.ob && !r.here ? '[PP bonus on '+poss(OFF[r.ob.home].n)+' row]' : '',
             !r.here && PR.holDates(pr.hol).some(d=>eligible(p,d,pr.start)) ? '[Holiday on '+poss(OFF[r.ob.home].n)+' row]' : ''].filter(Boolean).join(' ')])); });
@@ -2767,7 +2771,7 @@
 })();
 </script>
 <script>PH.nav('payroll');PH.dechrome();document.addEventListener('ph-signed-in',function(){PH.mount();PH.dechrome();if(PH.reloadPeople)PH.reloadPeople();if(PH.reloadAccess)PH.reloadAccess();});</script>
-<script src="tour.js?v=hc388"></script>
+<script src="tour.js?v=hc389"></script>
 <script>
 Tour.init([
   ...((window.PH && PH.isLive && PH.isLive()) || (()=>{ try{ return localStorage.getItem('ph_pay_real')==='1'; }catch(_){ return false; } })() ? [] : [{sel:'#persona', title:'A mock-up', body:'Made-up people and amounts. Start as the <b>Carlsbad TC</b>, who sends Carlsbad’s sheet, then switch to <b>Heather</b>.'}]),
