@@ -276,47 +276,66 @@
   .ychart{margin-top:4px} .ychart svg{width:100%;height:auto} .ychart .gl{stroke:#E4E8EE;stroke-width:1} .ychart .ax{font-size:11px;fill:#8a96aa} .ychart .ax.fut{fill:#cbd5e1} .ychart .cvl{font-weight:800;font-size:11.5px}
   .ylegend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12.5px;color:var(--ink);margin-bottom:4px} .ylegend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
   @media(max-width:620px){ .trow2{grid-template-columns:1fr} }
-  /* new patient funnel (21/12/2026) - the real funnel */
-  .fntop{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0;align-items:start;margin:10px 0 4px} .fncol:first-child{padding-right:28px}
-  .fncol h3{margin:0;font-size:14.5px;color:var(--navy)} .fncol .fnfrom{margin:1px 0 10px;font-size:12.5px;color:var(--soft)} .fncol+.fncol{border-left:1px solid var(--line);padding-left:28px}
+  /* new patient funnel (21/12/2026). The tile around it laid out again 30/12/2026 (Cory: "the funnel is fine, but it seems put together
+     quick"): two matching panels, each rate beside its own step, the colour key IS the column title, an open office uses both halves. */
+  .fntop{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--gap,16px);margin-top:14px}
+  .fncol{container-type:inline-size;display:flex;flex-direction:column;border:1px solid var(--line);border-radius:14px;background:#FAFBFD;padding:16px 18px 0;min-width:0}
+  .fncol header{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:12px;margin-bottom:14px} .fncol header .fnfrom{grid-column:1 / -1;margin-top:1px}
+  .fncol h3, .fnby h3{margin:0;font-size:15.5px;line-height:1.3;color:var(--navy)} .fnfrom{margin:2px 0 0;font-size:13px;line-height:1.4;color:var(--soft)}
+  .fnsrc{flex:none;font-size:12px;font-weight:700;color:var(--soft);background:#fff;border:1px solid var(--line);border-radius:999px;padding:3px 10px;white-space:nowrap}
   /* a REAL funnel (Cory 30/12): each band starts as wide as its own share (--a) and narrows to the next one's (--b). The step's
      name sits beside it, so a very thin band still reads; a band never gets thinner than its number. */
-  .fnfun{display:flex;flex-direction:column;gap:3px}
-  .fnstep{display:grid;grid-template-columns:148px minmax(0,1fr);gap:12px;align-items:center} .fnl{font-size:14px;font-weight:700;color:var(--navy);line-height:1.25}
-  .fnband{display:grid;place-items:center;height:62px;clip-path:polygon(calc(50% - max(var(--a) / 2, 30px)) 0, calc(50% + max(var(--a) / 2, 30px)) 0, calc(50% + max(var(--b) / 2, 24px)) 100%, calc(50% - max(var(--b) / 2, 24px)) 100%)}
+  .fnfun{display:flex;flex-direction:column;gap:3px;margin-bottom:16px}
+  .fnstep{display:grid;grid-template-columns:120px minmax(0,1fr);grid-template-areas:'l b';column-gap:14px;align-items:center;position:relative} .fnstep:has(.fnr){grid-template-areas:'l b' 'r b'}
+  .fnstep+.fnstep::before{content:"";position:absolute;left:0;right:0;top:-2px;height:1px;background:#E3E9F0}   /* one line across ties the name, the band and the rate */
+  .fnl{grid-area:l;font-size:14px;font-weight:700;color:var(--navy);line-height:1.25} .fnstep:has(.fnr) .fnl{align-self:end}
+  .fnr{grid-area:r;align-self:start;font-size:12.5px;line-height:1.3;color:var(--soft)} .fnr b{color:var(--navy);font-size:15px;font-weight:800;font-variant-numeric:tabular-nums} .fnr .lg{display:none}
+  .fnband{grid-area:b;display:grid;place-items:center;height:62px;clip-path:polygon(calc(50% - max(var(--a) / 2, 30px)) 0, calc(50% + max(var(--a) / 2, 30px)) 0, calc(50% + max(var(--b) / 2, 24px)) 100%, calc(50% - max(var(--b) / 2, 24px)) 100%)}
   .fnband b{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums}
-  .fnwait{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 14px;border-radius:9px;font-size:13.5px;border:1.5px dashed #c3ccd7;color:var(--soft);background:#fbfcfd} .fnwait em{font-style:normal;font-size:12.5px}
+  @container (min-width:480px){ .fnstep, .fnstep:has(.fnr){grid-template-columns:138px minmax(0,1fr) 98px;column-gap:10px;grid-template-areas:'l b r'} .fnr .lg{display:inline} .fnr .sh{display:none} .fnstep:has(.fnr) .fnl, .fnr{align-self:center} .fnr{text-align:right} .fnr b{display:block;font-size:24px;line-height:1.15} }
+  .fncol .fnfun:has(.fnwait){flex:1} .fnwait{flex:1;min-height:92px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:3px;padding:14px 16px;border-radius:10px;font-size:13.5px;border:1.5px dashed #c3ccd7;color:var(--soft);background:#fff} .fnwait em{font-style:normal;font-size:14.5px;font-weight:700;color:var(--navy)}
   .fnband.leads{background:#D3ECEA;color:#0F3B39} .fnband.booked{background:#86CCC8;color:#0F2F2D} .fnband.won{background:#149B96;color:#fff}
   .fnband.sched{background:#C9D9EA;color:#0F2A4A} .fnband.kept{background:#25456E;color:#fff} .fnband.starts{background:#149B96;color:#fff}
-  .fnrt{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px} .fnrt div{display:flex;flex-direction:column;align-items:center}
-  .fnrt span{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--soft)} .fnrt b{font-size:24px;font-weight:800;color:var(--navy);line-height:1.2}
+  .fnwhy{margin:0;padding:11px 0 12px;border-top:1px solid var(--line);font-size:13px;line-height:1.45;color:var(--soft)}
+  .fnby{display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:10px 16px;margin:22px 0 12px}
+  .fnpick{display:inline-flex;gap:3px;background:#E9EDF2;border-radius:11px;padding:3px} .fnpick button{border:0;background:none;border-radius:8px;padding:7px 14px;font:inherit;font-size:13.5px;font-weight:700;color:var(--soft);cursor:pointer}
+  .fnpick button.on{background:#fff;color:var(--navy);box-shadow:0 1px 3px rgba(15,42,74,.14)} .fnpick button:focus-visible{outline:2px solid var(--teal);outline-offset:1px}
   #view table.fntab th{white-space:normal;vertical-align:bottom;line-height:1.35} #view table.fntab th:first-child{white-space:nowrap}
-  .fnwhy{margin:14px 0 0;font-size:13px;line-height:1.45;color:var(--ink)} .fnpick{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:18px} .fnpick>span{font-size:13px;font-weight:700;color:var(--navy);margin-right:4px}
   .fnph{display:none!important}
-  .fnlist{margin-top:10px;border-top:1px solid var(--line)}
-  .fnline{display:grid;grid-template-columns:140px minmax(0,1fr) 72px 72px 52px 18px;gap:12px;align-items:center;width:100%;padding:9px 6px;border:0;border-bottom:1px solid #eef1f5;background:none;font:inherit;color:inherit;text-align:left;box-sizing:border-box}
-  .fnline.withrates{grid-template-columns:140px minmax(0,1fr) 72px 72px 52px 84px 84px 18px}
-  .fnline.go{cursor:pointer;border-radius:8px} .fnline.go:hover{background:#F7F9FB} .fnline.go:focus-visible{outline:2px solid var(--teal);outline-offset:-2px}
-  .fnline.mine{background:var(--teal-soft,#E5F4F3)} .fnline.open{background:#F7F9FB}
-  .fnline .n{text-align:right;font-weight:800;color:var(--navy);font-variant-numeric:tabular-nums;font-size:14px}
+  .fnlist{container:fnl / inline-size;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  .fnline{--n:88px;--r:86px;display:grid;grid-template-columns:112px minmax(0,1fr) repeat(3,var(--n)) 10px;column-gap:10px;align-items:center;width:100%;min-height:46px;padding:8px 16px;border:0;border-bottom:1px solid #eef1f5;background:none;font:inherit;color:inherit;text-align:left;box-sizing:border-box}
+  .fnline.withrates{--n:58px;grid-template-columns:112px minmax(0,1fr) repeat(3,var(--n)) repeat(2,var(--r)) 10px} .fnlist>.fnline:last-child, .fnlist>.fnopen:last-child{border-bottom:0}
+  @container fnl (min-width:900px){ .fnlist>.fnline, .fnlist>.fnline.withrates{--n:88px;--r:116px;column-gap:14px} }
+  .fnline.go{cursor:pointer} .fnline.go:hover{background:#F7F9FB} .fnline.go:focus-visible{outline:2px solid var(--teal);outline-offset:-2px}
+  .fnline.mine{background:var(--teal-soft,#E5F4F3)} .fnline.open{background:#F4F6F9;border-bottom-color:transparent}
+  .fnline .n{text-align:right;font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums;font-size:14px} .fnline .n.r{font-weight:800;color:var(--navy);font-size:14.5px}
   .fnname b{display:block;color:var(--navy);font-size:14px} .fnname small{display:block;color:var(--soft);font-size:12px}
-  .fnnest{position:relative;display:block;height:14px;border-radius:5px;background:#eef1f5} .fnnest i{position:absolute;left:0;top:0;bottom:0;border-radius:5px}
-  .fnchev{color:var(--soft);font-size:18px;transition:transform .15s} .fnline.open .fnchev{transform:rotate(90deg)}
-  .fnhd{padding-top:8px;padding-bottom:6px} .fnhd .n{font-size:11px;font-weight:700;color:var(--soft);text-transform:uppercase;letter-spacing:.04em}
-  .fnkey{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--soft)} .fnkey i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
-  .fnhist{background:#fbfcfd;border-bottom:1px solid #eef1f5;padding:2px 0 6px 18px} .fnhist .fnline{border-bottom:none;padding:6px} .fnhist .fnname b{font-size:13px;font-weight:700}
-  .fnwhere{margin:8px 6px 6px;padding-top:12px;border-top:1px solid var(--line)} .fnwhere h4{margin:0 0 8px;font-size:13.5px;color:var(--navy)}
-  .fnw{display:grid;grid-template-columns:140px minmax(0,1fr) 92px;gap:2px 12px;align-items:center;padding:5px 0} .fnw>b{font-size:13px;color:var(--navy)} .fnw .bar{height:10px;border-radius:5px;background:#eef1f5;overflow:hidden} .fnw .bar i{display:block;height:100%;border-radius:5px}
-  .fnw .v{text-align:right;font-size:13px;color:var(--soft);font-variant-numeric:tabular-nums} .fnw .v b{color:var(--navy);font-size:14px} .fnw small{grid-column:2 / -1;font-size:12.5px;line-height:1.45;color:var(--ink)}
+  .fnnest{position:relative;display:block;height:16px} .fnnest i{position:absolute;left:0;top:0;bottom:0;border-radius:4px}
+  .fnchev{width:7px;height:7px;border:solid #8a96aa;border-width:0 2px 2px 0;transform:rotate(-45deg);transition:transform .15s;justify-self:center} .fnline.open .fnchev{transform:translateY(-2px) rotate(45deg)}
+  .fnline.fnhd{min-height:0;background:#F7F9FB;padding-top:9px;padding-bottom:9px} .fnline.fnhd .n{font-size:12px;font-weight:700;color:var(--soft);line-height:1.25} .fnhd .n i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:5px}
+  .fn1{font-size:12px;font-weight:700;color:var(--soft)}
+  .fnkey{display:none;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--soft)} .fnkey i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+  .fnopen{display:grid;gap:14px;padding:2px 16px 16px;background:#F4F6F9;border-bottom:1px solid #eef1f5} .fnlist>.fnopen:first-child{padding-top:16px}
+  @container fnl (min-width:1060px){ .fnopen:has(.fnwhere){grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)} }
+  .fnbox{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px;min-width:0} .fnbox h4{margin:0 0 10px;font-size:14px;color:var(--navy)}
+  .fnhist .fnline{--n:88px;--r:58px;grid-template-columns:72px minmax(0,1fr) repeat(3,var(--n));padding:6px 0;min-height:40px;column-gap:8px} .fnhist .fnline.withrates{--n:66px;grid-template-columns:72px minmax(0,1fr) repeat(3,var(--n)) repeat(2,var(--r))}
+  .fnhist .fnhd{background:none;padding:0 0 6px;align-items:end} .fnhist .fnhd .n{font-size:11.5px} .fnhd .n:not(.r){white-space:nowrap} .fnhist .fnline:last-of-type{border-bottom:0} .fnhist .fnname b{font-size:13.5px} .fnhist .fnnest{height:12px}
+  .fnbar{display:flex;gap:2px;height:14px;margin-bottom:6px} .fnbar i{min-width:3px;border-radius:3px}
+  .fnw{display:grid;grid-template-columns:10px minmax(0,1fr) auto;column-gap:9px;align-items:baseline;padding:8px 0;border-bottom:1px solid #eef1f5} .fnw:last-of-type{border-bottom:0} .fnw>i{width:10px;height:10px;border-radius:3px;align-self:center} .fnw>b{font-size:13.5px;color:var(--navy)}
+  .fnw .v{text-align:right;font-size:13px;color:var(--soft);font-variant-numeric:tabular-nums} .fnw .v b{color:var(--navy);font-size:14.5px} .fnw small{grid-column:2 / -1;font-size:12.5px;line-height:1.45;color:var(--soft)}
   .fnd{display:none} .fnline .fnnone{grid-column:2 / -1}
-  .fnnote{margin:10px 0 0} table.t tr.fntot td{border-top:2px solid var(--line);font-weight:800;background:#f7f9fb}
-  @media(max-width:620px){
-    .fntop{grid-template-columns:minmax(0,1fr);gap:18px} .fncol:first-child{padding-right:0} .fncol+.fncol{border-left:0;padding-left:0;border-top:1px solid var(--line);padding-top:16px} .fnline .fnph{display:block!important;grid-area:pc;font-size:12px;color:var(--soft)}
-    .fnpick>span{flex-basis:100%} .fnpick .chip{min-height:44px} .fnstep{grid-template-columns:92px minmax(0,1fr);gap:8px} .fnl{font-size:13px} .fnband{height:54px} .fnband b{font-size:19px}
-    .fnline, .fnline.withrates{grid-template-columns:minmax(0,1fr) 50px 50px 44px 14px;grid-template-areas:'name a b c ch' 'bar bar bar bar bar' 'pc pc pc pc pc';row-gap:6px;column-gap:8px}
-    .fnline .fnname{grid-area:name} .fnline .fnnone{grid-column:2 / -1;grid-row:1;text-align:right} .fnline .fnnest{grid-area:bar} .fnline .fnchev{grid-area:ch} .fnline .n.r{display:none} .fnhd{display:block} .fnhd>span:not(.fnkey){display:none}
-    .fnd{display:inline-block;width:7px;height:7px;border-radius:2px;margin-right:4px;vertical-align:2px}
-    .fnhist{padding-left:8px} .fnw{grid-template-columns:minmax(0,1fr) auto} .fnw .bar{grid-column:1 / -1;grid-row:2} .fnw small{grid-column:1 / -1}
+  .fnnote{margin:10px 0 0} .fnbox .fnnote{margin-top:8px;line-height:1.45} table.t tr.fntot td{border-top:2px solid var(--line);font-weight:800;background:#f7f9fb}
+  .fnalert{margin:12px 0 0;padding:10px 14px;border:1px solid #F0DFB4;border-radius:10px;background:#FFFAEE;font-size:13px;line-height:1.45}
+  /* the two "more" links on one line; an open one takes the whole row under them */
+  .fnend{display:flex;flex-wrap:wrap;gap:6px 26px;margin-top:16px} .fnend>details{margin:0;padding:0;border:0} .fnend>details[open]{flex:1 0 100%;min-width:0}
+  @media(max-width:700px){
+    .fntop{grid-template-columns:minmax(0,1fr);gap:12px} .fncol{padding:14px 14px 0} .fnstep{grid-template-columns:98px minmax(0,1fr);column-gap:8px} .fnl{font-size:13px;line-height:1.2} .fnr{font-size:12px} .fnband{height:56px} .fnband b{font-size:19px}
+    .fnpick{display:flex;width:100%} .fnpick button{flex:1;min-height:44px} .fnline .fnph{display:block!important;grid-area:pc;font-size:12px;color:var(--soft)}
+    .fnline, .fnline.withrates, .fnhist .fnline, .fnhist .fnline.withrates{grid-template-columns:minmax(0,1fr) 50px 50px 44px 10px;grid-template-areas:'name a b c ch' 'bar bar bar bar bar' 'pc pc pc pc pc';row-gap:6px;column-gap:8px} .fnline{padding:10px 12px} .fnhist .fnline{padding:8px 0}
+    .fnhist .fnline, .fnhist .fnline.withrates{grid-template-columns:minmax(0,1fr) 46px 46px 40px;grid-template-areas:'name a b c' 'bar bar bar bar' 'pc pc pc pc'}
+    .fnline .fnname{grid-area:name} .fnline .fnnone{grid-column:2 / -1;grid-row:1;text-align:right} .fnline .fnnest{grid-area:bar;height:14px} .fnline .fnchev{grid-area:ch} .fnline .n.r{display:none}
+    .fnline.fnhd, .fnhist .fnline.fnhd, .fnhist .fnline.fnhd.withrates{display:block} .fnhd .fnkey{display:flex} .fnhd>span:not(.fnkey){display:none} .fnopen{padding:2px 10px 12px} .fnbox{padding:12px}
+    .fnd{display:inline-block;width:7px;height:7px;border-radius:2px;margin-right:4px;vertical-align:2px} .fnend{flex-direction:column}
   }
   /* Selene's targets (30/11/2026): green / yellow / red, always with the word - never colour alone */
   .tgts{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
@@ -449,16 +468,16 @@
     *,*::before,*::after{animation-duration:.01ms !important;transition-duration:.01ms !important}
   }
 </style>
-<script src="user.js?v=hc391"></script>
+<script src="user.js?v=hc392"></script>
   <script src="https://cdn.jsdelivr.net/npm/@azure/msal-browser@3.30.0/lib/msal-browser.min.js"></script>
-  <script src="store.js?v=hc391"></script>
-  <script src="gate.js?v=hc391"></script>
-  <script src="_staff.js?v=hc391"></script>
-  <script src="tc.js?v=hc391"></script>
-  <script src="tcstore.js?v=hc391"></script>
-  <script src="orthofi.js?v=hc391"></script>
-  <script src="funnel.js?v=hc391"></script>
-  <script src="schedrec.js?v=hc391"></script>
+  <script src="store.js?v=hc392"></script>
+  <script src="gate.js?v=hc392"></script>
+  <script src="_staff.js?v=hc392"></script>
+  <script src="tc.js?v=hc392"></script>
+  <script src="tcstore.js?v=hc392"></script>
+  <script src="orthofi.js?v=hc392"></script>
+  <script src="funnel.js?v=hc392"></script>
+  <script src="schedrec.js?v=hc392"></script>
 </head>
 <body>
 <div class="ribbon">SANDBOX — made-up patients. Use “Try it as” to see it as a TC, an office manager or Selene.</div>
@@ -1187,16 +1206,17 @@
     const W=PH_FUNNEL.shape(T), wait=T.leads==null;
     const box=(say, inner)=>'<div class="fnfun" role="img" aria-label="'+esc(say)+'">'+inner+'</div>';
     const fun=(say, steps)=>box(say, steps.map((s,i)=>{ const a=W[s[0]], b=i+1<steps.length ? W[steps[i+1][0]] : a*0.7;   // the last one keeps narrowing, like a spout
-      return '<div class="fnstep"><span class="fnl">'+s[1]+'</span><span class="fnband '+s[0]+'" style="--a:'+a.toFixed(1)+'%;--b:'+b.toFixed(1)+'%"><b>'+fnN(s[2])+'</b></span></div>'; }).join(''));
+      return '<div class="fnstep"><span class="fnl">'+s[1]+'</span><span class="fnband '+s[0]+'" style="--a:'+a.toFixed(1)+'%;--b:'+b.toFixed(1)+'%"><b>'+fnN(s[2])+'</b></span>'+(s[3] ? '<span class="fnr"><b>'+s[3]+'</b> <span class="lg">'+s[4]+'</span><span class="sh">of leads</span></span>' : '')+'</div>'; }).join(''));
+    const top=(t, from, src)=>'<header><h3>'+t+'</h3><span class="fnsrc">'+src+'</span><p class="fnfrom">'+from+'</p></header>';
     return '<div class="fntop">'+
-      '<div class="fncol"><h3>Leads</h3><p class="fnfrom">Ads, website forms and calls · Practice Beacon</p>'+
+      '<div class="fncol">'+top('Leads', 'Ads, website forms and calls', 'Practice Beacon')+
         (wait ? box('Leads: '+(err ? 'Practice Beacon didn’t answer' : on ? 'not in Practice Beacon' : 'not connected yet'), '<div class="fnwait"><span>New leads</span><em>'+(err ? 'No answer just now' : on ? 'Not in Practice Beacon' : 'Coming from Practice Beacon')+'</em></div>')+
             (err ? '<p class="small fnnote"><span class="negt">Couldn’t reach Practice Beacon just now.</span> <button class="link" data-act="fnretry">Try again</button></p>' : '')
-          : fun('New leads '+T.leads+', booked a consult '+fnN(T.booked)+', started treatment '+fnN(T.won), [['leads', 'New leads', T.leads], ['booked', 'Booked a consult', T.booked], ['won', 'Started', T.won]])+
-            '<div class="fnrt"><div><span>Lead → consult</span><b>'+pct(T.lc)+'</b></div><div><span>Lead → start</span><b>'+pct(T.ls)+'</b></div></div>')+'</div>'+
-      '<div class="fncol"><h3>All new patients</h3><p class="fnfrom">Every new patient, however they found us · OrthoFi</p>'+
+          : fun('New leads '+T.leads+', booked a consult '+fnN(T.booked)+' ('+pct(T.lc)+'), started treatment '+fnN(T.won)+' ('+pct(T.ls)+')', [['leads', 'New leads', T.leads], ['booked', 'Booked a consult', T.booked, pct(T.lc), 'Lead → consult'], ['won', 'Started', T.won, pct(T.ls), 'Lead → start']])+   // each rate beside its own step
+            '<p class="fnwhy">New leads are still being called, so a recent month’s numbers can still go up.</p>')+'</div>'+
+      '<div class="fncol">'+top('All new patients', 'Everyone, however they found us', 'OrthoFi')+
         fun('Consults scheduled '+fnN(T.sched)+', consults completed '+fnN(T.kept)+', treatment starts '+fnN(T.starts), [['sched', 'Consults scheduled', T.sched], ['kept', 'Consults completed', T.kept], ['starts', 'Treatment starts', T.starts]])+
-        '<p class="fnwhy">Many of these were sent by their dentist, a friend or family and never were a lead, so the two sides won’t match.</p></div></div>';
+        (wait ? '' : '<p class="fnwhy">Many were sent by their dentist, a friend or family and never were a lead, so the two sides won’t match.</p>')+'</div></div>';
   }
   /* one line: a name (office or month), the view's three numbers as nested bars on a shared scale, the three counts */
   function fnLine(label, r, top, opts){
@@ -1207,17 +1227,18 @@
       (V.rates?'<span class="n r">'+pct(r.lc)+'</span><span class="n r">'+pct(r.ls)+'</span>':'');
     return '<span class="fnname"><b>'+label+'</b>'+(o.sub?'<small>'+o.sub+'</small>':'')+'</span>'+nest+nums+(V.rates?'<span class="fnph">'+pct(r.lc)+' of leads booked · '+pct(r.ls)+' started</span>':'');
   }
-  function fnHead(view){
+  function fnHead(view, first){
     const V=FN_VIEWS[view];
-    return '<div class="fnline fnhd'+(V.rates?' withrates':'')+'" aria-hidden="true"><span></span><span class="fnkey">'+V.k.map((k,i)=>'<span><i style="background:'+FN_C[k]+'"></i>'+V.t[i]+'</span>').join('')+'</span>'+
-      V.t.map(t=>'<span class="n">'+t+'</span>').join('')+(V.rates?'<span class="n r">Lead → consult</span><span class="n r">Lead → start</span>':'')+'<span></span></div>';
+    return '<div class="fnline fnhd'+(V.rates?' withrates':'')+'" aria-hidden="true"><span class="fn1">'+(first||'')+'</span><span></span><span class="fnkey">'+V.k.map((k,i)=>'<span><i style="background:'+FN_C[k]+'"></i>'+V.t[i]+'</span>').join('')+'</span>'+
+      V.t.map((t,i)=>'<span class="n"><i style="background:'+FN_C[V.k[i]]+'"></i>'+t+'</span>').join('')+(V.rates?'<span class="n r">Lead → consult</span><span class="n r">Lead → start</span>':'')+'<span></span></div>';
   }
   /* WHERE THE MONTH'S LEADS ARE NOW (Selene 29/12/2026): every Practice Beacon step with its count, in four groups that add up to the leads - so "booked" explains itself */
-  const FNW_C={booked:'#149B96', open:'#E0A526', later:'#9DB2CC', out:'#B4BDC9'};
+  const FNW_C={booked:'#149B96', open:'#E0A526', later:'#8CA6C8', out:'#C5CCD6'};
   function fnWhere(r){
     const G=PH_FUNNEL.where(r); if(!G) return '';
-    return '<div class="fnwhere"><h4>Where '+esc(fmtM(month))+'’s '+r.leads+' lead'+(r.leads===1?' is':'s are')+' now</h4>'+
-      G.map(g=>'<div class="fnw"><b>'+g.t+'</b><span class="bar"><i style="width:'+(g.n/r.leads*100).toFixed(1)+'%;background:'+FNW_C[g.k]+'"></i></span><span class="v"><b>'+g.n+'</b> · '+pct(g.n/r.leads)+'</span>'+
+    return '<div class="fnwhere fnbox"><h4>Where '+esc(fmtM(month))+'’s '+r.leads+' lead'+(r.leads===1?' is':'s are')+' now</h4>'+
+      '<div class="fnbar" aria-hidden="true">'+G.filter(g=>g.n>0).map(g=>'<i style="flex:'+g.n+';background:'+FNW_C[g.k]+'" title="'+esc(g.t)+': '+g.n+'"></i>').join('')+'</div>'+
+      G.map(g=>'<div class="fnw"><i style="background:'+FNW_C[g.k]+'"></i><b>'+g.t+'</b><span class="v"><b>'+g.n+'</b> · '+pct(g.n/r.leads)+'</span>'+
         (g.steps.length?'<small>'+g.steps.map(x=>x.n+' '+esc(x.s)).join(' · ')+'</small>':'')+'</div>').join('')+
       '<p class="small muted fnnote">These are the steps in Practice Beacon. When the office moves a card there, it changes here.'+(r.existing?' '+r.existing+' existing patient'+(r.existing===1?' isn’t':'s aren’t')+' counted.':'')+'</p></div>';
   }
@@ -1226,13 +1247,13 @@
     const F=PH_FUNNEL, V=FN_VIEWS[view], cls='fnline'+(V.rates?' withrates':''), now=TC.monthOf(today()), months=F.history(month, now);
     const got=months.map(ym=>{ const C=fnFetch(ym); return {ym, r:C.data ? C.data.rows[o] : null, wait:!C.data}; });
     const top=Math.max(1, ...got.map(x=>x.r ? Math.max(...V.k.map(k=>x.r[k]||0)) : 0));
-    return '<div class="fnhist">'+got.slice().reverse().map(x=>{
+    return '<div class="fnopen"><div class="fnhist fnbox"><h4>Month by month</h4>'+fnHead(view)+got.slice().reverse().map(x=>{
       const lab=esc(MO[+x.ym.slice(5,7)-1]+' '+x.ym.slice(0,4)), sub=x.ym===now?'so far':'', say=t=>'<div class="'+cls+'"><span class="fnname"><b>'+lab+'</b></span><span class="small muted fnnone">'+t+'</span></div>';
       if(x.wait) return say('<span class="ofspin"></span> Getting the numbers…');
       if(!x.r) return say('No numbers for this month.');
       if(view==='leads' && x.r.leads==null) return say('No leads from Practice Beacon.');
-      return '<div class="'+cls+'">'+fnLine(lab, x.r, top, {view, sub})+'<span></span></div>'; }).join('')+
-      (months.length<6?'<p class="small muted fnnote">The funnel starts with '+esc(fmtM(F.since()))+', so there '+(months.length===1?'is one month':'are '+months.length+' months')+' so far.</p>':'')+(view==='leads' ? fnWhere((got.find(x=>x.ym===month)||{}).r) : '')+'</div>';
+      return '<div class="'+cls+'">'+fnLine(lab, x.r, top, {view, sub})+'</div>'; }).join('')+
+      (months.length<6?'<p class="small muted fnnote">The funnel starts with '+esc(fmtM(F.since()))+', so there '+(months.length===1?'is one month':'are '+months.length+' months')+' so far.</p>':'')+'</div>'+(view==='leads' ? fnWhere((got.find(x=>x.ym===month)||{}).r) : '')+'</div>';
   }
   function funnelCard(){
     const F=window.PH_FUNNEL, now=TC.monthOf(today());
@@ -1242,36 +1263,34 @@
     if(!F.covered(month, now)) return head+'</span></div><p class="small muted" style="margin:0">The funnel starts with '+esc(fmtM(F.since()))+', when OrthoFi’s numbers start for every office.</p></div>';
     const C=fnFetch(month), offs=fnOffices();
     if(C.data && C.data.gone) return '';                                    // OrthoFi kept for managers: nothing here, like Logged vs OrthoFi
-    let h=head+(C.sample?' · sample numbers (sandbox)':'')+(tcFilter?' · office totals':'')+'</span></div>'+
-      '<p class="sub">From the first call to the treatment start. It fills itself in.</p>';
+    let h=head+(C.sample?' · sample numbers (sandbox)':'')+(tcFilter?' · office totals':'')+'</span></div>';
     if(!C.data) return h+'<p class="small muted" style="margin:6px 0 0"><span class="ofspin"></span> Getting the numbers…</p></div>';
     const D=C.data, rows=offs.map(o=>D.rows[o]).filter(Boolean), T=F.total(rows);
     if(!rows.length && D.errors.length) return h+'<p class="small"><span class="negt">Couldn’t reach OrthoFi just now.</span> <button class="link" data-act="fnretry">Try again</button></p></div>';
     h+=fnShape(T, !!(C.sample || D.leadsOn), !!D.leadsErr);
     const hasLeads=rows.some(r=>r.leads!=null), view=hasLeads ? FN_VIEW : 'all', V=FN_VIEWS[view], wr=V.rates?' withrates':'';   // no leads yet: the lines show all new patients
-    const pick=hasLeads ? '<div class="fnpick" role="group" aria-label="What the lines show"><span>'+(offs.length>1?'By office':'Month by month')+'</span>'+[['leads','Leads'],['all','All new patients']].map(x=>'<button type="button" class="chip'+(view===x[0]?' on':'')+'"'+attr('act','fnview')+attr('v',x[0])+' aria-pressed="'+(view===x[0])+'">'+x[1]+'</button>').join('')+'</div>' : '';
+    const pick=hasLeads ? '<div class="fnpick" role="group" aria-label="What the lines show">'+[['leads','Leads'],['all','All new patients']].map(x=>'<button type="button"'+(view===x[0]?' class="on"':'')+attr('act','fnview')+attr('v',x[0])+' aria-pressed="'+(view===x[0])+'">'+x[1]+'</button>').join('')+'</div>' : '';
+    const by=(t, say)=>'<div class="fnby"><div><h3>'+t+'</h3><p class="fnfrom">'+say+'</p></div>'+pick+'</div>', six='last 6 months'+(view==='leads'?' and where its leads are now':'');
     if(offs.length>1){
       const top=Math.max(1, ...rows.map(r=>Math.max(...V.k.map(k=>r[k]||0)))), mine=myOffices(), every=!canManage();
-      h+=pick+'<div class="fnlist">'+fnHead(view)+offs.map(o=>{ const r=D.rows[o], own=every && mine.indexOf(o)>=0, open=!!FN_OPEN[o];
+      h+=by('By office', 'Tap an office to see its '+six+'.')+'<div class="fnlist">'+fnHead(view, 'Office')+offs.map(o=>{ const r=D.rows[o], own=every && mine.indexOf(o)>=0, open=!!FN_OPEN[o];
         const none=t=>'<div class="fnline'+wr+(own?' mine':'')+'"><span class="fnname"><b>'+esc(o)+'</b>'+(own?'<small>yours</small>':'')+'</span><span class="small muted fnnone">'+t+'</span></div>';
         if(!r) return none(D.unmapped.indexOf(o)>=0 ? 'Not connected to OrthoFi yet'+(canManage()?' - match it on the OrthoFi page (Admin).':'.') : 'No numbers from OrthoFi.');
         if(view==='leads' && r.leads==null) return none('Not in Practice Beacon');
         return '<button type="button" class="fnline go'+wr+(own?' mine':'')+(open?' open':'')+'"'+attr('act','fnoff')+attr('v',o)+' aria-expanded="'+open+'" title="'+(open?'Hide':'Show')+' '+esc(o)+'’s last 6 months'+(view==='leads'?' and where its leads are now':'')+'">'+
-          fnLine(esc(o), r, top, {view, sub:own?'yours':''})+'<span class="fnchev" aria-hidden="true">›</span></button>'+(open ? fnHistory(o, view) : ''); }).join('')+'</div>'+
-        '<p class="small muted fnnote">Tap an office to see its last 6 months'+(view==='leads'?' and where its leads are now':'')+'.'+(view==='leads'?' A recent month’s leads are still being called, so its numbers can still go up.':'')+'</p>';
+          fnLine(esc(o), r, top, {view, sub:own?'yours':''})+'<span class="fnchev" aria-hidden="true"></span></button>'+(open ? fnHistory(o, view) : ''); }).join('')+'</div>';
     } else if(offs.length===1 && rows.length){
-      h+=(pick || '<div class="ysub">Month by month</div>')+'<div class="fnlist">'+fnHead(view)+fnHistory(offs[0], view)+'</div>'+
-        (view==='leads'?'<p class="small muted fnnote">A recent month’s leads are still being called, so its numbers can still go up.</p>':'');
+      h+=by(esc(offs[0]), 'The '+six+'.')+'<div class="fnlist">'+fnHistory(offs[0], view)+'</div>';
     }
     const fromOfi=rows.filter(r=>r.startsFrom==='orthofi').map(r=>r.office);
-    if(fromOfi.length) h+='<p class="small muted fnnote">'+(fromOfi.length===rows.length ? 'Starts' : 'Starts for '+fromOfi.map(esc).join(', '))+' come straight from OrthoFi until the Monthly Report has '+esc(fmtM(month))+' in - by the same rule, so the two match.</p>';
-    if(D.errors.length && rows.length) h+='<p class="small fnnote"><span class="negt">Some numbers didn’t come through from OrthoFi.</span> <button class="link" data-act="fnretry">Try again</button></p>';
+    const early=fromOfi.length ? ' That’s how '+esc(fmtM(month))+' is counted now'+(fromOfi.length===rows.length ? '' : ' for '+fromOfi.map(esc).join(', '))+', until the Monthly Report has it in; the two match.' : '';
+    if(D.errors.length && rows.length) h+='<p class="fnalert"><span class="negt">Some numbers didn’t come through from OrthoFi.</span> <button class="link" data-act="fnretry">Try again</button></p>';
     /* something new in Practice Beacon that Home-Brace doesn't know: said to managers, never dropped quietly */
-    if(canManage() && (D.leadLists||[]).length) h+='<p class="small fnnote"><b>Practice Beacon has leads Home-Brace can’t match to an office:</b> '+D.leadLists.map(esc).join(', ')+'. They aren’t counted here. Tell Cory which office they belong to.</p>';
-    if(canManage() && (D.leadSteps||[]).length) h+='<p class="small fnnote"><b>Practice Beacon has a new step:</b> '+D.leadSteps.map(esc).join(', ')+'. People in it count as leads, not as booked, until Home-Brace knows what it means.</p>';
+    if(canManage() && (D.leadLists||[]).length) h+='<p class="fnalert"><b>Practice Beacon has leads Home-Brace can’t match to an office:</b> '+D.leadLists.map(esc).join(', ')+'. They aren’t counted here. Tell Cory which office they belong to.</p>';
+    if(canManage() && (D.leadSteps||[]).length) h+='<p class="fnalert"><b>Practice Beacon has a new step:</b> '+D.leadSteps.map(esc).join(', ')+'. People in it count as leads, not as booked, until Home-Brace knows what it means.</p>';
     /* the table, one tap away */
     const tr=(r, cls)=>'<tr'+(cls?' class="'+cls+'"':'')+'><td><b>'+esc(r.office||'All offices')+'</b></td><td class="n">'+fnN(r.leads)+'</td><td class="n muted">'+fnN(r.existing)+'</td><td class="n">'+fnN(r.booked)+'</td><td class="n">'+fnN(r.won)+'</td><td class="n">'+pct(r.lc)+'</td><td class="n">'+pct(r.ls)+'</td><td class="n">'+fnN(r.sched)+'</td><td class="n">'+fnN(r.kept)+'</td><td class="n">'+fnN(r.starts)+'</td></tr>';
-    h+='<details class="more"><summary>Show the table</summary><div class="tblwrap" style="box-shadow:none"><table class="t fntab"><thead><tr><th>Office</th><th class="n">Leads</th><th class="n">Existing patients, not counted</th><th class="n">Leads booked</th><th class="n">Leads started</th><th class="n">Lead → consult</th><th class="n">Lead → start</th><th class="n">All scheduled</th><th class="n">All completed</th><th class="n">All starts</th></tr></thead><tbody>'+
+    h+='<div class="fnend"><details class="more"><summary>Show the table</summary><div class="tblwrap" style="box-shadow:none"><table class="t fntab"><thead><tr><th>Office</th><th class="n">Leads</th><th class="n">Existing patients, not counted</th><th class="n">Leads booked</th><th class="n">Leads started</th><th class="n">Lead → consult</th><th class="n">Lead → start</th><th class="n">All scheduled</th><th class="n">All completed</th><th class="n">All starts</th></tr></thead><tbody>'+
       rows.map(r=>tr(r)).join('')+(rows.length>1 ? tr(T, 'fntot') : '')+'</tbody></table></div></details>';
     h+='<details class="ofhow"><summary>How each number is counted</summary><div class="small">'+
       '<p><b>Leads</b> - calls and web forms from people who aren’t patients yet, from Practice Beacon, by the day they came in. '+(C.sample?'Made-up numbers here in the sandbox.':T.leads==null?'Not connected yet, so this stays empty for now.':'Anyone marked <i>Existing Patient</i> there is left out'+(T.existing ? ' ('+T.existing+' this month)' : '')+'. To check an office against Practice Beacon, filter its list there by the date the card was <i>created</i>: that total is the leads plus the existing patients in the table above.')+'</p>'+
@@ -1279,10 +1298,10 @@
       '<p><b>Started treatment</b> - the leads from that month marked <i>Started Treatment</i> in Practice Beacon. Someone who started but wasn’t moved to that step isn’t counted.</p>'+
       '<p><b>Consults scheduled</b> - OrthoFi: exams that show as <i>New</i>, with an exam date in the month, kept or not.</p>'+
       '<p><b>Consults completed</b> - OrthoFi: the <i>New</i> exams marked kept.</p>'+
-      '<p><b>Treatment starts</b> - the Monthly Report’s New starts for that office and month (every contract signed), so the two pages always show the same number. Before the Monthly Report has the month in, OrthoFi’s count by that same rule.</p>'+
+      '<p><b>Treatment starts</b> - the Monthly Report’s New starts for that office and month (every contract signed), so the two pages always show the same number. Before the Monthly Report has the month in, OrthoFi’s count by that same rule.'+early+'</p>'+
       '<p><b>Lead → consult</b> = the leads who booked ÷ leads, and <b>Lead → start</b> = the leads who started ÷ leads. Only the leads are counted in both, never every new patient: people sent by their dentist or a friend never were a lead.</p>'+
       '<p><b>The funnel</b> - each band is as wide as its share; the bars for each office use one scale, so offices compare at a glance.</p>'+
-      '<p><b>Medicaid</b> - Medicaid patients show up in OrthoFi too (their new patient paperwork is there). A Medicaid exam that shows as <i>New</i> is counted in the consults; one that shows as <i>Observation</i> isn’t. OrthoFi doesn’t say which patients are Medicaid, so they can’t be taken out here. Treatment starts never include Medicaid. Numbers only - no patient details come from OrthoFi.</p></div></details>';
+      '<p><b>Medicaid</b> - Medicaid patients show up in OrthoFi too (their new patient paperwork is there). A Medicaid exam that shows as <i>New</i> is counted in the consults; one that shows as <i>Observation</i> isn’t. OrthoFi doesn’t say which patients are Medicaid, so they can’t be taken out here. Treatment starts never include Medicaid. Numbers only - no patient details come from OrthoFi.</p></div></details></div>';
     return h+'</div>';
   }
   /* NUMBERS AS PICTURES (30/11/2026, Cory: "the layout for the TC Tracker numbers is rough we should do like we did on the Year
@@ -1994,7 +2013,7 @@
 })();
 </script>
 <script>PH.nav('tc');PH.dechrome();document.addEventListener('ph-signed-in',function(){PH.mount();PH.dechrome();if(PH.reloadPeople)PH.reloadPeople();if(PH.reloadAccess)PH.reloadAccess();if(window.TCPAGE)TCPAGE.identity();});document.addEventListener('ph-identity',function(){if(window.TCPAGE)TCPAGE.identity();});</script>
-<script src="tour.js?v=hc391"></script>
+<script src="tour.js?v=hc392"></script>
 <script>
 Tour.init([
   {sel:'#offbar', title:'Your office', body:'You see the offices you work at. Admins, executives and leadership see every office and can pick one.'},

@@ -8,9 +8,12 @@
 
 ## 0. WHERE WE ARE RIGHT NOW (read before anything else)
 
-**CURRENT STATE (30/12/2026): production = hc391 (commit `6a26bdc`, 98 files, prodpatch84) = SANDBOX. Next stamp hc392, next deploy folder prodpatch85. Open work and how-to: `HANDOFF.md` (private, on Cory's Mac only).
+**CURRENT STATE (30/12/2026): production = hc391 (commit `6a26bdc`, 98 files, prodpatch84). SANDBOX = hc392, waiting for Cory's "deploy". Next stamp hc393, next deploy folder prodpatch85. Open work and how-to: `HANDOFF.md` (private, on Cory's Mac only).
 Older notes below each say what was true on their own date.**
 
+**hc392 (SANDBOX ONLY, 30/12/2026): THE TILE AROUND THE FUNNEL LAID OUT AGAIN** (Cory: "You need to provide a bit better UI for the funnel tile (the funnel is fine), but it seems put together quick and not well thought out"). Same numbers, same two funnels, same rules.
+tc.html: two matching panels (title, source pill, funnel, one line under it); each rate sits on its own step's line (leads side only, as agreed with Selene); By office = one framed list whose column titles carry the colours (no separate key on a computer), a Leads / All new patients switch, no grey tracks; an open office = its months beside "Where the leads are now" (one bar + four lines).
+The loose notes went where they belong: "can still go up" under the leads funnel, "starts still from OrthoFi" inside How each number is counted; anything wrong or new stays out in the open (.fnalert). Sizes follow the PANEL's width (@container), not the screen's. Tests: funnel 75.
 **hc391 LIVE 30/12/2026 (Cory "Deploy"; prodpatch84, commit 6a26bdc, verified 98/98 and on six real pages): BREATHING ROOM ON THE WIDE PAGES** (Cory on hc390's Home: "should there be a bit more breathing room.. I don't know what best UX calls for" -> "It probably isn't just home its proably all that you changed").
 THE RULE FOR ANY NEW SCREEN: tables, charts and number tiles use the full width; a LIST TO READ never does (its button must stay near its words): two in a row, or capped. ONE HOME for the side margin, the room in a card and the gap between cards: user.js --side / --pad / --gap (from 1200px they grow to 44 / 24 / 22; below that 20 / 18 / 16 as before). Pages read them, never set them.
 Home: updates take two thirds with "Coming up" as a small card beside them (half and half with tasks; a day someone is celebrated keeps the big banner); all of it is CSS on .hcols, phone order unchanged. TC Tracker: Call list two people a row; Today's outcomes in one column near the names, and a Medicaid patient's name is no longer squeezed by its 12 buttons (an old bug).

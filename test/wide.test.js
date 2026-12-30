@@ -42,6 +42,6 @@ const ok=[], bad=[]; const t=(n,f)=>{ let r=false; try{ r=!!f(); }catch(e){ n+='
   t('a month of zeros still draws, nothing is NaN', ()=>{ const z=c.f({leads:0, booked:0, won:0, sched:0, kept:0, starts:0}, true, false); return bands(z).length===6 && !/NaN|undefined/.test(z); });
   t('no leads from Practice Beacon: it says so in words, and the other funnel is there', ()=>{ const n=c.f(Object.assign({}, T, {leads:null, booked:null, won:null}), true, false); return /class="fnwait"/.test(n) && /Not in Practice Beacon/.test(n) && bands(n).length===3; });
   t('a very thin band is never thinner than its number (phone too)', ()=>/clip-path:polygon\(calc\(50% - max\(var\(--a\) \/ 2, 30px\)\)/.test(tc));
-  t('the step is named in words beside its band, and read out', ()=>/<span class="fnl">Booked a consult<\/span>/.test(h) && /aria-label="New leads 200, booked a consult 80, started treatment 30"/.test(h));
+  t('the step is named in words beside its band, and read out', ()=>/<span class="fnl">Booked a consult<\/span>/.test(h) && /aria-label="New leads 200, booked a consult 80 \([^)]+\), started treatment 30 \([^)]+\)"/.test(h));
 }
 bad.forEach(n=>console.log('  FAIL '+n)); console.log(ok.length+' passed, '+bad.length+' failed'); process.exit(bad.length?1:0);

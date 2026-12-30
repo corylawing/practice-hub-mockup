@@ -140,7 +140,7 @@ async function leadLoads(){
    patient paperwork is there - so the funnel must never claim OrthoFi has none) ---------- */
 {
   const fs=require('fs'), tc=fs.readFileSync(path.join(V1,'tc.html'),'utf8'), fj=fs.readFileSync(path.join(V1,'funnel.js'),'utf8');
-  const a=tc.indexOf('function funnelCard'), b=tc.indexOf('return h+\'</div>\';', a), card=a>=0 && b>a ? tc.slice(a, b) : '';
+  const a=tc.indexOf('function funnelCard'), b=tc.indexOf('return h+\'</div>\';', a), card=a>=0 && b>a ? tc.slice(a, b) : '', shape=tc.slice(tc.indexOf('function fnShape'), tc.indexOf('function fnLine'));
   const WRONG=/doesn.t have Medicaid|aren.t in these numbers|never sees (it|Medicaid)/i;
   t('the funnel card no longer says OrthoFi has no Medicaid patients', ()=>card && !WRONG.test(card));
   t('the funnel card says what is true: Medicaid patients show up in OrthoFi, and only New exams count', ()=>/Medicaid patients show up in OrthoFi/.test(card) && /New/.test(card));
@@ -154,7 +154,14 @@ async function leadLoads(){
   t('the card says what Pending means (Selene 28/12: came for the exam, didn\u2019t start)', ()=>/Pending/.test(card) && /came for the exam/.test(card));
   t('managers are told when Practice Beacon has a list or a step Home-Brace doesn\u2019t know', ()=>/leadLists/.test(card) && /leadSteps/.test(card));
   t('the page hands load() every office, so a list is only unknown if no office has it', ()=>/F\.load\(ym, offs, allOffices\(\)\)/.test(tc));
-  t('the card says recent leads keep moving, so a month’s rates can still go up', ()=>/still go up/.test(card));
+  t('the card says recent leads keep moving, so a month’s rates can still go up', ()=>/still go up/.test(shape));
+  /* the tile laid out again (Cory 30/12: "the funnel is fine, but it seems put together quick and not well thought out") */
+  t('each rate sits on its own step, on the leads side only', ()=>/\['booked', 'Booked a consult', T\.booked, pct\(T\.lc\), 'Lead → consult'\], \['won', 'Started', T\.won, pct\(T\.ls\), 'Lead → start'\]/.test(shape) && /\['sched', 'Consults scheduled', T\.sched\], \['kept', 'Consults completed', T\.kept\], \['starts', 'Treatment starts', T\.starts\]/.test(shape));
+  t('the two sides are the same panel: a title, its source, the funnel, one line under it', ()=>shape.split('<div class="fncol">').length===3 && shape.split("+top('").length===3 && shape.split('<p class="fnwhy">').length===3);
+  t('the colour key is the column title: said once on a computer, once on a phone', ()=>/\.fnkey\{display:none/.test(tc) && /\.fnhd \.fnkey\{display:flex\}/.test(tc));
+  t('an open office: its months beside where its leads are now, on a wide list only', ()=>/@container fnl \(min-width:1060px\)\{ \.fnopen:has\(\.fnwhere\)\{grid-template-columns:minmax\(0,1\.25fr\) minmax\(0,1fr\)\}/.test(tc));
+  t('starts still taken from OrthoFi are said with how starts are counted', ()=>/until the Monthly Report has it in; the two match/.test(card) && /\+early\+/.test(card));
+  t('something wrong or new is never hidden in the small print', ()=>card.split('<p class="fnalert">').length===4);
 }
 
 loads().then(leadLoads).then(()=>{
