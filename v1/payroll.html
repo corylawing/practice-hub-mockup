@@ -28,7 +28,7 @@
     --good:#2E9E6B; --good-soft:#E7F4EE; --bad:#D7503A; --bad-soft:#FBEAE7; --amber:#F2A03D; --amber-soft:#FFF4E2;
     --blue-soft:#E3F0FA; --plum-soft:#F0EAFB;
     --shadow:0 1px 2px rgba(15,42,74,.06),0 6px 18px rgba(15,42,74,.06);
-    --shadow-lg:0 10px 30px rgba(15,42,74,.12); --radius:14px; --maxw:1480px;   /* a spreadsheet page: wider than the others */
+    --shadow-lg:0 10px 30px rgba(15,42,74,.12); --radius:14px; --maxw:1760px;   /* a spreadsheet page: wider than the others */
   }
   *{box-sizing:border-box}
   html{-webkit-text-size-adjust:100%;text-size-adjust:100%}   /* iPhones blew up the wide table's long rows (Cory's screenshot, 03/11) */
@@ -59,7 +59,7 @@
   .segb+.segb{border-left:1px solid var(--line)}
   .segb.on{background:var(--teal);color:#fff}
   .page-head h1{font-size:25px}
-  .page-head p{margin:4px 0 0;color:var(--soft);font-size:14.5px;max-width:66ch}
+  .page-head p{margin:4px 0 0;color:var(--soft);font-size:14.5px;max-width:110ch}
   .tabs{display:flex;gap:4px;margin:16px 0 18px;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
   .tabs::-webkit-scrollbar{display:none}
   .tab{background:none;border:none;border-bottom:3px solid transparent;padding:11px 14px;font-size:14.5px;font-weight:700;color:var(--soft);cursor:pointer;white-space:nowrap}
@@ -271,6 +271,8 @@
   .kpi .k{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--soft)}
   .kpi .v{font-size:22px;font-weight:800;color:var(--navy);line-height:1.2;font-variant-numeric:tabular-nums}
   .kpi .s{font-size:12px;color:var(--soft)}
+  /* a wide screen: "Worth a second look" reads in two columns, a kind is never split (30/12) */
+  @media(min-width:1500px){ .flags:has(> .fgrp + .fgrp){display:block;columns:2;column-gap:36px} .flags:has(> .fgrp + .fgrp) > .fgrp{break-inside:avoid;padding-bottom:16px} .flags:has(> .fgrp + .fgrp) .fl{grid-template-columns:150px minmax(0,1fr) auto} .flags:has(> .fgrp + .fgrp) .fnote{white-space:normal;overflow:visible} }
   .look{padding:10px 12px;border:1px solid var(--line);border-radius:10px;font:inherit;font-size:14px;width:100%;max-width:360px}
   .log{font-size:12.5px;color:var(--soft);display:flex;flex-direction:column;gap:3px}
   /* live: is it saved? */
@@ -320,15 +322,15 @@
     .perhead .when{font-size:17px}
   }
 </style>
-<script src="user.js?v=hc389"></script>
+<script src="user.js?v=hc390"></script>
   <script src="https://cdn.jsdelivr.net/npm/@azure/msal-browser@3.30.0/lib/msal-browser.min.js"></script>
-  <script src="store.js?v=hc389"></script>
-  <script src="gate.js?v=hc389"></script>
-  <script src="alerts.js?v=hc389"></script>
-  <script src="_staff.js?v=hc389"></script>
-  <script src="payrules.js?v=hc389"></script>
-  <script src="paystore.js?v=hc389"></script>
-  <script src="docs.js?v=hc389"></script>
+  <script src="store.js?v=hc390"></script>
+  <script src="gate.js?v=hc390"></script>
+  <script src="alerts.js?v=hc390"></script>
+  <script src="_staff.js?v=hc390"></script>
+  <script src="payrules.js?v=hc390"></script>
+  <script src="paystore.js?v=hc390"></script>
+  <script src="docs.js?v=hc390"></script>
 </head>
 <body>
 <div class="ribbon">MOCK-UP for Heather — made-up people and amounts. Try it as the Carlsbad TC first, then as Heather.</div>
@@ -2771,7 +2773,7 @@
 })();
 </script>
 <script>PH.nav('payroll');PH.dechrome();document.addEventListener('ph-signed-in',function(){PH.mount();PH.dechrome();if(PH.reloadPeople)PH.reloadPeople();if(PH.reloadAccess)PH.reloadAccess();});</script>
-<script src="tour.js?v=hc389"></script>
+<script src="tour.js?v=hc390"></script>
 <script>
 Tour.init([
   ...((window.PH && PH.isLive && PH.isLive()) || (()=>{ try{ return localStorage.getItem('ph_pay_real')==='1'; }catch(_){ return false; } })() ? [] : [{sel:'#persona', title:'A mock-up', body:'Made-up people and amounts. Start as the <b>Carlsbad TC</b>, who sends Carlsbad’s sheet, then switch to <b>Heather</b>.'}]),

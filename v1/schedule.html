@@ -29,7 +29,7 @@
     --ink:#1F2D3D; --soft:#56627A; --line:#E4E8EE; --canvas:#F4F6F8; --white:#fff;
     --good:#2E9E6B; --good-soft:#E7F4EE; --bad:#D7503A; --amber:#F2A03D;
     --shadow:0 1px 2px rgba(15,42,74,.06),0 6px 18px rgba(15,42,74,.06);
-    --shadow-lg:0 10px 30px rgba(15,42,74,.12); --radius:14px; --maxw:1220px;
+    --shadow-lg:0 10px 30px rgba(15,42,74,.12); --radius:14px; --maxw:1760px;
   }
   *{box-sizing:border-box}
   body{margin:0;font-family:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--canvas);line-height:1.5;-webkit-font-smoothing:antialiased}
@@ -394,12 +394,12 @@
   }
 
 </style>
-<script src="user.js?v=hc389"></script>
+<script src="user.js?v=hc390"></script>
   <script src="https://cdn.jsdelivr.net/npm/@azure/msal-browser@3.30.0/lib/msal-browser.min.js"></script>
-  <script src="store.js?v=hc389"></script>
-  <script src="schedrec.js?v=hc389"></script>
-  <script src="gate.js?v=hc389"></script>
-  <script src="meetings.js?v=hc389"></script>
+  <script src="store.js?v=hc390"></script>
+  <script src="schedrec.js?v=hc390"></script>
+  <script src="gate.js?v=hc390"></script>
+  <script src="meetings.js?v=hc390"></script>
 </head>
 <body>
 <div class="ribbon">PROTOTYPE — sample staff schedule for validation. Live version = one Microsoft List the practice maintains.</div>
@@ -1763,7 +1763,7 @@
    machine is missing here until the next page load. */
 document.addEventListener('ph-locations-changed',function(){ if(window.PS&&PS.relocate)PS.relocate(); });
 PH.nav('schedule');PH.dechrome();document.addEventListener('ph-signed-in',function(){PH.mount();PH.dechrome();if(PH.reloadPeople)PH.reloadPeople();if(PH.reloadAccess)PH.reloadAccess();});</script>
-<script src="tour.js?v=hc389"></script>
+<script src="tour.js?v=hc390"></script>
 <script>
 Tour.init([
   {sel:'#viewseg', title:'Week or month', body:'<b>Week</b> is the day-to-day working view. <b>Month</b> shows the whole month at a glance, with every office in its own color.'},

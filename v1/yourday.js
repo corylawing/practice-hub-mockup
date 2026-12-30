@@ -276,7 +276,7 @@
     .yd{background:#fff;border:1px solid var(--line,#E4E8EE);border-radius:18px;padding:16px 18px;margin:0 0 18px;box-shadow:var(--shadow,none)}
     .yd-hd{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:0 0 12px}.yd-hd h2{margin:0;font-size:18px;color:var(--navy,#0F2A4A)}.yd-hd span{font-size:13.5px;color:var(--soft,#56627A)}
     .yd-tag{margin-left:auto;font-size:11.5px;font-weight:700;color:#8a5a00;background:#FFF4DC;border-radius:99px;padding:2px 9px}
-    .yd-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+    .yd-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(max(200px,calc((100% - (var(--n,4) - 1)*12px)/var(--n,4) - .5px)),1fr));gap:12px}   /* --n = the small boxes: they fill the row, however many a team has */
     .yd-b{border-radius:14px;padding:13px 15px;background:#F7F9FB;border:1px solid var(--line,#E4E8EE);display:flex;flex-direction:column;gap:3px;min-width:0;text-decoration:none;color:inherit;transition:border-color .15s, transform .15s}
     .yd-b:hover,.yd-b:focus-visible{border-color:var(--teal,#149B96);transform:translateY(-1px);outline:none}
     .yd-b .k{font-size:11.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--soft,#56627A)}
@@ -297,6 +297,7 @@
     @media (max-width:520px){ .yd{padding:14px} .yd-row{grid-template-columns:1fr 1fr} .yd-b .v{font-size:22px} .yd-b.dark{grid-column:1 / -1} .yd-b.wide{flex-direction:column;align-items:flex-start;gap:8px} .yd-list{flex-basis:auto} }`;
     document.head.appendChild(s);
   }
+  const rowN=L=>' style="--n:'+Math.max(1, L.filter(b=>!b.wide).length)+'"';        // the boxes that share a row (a wide one has its own)
   function boxHTML(b){
     const head='<span class="k">'+b.icon+' '+esc(b.label)+'</span><span class="v">'+esc(b.big)+'</span>'+(b.sub ? '<span class="s">'+esc(b.sub)+'</span>' : '');
     const list=b.list && b.list.length ? '<span class="yd-list">'+b.list.map(x=>'<span class="yd-chip"><b>'+esc(x.t)+'</b>'+esc(x.s)+'</span>').join('')+(b.foot ? '<span class="yd-foot">'+esc(b.foot)+'</span>' : '')+'</span>' : '';
@@ -316,7 +317,7 @@
     const offs=all.length ? all : ['Carlsbad','Clovis','Hobbs','Lubbock'], office=role==='lead' ? '' : offs[0];
     const bx=boxes(Object.assign({today, role, office, show:cleanList(list)||[]}, sample(role, office||offs[0], offs, today)));
     host.innerHTML='<section class="yd" aria-label="Your day preview"><div class="yd-hd"><h2>Your day</h2><span>'+esc(nice(today))+'</span><span class="yd-tag">Preview: made-up numbers</span></div>'+
-      (bx.length ? '<div class="yd-row">'+bx.map(boxHTML).join('')+'</div>' : '<div style="color:var(--soft,#56627A);font-size:14px">Nothing ticked: this team won’t see the Your day card.</div>')+'</section>';
+      (bx.length ? '<div class="yd-row"'+rowN(bx)+'>'+bx.map(boxHTML).join('')+'</div>' : '<div style="color:var(--soft,#56627A);font-size:14px">Nothing ticked: this team won’t see the Your day card.</div>')+'</section>';
   }
   function draw(host, who, run, show){
     const today=isoDay(new Date()), P=global.PH||{}, all=(P.officeNames ? P.officeNames() : []).slice();
@@ -324,7 +325,7 @@
     const head='<div class="yd-hd"><h2>Your day</h2><span>'+esc(nice(today))+(role!=='lead' && role!=='doctor' && office ? ' · '+esc(office) : role==='lead' ? ' · all offices' : '')+'</span>'+(live() ? '' : '<span class="yd-tag">Sandbox: made-up numbers</span>')+'</div>';
     const has=k=>show.indexOf(k)>=0;
     const paint=D=>{ if(run!==RUN) return; const list=boxes(Object.assign({today, role, office, show}, D));
-      host.hidden=!list.length; host.innerHTML=list.length ? '<section class="yd" aria-label="Your day">'+head+'<div class="yd-row">'+list.map(boxHTML).join('')+'</div></section>' : ''; };
+      host.hidden=!list.length; host.innerHTML=list.length ? '<section class="yd" aria-label="Your day">'+head+'<div class="yd-row"'+rowN(list)+'>'+list.map(boxHTML).join('')+'</div></section>' : ''; };
     if(!live()){ paint(sample(role, office || all[0], all, today)); return; }
     const D={};
     paint(D);                                                                                 // whatever is ready, as it lands

@@ -30,7 +30,7 @@
     --good:#2E9E6B; --good-soft:#E7F4EE; --bad:#D7503A; --amber:#F2A03D;
     --blue:#1f6f9e; --blue-soft:#E3F0FA; --purple:#6b3fd0; --purple-soft:#efe9fb;
     --shadow:0 1px 2px rgba(15,42,74,.06),0 6px 18px rgba(15,42,74,.06);
-    --shadow-lg:0 10px 30px rgba(15,42,74,.12); --radius:14px; --maxw:1080px;
+    --shadow-lg:0 10px 30px rgba(15,42,74,.12); --radius:14px; --maxw:1760px;
   }
   *{box-sizing:border-box}
   body{margin:0;font-family:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--canvas);line-height:1.5;-webkit-font-smoothing:antialiased}
@@ -133,6 +133,8 @@
   .empty{background:#fff;border:1px dashed var(--line);border-radius:14px;padding:26px;text-align:center;color:var(--soft);font-size:14px}
   .note{font-size:12.5px;color:var(--soft);margin-top:22px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 15px}
   .note b{color:var(--navy)}
+  /* a wide screen: your tasks and objectives beside your updates (30/12) - one column when there is nothing on the left */
+  @media(min-width:1400px){ .hcols:has(.hcol > :not([hidden])){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start} }
   .updates{background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:16px 18px;margin-bottom:22px}
   .updates h2{font-size:15px;color:var(--navy);margin:0;display:flex;align-items:center;gap:8px}
   .updates .cnt{background:var(--teal);color:#fff;font-size:12px;font-weight:800;border-radius:999px;padding:1px 9px}
@@ -205,14 +207,14 @@
   }
 
 </style>
-<script src="user.js?v=hc389"></script>
+<script src="user.js?v=hc390"></script>
   <script src="https://cdn.jsdelivr.net/npm/@azure/msal-browser@3.30.0/lib/msal-browser.min.js"></script>
-  <script src="store.js?v=hc389"></script>
-  <script src="gate.js?v=hc389"></script>
-  <script src="party.js?v=hc389"></script>
-  <script src="tasks.js?v=hc389"></script>
-  <script src="objectives.js?v=hc389"></script>
-  <script src="yourday.js?v=hc389"></script>
+  <script src="store.js?v=hc390"></script>
+  <script src="gate.js?v=hc390"></script>
+  <script src="party.js?v=hc390"></script>
+  <script src="tasks.js?v=hc390"></script>
+  <script src="objectives.js?v=hc390"></script>
+  <script src="yourday.js?v=hc390"></script>
 </head>
 <body>
 <div class="ribbon">PROTOTYPE — this is the logged-in home. Use “Viewing as” to see how the app changes for each role.</div>
@@ -237,10 +239,11 @@
 
   <div id="party" hidden></div>
 
-  <div id="tasks" hidden></div>
-  <div id="objs" hidden></div>
-
-  <div class="updates" id="updates"></div>
+  <div class="hcols">
+    <div class="hcol"><div id="tasks" hidden></div>
+    <div id="objs" hidden></div></div>
+    <div class="updates" id="updates"></div>
+  </div>
 
 </div>
 
@@ -601,7 +604,7 @@
 })();
 </script>
 <script>PH.nav('home');PH.dechrome();document.addEventListener('ph-signed-in',function(){PH.mount();PH.dechrome();if(PH.reloadPeople)PH.reloadPeople();if(PH.reloadAccess)PH.reloadAccess();if(PH.loadActivity)PH.loadActivity().then(function(){return PH.loadSeen?PH.loadSeen():null;}).then(function(){if(window.HOME&&HOME.refreshUpdates)HOME.refreshUpdates();if(PH.refreshBell)PH.refreshBell();});});</script>
-<script src="tour.js?v=hc389"></script>
+<script src="tour.js?v=hc390"></script>
 <script>
 Tour.init([
   {sel:'.ph-av', title:'This is you', body:'Your name and photo, top right. Tap it any time for <b>My profile</b> \u2014 your photo, preferred name, phone and \u201cAbout me\u201d. Those follow you between devices.'},

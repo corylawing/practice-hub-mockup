@@ -17,7 +17,7 @@
     --ink:#1F2D3D; --soft:#56627A; --line:#E4E8EE; --canvas:#F4F6F8; --white:#fff;
     --good:#2E9E6B; --good-soft:#E7F4EE; --bad:#D7503A; --bad-soft:#FBEAE7; --bad-ink:#a63a27; --amber:#F2A03D; --amber-soft:#FDF1E1; --amber-ink:#8a5208;
     --shadow:0 1px 2px rgba(15,42,74,.06),0 6px 18px rgba(15,42,74,.06);
-    --radius:14px; --maxw:880px;
+    --radius:14px; --maxw:1760px;
   }
   *{box-sizing:border-box}
   [hidden]{display:none !important}
@@ -72,6 +72,8 @@
 
   /* groups of rows */
   .grp{margin-top:20px}
+  /* a wide screen: Late, Today, Coming up... two lists side by side; the odd one out takes the whole row */
+  @media(min-width:1400px){ #view{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:18px;align-items:start} #view > :not(.grp), #view > .grp:last-of-type:nth-of-type(odd){grid-column:1 / -1} .grp{min-width:0} }
   .grp h3{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.07em;color:var(--soft);margin:0 0 8px 2px;display:flex;align-items:center;gap:8px}
   .grp h3 .c{font-weight:700;color:#8a96aa;letter-spacing:0}
   .grp.late h3{color:var(--bad-ink)} .grp.today h3{color:var(--amber-ink)} .grp.fin h3{color:#1f6e4a}
@@ -236,12 +238,12 @@
   }
   @media (prefers-reduced-motion: reduce){ *,*::before,*::after{animation-duration:.01ms !important;transition-duration:.01ms !important} .burst{display:none} }
 </style>
-<script src="user.js?v=hc389"></script>
+<script src="user.js?v=hc390"></script>
   <script src="https://cdn.jsdelivr.net/npm/@azure/msal-browser@3.30.0/lib/msal-browser.min.js"></script>
-  <script src="store.js?v=hc389"></script>
-  <script src="gate.js?v=hc389"></script>
-  <script src="tasks.js?v=hc389"></script>
-  <script src="objectives.js?v=hc389"></script>
+  <script src="store.js?v=hc390"></script>
+  <script src="gate.js?v=hc390"></script>
+  <script src="tasks.js?v=hc390"></script>
+  <script src="objectives.js?v=hc390"></script>
 </head>
 <body>
 <div class="ribbon">MOCK-UP for Heather — made-up people. Try it as Jordan to make a task, then as Maya to tick it off.</div>

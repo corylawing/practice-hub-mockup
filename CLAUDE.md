@@ -8,9 +8,13 @@
 
 ## 0. WHERE WE ARE RIGHT NOW (read before anything else)
 
-**CURRENT STATE (30/12/2026): production = hc389 (commit `e013622`, 98 files, prodpatch82) = SANDBOX. Next stamp hc390, next deploy folder prodpatch83. Open work and how-to: `HANDOFF.md` (private, on Cory's Mac only).
+**CURRENT STATE (30/12/2026): production = hc389 (commit `e013622`, 98 files, prodpatch82). SANDBOX = hc390, waiting for Cory's "deploy". Next stamp hc391, next deploy folder prodpatch83. Open work and how-to: `HANDOFF.md` (private, on Cory's Mac only).
 Older notes below each say what was true on their own date.**
 
+**hc390 (SANDBOX ONLY, 30/12/2026): WIDER ON A COMPUTER + A REAL FUNNEL, FIRST ON NUMBERS** (Cory: "Make funnel on numbers TC Tracker more a funnel and have that dashboard tile one be at the top ... on every app on desktop we are missing real estate. The screens on desktop can be wider").
+FUNNEL: tc.html fnShape draws joined, tapering bands: each starts as wide as its share (--a, from PH_FUNNEL.shape) and ends where the next one starts (--b); the step's name is beside it, the number on it, never thinner than its number. Same numbers, same colours, still two funnels. funnelCard() is now the FIRST tile, above "Are we on target?".
+WIDTH: every page of the app has the same --maxw, 1760px (they were 880 to 1480). A NEW PAGE USES 1760 TOO (test/wide.test.js fails if not). Reading pages without the menu (guide, history, restore, connect) stay narrow. From 1400px: Home puts tasks beside updates (only when there are tasks), Documents and Vendors two in a row
+(an open folder takes the whole row), Tasks two lists side by side, Monthly's write-off chart sits beside its tiles. From 1500px: the six targets in one row (3 + 3 below that), Payroll's "Worth a second look" in two columns. Big charts are DRAWN wider (monthly WIDE(), tc yearChart), not blown up. Your day's boxes fill the row (--n). Phones: only the funnel changes. Tests: wide 30.
 **hc389 LIVE 30/12/2026 (Cory "Deploy"; prodpatch82, commit e013622, verified 98/98 and on the real Payroll page): COMMUTES SHOW ON THE MAIN PAYROLL SHEET** (Heather: "when someone commutes, it does not translate over to the main payroll sheet ... there is nothing to indicate that on the main sheet").
 The office's Commutes + To were saved since the first mock-up but read nowhere on Heather's side (only the rare "exception commuter $" was). Now: "🚙 1 commute · Hobbs" beside the name on the combined sheet, a Commutes group in "Worth a
 second look" ("1 round trip to Hobbs", tag "Not in Total"), "[Commuted: ...]" in the Excel download's Notes, and in the look-up by person. Pay periods already entered show it too (it was always saved). PR.commutes(row) has the words.

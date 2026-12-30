@@ -417,7 +417,7 @@ t('on a phone only the office tables pin the office column - the months sheet ke
    past due 90+ days per month"; Cory picked A: two charts, the months lined up, each with its own scale, "make it look good") */
 { const src=P.slice(P.indexOf('function niceRange('), P.indexOf('function monthLine('))+P.slice(P.indexOf('function focusBand('), P.indexOf('function roundTop('))+
     P.slice(P.indexOf('function woChart('), P.indexOf('/* end woChart */'));
-  const ctx={NARROW:()=>false, isOpen:(y,m)=>y===2026 && m===12, isFuture:(y,m)=>y===2026 && m>12, MON:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],
+  const ctx={NARROW:()=>false, WIDE:()=>false, isOpen:(y,m)=>y===2026 && m===12, isFuture:(y,m)=>y===2026 && m>12, MON:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],
     M:{MONTHS:['January','February','March','April','May','June','July','August','September','October','November','December']}, Math, Number, isFinite, String,
     kmoney:v=>(v<0?'−':'')+'$'+(Math.abs(v)/1000).toFixed(1)+'k', fmt:(t,v)=>v==null?'—':'$'+Math.round(v).toLocaleString('en-US'), esc:x=>String(x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')};
   let f=null; try{ vm.createContext(ctx); vm.runInContext(src+';this.f=woChart;', ctx); f=ctx.f; }catch(e){ console.log(e.message); }
@@ -429,6 +429,8 @@ t('on a phone only the office tables pin the office column - the months sheet ke
   t('write-offs vs 90+: two lines in one chart, the months lined up - written off (each month, a positive amount) and 90+ past due (each month end)',
     /Written off/.test(h) && /90\+ days past due/.test(h) && (h.match(/class="wol"/g)||[]).length===1 && (h.match(/class="d9l"/g)||[]).length===1 && (h.match(/class="wodot/g)||[]).length===11 &&
     (h.match(/class="d9dot/g)||[]).length===11 && /\$11,000/.test(h) && !/−\$11,000|-\$11,000/.test(h));
+  ctx.WIDE=()=>true; const big=f ? f(2026, rows, null) : ''; ctx.WIDE=()=>false;
+  t('…on a wide screen it is drawn wider, not blown up (Cory 30/12)', /viewBox="0 0 1080 /.test(big) && /viewBox="0 0 720 /.test(h));
   t('…each line has its own scale starting at $0 (labelled), April with no report is a gap not a zero, December (still going) is lighter',
     (h.match(/>\$0\.0k</g)||[]).length===2 && /class="wol" d="M[^"]*M/.test(h) && /class="wodot[^"]*open/.test(h) && /class="d9dot[^"]*open/.test(h));
   t('…a tap / hover on a month shows both numbers; the picked month is highlighted; nothing yet says so; one missing line says so',

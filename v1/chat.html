@@ -31,7 +31,7 @@
     --navy:#0F2A4A; --navy2:#25456e; --teal:#149B96; --teal2:#2BC0B8; --teal-soft:#E5F4F3; --teal-600:#0F827E;
     --ink:#1F2D3D; --soft:#56627A; --line:#E4E8EE; --canvas:#F4F6F8; --white:#fff; --bad:#D7503A; --amber-soft:#FFF4E2;
     --shadow:0 1px 2px rgba(15,42,74,.06),0 6px 18px rgba(15,42,74,.06);
-    --shadow-lg:0 10px 30px rgba(15,42,74,.16); --maxw:1680px;   /* chat only: wide screens get the room (30/11) */
+    --shadow-lg:0 10px 30px rgba(15,42,74,.16); --maxw:1760px;   /* chat only: wide screens get the room (30/11) */
   }
   *{box-sizing:border-box}
   body{margin:0;font-family:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--canvas);line-height:1.5;-webkit-font-smoothing:antialiased}
@@ -386,13 +386,13 @@
   .lb .lbnav.p{left:14px}.lb .lbnav.n{right:14px}
   .lb .lbnav[hidden]{display:none}
 </style>
-<script src="user.js?v=hc389"></script>
+<script src="user.js?v=hc390"></script>
   <script src="https://cdn.jsdelivr.net/npm/@azure/msal-browser@3.30.0/lib/msal-browser.min.js"></script>
-  <script src="store.js?v=hc389"></script>
-  <script src="gate.js?v=hc389"></script>
-  <script src="_staff.js?v=hc389"></script>
-  <script src="alerts.js?v=hc389"></script>
-  <script src="chatgraph.js?v=hc389"></script>
+  <script src="store.js?v=hc390"></script>
+  <script src="gate.js?v=hc390"></script>
+  <script src="_staff.js?v=hc390"></script>
+  <script src="alerts.js?v=hc390"></script>
+  <script src="chatgraph.js?v=hc390"></script>
 </head>
 <body>
 <div class="ribbon" id="ribbon">MOCK-UP for Heather and Dr. Jae — made-up people, messages and videos. Nothing is sent anywhere.</div>
@@ -752,7 +752,7 @@
   function emoLoad(){
     if(window.PH_EMOJI) return Promise.resolve(window.PH_EMOJI);
     if(emoP) return emoP;
-    emoP=new Promise((res, rej)=>{ const sc=document.createElement('script'); sc.src='emoji.js?v=hc389'; sc.async=true;
+    emoP=new Promise((res, rej)=>{ const sc=document.createElement('script'); sc.src='emoji.js?v=hc390'; sc.async=true;
       sc.onload=()=>window.PH_EMOJI ? res(window.PH_EMOJI) : rej(new Error('no emoji')); sc.onerror=()=>{ emoP=null; sc.remove(); rej(new Error('no emoji')); };
       document.head.appendChild(sc); });
     return emoP;

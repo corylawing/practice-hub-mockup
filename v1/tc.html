@@ -18,7 +18,7 @@
     --good:#2E9E6B; --good-soft:#E7F4EE; --bad:#D7503A; --bad-soft:#FBEAE7; --amber:#F2A03D; --amber-soft:#FFF4E2;
     --blue:#1f6f9e; --blue-soft:#E3F0FA; --plum:#6b3fd0; --plum-soft:#F0EAFB;
     --shadow:0 1px 2px rgba(15,42,74,.06),0 6px 18px rgba(15,42,74,.06);
-    --shadow-lg:0 10px 30px rgba(15,42,74,.12); --radius:14px; --maxw:1080px;
+    --shadow-lg:0 10px 30px rgba(15,42,74,.12); --radius:14px; --maxw:1760px;
   }
   *{box-sizing:border-box}
   body{margin:0;font-family:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--canvas);line-height:1.5;-webkit-font-smoothing:antialiased}
@@ -45,7 +45,7 @@
   .viewas .demo{margin-left:auto}
   .page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap}
   .page-head h1{font-size:25px}
-  .page-head p{margin:4px 0 0;color:var(--soft);font-size:14.5px;max-width:60ch}
+  .page-head p{margin:4px 0 0;color:var(--soft);font-size:14.5px;max-width:110ch}
 
   /* Office first - the same rule as Enter Production. */
   .offbar{display:flex;gap:6px;flex-wrap:wrap;margin:16px 0 0}
@@ -210,7 +210,7 @@
   table.t tr.closed td{color:#9aa6b6}
 
   /* Numbers */
-  .kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
   /* Logged vs OrthoFi */
   .ofhead{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap}
   .ofhead h2{margin:0}
@@ -272,13 +272,16 @@
   .ylegend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12.5px;color:var(--ink);margin-bottom:4px} .ylegend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
   @media(max-width:620px){ .trow2{grid-template-columns:1fr} }
   /* new patient funnel (21/12/2026) - the real funnel */
-  .fntop{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:start;margin:10px 0 4px} .fntop.one{grid-template-columns:minmax(0,560px)}
+  .fntop{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0;align-items:start;margin:10px 0 4px} .fncol:first-child{padding-right:28px}
   .fncol h3{margin:0;font-size:14.5px;color:var(--navy)} .fncol .fnfrom{margin:1px 0 10px;font-size:12.5px;color:var(--soft)} .fncol+.fncol{border-left:1px solid var(--line);padding-left:28px}
-  .fnfun{display:flex;flex-direction:column;align-items:center;gap:5px}
-  .fnband{display:flex;justify-content:space-between;align-items:center;gap:10px;min-width:max-content;max-width:100%;box-sizing:border-box;padding:9px 14px;border-radius:9px;font-size:13.5px}
-  .fnband b{font-size:17px;font-weight:800;font-variant-numeric:tabular-nums}
+  /* a REAL funnel (Cory 30/12): each band starts as wide as its own share (--a) and narrows to the next one's (--b). The step's
+     name sits beside it, so a very thin band still reads; a band never gets thinner than its number. */
+  .fnfun{display:flex;flex-direction:column;gap:3px}
+  .fnstep{display:grid;grid-template-columns:148px minmax(0,1fr);gap:12px;align-items:center} .fnl{font-size:14px;font-weight:700;color:var(--navy);line-height:1.25}
+  .fnband{display:grid;place-items:center;height:62px;clip-path:polygon(calc(50% - max(var(--a) / 2, 30px)) 0, calc(50% + max(var(--a) / 2, 30px)) 0, calc(50% + max(var(--b) / 2, 24px)) 100%, calc(50% - max(var(--b) / 2, 24px)) 100%)}
+  .fnband b{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums}
+  .fnwait{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 14px;border-radius:9px;font-size:13.5px;border:1.5px dashed #c3ccd7;color:var(--soft);background:#fbfcfd} .fnwait em{font-style:normal;font-size:12.5px}
   .fnband.leads{background:#D3ECEA;color:#0F3B39} .fnband.booked{background:#86CCC8;color:#0F2F2D} .fnband.won{background:#149B96;color:#fff}
-  .fnband.leads.wait{border:1.5px dashed #c3ccd7;color:var(--soft);background:#fbfcfd} .fnband.leads em{font-style:normal;font-size:12.5px}
   .fnband.sched{background:#C9D9EA;color:#0F2A4A} .fnband.kept{background:#25456E;color:#fff} .fnband.starts{background:#149B96;color:#fff}
   .fnrt{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px} .fnrt div{display:flex;flex-direction:column;align-items:center}
   .fnrt span{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--soft)} .fnrt b{font-size:24px;font-weight:800;color:var(--navy);line-height:1.2}
@@ -303,8 +306,8 @@
   .fnd{display:none} .fnline .fnnone{grid-column:2 / -1}
   .fnnote{margin:10px 0 0} table.t tr.fntot td{border-top:2px solid var(--line);font-weight:800;background:#f7f9fb}
   @media(max-width:620px){
-    .fntop,.fntop.one{grid-template-columns:minmax(0,1fr);gap:18px} .fncol+.fncol{border-left:0;padding-left:0;border-top:1px solid var(--line);padding-top:16px} .fnline .fnph{display:block!important;grid-area:pc;font-size:12px;color:var(--soft)}
-    .fnpick>span{flex-basis:100%} .fnpick .chip{min-height:44px}
+    .fntop{grid-template-columns:minmax(0,1fr);gap:18px} .fncol:first-child{padding-right:0} .fncol+.fncol{border-left:0;padding-left:0;border-top:1px solid var(--line);padding-top:16px} .fnline .fnph{display:block!important;grid-area:pc;font-size:12px;color:var(--soft)}
+    .fnpick>span{flex-basis:100%} .fnpick .chip{min-height:44px} .fnstep{grid-template-columns:92px minmax(0,1fr);gap:8px} .fnl{font-size:13px} .fnband{height:54px} .fnband b{font-size:19px}
     .fnline, .fnline.withrates{grid-template-columns:minmax(0,1fr) 50px 50px 44px 14px;grid-template-areas:'name a b c ch' 'bar bar bar bar bar' 'pc pc pc pc pc';row-gap:6px;column-gap:8px}
     .fnline .fnname{grid-area:name} .fnline .fnnone{grid-column:2 / -1;grid-row:1;text-align:right} .fnline .fnnest{grid-area:bar} .fnline .fnchev{grid-area:ch} .fnline .n.r{display:none} .fnhd{display:block} .fnhd>span:not(.fnkey){display:none}
     .fnd{display:inline-block;width:7px;height:7px;border-radius:2px;margin-right:4px;vertical-align:2px}
@@ -312,6 +315,7 @@
   }
   /* Selene's targets (30/11/2026): green / yellow / red, always with the word - never colour alone */
   .tgts{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+  @media(min-width:1100px){ .tgts{grid-template-columns:repeat(3,minmax(0,1fr))} } @media(min-width:1500px){ .tgts{grid-template-columns:repeat(6,minmax(0,1fr))} }   /* six targets: 3 + 3, or one row - never 5 + 1 */
   .tg{background:#fff;border:1px solid var(--line);border-left:6px solid #cbd5e1;border-radius:12px;padding:12px 14px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:4px}
   .tg.green{border-left-color:#2E9E6B} .tg.yellow{border-left-color:#E0A526} .tg.red{border-left-color:#D7503A}
   .tg .k{font-size:13px;font-weight:700;color:var(--navy)}
@@ -440,16 +444,16 @@
     *,*::before,*::after{animation-duration:.01ms !important;transition-duration:.01ms !important}
   }
 </style>
-<script src="user.js?v=hc389"></script>
+<script src="user.js?v=hc390"></script>
   <script src="https://cdn.jsdelivr.net/npm/@azure/msal-browser@3.30.0/lib/msal-browser.min.js"></script>
-  <script src="store.js?v=hc389"></script>
-  <script src="gate.js?v=hc389"></script>
-  <script src="_staff.js?v=hc389"></script>
-  <script src="tc.js?v=hc389"></script>
-  <script src="tcstore.js?v=hc389"></script>
-  <script src="orthofi.js?v=hc389"></script>
-  <script src="funnel.js?v=hc389"></script>
-  <script src="schedrec.js?v=hc389"></script>
+  <script src="store.js?v=hc390"></script>
+  <script src="gate.js?v=hc390"></script>
+  <script src="_staff.js?v=hc390"></script>
+  <script src="tc.js?v=hc390"></script>
+  <script src="tcstore.js?v=hc390"></script>
+  <script src="orthofi.js?v=hc390"></script>
+  <script src="funnel.js?v=hc390"></script>
+  <script src="schedrec.js?v=hc390"></script>
 </head>
 <body>
 <div class="ribbon">SANDBOX — made-up patients. Use “Try it as” to see it as a TC, an office manager or Selene.</div>
@@ -1176,16 +1180,17 @@
   /* the month as two funnels, each band as wide as its share: the leads (waiting until Practice Beacon sends them) and all new patients */
   function fnShape(T, on, err){                                              // on = Practice Beacon is connected (so no leads = this office isn't in it); err = it didn't answer
     const W=PH_FUNNEL.shape(T), wait=T.leads==null;
-    const band=(k, label, v)=>'<div class="fnband '+k+'" style="width:'+W[k]+'%"><span>'+label+'</span><b>'+fnN(v)+'</b></div>';
-    const fun=(say, inner)=>'<div class="fnfun" role="img" aria-label="'+esc(say)+'">'+inner+'</div>';
+    const box=(say, inner)=>'<div class="fnfun" role="img" aria-label="'+esc(say)+'">'+inner+'</div>';
+    const fun=(say, steps)=>box(say, steps.map((s,i)=>{ const a=W[s[0]], b=i+1<steps.length ? W[steps[i+1][0]] : a*0.7;   // the last one keeps narrowing, like a spout
+      return '<div class="fnstep"><span class="fnl">'+s[1]+'</span><span class="fnband '+s[0]+'" style="--a:'+a.toFixed(1)+'%;--b:'+b.toFixed(1)+'%"><b>'+fnN(s[2])+'</b></span></div>'; }).join(''));
     return '<div class="fntop">'+
       '<div class="fncol"><h3>Leads</h3><p class="fnfrom">Ads, website forms and calls · Practice Beacon</p>'+
-        (wait ? fun('Leads: '+(err ? 'Practice Beacon didn’t answer' : on ? 'not in Practice Beacon' : 'not connected yet'), '<div class="fnband leads wait" style="width:100%"><span>New leads</span><em>'+(err ? 'No answer just now' : on ? 'Not in Practice Beacon' : 'Coming from Practice Beacon')+'</em></div>')+
+        (wait ? box('Leads: '+(err ? 'Practice Beacon didn’t answer' : on ? 'not in Practice Beacon' : 'not connected yet'), '<div class="fnwait"><span>New leads</span><em>'+(err ? 'No answer just now' : on ? 'Not in Practice Beacon' : 'Coming from Practice Beacon')+'</em></div>')+
             (err ? '<p class="small fnnote"><span class="negt">Couldn’t reach Practice Beacon just now.</span> <button class="link" data-act="fnretry">Try again</button></p>' : '')
-          : fun('New leads '+T.leads+', booked a consult '+fnN(T.booked)+', started treatment '+fnN(T.won), band('leads', 'New leads', T.leads)+band('booked', 'Booked a consult', T.booked)+band('won', 'Started', T.won))+
+          : fun('New leads '+T.leads+', booked a consult '+fnN(T.booked)+', started treatment '+fnN(T.won), [['leads', 'New leads', T.leads], ['booked', 'Booked a consult', T.booked], ['won', 'Started', T.won]])+
             '<div class="fnrt"><div><span>Lead → consult</span><b>'+pct(T.lc)+'</b></div><div><span>Lead → start</span><b>'+pct(T.ls)+'</b></div></div>')+'</div>'+
       '<div class="fncol"><h3>All new patients</h3><p class="fnfrom">Every new patient, however they found us · OrthoFi</p>'+
-        fun('Consults scheduled '+fnN(T.sched)+', consults completed '+fnN(T.kept)+', treatment starts '+fnN(T.starts), band('sched', 'Consults scheduled', T.sched)+band('kept', 'Consults completed', T.kept)+band('starts', 'Treatment starts', T.starts))+
+        fun('Consults scheduled '+fnN(T.sched)+', consults completed '+fnN(T.kept)+', treatment starts '+fnN(T.starts), [['sched', 'Consults scheduled', T.sched], ['kept', 'Consults completed', T.kept], ['starts', 'Treatment starts', T.starts]])+
         '<p class="fnwhy">Many of these were sent by their dentist, a friend or family and never were a lead, so the two sides won’t match.</p></div></div>';
   }
   /* one line: a name (office or month), the view's three numbers as nested bars on a shared scale, the three counts */
@@ -1301,7 +1306,7 @@
     return '<div class="mix" role="img" aria-label="Completed consults by outcome">'+P.map(p=>'<i style="flex:'+p.n+';background:'+p.c+'" title="'+esc(p.label)+': '+p.n+'"></i>').join('')+'</div>'+
       '<div class="mixleg">'+P.map(p=>'<span><b style="background:'+p.c+'"></b>'+esc(p.label)+' <em>'+p.n+' · '+pct(p.n/tot)+'</em></span>').join('')+'</div>'; }
   /* the year: completed consults and starts by month (bars), each month's conversion under it in its colour */
-  function yearChart(rows, convs){ const W=720, H=190, L=36, R=6, T=10, B=40, cw=(W-L-R)/12;
+  function yearChart(rows, convs){ const big=matchMedia('(min-width:1400px)').matches, W=big ? 1240 : 720, H=big ? 240 : 190, L=36, R=6, T=10, B=40, cw=(W-L-R)/12;
     const top=Math.max(5, ...rows.map(r=>Math.max(r.completed||0, r.started||0))), nice=(v=>{ const p=Math.pow(10, Math.floor(Math.log10(v))); return ([1,2,2.5,5,10].find(x=>v/p<=x)||10)*p; })(top);
     const Y=v=>T+(H-T-B)*(1-v/nice);
     let s='<div class="ychart"><div class="ylegend"><span><i style="background:#25456E"></i>Completed consults</span><span><i style="background:#149B96"></i>Started</span><span class="muted">· under each month: Selene’s conversion</span></div><svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Completed consults and starts by month">';
@@ -1322,6 +1327,8 @@
     const R=(k,v,r,cls)=>'<tr'+(cls?' class="'+cls+'"':'')+'><td>'+k+'</td><td class="v">'+v+'</td><td class="r">'+(r===undefined?'':pct(r))+'</td></tr>';
     let h='<div class="tools">'+mpick()+tcPick()+'<span class="grow"></span><span class="small muted">'+esc(inView().length>1?(office?office:'All '+(myOffices().length===allOffices().length?'offices':'my offices')):inView()[0]||'')+(tcFilter?' · '+esc(tcFilter):'')+'</span></div>';
     h+='<div class="stack">';
+    /* 0. THE NEW PATIENT FUNNEL, first on the page (Cory 30/12: "have that dashboard tile one be at the top") */
+    h+=funnelCard();
     /* 1. ARE WE ON TARGET? Selene's six (30/11/2026), each with the last six months under it */
     const TG=TC.targets(list, month, slotsMonth(month), d, keep, pats), TW={green:'Green', yellow:'Yellow', red:'Red'}, HIST=[];
     for(let i=5;i>=0;i--){ const ym=TC.shiftMonth(month, -i); HIST.push({ym, t:i===0 ? TG : TC.targets(list, ym, slotsMonth(ym), d, keep, pats)}); }
@@ -1329,8 +1336,6 @@
       TC.TARGETS.map(t=>{ const x=TG[t.k]; return '<div class="tg '+(x.tone||'')+'"><div class="k">'+esc(t.n)+'</div><div class="row"><span class="v">'+pct(x.v)+'</span>'+
         '<span class="tchip '+(x.tone||'none')+'">'+(x.tone ? TW[x.tone] : 'No number yet')+'</span></div><div class="s">'+esc(x.txt)+'</div>'+tTrend(t.k, HIST)+'<div class="rule">'+esc(t.rule)+'</div></div>'; }).join('')+'</div></div>';
     if(m.missing) h+='<div class="note warn">⚠️ <b>'+m.missing+' consult'+(m.missing===1?'':'s')+'</b> in '+esc(fmtM(month))+' still need'+(m.missing===1?'s':'')+' an outcome, so these numbers aren’t final.</div>';
-    /* 1b. THE NEW PATIENT FUNNEL (Cory 21/12: "move it up") */
-    h+=funnelCard();
     /* 2. CONSULTS: tiles, what happened at the completed ones, the full list folded away */
     const mix=[{n:m.started, label:'Started', c:'#149B96'}, {n:m.schedStart, label:'Scheduled to start', c:'#5B8DEF'}, {n:m.pending, label:'Pending', c:'#25456E'},
       {n:m.hold, label:'Pre-TX hold', c:'#8B7FD1'}].concat(med ? [{n:m.submitted, label:'Submitted to Medicaid', c:'#6FB7D9'}, {n:m.medApproved, label:'Medicaid approved', c:'#3E8FB0'}, {n:m.medDenied, label:'Medicaid denied', c:'#A7B4C4'}] : [])
@@ -1984,7 +1989,7 @@
 })();
 </script>
 <script>PH.nav('tc');PH.dechrome();document.addEventListener('ph-signed-in',function(){PH.mount();PH.dechrome();if(PH.reloadPeople)PH.reloadPeople();if(PH.reloadAccess)PH.reloadAccess();if(window.TCPAGE)TCPAGE.identity();});document.addEventListener('ph-identity',function(){if(window.TCPAGE)TCPAGE.identity();});</script>
-<script src="tour.js?v=hc389"></script>
+<script src="tour.js?v=hc390"></script>
 <script>
 Tour.init([
   {sel:'#offbar', title:'Your office', body:'You see the offices you work at. Admins, executives and leadership see every office and can pick one.'},

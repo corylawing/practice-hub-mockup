@@ -30,7 +30,7 @@
     --good:#2E9E6B; --good-soft:#E7F4EE; --amber:#F2A03D;
     --blue:#1f6f9e; --blue-soft:#E3F0FA; --purple:#6b3fd0; --purple-soft:#efe9fb;
     --shadow:0 1px 2px rgba(15,42,74,.06),0 6px 18px rgba(15,42,74,.06);
-    --shadow-lg:0 10px 30px rgba(15,42,74,.12); --radius:14px; --maxw:1080px;
+    --shadow-lg:0 10px 30px rgba(15,42,74,.12); --radius:14px; --maxw:1760px;
   }
   *{box-sizing:border-box}
   body{margin:0;font-family:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--canvas);line-height:1.5;-webkit-font-smoothing:antialiased}
@@ -59,6 +59,7 @@
   .page-head h1{font-size:25px}
   .page-head p{margin:4px 0 0;color:var(--soft);font-size:14.5px}
   .folders{margin-top:20px;display:flex;flex-direction:column;gap:12px}
+  @media(min-width:1400px){ .folders{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-auto-flow:dense;align-items:start} .folder.open{grid-column:1 / -1} }   /* two folders a row; an open one takes the whole width */
   .folder{background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);overflow:hidden}
   .fhead{display:flex;align-items:center;gap:12px;padding:15px 16px;cursor:pointer}
   .fhead:hover{background:#fafbfc}
@@ -240,11 +241,11 @@
   }
 
 </style>
-<script src="user.js?v=hc389"></script>
+<script src="user.js?v=hc390"></script>
   <script src="https://cdn.jsdelivr.net/npm/@azure/msal-browser@3.30.0/lib/msal-browser.min.js"></script>
-  <script src="store.js?v=hc389"></script>
-  <script src="gate.js?v=hc389"></script>
-  <script src="docs.js?v=hc389"></script>
+  <script src="store.js?v=hc390"></script>
+  <script src="gate.js?v=hc390"></script>
+  <script src="docs.js?v=hc390"></script>
 </head>
 <body>
 <div class="ribbon">PROTOTYPE — Documents. You see only the folders your role, location &amp; team allow. Files open on the Microsoft drive.</div>
@@ -1194,7 +1195,7 @@ document.addEventListener('ph-identity',function(){
   });
 });
 PH.nav('documents');PH.dechrome();document.addEventListener('ph-signed-in',function(){PH.mount();PH.dechrome();if(PH.reloadPeople)PH.reloadPeople();if(PH.reloadAccess)PH.reloadAccess();});</script>
-<script src="tour.js?v=hc389"></script>
+<script src="tour.js?v=hc390"></script>
 <script>
 Tour.init([
   {sel:'.crumb', title:'Everything in one place', body:'This replaces \u201cwho has the latest copy?\u201d. Every policy, form and office file lives here \u2014 and people only ever see the folders meant for them.'},
