@@ -83,6 +83,13 @@
     });
     return out.slice(-200).sort((a,b)=>a.from<b.from?-1:a.from>b.from?1:0);    // sort is stable: same start keeps the order made
   }
+  /* THE IRS MILEAGE RATES (30/12/2026). Heather: "We will use whatever the IRS rate is for each time it changes". So the
+     official ones are here with the day they start, and nobody has to type them: IR-2026-155 / Notice 2027-2, 76.5 cents
+     from January 1, 2027 (76 since July 1, 2026). A pay period is paid at ONE rate, so a new one starts with the first pay
+     period that begins on or after its day - never above the IRS rate for a mile driven before it. Whoever manages payroll
+     can still change it (Settings); the change that starts later wins. A new year with no rate here or in Settings yet:
+     their board asks for it (payroll.html mileAsk). ADD THE NEXT ONE HERE when the IRS announces it. */
+  const IRS_MILE=[{from:'2026-07-01', mile:0.76}, {from:'2027-01-01', mile:0.765}];
   function ratesOn(base, changes, day){
     const out=Object.assign({}, base||RATES);
     (changes||[]).forEach(c=>{ if(c && c.from<=day) Object.assign(out, c.r); });
@@ -93,8 +100,8 @@
      REIMBURSEMENT, never in Total: Business Travel & Mileage Reimbursement Policy, "The travel pay will now be a tax-free
      reimbursement ... the standard rate off the chart with no other reimbursements" - and her own #20 sheet had it there.
      0 = the two offices are too close for commuter pay (that policy: "within 15 miles"). A pair that isn't here has no
-     miles yet: nothing is paid and Home-Brace asks for them - never a guess (Lubbock-Cruces LCO: her chart has 716 one
-     way round and 768 the other).
+     miles yet: nothing is paid and Home-Brace asks for them - never a guess. Lubbock-Cruces LCO is 768 (her chart had 716
+     one way round; Heather 30/12/2026: "I didn't even notice that mistake, it's 768").
      SHE CHANGES IT HERSELF (Cory: "remember scalable, so she should have the ability to change this in the future"):
      Payroll -> Settings -> Commuter pay. Like a rate, a change says which pay period it starts in and every one before it
      keeps what it was paid. Shared list 'ph_pay_miles' {changes:[{id, from, m:{'clovis|hobbs':264}, at, by}]} - offices
@@ -104,7 +111,7 @@
   const MILES={'clovis|hobbs':264, 'carlsbad|clovis':368, 'clovis|cruceslco':590, 'clovis|crucesffo':598, 'clovis|mansfield':874, 'clovis|sanangelo':606, 'clovis|lubbock':188,
     'carlsbad|hobbs':142, 'cruceslco|hobbs':506, 'crucesffo|hobbs':514, 'hobbs|mansfield':762, 'hobbs|sanangelo':418, 'hobbs|lubbock':206,
     'carlsbad|cruceslco':422, 'carlsbad|crucesffo':412, 'carlsbad|mansfield':888, 'carlsbad|sanangelo':520, 'carlsbad|lubbock':346,
-    'crucesffo|cruceslco':0, 'cruceslco|mansfield':1334, 'cruceslco|sanangelo':892, 'crucesffo|mansfield':1326, 'crucesffo|sanangelo':884, 'crucesffo|lubbock':724,
+    'crucesffo|cruceslco':0, 'cruceslco|mansfield':1334, 'cruceslco|sanangelo':892, 'crucesffo|mansfield':1326, 'crucesffo|sanangelo':884, 'crucesffo|lubbock':724, 'cruceslco|lubbock':768,
     'mansfield|sanangelo':524, 'lubbock|mansfield':690, 'lubbock|sanangelo':432};
   const MILES_MAX=9999;
   function cleanMiles(x){
@@ -390,7 +397,7 @@
   const gustoName=(cos, pay)=>(cos||[]).map(c=>String(c||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase()
     .replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'')).filter(Boolean).join('-')+'-timesheet-'+pay+'.csv';
 
-  const api={OFFICES, OFF, OFFEXTRA, BASE_OFFICES, BYS, keyFor, cleanOffices, setOffices, newOffices, syncOffices, OFF_KEY:'ph_pay_offices', SAFE_NAME, RATES, RATE_LIMITS, roundRate, perMile, RATE_KEY:'ph_pay_rates', cleanRates, ratesOn, MILES, MILES_FROM, MILES_MAX, MILES_KEY:'ph_pay_miles', pairKey, cleanMiles, milesOn, HOLIDAYS, EDITS, holidaysFor, holidaysThrough, holIn, holDates, cleanEdits, withEdits, setHolidayEdits, HOL_KEY:'ph_pay_holidays', ANCHOR, FIRST, addDays, dow, days, todayISO, workdayBefore, payOf, numberOf, period, currentIndex, indexOfKey,
+  const api={OFFICES, OFF, OFFEXTRA, BASE_OFFICES, BYS, keyFor, cleanOffices, setOffices, newOffices, syncOffices, OFF_KEY:'ph_pay_offices', SAFE_NAME, RATES, RATE_LIMITS, IRS_MILE, roundRate, perMile, RATE_KEY:'ph_pay_rates', cleanRates, ratesOn, MILES, MILES_FROM, MILES_MAX, MILES_KEY:'ph_pay_miles', pairKey, cleanMiles, milesOn, HOLIDAYS, EDITS, holidaysFor, holidaysThrough, holIn, holDates, cleanEdits, withEdits, setHolidayEdits, HOL_KEY:'ph_pay_holidays', ANCHOR, FIRST, addDays, dow, days, todayISO, workdayBefore, payOf, numberOf, period, currentIndex, indexOfKey,
     eligibleOn, eligible, HOL_WAIT, addYears, cleanEmp, ptOn, setEmp, num, r2, cutVal, cutBy, otOK, calc, commutes, commutePay, wanted, dropSender, GUSTO_COLS, gustoRow, gustoCsv, gustoCode, gustoName, gustoNames, teamRow, leftRow, shownName, sameName};
   global.PAYRULES=api;
   if(typeof module!=='undefined' && module.exports) module.exports=api;

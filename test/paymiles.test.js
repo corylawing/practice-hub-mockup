@@ -14,7 +14,7 @@ const line=re=>{ const m=H.match(re); if(!m) throw new Error('missing '+re); ret
 const ks=Object.keys(R.MILES), offs=R.BASE_OFFICES.filter(o=>!o.self), have=(a,b)=>R.MILES[R.pairKey(a,b)];
 t('every pair is there once, under one key whichever way round it’s asked', ks.every(k=>R.pairKey(...k.split('|'))===k && R.pairKey(...k.split('|').reverse())===k) && ks.every(k=>k.split('|').every(o=>offs.some(q=>q.k===o))));
 const unset=[]; offs.forEach((a,i)=>offs.slice(i+1).forEach(b=>{ if(have(a.k,b.k)===undefined) unset.push(R.pairKey(a.k,b.k)); }));
-t('every pair of offices has its miles except Lubbock and Cruces LCO: her chart says two different numbers, so none is used', unset.join()==='cruceslco|lubbock');
+t('every pair of offices has its miles; Lubbock and Cruces LCO is 768 (her chart had two numbers; Heather 30/12: "it’s 768")', !unset.length && ks.length===28 && have('lubbock','cruceslco')===768);
 t('the two Las Cruces offices: no commuter pay between them (0)', have('crucesffo','cruceslco')===0);
 
 /* ---------- a row's pay ---------- */
@@ -22,15 +22,16 @@ const M=R.milesOn([], '2027-01-01'), pay=(x,from,m,r)=>R.commutePay(x, from, m||
 t('the same both ways', pay({com:1, comTo:'Lubbock'},'clovis').amt===142.88 && pay({com:1, comTo:'Clovis'},'lubbock').amt===142.88);
 t('each round trip is rounded to the cent, then counted (3 trips = 3 times what the chart says)', pay({com:3, comTo:'Lubbock'},'clovis',M,0.765).amt===431.46 && pay({com:3, comTo:'Lubbock'},'clovis',M,0.765).each===143.82);
 t('no commute = null; no office, its own office or an unknown one = nothing paid, "where"', pay({com:0, comTo:'Hobbs'},'clovis')===null && ['', 'Clovis', 'Nowhere'].every(to=>{ const c=pay({com:1, comTo:to},'clovis'); return c.amt===0 && c.why==='where'; }));
-t('no miles for the pair = nothing paid, "miles"; 0 miles = "close"', pay({com:1, comTo:'Lubbock'},'cruceslco').why==='miles' && pay({com:1, comTo:'Lubbock'},'cruceslco').amt===0 && pay({com:1, comTo:'Cruces LCO'},'crucesffo').why==='close');
+const noM=Object.assign({}, M); delete noM['cruceslco|lubbock'];     // a pair nobody has set yet (a new office)
+t('no miles for the pair = nothing paid, "miles"; 0 miles = "close"', pay({com:1, comTo:'Lubbock'},'cruceslco',noM).why==='miles' && pay({com:1, comTo:'Lubbock'},'cruceslco',noM).amt===0 && pay({com:1, comTo:'Cruces LCO'},'crucesffo').why==='close');
 
 /* ---------- her changes ---------- */
 const ch=R.cleanMiles({changes:[{id:'b', from:'2027-02-07', m:{'clovis|lubbock':190}}, {id:'a', from:'2027-01-10', m:{'lubbock|clovis':'186.04', 'cruceslco|lubbock':716, 'clovis|clovis':5, 'hobbs':9, 'hobbs|clovis':-1, 'carlsbad|hobbs':99999, 'mansfield|hobbs':''}},
   {from:'not a date', m:{'clovis|lubbock':1}}, null, {from:'2027-01-10', m:{}}, {from:'2027-01-10'}]});
 t('only sound changes are kept: a real start day, two different offices, sensible miles - in start order', ch.map(c=>c.id).join()==='a,b' && JSON.stringify(ch[0].m)==='{"clovis|lubbock":186,"cruceslco|lubbock":716}');
 const on=(d,k)=>R.milesOn(ch,d)[k];
-t('each starts with its pay period; the ones before keep the miles they were paid at', on('2027-01-09','clovis|lubbock')===188 && on('2027-01-10','clovis|lubbock')===186 && on('2027-02-06','clovis|lubbock')===186 && on('2027-02-07','clovis|lubbock')===190 && on('2027-01-09','cruceslco|lubbock')===undefined && on('2027-01-10','cruceslco|lubbock')===716);
-t('…and the starting miles themselves are never touched', R.MILES['clovis|lubbock']===188 && !('cruceslco|lubbock' in R.MILES));
+t('each starts with its pay period; the ones before keep the miles they were paid at', on('2027-01-09','clovis|lubbock')===188 && on('2027-01-10','clovis|lubbock')===186 && on('2027-02-06','clovis|lubbock')===186 && on('2027-02-07','clovis|lubbock')===190 && on('2027-01-09','cruceslco|lubbock')===768 && on('2027-01-10','cruceslco|lubbock')===716);
+t('…and the starting miles themselves are never touched', R.MILES['clovis|lubbock']===188 && R.MILES['cruceslco|lubbock']===768);
 t('junk instead of a list = no changes', [null, 'x', {}, {changes:'x'}, []].every(x=>R.cleanMiles(x).length===0));
 
 /* ---------- Settings: the card, with the page's own code ---------- */
@@ -48,12 +49,12 @@ const box=(h,a,b)=>(h.match(new RegExp('data-v="'+a+'\\|'+b+'"[^>]*>([\\s\\S]*?)
 { const h=card();
   t('the chart reads like hers: what a round trip pays, with the miles under it, both ways round', box(h,'clovis','lubbock')==='$142.88<small>188 mi</small>' && box(h,'lubbock','clovis')==='$142.88<small>188 mi</small>' && box(h,'carlsbad','hobbs')==='$107.92<small>142 mi</small>');
   t('…every office but Zihua Partners (nobody commutes there), 8 x 7 boxes', (h.match(/data-act="milesedit"/g)||[]).length===56 && !/Zihua/.test(h));
-  t('…the pair with no miles asks for them, and says a commute there isn’t paid until then', box(h,'lubbock','cruceslco')==='Set miles' && /<b>No miles yet:<\/b> Lubbock and Cruces LCO\. A commute between them isn’t paid/.test(h));
+  t('…Lubbock and Cruces LCO is paid like the rest, both ways round: 768 miles, $583.68; nothing is left to set', box(h,'lubbock','cruceslco')==='$583.68<small>768 mi</small>' && box(h,'cruceslco','lubbock')==='$583.68<small>768 mi</small>' && !/No miles yet|Set miles/.test(h));
   t('…the two Las Cruces offices: "No pay"', box(h,'crucesffo','cruceslco')==='No pay');
   t('…at the mileage rate of the pay period in progress', box(card({mile:0.765}),'clovis','lubbock')==='$143.82<small>188 mi</small>' && /the miles × \$0\.765, the mileage rate above/.test(card({mile:0.765})));
 }
 { const h=card({more:[{k:'xnewtown', n:'Newtown', co:'Example Co'}]});
-  t('AN OFFICE ADDED LATER is in the chart by itself, asking for its miles (nothing to build)', (h.match(/data-act="milesedit"/g)||[]).length===72 && box(h,'clovis','xnewtown')==='Set miles' && /<b>No miles yet:<\/b>[^<]*and 6 more\./.test(h));
+  t('AN OFFICE ADDED LATER is in the chart by itself, asking for its miles (nothing to build)', (h.match(/data-act="milesedit"/g)||[]).length===72 && box(h,'clovis','xnewtown')==='Set miles' && /<b>No miles yet:<\/b>[^<]*and 5 more\. A commute between them isn’t paid/.test(h));
 }
 { const live={live:true, entered:27, ch:[{id:'z', from:R.period(9).start, m:{'clovis|lubbock':190}, at:'2026-12-30T10:00'}]}, h=card(live), st=R.period(9).start;
   t('a change coming up is shown in its box and listed, with Undo while its pay period isn’t entered', /188 mi<\/small><small>190 mi from #29</.test(box(h,'clovis','lubbock')) && /Clovis and Lubbock: 190 miles/.test(h) && /data-act="milesundo" data-v="z"/.test(h));

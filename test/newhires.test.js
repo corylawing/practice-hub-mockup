@@ -164,7 +164,7 @@ const NEW=[
     return JSON.stringify(c({clovis:['a', 3, '', 'b'], hobbs:'x'}))==='{"clovis":["a","b"]}' && JSON.stringify(c(null))==='{}';
   })());
   t('the card sits at the top of Heather\'s board (someone missing from payroll matters most), only there',
-    /let h='<div class="stack">'\+newOnCard\(\)\+'<div class="card"><div class="perhead">/.test(H) && H.split("'+newOnCard()+'").length===2 && H.split('h+=newOnCard()').length===1);
+    /let h='<div class="stack">'\+newOnCard\(\)\+mileAsk\(\)\+'<div class="card"><div class="perhead">/.test(H) && H.split("'+newOnCard()+").length===2 && H.split('h+=newOnCard()').length===1);
   t('Settings -> People lists who was skipped, with Put back', /skippedHTML\(\)\+/.test(H) && /data-act="newback"/.test(H));
   t('the card\'s buttons only work while it is on (NEWON)', /act==='newadd' && NEWON\(\)/.test(H) && /\(act==='newskip' \|\| act==='newback'\) && NEWON\(\)/.test(H));
 
@@ -178,7 +178,13 @@ const NEW=[
   const plain=draw(''), om=draw('clovis'), pre=draw('', {k:'clovis', nm:'Avery "J" Zzbrooks', em:'avery@example.com', key:'avery@example.com'});
   t('Heather\'s Add a person: start date today, no office picked, no email carried (as before)',
     /id="ns" type="date" value="2026-11-17"/.test(plain) && !/selected/.test(plain) && !/id="nem"/.test(plain) && /<h>Add a person<\/h>/.test(plain));
-  t('an office\'s Add someone new: as before (no office list, no bonus box)', /Add someone to Clovis’s sheet/.test(om) && !/id="no"/.test(om) && !/id="nb"/.test(om) && !/id="nem"/.test(om));
+  { /* ONLY WHOEVER MANAGES PAYROLL ADDS SOMEONE (30/12/2026, Heather: added by an office they have no employee ID, so they never reach Gusto) */
+    const can=r=>new Function('R', H.match(/const canAdd=[^\n]*/)[0]+' return canAdd();')(()=>r), sheet=H.slice(H.indexOf('  function viewOmSheet('), H.indexOf('  function viewOmPast(')), i=H.indexOf("if(/^(addp|addok|newadd)$/.test(act) && !canAdd())");
+    t('an office can’t add someone to payroll; whoever manages it can, on an office’s sheet too; someone who only looks can’t', !can({kind:'om', office:'clovis'}) && can({kind:'om', office:'clovis', mgr:true}) && can({kind:'coo'}) && !can({kind:'coo', ro:true}));
+    t('…the office reads who to ask instead of a button', /if\(edit\) h\+=canAdd\(\) \? '<div class="row"><button[^\n]*data-act="addp"/.test(sheet) && /Someone missing\? Ask the payroll manager to add them\./.test(sheet) && (H.match(/data-act="addp" data-v="'\+o/g)||[]).length===1);
+    t('…and pressing it anyway (a page left open) adds nobody: the check comes before all three', i>0 && i<H.indexOf("if(act==='addp'){") && i<H.indexOf("if(act==='newadd' && NEWON()") && i<H.indexOf("if(act==='addok'){"));
+    t('…a doctor paid by the day is still added by their office (doctors aren’t in Gusto)', /edit\?'<button class="btn ghost sm" data-act="adddoc"/.test(H)); }
+  t('Add someone new on an office\'s sheet, for whoever manages payroll: as before (no office list, no bonus box)', /Add someone to Clovis’s sheet/.test(om) && !/id="no"/.test(om) && !/id="nb"/.test(om) && !/id="nem"/.test(om));
   t('from the card: name filled in, their office picked, start date EMPTY (she types it), email carried',
     /id="nf" autocomplete="off" value="Avery &quot;J&quot;"/.test(pre) && /id="nl" autocomplete="off" value="Zzbrooks"/.test(pre) &&
     /<option value="clovis" selected>Clovis<\/option>/.test(pre) && /id="ns" type="date" value=""/.test(pre) && /id="nem" value="avery@example.com"/.test(pre));

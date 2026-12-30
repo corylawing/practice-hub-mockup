@@ -36,6 +36,37 @@ t('100 marketing miles: $76 in the pay period before, $71 from the change - the 
   t('…and shown in full: $0.765 a mile, and $0.76 as before', R.perMile(0.765)==='$0.765' && R.perMile(0.76)==='$0.76' && R.perMile(0.7)==='$0.70' && R.perMile(1)==='$1.00' && !/money\(RATE\.mile\)/.test(H));
   t('…100 miles are $76.50', R.calc({start:'2020-01-01'}, {mkt:100}, {hol:null}, Object.assign({}, R.RATES, c), 0, {}).reimb===76.5); }
 
+/* THE IRS RATE CHANGES BY ITSELF (30/12/2026). Heather: "We will use whatever the IRS rate is for each time it changes". */
+const page=(mine, o)=>{ o=o||{}; const line=re=>{ const m=H.match(re); if(!m) throw new Error('missing '+re); return m[0]; };
+  return new Function('PR','mine','O', `
+    const CUR=O.cur||27, NEXT=CUR+1, BEFORE=false, P=n=>Object.assign({}, PR.period(n-20), {n}), RATE=Object.assign({}, PR.RATES), rateCh=()=>PR.cleanRates({changes:mine});
+    ${line(/const irsCh=[\s\S]*?;\n(?=  let RATEALL)/)} ${line(/let RATEALL=[^\n]*/)}
+    ${line(/const rateAll=[^\n]*/)} ${line(/const rt=start=>[^\n]*/)}
+    const rtN=n=>rt(P(n).start), RATESON=()=>true, holCan=()=>O.can!==false, enteredCount=n=>n<=(O.entered||0)?1:0;
+    const num=v=>{ const n=parseFloat(v); return isFinite(n)?n:0; }, money=n=>'$'+n, esc=String, fmt=(d,x)=>d, span=(a,b)=>a+'/'+b, lab=n=>'#'+n, perMile=PR.perMile;
+    const addDays=(iso,d)=>{ const t=new Date(iso+'T00:00:00Z'); t.setUTCDate(t.getUTCDate()+d); return t.toISOString().slice(0,10); };
+    ${line(/const RATE_ROWS=[^\n]*/)} ${line(/const RATE_NAME=[^\n]*/)} ${line(/const rateFmt=[^\n]*/)} ${line(/const rateCan=[^\n]*/)}
+    ${fn('rateStarts')} ${fn('mileAsk')} ${fn('nOfStart')} ${fn('ratesHTML')}
+    return {mile:d=>rt(d).mile, onCall:d=>rt(d).onCall, settings:ratesHTML(), ask:mileAsk(), all:rateAll()};`)(R, mine||[], o); };
+{ const p=page(), at=c=>c.from+' '+c.r.mile;
+  t('76.5 cents from the first pay period that starts in 2027 (Jan 10), by itself; the one New Year’s falls in keeps 76 (never above the IRS rate for a December mile)',
+    p.mile('2026-12-13')===0.76 && p.mile('2026-12-27')===0.76 && p.mile('2027-01-10')===0.765 && p.mile('2027-06-13')===0.765 && p.onCall('2027-01-10')===50 && p.all.map(at).join()==='2027-01-10 0.765');
+  t('…Settings says so before it happens: $0.765 from that pay period, under Mileage and in Rate changes, with nothing to undo',
+    /\$0\.765 from #29/.test(p.settings) && /Mileage \$0\.765<\/span> <span class="small muted">· the IRS rate from 2027-01-01/.test(p.settings) && !/rateundo/.test(p.settings));
+  const early=page([{id:'h', from:'2026-12-27', r:{mile:0.765}, at:'2026-12-30T10:00'}]);
+  t('she wants it one pay period sooner: her change counts, and the IRS one isn’t listed twice', early.mile('2026-12-27')===0.765 && early.mile('2027-01-10')===0.765 && early.all.length===1 && /rateundo/.test(early.settings));
+  const own=page([{id:'h', from:'2027-01-10', r:{mile:0.70}}]);
+  t('her own rate from that same pay period wins', own.mile('2027-01-10')===0.70 && own.mile('2027-03-07')===0.70);
+  const late=page([{id:'h', from:'2027-07-11', r:{mile:0.78}}]);
+  t('the IRS changes it mid-year (as in July 2026): she changes it from there on, the pay periods before keep theirs', late.mile('2027-06-27')===0.765 && late.mile('2027-07-11')===0.78);
+  let n28=29; while(R.period(n28-20).start<'2028-01-01') n28++;
+  const y28=page([], {cur:n28-1}), said=page([{id:'h', from:R.period(n28-1-20).start, r:{mile:0.765}}], {cur:n28-1});
+  t('A NEW YEAR WITH NO RATE FOR IT: her board asks, until one starts that year (the same number counts, from the pay period New Year’s falls in too)',
+    p.ask==='' && page([], {cur:28}).ask==='' && page([], {cur:n28-2}).ask==='' && /Check the IRS mileage rate for 2028\.<\/b> Home-Brace still pays \$0\.765 a mile/.test(y28.ask) && /data-act="rateedit" data-v="mile"/.test(y28.ask) && said.ask==='');
+  t('…only whoever manages payroll is asked, on the board', page([], {cur:n28-1, can:false}).ask==='' && /newOnCard\(\)\+mileAsk\(\)\+/.test(fn('viewBoard')));
+  t('the IRS list: in date order, sensible, and the first is the starting rate', R.IRS_MILE.every((c,i,l)=>/^\d{4}-\d\d-\d\d$/.test(c.from) && c.mile>0.5 && c.mile<1.5 && (!i || c.from>l[i-1].from)) && R.IRS_MILE[0].mile===R.RATES.mile);
+}
+
 /* the page: every sum and every "$x each" uses its own pay period's rates */
 t('the sums use the rates of the pay period they’re for (holiday, on call, DIBS, mileage)',
   /const RT=rt\(pr\.start\);/.test(fn('calc')) && !/RATE\./.test(fn('calc')) && /reimb:r2\(\(num\(x\.mkt\)\+num\(x\.oth\)\)\*RT\.mile\+num\(x\.radd\)\+num\(x\.rmb\)\+num\(x\.cpay\)\)/.test(fn('calc')));   // + Add to payroll reimbursements (23/11/2026, Heather: reimbursements in Add to payroll)

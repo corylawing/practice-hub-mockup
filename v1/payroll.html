@@ -339,15 +339,15 @@
     .perhead .when{font-size:17px}
   }
 </style>
-<script src="user.js?v=hc396"></script>
+<script src="user.js?v=hc397"></script>
   <script src="https://cdn.jsdelivr.net/npm/@azure/msal-browser@3.30.0/lib/msal-browser.min.js"></script>
-  <script src="store.js?v=hc396"></script>
-  <script src="gate.js?v=hc396"></script>
-  <script src="alerts.js?v=hc396"></script>
-  <script src="_staff.js?v=hc396"></script>
-  <script src="payrules.js?v=hc396"></script>
-  <script src="paystore.js?v=hc396"></script>
-  <script src="docs.js?v=hc396"></script>
+  <script src="store.js?v=hc397"></script>
+  <script src="gate.js?v=hc397"></script>
+  <script src="alerts.js?v=hc397"></script>
+  <script src="_staff.js?v=hc397"></script>
+  <script src="payrules.js?v=hc397"></script>
+  <script src="paystore.js?v=hc397"></script>
+  <script src="docs.js?v=hc397"></script>
 </head>
 <body>
 <div class="ribbon">MOCK-UP for Heather — made-up people and amounts. Try it as the Carlsbad TC first, then as Heather.</div>
@@ -420,7 +420,14 @@
   const RATESON=()=>RATES_LIVE || !(window.PH && PH.isLive && PH.isLive());
   let RATECH=[];
   const rateCh=()=>!RATESON() ? [] : LIVEPAY ? RATECH : PR.cleanRates({changes:S.rateCh||[]});
-  const rt=start=>PR.ratesOn(RATE, rateCh(), start);
+  /* The IRS mileage rates (payrules.js IRS_MILE) as changes: each starts with the first pay period that begins on or after
+     its day. One that changes nothing (already set to that in Settings) is left out. Then every change, in start order -
+     when one of hers starts with the same pay period, hers wins. */
+  const irsCh=()=>PR.IRS_MILE.slice(1).map(c=>{ let n=CUR; while(P(n).start>=c.from) n--; while(P(n).start<c.from) n++; return {id:'irs', irs:c.from, from:P(n).start, r:{mile:c.mile}}; })
+    .filter(c=>PR.ratesOn(RATE, rateCh(), c.from).mile!==c.r.mile);
+  let RATEALL=null, RATEOF=null;                                        // worked out once per list of changes
+  const rateAll=()=>{ const l=rateCh(), k=JSON.stringify(l); if(k!==RATEOF){ RATEALL=irsCh().concat(l).sort((a,b)=>a.from<b.from?-1:a.from>b.from?1:0); RATEOF=k; } return RATEALL; };
+  const rt=start=>PR.ratesOn(RATE, rateAll(), start);
   const rtN=n=>rt(P(n).start);
   function loadRates(){
     if(!RATESON()) return Promise.resolve();
@@ -928,6 +935,11 @@
     if(LEVEL()==='manage' && fillAs) return {kind:'om', office:fillAs, mgr:true};
     return {kind:'coo', ro:LEVEL()!=='manage'};
   };
+  /* WHO ADDS SOMEONE TO PAYROLL (30/12/2026): whoever manages it, never an office. Heather: "OMs can add someone to payroll
+     but since they do not have their employee ID, it does not translate to Gusto so maybe we don't allow for the OMs to add
+     a person to payroll. I will add them in the admin section with their employee ID and if I forget it will make them ask
+     me." Admin -> People, then "New on the team list" on her board. Doctors paid by the day aren't in Gusto: unchanged. */
+  const canAdd=()=>!R().ro && (R().kind!=='om' || !!R().mgr);
   let tab='sheet', per=HOME(), look='', FLT='all';     // FLT: which kind "Worth a second look" shows (its chips)
 
   function statusPill(n,o){
@@ -1195,7 +1207,8 @@
     if(s.status==='none' && !edit) h+='<div class="note info">Nothing was sent for this pay period.</div>';
     else{
       h+=sheetTable(n,o,edit);
-      if(edit) h+='<div class="row"><button class="btn ghost sm" data-act="addp" data-v="'+o+'">＋ Add someone new</button><span class="small muted">A new hire goes in alphabetically by last name. The payroll manager sets their bonus.</span></div>';
+      if(edit) h+=canAdd() ? '<div class="row"><button class="btn ghost sm" data-act="addp" data-v="'+o+'">＋ Add someone new</button><span class="small muted">A new hire goes in alphabetically by last name. Set their bonus in Settings → People.</span></div>'
+        : '<p class="small muted" style="margin:0 2px">Someone missing? Ask the payroll manager to add them.</p>';
       h+=docsHTML(n,o,edit);
     }
     if(edit && early){
@@ -1456,7 +1469,7 @@
   }
   function viewBoard(){
     const n=per, pr=P(n), e=enteredOf(n), sent=OFFICES.filter(o=>get(n,o.k).status==='sent').length, F=flags(n);
-    let h='<div class="stack">'+newOnCard()+'<div class="card"><div class="perhead"><div class="grow"><div class="small muted" style="font-weight:700;text-transform:uppercase;letter-spacing:.05em">Pay period '+lab(n)+'</div>'+
+    let h='<div class="stack">'+newOnCard()+mileAsk()+'<div class="card"><div class="perhead"><div class="grow"><div class="small muted" style="font-weight:700;text-transform:uppercase;letter-spacing:.05em">Pay period '+lab(n)+'</div>'+
       '<div class="when">'+esc(fmt(pr.start,{weekday:'short'}))+' – '+esc(fmt(pr.end,{weekday:'short'}))+'</div>'+
       '<div class="small muted"><b>Wk 1</b> '+esc(span(pr.start,pr.w1end))+' · <b>Wk 2</b> '+esc(span(pr.w2start,pr.end))+'</div>'+
       '<div class="small muted">Paid '+esc(fmt(pr.pay,{weekday:'long'}))+' · office sheets '+esc(dueText(pr))+(pr.hol?' · includes '+esc(pr.hol.n):'')+'</div></div>'+
@@ -1691,21 +1704,30 @@
   const rateCan=()=>RATESON() && holCan();
   /* The pay periods a change can start with: from the last one that has ANY office entered, on (never an entered one). */
   function rateStarts(){ const lo=BEFORE?NEXT:CUR, out=[]; for(let m=NEXT+7; m>=lo && !enteredCount(m); m--) out.unshift(m); return out; }
+  /* A NEW YEAR AND NO MILEAGE RATE FOR IT YET (30/12/2026, Heather: "whatever the IRS rate is for each time it changes"):
+     whoever manages payroll is asked on their board, until a rate starts that year - here (payrules.js IRS_MILE) or
+     saved in Settings, the same number too. -13 days: the pay period New Year's Day falls in counts. */
+  function mileAsk(){
+    if(!rateCan() || !rateStarts().length) return '';
+    const y=P(NEXT).start.slice(0,4), since=addDays(y+'-01-01',-13);
+    if(PR.IRS_MILE.concat(rateCh().filter(c=>c.r.mile!==undefined)).some(c=>c.from>=since)) return '';
+    return '<div class="note warn"><b>Check the IRS mileage rate for '+y+'.</b> Home-Brace still pays '+perMile(rtN(NEXT).mile)+' a mile. If it didn’t change, save the same amount. <button class="btn ghost sm" data-act="rateedit" data-v="mile">Set the '+y+' rate</button></div>';
+  }
   function nOfStart(d){ for(let m=NEXT+60; m>=NEXT-400; m--){ if(P(m).start===d) return m; if(P(m).start<d) return null; } return null; }
   function ratesHTML(){
-    const now=rt(P(CUR).start), later=rateCh().filter(c=>c.from>P(CUR).start), can=rateCan(), st=rateStarts(), min=st.length ? P(st[0]).start : null;
+    const now=rt(P(CUR).start), later=rateAll().filter(c=>c.from>P(CUR).start), can=rateCan(), st=rateStarts(), min=st.length ? P(st[0]).start : null;
     const next=k=>{ const c=later.filter(x=>x.r[k]!==undefined); if(!c.length) return ''; const l=c[c.length-1], m=nOfStart(l.from);
       return '<div class="s"><b>'+rateFmt(k,l.r[k])+' from '+(m===null?esc(fmt(l.from)):lab(m))+'</b></div>'; };
     let h='<div class="kpis">'+RATE_ROWS.map(r=>'<div class="kpi"><div class="k">'+r[1]+'</div><div class="v">'+rateFmt(r[0],now[r[0]])+'</div><div class="s">'+r[2]+
         (r[0]==='holiday'?' ('+now.holidayHrs+' hours for anyone who gets holiday hours)':'')+(r[0]==='mile' && can?'. Press Change when the IRS changes it.':'')+'</div>'+next(r[0])+
         (can && st.length?'<button class="link small" data-act="rateedit" data-v="'+r[0]+'">Change</button>':'')+'</div>').join('')+
       '<div class="kpi"><div class="k">Sheets due</div><div class="v">Tue 2 pm</div><div class="s">Central — Monday when a holiday falls later that week</div></div></div>';
-    const list=rateCh();
+    const list=rateAll();
     if(RATESON() && list.length) h+='<div class="card"><h2>Rate changes</h2><p class="sub">Each one starts with its pay period. Every pay period before it keeps the rate it was paid at.</p>'+
       list.slice().reverse().map(c=>{ const m=nOfStart(c.from);
         return '<div class="hrow"><span class="hd">'+(m===null?esc(fmt(c.from,{year:'numeric'})):lab(m)+' · '+esc(span(P(m).start,P(m).end)))+'</span><span class="hn"><span class="hnm">'+
-          Object.keys(c.r).map(k=>esc(RATE_NAME(k))+' '+rateFmt(k,c.r[k])).join(', ')+'</span>'+(c.at?' <span class="small muted">· changed '+esc(fmt(c.at.slice(0,10)))+'</span>':'')+'</span>'+
-          (can && min && c.from>=min ? '<button class="btn ghost sm" data-act="rateundo" data-v="'+esc(c.id)+'">Undo</button>' : '')+'</div>'; }).join('')+'</div>';
+          Object.keys(c.r).map(k=>esc(RATE_NAME(k))+' '+rateFmt(k,c.r[k])).join(', ')+'</span>'+(c.irs?' <span class="small muted">· the IRS rate from '+esc(fmt(c.irs,{year:'numeric'}))+'</span>':c.at?' <span class="small muted">· changed '+esc(fmt(c.at.slice(0,10)))+'</span>':'')+'</span>'+
+          (can && min && !c.irs && c.from>=min ? '<button class="btn ghost sm" data-act="rateundo" data-v="'+esc(c.id)+'">Undo</button>' : '')+'</div>'; }).join('')+'</div>';
     return h;
   }
   /* DOCPAY: a doctor's day rate in Settings - now, any change coming, and Change (whoever manages payroll). */
@@ -2025,7 +2047,7 @@
       '<label class="fld grow">Full or part time<select class="in" id="nt"><option value="ft">Full time</option><option value="pt">Part time (20 hours a week or less)</option></select></label></div>'+
       (o?'':'<div class="row"><label class="fld grow">Office<select class="in" id="no">'+OFFICES.map(q=>'<option value="'+q.k+'"'+(pf && q.k===pf.k?' selected':'')+'>'+esc(q.n)+'</option>').join('')+'</select></label><label class="fld grow">Pay-period bonus ($)<input class="in" id="nb" type="number" min="0" step="5" inputmode="decimal"></label></div>')+
       (pf?'<input type="hidden" id="nem" value="'+esc(pf.em)+'">':'')+
-      '<div class="note info">'+(pf?'From the team list (added in Admin → People). Type their start date. ':'')+'They go in alphabetically by last name, like the payroll software.'+(o?' The payroll manager sets their pay-period bonus.':'')+' Holiday pay starts 90 days after the start date - 1 year for part time.</div>'+
+      '<div class="note info">'+(pf?'From the team list (added in Admin → People). Type their start date. ':'')+'They go in alphabetically by last name, like the payroll software.'+(o?' Set their pay-period bonus in Settings → People.':'')+' Holiday pay starts 90 days after the start date - 1 year for part time.</div>'+
       '<div id="nerr" class="small" style="color:#9a2f1e;font-weight:700"></div></div>'+
       '<div class="dm-foot"><button class="btn ghost" data-act="close">Cancel</button><button class="btn" data-act="addok" data-v="'+(o||'')+'">Add</button></div>');
     setTimeout(()=>{ const f=el(pf ? 'ns' : 'nf'); if(f) f.focus(); },30);
@@ -2451,6 +2473,7 @@
       try{ const ks=[]; for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i); if(k && (k.indexOf('ph_pay__')===0 || k==='ph_pay_senders' || k==='ph_pay_status' || k==='ph_paygrants')) ks.push(k); } ks.forEach(k=>localStorage.removeItem(k)); }catch(_){}
       location.reload(); return; }
     if(act==='reset'){ S={v:2}; fresh(); save(); per=HOME(); tab='sheet'; render(); toast('Sample data reset'); return; }
+    if(/^(addp|addok|newadd)$/.test(act) && !canAdd()){ toast('Ask the payroll manager to add them'); return; }
     if(act==='addp'){ addPersonDlg(v); return; }
     if(act==='newadd' && NEWON()){ const x=newOnList().find(q=>q.k===v && q.key===b.dataset.i); if(x) addPersonDlg('', x); return; }
     if((act==='newskip' || act==='newback') && NEWON()){ skipNew(v, b.dataset.i, act==='newskip'); return; }
@@ -2475,7 +2498,7 @@
         if(!heather){ const s=mine(pn,o); if(s.status==='none') s.status='draft'; liveSheet(pn,o,{row:p.id, f:'w1', v:''}); }
         liveFlushAll();
       }
-      save(); closeDlg(); render(); toast(disp(p)+' added'+(heather?'':' — the payroll manager sets their bonus')); return;
+      save(); closeDlg(); render(); toast(disp(p)+' added'+(heather?'':' — set their bonus in Settings → People')); return;
     }
     if(act==='unadd'){
       const p=who(v); if(!p) return;
@@ -2933,7 +2956,7 @@
 })();
 </script>
 <script>PH.nav('payroll');PH.dechrome();document.addEventListener('ph-signed-in',function(){PH.mount();PH.dechrome();if(PH.reloadPeople)PH.reloadPeople();if(PH.reloadAccess)PH.reloadAccess();});</script>
-<script src="tour.js?v=hc396"></script>
+<script src="tour.js?v=hc397"></script>
 <script>
 Tour.init([
   ...((window.PH && PH.isLive && PH.isLive()) || (()=>{ try{ return localStorage.getItem('ph_pay_real')==='1'; }catch(_){ return false; } })() ? [] : [{sel:'#persona', title:'A mock-up', body:'Made-up people and amounts. Start as the <b>Carlsbad TC</b>, who sends Carlsbad’s sheet, then switch to <b>Heather</b>.'}]),
