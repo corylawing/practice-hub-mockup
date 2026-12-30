@@ -32,16 +32,16 @@
   h1{color:var(--navy);margin:0;font-size:25px}
   .ribbon{background:var(--amber);color:#3a2400;text-align:center;font-size:13px;font-weight:600;padding:6px 14px}
   .hdr{background:var(--navy);color:#fff}
-  .hdr-in{max-width:var(--maxw);margin:0 auto;display:flex;align-items:center;gap:12px;padding:13px 20px}
+  .hdr-in{max-width:var(--maxw);margin:0 auto;display:flex;align-items:center;gap:12px;padding:13px var(--side,20px)}
   .mark img{width:34px;height:34px;display:block;border-radius:50%}
   .brand{font-weight:700;font-size:18px;color:#fff;line-height:1.1}
   .brand i{font-style:normal;color:var(--teal2)}
   .brand small{display:block;font-weight:500;font-size:12px;color:var(--navy-mute,#9fb4d0)}
   .v1nav{background:var(--navy2)}
-  .v1nav-in{max-width:var(--maxw);margin:0 auto;display:flex;gap:2px;padding:0 12px;overflow-x:auto}
-  .wrap{max-width:var(--maxw);margin:0 auto;padding:22px 20px 110px}
+  .v1nav-in{max-width:var(--maxw);margin:0 auto;display:flex;gap:2px;padding:0 calc(var(--side,20px) - 8px);overflow-x:auto}
+  .wrap{max-width:var(--maxw);margin:0 auto;padding:22px var(--side,20px) 110px}
   .lede{color:var(--soft);font-size:14.5px;margin:4px 0 16px;max-width:110ch}
-  .card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px;margin-bottom:16px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:var(--pad,18px);margin-bottom:var(--gap,16px)}
   .card h2{margin:0 0 4px;font-size:16px;color:var(--navy)}
   .sub{font-size:13px;color:var(--soft);margin-bottom:12px}
   .bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
@@ -138,12 +138,12 @@
   @media(max-width:640px){ .lrow,.src{grid-template-columns:1fr;gap:6px} .l90,.sv{text-align:left;align-items:flex-start} .stack{width:100% !important} }
   @media(max-width:640px){ .wrap{padding:16px 12px 140px} h1{font-size:21px} }
 </style>
-<script src="user.js?v=hc390"></script>
+<script src="user.js?v=hc391"></script>
   <script src="https://cdn.jsdelivr.net/npm/@azure/msal-browser@3.30.0/lib/msal-browser.min.js"></script>
-  <script src="store.js?v=hc390"></script>
-  <script src="gate.js?v=hc390"></script>
-  <script src="orthofi.js?v=hc390"></script>
-  <script src="periodpick.js?v=hc390"></script>
+  <script src="store.js?v=hc391"></script>
+  <script src="gate.js?v=hc391"></script>
+  <script src="orthofi.js?v=hc391"></script>
+  <script src="periodpick.js?v=hc391"></script>
 </head>
 <body>
 <div class="ribbon" id="ribbon">SANDBOX — made-up numbers, to see how it would look.</div>

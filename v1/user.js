@@ -1391,6 +1391,10 @@
   .v1nav .v1nav-in a{display:inline-flex;align-items:center;gap:6px;padding-left:9px;padding-right:9px}
   .v1nav .v1nav-in a .ti{width:16px;height:16px;flex:none;opacity:.8}
   .v1nav .v1nav-in a.active .ti{opacity:1;color:var(--teal2,#2BC0B8)}
+  /* BREATHING ROOM ON A COMPUTER (Cory 30/12/2026, the wide pages: "should there be a bit more breathing room" ... "it probably
+     isn't just home"). ONE HOME for the app's side margin, the room inside a card and the space between cards: every page reads
+     --side, --pad and --gap. They grow with the screen; a phone and a tablet keep 20 / 18 / 16. */
+  @media(min-width:1200px){ :root{--side:clamp(20px,calc(4vw - 26px),44px);--pad:clamp(18px,calc(1.6vw - 4px),24px);--gap:clamp(16px,1.25vw,22px)} }
   .ph-sidenav{display:none}
   @media(min-width:960px){
     html.ph-lay-side body:has(.v1nav){padding-left:248px}

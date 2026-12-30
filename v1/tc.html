@@ -26,7 +26,7 @@
   button{font-family:inherit}
   .ribbon{background:var(--amber);color:#3a2400;text-align:center;font-size:13px;font-weight:600;padding:6px 14px}
   .hdr{background:var(--navy);color:#fff}
-  .hdr-in{max-width:var(--maxw);margin:0 auto;display:flex;align-items:center;gap:12px;padding:13px 20px}
+  .hdr-in{max-width:var(--maxw);margin:0 auto;display:flex;align-items:center;gap:12px;padding:13px var(--side,20px)}
   .mark{width:34px;height:34px;flex:none;display:block}
   .mark img{width:34px;height:34px;display:block;border-radius:50%}
   .brand{font-weight:700;font-size:18px;color:#fff;line-height:1.1}
@@ -34,11 +34,11 @@
   .brand small{display:block;font-weight:500;font-size:12px;color:#9fb4d0}
   .v1{background:rgba(255,255,255,.15);color:#eaf1fb;font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px;margin-left:6px}
   .v1nav{background:var(--navy2)}
-  .v1nav-in{max-width:var(--maxw);margin:0 auto;display:flex;gap:2px;padding:0 12px;overflow-x:auto}
+  .v1nav-in{max-width:var(--maxw);margin:0 auto;display:flex;gap:2px;padding:0 calc(var(--side,20px) - 8px);overflow-x:auto}
   .v1nav a{color:#cdd9ea;font-size:14px;font-weight:600;padding:13px 15px;text-decoration:none;border-bottom:3px solid transparent;white-space:nowrap}
   .v1nav a:hover{color:#fff;background:rgba(255,255,255,.05)}
   .v1nav a.active{color:#fff;border-bottom-color:var(--teal)}
-  .wrap{max-width:var(--maxw);margin:0 auto;padding:22px 20px 90px}
+  .wrap{max-width:var(--maxw);margin:0 auto;padding:22px var(--side,20px) 90px}
   .viewas{background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:13px 16px;display:flex;align-items:center;gap:13px;flex-wrap:wrap;margin-bottom:16px;border-left:5px solid var(--teal)}
   .viewas .lab{font-size:12px;color:var(--soft);font-weight:700;text-transform:uppercase;letter-spacing:.05em}
   .viewas select{padding:9px 12px;border:1px solid var(--line);border-radius:10px;font-size:14px;font-family:inherit;font-weight:700;color:var(--navy);background:#fff;max-width:100%;min-width:0}
@@ -59,10 +59,10 @@
   .tab .n{display:inline-block;min-width:20px;padding:1px 7px;margin-left:6px;border-radius:999px;background:var(--bad);color:#fff;font-size:11.5px;line-height:18px;text-align:center}
   .tab .n.z{background:var(--line);color:var(--soft)}
 
-  .card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:var(--pad,18px)}
   .card h2{margin:0 0 3px;font-size:16px;color:var(--navy)}
   .card .sub{font-size:12.5px;color:var(--soft);margin:0 0 12px}
-  .stack{display:flex;flex-direction:column;gap:16px}
+  .stack{display:flex;flex-direction:column;gap:var(--gap,16px)}
   .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
   .grow{flex:1}
   .muted{color:var(--soft)}
@@ -140,8 +140,13 @@
   .capline{font-size:13.5px;color:var(--soft)}
   .capline b{color:var(--navy)}
   .clist{display:flex;flex-direction:column}
+  /* the call list on a wide screen: two people a row, so a card is never stretched right across (Cory 30/12) */
+  @media(min-width:1400px){ .stack > div:has(> .fu){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px var(--gap,18px)} .stack > div:has(> .fu) > .fu{margin-top:0} .stack > div:has(> .fu) > .sect{grid-column:1 / -1;margin-bottom:-4px} .later .fu{max-width:calc(50% - var(--gap,18px) / 2)} }
   .crow{display:grid;grid-template-columns:62px 1fr auto;gap:12px;align-items:center;padding:12px 4px;border-bottom:1px solid var(--line)}
   .crow:last-child{border-bottom:none}
+  /* the name always keeps its room: a Medicaid patient has 12 outcome buttons, and they squeezed the name to one letter a line (30/12) */
+  @media(min-width:641px){ .crow{grid-template-columns:62px minmax(230px,1fr) fit-content(68%)} }
+  @media(min-width:1200px){ .crow{grid-template-columns:62px minmax(230px,1fr) minmax(0,64%)} .crow .quick{justify-content:flex-start} }   /* outcomes in one column, near the names */
   .crow .tm{font-weight:800;color:var(--navy);font-size:14px;font-variant-numeric:tabular-nums}
   .crow .who{min-width:0}
   .crow .nm{font-weight:700;color:var(--ink);background:none;border:none;padding:0;cursor:pointer;text-align:left;font-size:15px}
@@ -444,16 +449,16 @@
     *,*::before,*::after{animation-duration:.01ms !important;transition-duration:.01ms !important}
   }
 </style>
-<script src="user.js?v=hc390"></script>
+<script src="user.js?v=hc391"></script>
   <script src="https://cdn.jsdelivr.net/npm/@azure/msal-browser@3.30.0/lib/msal-browser.min.js"></script>
-  <script src="store.js?v=hc390"></script>
-  <script src="gate.js?v=hc390"></script>
-  <script src="_staff.js?v=hc390"></script>
-  <script src="tc.js?v=hc390"></script>
-  <script src="tcstore.js?v=hc390"></script>
-  <script src="orthofi.js?v=hc390"></script>
-  <script src="funnel.js?v=hc390"></script>
-  <script src="schedrec.js?v=hc390"></script>
+  <script src="store.js?v=hc391"></script>
+  <script src="gate.js?v=hc391"></script>
+  <script src="_staff.js?v=hc391"></script>
+  <script src="tc.js?v=hc391"></script>
+  <script src="tcstore.js?v=hc391"></script>
+  <script src="orthofi.js?v=hc391"></script>
+  <script src="funnel.js?v=hc391"></script>
+  <script src="schedrec.js?v=hc391"></script>
 </head>
 <body>
 <div class="ribbon">SANDBOX — made-up patients. Use “Try it as” to see it as a TC, an office manager or Selene.</div>
@@ -1989,7 +1994,7 @@
 })();
 </script>
 <script>PH.nav('tc');PH.dechrome();document.addEventListener('ph-signed-in',function(){PH.mount();PH.dechrome();if(PH.reloadPeople)PH.reloadPeople();if(PH.reloadAccess)PH.reloadAccess();if(window.TCPAGE)TCPAGE.identity();});document.addEventListener('ph-identity',function(){if(window.TCPAGE)TCPAGE.identity();});</script>
-<script src="tour.js?v=hc390"></script>
+<script src="tour.js?v=hc391"></script>
 <script>
 Tour.init([
   {sel:'#offbar', title:'Your office', body:'You see the offices you work at. Admins, executives and leadership see every office and can pick one.'},

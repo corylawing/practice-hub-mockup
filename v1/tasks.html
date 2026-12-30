@@ -25,7 +25,7 @@
   h1{color:var(--navy);margin:0}
   .ribbon{background:var(--amber);color:#3a2400;text-align:center;font-size:13px;font-weight:600;padding:6px 14px}
   .hdr{background:var(--navy);color:#fff}
-  .hdr-in{max-width:var(--maxw);margin:0 auto;display:flex;align-items:center;gap:12px;padding:13px 20px}
+  .hdr-in{max-width:var(--maxw);margin:0 auto;display:flex;align-items:center;gap:12px;padding:13px var(--side,20px)}
   .mark{width:34px;height:34px;flex:none;display:block}
   .mark img{width:34px;height:34px;display:block;border-radius:50%}
   .brand{font-weight:700;font-size:18px;color:#fff;line-height:1.1}
@@ -33,11 +33,11 @@
   .brand small{display:block;font-weight:500;font-size:12px;color:var(--navy-mute,#9fb4d0)}
   .v1{background:rgba(255,255,255,.15);color:#eaf1fb;font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px;margin-left:6px}
   .v1nav{background:var(--navy2)}
-  .v1nav-in{max-width:var(--maxw);margin:0 auto;display:flex;gap:2px;padding:0 12px;overflow-x:auto}
+  .v1nav-in{max-width:var(--maxw);margin:0 auto;display:flex;gap:2px;padding:0 calc(var(--side,20px) - 8px);overflow-x:auto}
   .v1nav a{color:var(--navy-mute,#cdd9ea);font-size:14px;font-weight:600;padding:13px 15px;text-decoration:none;border-bottom:3px solid transparent;white-space:nowrap}
   .v1nav a:hover{color:#fff;background:rgba(255,255,255,.05)}
   .v1nav a.active{color:#fff;border-bottom-color:var(--teal)}
-  .wrap{max-width:var(--maxw);margin:0 auto;padding:22px 20px 110px}
+  .wrap{max-width:var(--maxw);margin:0 auto;padding:22px var(--side,20px) 110px}
   .viewas{background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:13px 16px;display:flex;align-items:center;gap:13px;flex-wrap:wrap;margin-bottom:16px;border-left:5px solid var(--teal)}
   .viewas .lab{font-size:12px;color:var(--soft);font-weight:700;text-transform:uppercase;letter-spacing:.05em}
   .viewas select{padding:9px 12px;border:1px solid var(--line);border-radius:10px;font-size:14px;font-family:inherit;font-weight:700;color:var(--navy);background:#fff;max-width:100%}
@@ -73,7 +73,7 @@
   /* groups of rows */
   .grp{margin-top:20px}
   /* a wide screen: Late, Today, Coming up... two lists side by side; the odd one out takes the whole row */
-  @media(min-width:1400px){ #view{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:18px;align-items:start} #view > :not(.grp), #view > .grp:last-of-type:nth-of-type(odd){grid-column:1 / -1} .grp{min-width:0} }
+  @media(min-width:1400px){ #view{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:var(--gap,18px);align-items:start} #view > :not(.grp){grid-column:1 / -1} .grp{min-width:0} }
   .grp h3{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.07em;color:var(--soft);margin:0 0 8px 2px;display:flex;align-items:center;gap:8px}
   .grp h3 .c{font-weight:700;color:#8a96aa;letter-spacing:0}
   .grp.late h3{color:var(--bad-ink)} .grp.today h3{color:var(--amber-ink)} .grp.fin h3{color:#1f6e4a}
@@ -238,12 +238,12 @@
   }
   @media (prefers-reduced-motion: reduce){ *,*::before,*::after{animation-duration:.01ms !important;transition-duration:.01ms !important} .burst{display:none} }
 </style>
-<script src="user.js?v=hc390"></script>
+<script src="user.js?v=hc391"></script>
   <script src="https://cdn.jsdelivr.net/npm/@azure/msal-browser@3.30.0/lib/msal-browser.min.js"></script>
-  <script src="store.js?v=hc390"></script>
-  <script src="gate.js?v=hc390"></script>
-  <script src="tasks.js?v=hc390"></script>
-  <script src="objectives.js?v=hc390"></script>
+  <script src="store.js?v=hc391"></script>
+  <script src="gate.js?v=hc391"></script>
+  <script src="tasks.js?v=hc391"></script>
+  <script src="objectives.js?v=hc391"></script>
 </head>
 <body>
 <div class="ribbon">MOCK-UP for Heather — made-up people. Try it as Jordan to make a task, then as Maya to tick it off.</div>

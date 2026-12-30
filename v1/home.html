@@ -37,7 +37,7 @@
   h1{color:var(--navy);margin:0}
   .ribbon{background:var(--amber);color:#3a2400;text-align:center;font-size:13px;font-weight:600;padding:6px 14px}
   .hdr{background:var(--navy);color:#fff}
-  .hdr-in{max-width:var(--maxw);margin:0 auto;display:flex;align-items:center;gap:12px;padding:13px 20px}
+  .hdr-in{max-width:var(--maxw);margin:0 auto;display:flex;align-items:center;gap:12px;padding:13px var(--side,20px)}
   .mark{width:34px;height:34px;flex:none;display:block}
   .mark img{width:34px;height:34px;display:block;border-radius:50%}
   .brand{font-weight:700;font-size:18px;color:#fff;line-height:1.1}
@@ -45,11 +45,11 @@
   .brand small{display:block;font-weight:500;font-size:12px;color:var(--navy-mute,#9fb4d0)}
   .v1{background:rgba(255,255,255,.15);color:#eaf1fb;font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px;margin-left:6px}
   .v1nav{background:var(--navy2)}
-  .v1nav-in{max-width:var(--maxw);margin:0 auto;display:flex;gap:2px;padding:0 12px;overflow-x:auto}
+  .v1nav-in{max-width:var(--maxw);margin:0 auto;display:flex;gap:2px;padding:0 calc(var(--side,20px) - 8px);overflow-x:auto}
   .v1nav a{color:var(--navy-mute,#cdd9ea);font-size:14px;font-weight:600;padding:13px 15px;text-decoration:none;border-bottom:3px solid transparent;white-space:nowrap}
   .v1nav a:hover{color:#fff;background:rgba(255,255,255,.05)}
   .v1nav a.active{color:#fff;border-bottom-color:var(--teal)}
-  .wrap{max-width:var(--maxw);margin:0 auto;padding:24px 20px 90px}
+  .wrap{max-width:var(--maxw);margin:0 auto;padding:24px var(--side,20px) 90px}
   /* viewing-as bar */
   .viewas{background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:16px 18px;display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:8px;border-left:5px solid var(--teal)}
   .viewas .lab{font-size:13px;color:var(--soft);font-weight:600}
@@ -134,7 +134,16 @@
   .note{font-size:12.5px;color:var(--soft);margin-top:22px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 15px}
   .note b{color:var(--navy)}
   /* a wide screen: your tasks and objectives beside your updates (30/12) - one column when there is nothing on the left */
-  @media(min-width:1400px){ .hcols:has(.hcol > :not([hidden])){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start} }
+  /* a wide screen (Cory 30/12): a list to read is never stretched right across. Updates take two thirds; with tasks, half and
+     half. "Coming up" is a small card beside them - only a day someone is celebrated (.pp-today) is the big banner. */
+  @media(min-width:1400px){
+    .hcols{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);column-gap:var(--gap,22px);grid-template-rows:auto 1fr;align-items:start}
+    .hcols > .hcol{display:none} .hcols > .updates{grid-column:1;grid-row:1 / span 2} .hcols > #party{grid-column:2;grid-row:1}
+    .hcols:has(.pp-today){grid-template-rows:auto auto} .hcols:has(.pp-today) > #party{grid-column:1 / -1} .hcols:has(.pp-today) > .updates{grid-row:2}
+    .hcols:has(.hcol > :not([hidden])){grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+    .hcols:has(.hcol > :not([hidden])) > .hcol{display:block;grid-column:1;grid-row:1} .hcols:has(.hcol > :not([hidden])) > .updates{grid-column:2}
+    .hcols:has(.hcol > :not([hidden])):not(:has(.pp-today)) > #party{grid-column:1;grid-row:2} .hcols:has(.hcol > :not([hidden])):has(.pp-today) > .hcol{grid-row:2}
+  }
   .updates{background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:16px 18px;margin-bottom:22px}
   .updates h2{font-size:15px;color:var(--navy);margin:0;display:flex;align-items:center;gap:8px}
   .updates .cnt{background:var(--teal);color:#fff;font-size:12px;font-weight:800;border-radius:999px;padding:1px 9px}
@@ -207,14 +216,14 @@
   }
 
 </style>
-<script src="user.js?v=hc390"></script>
+<script src="user.js?v=hc391"></script>
   <script src="https://cdn.jsdelivr.net/npm/@azure/msal-browser@3.30.0/lib/msal-browser.min.js"></script>
-  <script src="store.js?v=hc390"></script>
-  <script src="gate.js?v=hc390"></script>
-  <script src="party.js?v=hc390"></script>
-  <script src="tasks.js?v=hc390"></script>
-  <script src="objectives.js?v=hc390"></script>
-  <script src="yourday.js?v=hc390"></script>
+  <script src="store.js?v=hc391"></script>
+  <script src="gate.js?v=hc391"></script>
+  <script src="party.js?v=hc391"></script>
+  <script src="tasks.js?v=hc391"></script>
+  <script src="objectives.js?v=hc391"></script>
+  <script src="yourday.js?v=hc391"></script>
 </head>
 <body>
 <div class="ribbon">PROTOTYPE — this is the logged-in home. Use “Viewing as” to see how the app changes for each role.</div>
@@ -237,9 +246,8 @@
   <div class="whoami" id="whoami"><span class="av" id="who_av"></span><div><div class="hi"><h1 id="who_name"></h1><span class="dp" id="who_dp" aria-hidden="true"></span></div><div class="sub" id="who_sub"></div></div></div>
   <div id="yourday" hidden></div>
 
-  <div id="party" hidden></div>
-
   <div class="hcols">
+    <div id="party" hidden></div>
     <div class="hcol"><div id="tasks" hidden></div>
     <div id="objs" hidden></div></div>
     <div class="updates" id="updates"></div>
@@ -604,7 +612,7 @@
 })();
 </script>
 <script>PH.nav('home');PH.dechrome();document.addEventListener('ph-signed-in',function(){PH.mount();PH.dechrome();if(PH.reloadPeople)PH.reloadPeople();if(PH.reloadAccess)PH.reloadAccess();if(PH.loadActivity)PH.loadActivity().then(function(){return PH.loadSeen?PH.loadSeen():null;}).then(function(){if(window.HOME&&HOME.refreshUpdates)HOME.refreshUpdates();if(PH.refreshBell)PH.refreshBell();});});</script>
-<script src="tour.js?v=hc390"></script>
+<script src="tour.js?v=hc391"></script>
 <script>
 Tour.init([
   {sel:'.ph-av', title:'This is you', body:'Your name and photo, top right. Tap it any time for <b>My profile</b> \u2014 your photo, preferred name, phone and \u201cAbout me\u201d. Those follow you between devices.'},

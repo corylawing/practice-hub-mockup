@@ -14,7 +14,16 @@ const ok=[], bad=[]; const t=(n,f)=>{ let r=false; try{ r=!!f(); }catch(e){ n+='
   t('Documents and Vendors put two in a row on a wide screen; an open folder takes the whole row', ()=>
     /min-width:1400px\)\{ \.folders\{display:grid/.test(read('documents.html')) && /\.folder\.open\{grid-column:1 \/ -1\}/.test(read('documents.html')) && /min-width:1400px\)\{ \.list:has\(> \.co\)\{display:grid/.test(read('vendors.html')));
   t('Payroll: "Worth a second look" reads in two columns, a kind is never split', ()=>/\.flags:has\(> \.fgrp \+ \.fgrp\)\{display:block;columns:2/.test(read('payroll.html')) && /\.fgrp\{break-inside:avoid/.test(read('payroll.html')));
-  t('Home: the tasks sit beside the updates only when there are tasks', ()=>/\.hcols:has\(\.hcol > :not\(\[hidden\]\)\)/.test(read('home.html')) && /class="hcol"><div id="tasks" hidden><\/div>\s*<div id="objs" hidden><\/div><\/div>\s*<div class="updates" id="updates">/.test(read('home.html')));
+/* breathing room (Cory 30/12: "should there be a bit more breathing room" ... "it probably isn't just home") */
+  const U=read('user.js'), H=read('home.html'), TC=read('tc.html');
+  t('the side margin, the room in a card and the gap have ONE home, user.js, from a laptop up', ()=>/@media\(min-width:1200px\)\{ :root\{--side:clamp\(20px,[^;]+,44px\);--pad:clamp\(18px,[^;]+,24px\);--gap:clamp\(16px,[^;}]+,22px\)\} \}/.test(U) && U.split('--side:').length===2);
+  pages.forEach(f=>t(f+' reads the shared side margin (20 on a phone or tablet), its top bars too', ()=>{ const s=read(f); return /\.wrap\{max-width:var\(--maxw\);margin:0 auto;padding:\d+px var\(--side,20px\) \d+(px)?\}/.test(s) && /\.hdr-in\{[^}]*padding:13px var\(--side,20px\)\}/.test(s) && /\.v1nav-in\{[^}]*padding:0 calc\(var\(--side,20px\) - 8px\)/.test(s); }));
+  t('no page sets those three itself', ()=>pages.every(f=>!/--(side|pad|gap):/.test(read(f))));
+  t('Home: "Coming up" and the tasks share one row with the updates, in the same order as before on a phone', ()=>/<div class="hcols">\s*<div id="party" hidden><\/div>\s*<div class="hcol"><div id="tasks" hidden><\/div>\s*<div id="objs" hidden><\/div><\/div>\s*<div class="updates" id="updates">/.test(H));
+  t('Home: updates take two thirds, half when there are tasks; a day someone is celebrated keeps the big banner', ()=>/minmax\(0,2fr\) minmax\(0,1fr\)/.test(H) && /\.hcols:has\(\.pp-today\) > #party\{grid-column:1 \/ -1\}/.test(H) && /\.hcols:has\(\.hcol > :not\(\[hidden\]\)\)\{grid-template-columns:minmax\(0,1fr\) minmax\(0,1fr\)\}/.test(H));
+  t('Home: every layout rule for that row is for a wide screen only', ()=>{ const a=H.indexOf('@media(min-width:1400px){\n    .hcols{'), b=H.indexOf('\n  }',a); return a>0 && H.slice(0,a).indexOf('.hcols')<0 && H.slice(b,H.indexOf('</style>')).indexOf('.hcols')<0; });
+  t('the call list puts two people a row; every list keeps its buttons near its words', ()=>/\.stack > div:has\(> \.fu\)\{display:grid;grid-template-columns:minmax\(0,1fr\) minmax\(0,1fr\)/.test(TC) && /\.fbody > \*\{max-width:960px\}/.test(read('documents.html')) && /#view:has\(\.tx\)\{max-width:1160px\}/.test(read('expenses.html')) && !/grp:last-of-type/.test(read('tasks.html')));
+  t('Today: a name always keeps its room beside twelve outcome buttons', ()=>/@media\(min-width:641px\)\{ \.crow\{grid-template-columns:62px minmax\(230px,1fr\)/.test(TC));
 }
 
 /* ---------- the funnel ---------- */
