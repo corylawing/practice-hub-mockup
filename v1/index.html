@@ -92,11 +92,21 @@
   .bar{width:36%;border-radius:6px 6px 0 0;position:relative;transition:filter .15s,transform .15s;cursor:default}
   /* Overlay instead of filter:brightness() — consistent across Safari and the rest. */
   .bar:hover{box-shadow:inset 0 0 0 999px rgba(15,42,74,.075);transform:translateY(-2px)}
-  .bval{position:absolute;top:-17px;left:0;right:0;text-align:center;font-size:10.5px;font-weight:800;color:var(--navy);white-space:nowrap}
+  /* centred over its bar even when the bar is narrower than the amount (it ran off to the right and December's was cut), with a
+     white edge so a goal line behind it never looks like it crosses the number out */
+  .bval{position:absolute;top:-17px;left:50%;transform:translateX(-50%);font-size:10.5px;font-weight:800;color:var(--navy);white-space:nowrap;
+    text-shadow:2px 0 #fff,-2px 0 #fff,0 2px #fff,0 -2px #fff,1.5px 1.5px #fff,-1.5px 1.5px #fff,1.5px -1.5px #fff,-1.5px -1.5px #fff}
   .bar.lyb .bval{color:#8794a6}
   .bar.lyb{background:var(--ly)}
   .bar.ab{background:var(--teal)}
-  .bar.ab.over{background:var(--good)} .bar.ab.under{background:var(--bad)} .bar.ab.mtd{background:var(--amber)}
+  .bar.ab.over{background:var(--good)} .bar.ab.under{background:var(--bad)}
+  /* THE MONTH STILL GOING (31/12/2026, Cory: "It should be green tint but dotted (like we have done in other dashboards) to
+     show its not a finished month"): a light tint with a dotted edge, green once its goal is reached, amber until then.
+     The same on both charts, on a phone's rows and in the key (barCls / goingKey). */
+  .bar.ab.wip{border:2px dotted;border-bottom:0} .bar.ab.wip .bval{top:-19px}
+  .bar.ab.wip.over,.mtrack .ty.wip.over,.sw.wip.over{background:#CFE9DC;border-color:var(--good)}
+  .bar.ab.wip.togo,.mtrack .ty.wip.togo,.sw.wip.togo{background:#FDE6C8;border-color:var(--amber)}
+  .sw.wip{border:2px dotted}
   .gm{position:absolute;left:2%;right:2%;border-top:2px dashed var(--navy);pointer-events:none}
   .sm{position:absolute;left:2%;right:2%;border-top:2px dotted #8a5cf5;pointer-events:none}
   .molab{position:absolute;bottom:-24px;left:0;right:0;text-align:center;font-size:11.5px;color:var(--soft);font-weight:700;white-space:nowrap}
@@ -104,7 +114,7 @@
   /* ON A PHONE (12/11/2026, Cory's iPhone screenshot: "Not looking so clean on mobile", then of the first fix: "Even
      your photos don't look super clean"). Eleven months of paired bars can't sit cleanly in a ~310px card: the amounts
      ran into the goal lines and each other, and it scrolled sideways. So a phone gets the same figures as ONE ROW PER
-     MONTH, top to bottom: this year's bar (green at/above goal, red under, amber in progress), last year as a thin
+     MONTH, top to bottom: this year's bar (green at/above goal, red under, tinted and dotted while the month is still going), last year as a thin
      grey bar under it, a navy tick at the main goal and a purple one at stretch, and the amount at the end of the
      row - nothing overlaps. Tap a month for its full figures in a line under the list. Computers keep the chart. */
   .mlist,.readout,.tapnote{display:none}
@@ -119,7 +129,7 @@
     .mrow.best .mm{color:var(--good)}
     .mtrack{position:relative;height:20px}
     .mtrack .ty{position:absolute;left:0;top:2px;height:11px;border-radius:0 4px 4px 0;background:var(--teal)}
-    .mtrack .ty.over{background:var(--good)} .mtrack .ty.under{background:var(--bad)} .mtrack .ty.mtd{background:var(--amber)}
+    .mtrack .ty.over{background:var(--good)} .mtrack .ty.under{background:var(--bad)} .mtrack .ty.wip{border:1.5px dotted;border-left:0}
     .mtrack .ly{position:absolute;left:0;top:15px;height:4px;border-radius:0 2px 2px 0;background:var(--ly)}
     .mtrack .tg,.mtrack .ts{position:absolute;top:0;height:20px;width:0;margin-left:-1px}
     .mtrack .tg{border-left:2px solid var(--navy)}
@@ -316,19 +326,19 @@
   }
 
 </style>
-<script src="user.js?v=hc397"></script>
-<script src="celebrate.js?v=hc397"></script>
+<script src="user.js?v=hc398"></script>
+<script src="celebrate.js?v=hc398"></script>
   <script src="https://cdn.jsdelivr.net/npm/@azure/msal-browser@3.30.0/lib/msal-browser.min.js"></script>
-  <script src="workbook.js?v=hc397"></script>
-  <script src="store.js?v=hc397"></script>
-  <script src="prodbook.js?v=hc397"></script>
-  <script src="prodstore.js?v=hc397"></script>
-<script src="schedrec.js?v=hc397"></script>
-<script src="proddays.js?v=hc397"></script>
-<script src="orthofi.js?v=hc397"></script>
-<script src="prodofi.js?v=hc397"></script>
-<script src="startsofi.js?v=hc397"></script>
-  <script src="gate.js?v=hc397"></script>
+  <script src="workbook.js?v=hc398"></script>
+  <script src="store.js?v=hc398"></script>
+  <script src="prodbook.js?v=hc398"></script>
+  <script src="prodstore.js?v=hc398"></script>
+<script src="schedrec.js?v=hc398"></script>
+<script src="proddays.js?v=hc398"></script>
+<script src="orthofi.js?v=hc398"></script>
+<script src="prodofi.js?v=hc398"></script>
+<script src="startsofi.js?v=hc398"></script>
+  <script src="gate.js?v=hc398"></script>
 </head>
 <body>
 <div class="ribbon">SANDBOX — made-up numbers. The practice’s real workbook is never opened here.</div>
@@ -836,6 +846,12 @@ const OFFICES=[
     const tracked = p>=0 && (o.act[p]>0 || o.goal[p]>0);
     return (tracked && L.indexOf(p)<0) ? L.concat([p]) : L;
   }
+  /* a bar's colour, one rule for both charts, a computer and a phone: a finished month is at/above or under its goal; the month
+     still going is tinted and dotted - green once it has reached its goal, amber ("togo") until then, never red */
+  const going=(o,i)=>i===partial(o);
+  const barCls=(o,i,a,g)=>going(o,i) ? 'wip '+(g>0 && a>=g ? 'over' : 'togo') : (a>=g ? 'over' : 'under');
+  const goingKey=(o,L,act,goal)=>L.filter(i=>going(o,i)).map(i=>{ const a=act[i]||0, g=goal[i]||0;
+    return '<span><i class="sw '+barCls(o,i,a,g)+'"></i> '+MOFULL[i]+' so far'+(g>0 ? (a>=g ? ', goal reached' : ', goal not reached yet') : '')+'</span>'; }).join('');
   function startsChart(o){
     const L=plotMonths(o); if(!L.length) return '';
     const sa=o.sAct||[], sg=o.sGoal||[], sl=o.lyStarts||[];
@@ -850,16 +866,16 @@ const OFFICES=[
       return '<div class="mo'+(i===best?' best':'')+'"><div class="bars">'+
         '<div class="gm" style="bottom:'+h(g)+'%"></div>'+
         '<div class="bar lyb" style="height:'+h(l)+'%" data-t="'+MO[i]+' last year: about '+Math.round(l)+' starts"></div>'+
-        '<div class="bar ab '+(a>=g?'over':'under')+'" style="height:'+h(a)+'%" data-t="'+MO[i]+' '+LIVE_YEAR+': '+Math.round(a)+' starts \u00b7 goal '+Math.round(g)+'">'+
+        '<div class="bar ab '+barCls(o,i,a,g)+'" style="height:'+h(a)+'%" data-t="'+MO[i]+' '+LIVE_YEAR+(going(o,i)?' so far':'')+': '+Math.round(a)+' starts \u00b7 goal '+Math.round(g)+'">'+
           '<span class="bval">'+Math.round(a)+'</span></div>'+
         '</div><div class="molab">'+MO[i]+(i===best?' \u2605':'')+'</div></div>';
     }).join('');
     // A PHONE: one row per month (see the CSS note above .mlist).
     let rmax=0; L.forEach(i=>{ rmax=Math.max(rmax,sa[i]||0,sg[i]||0,sl[i]||0); }); rmax=rmax*1.03||1;   // the rows' own scale: the bars fill the row
     const rows=L.map(i=>{
-      const a=sa[i]||0, g=sg[i]||0, l=sl[i]||0, w=v=>Math.min(100,Math.max(0,(v/rmax)*100)), prog=(o.done||[])[i]>0 && (o.done||[])[i]<(o.days||[])[i];
+      const a=sa[i]||0, g=sg[i]||0, l=sl[i]||0, w=v=>Math.min(100,Math.max(0,(v/rmax)*100)), prog=going(o,i);
       return '<div class="mrow'+(i===best?' best':'')+'"><span class="mm">'+MO[i]+(i===best?' \u2605':'')+'</span>'+
-        '<span class="mtrack"><i class="ty '+(prog?'mtd':a>=g?'over':'under')+'" style="width:'+w(a)+'%"></i><i class="ly" style="width:'+w(l)+'%"></i>'+(g?'<i class="tg" style="left:'+w(g)+'%"></i>':'')+'</span>'+
+        '<span class="mtrack"><i class="ty '+barCls(o,i,a,g)+'" style="width:'+w(a)+'%"></i><i class="ly" style="width:'+w(l)+'%"></i>'+(g?'<i class="tg" style="left:'+w(g)+'%"></i>':'')+'</span>'+
         '<span class="mv">'+Math.round(a)+(g?'<small>'+Math.round(a/g*100)+'% of goal</small>':'')+'</span>'+
         '<span class="ro" hidden><b>'+MOFULL[i]+' '+LIVE_YEAR+': '+Math.round(a)+' starts'+(prog?' so far':'')+'</b>'+(g?' \u00b7 goal '+Math.round(g)+(a>=g?' \u2713':''):'')+
           ' \u00b7 '+(LIVE_YEAR-1)+': about '+Math.round(l)+(i===best?' \u00b7 \u2605 best month':'')+'</span></div>';
@@ -869,7 +885,7 @@ const OFFICES=[
       chartToggle()+
       '<div class="legend"><span><i class="sw" style="background:var(--ly)"></i> Last year ('+(LIVE_YEAR-1)+')</span>'+
         '<span><i class="sw" style="background:var(--good)"></i> '+LIVE_YEAR+' at/above goal</span>'+
-        '<span><i class="sw" style="background:var(--bad)"></i> '+LIVE_YEAR+' under goal</span>'+
+        '<span><i class="sw" style="background:var(--bad)"></i> '+LIVE_YEAR+' under goal</span>'+goingKey(o,L,sa,sg)+
         '<span><i class="swline"></i> Starts goal</span>'+
         '<span style="margin-left:auto;font-style:italic">last year\u2019s starts are worked out from the production figures</span></div>'+
       '<div class="chartwrap"><div class="plot">'+axis(max,false)+'<div class="chart">'+cols+'</div></div></div><div class="mlist">'+rows+'</div><div class="readout" id="readout"></div></div>';
@@ -882,23 +898,22 @@ const OFFICES=[
       : L.reduce((b,i)=>((o.goal[i]?o.act[i]/o.goal[i]:0)>(o.goal[b]?o.act[b]/o.goal[b]:0)?i:b),L[0]);
     const prs=lyPairs(o), fair=i=>(prs[i].b>0 && monthOver(i) && year===LIVE_YEAR) ? ' \u00b7 after write-offs '+full(prs[i].a)+', '+pc(prs[i].a/prs[i].b)+' of last year' : '';
     const cols=L.map(i=>{
-      const inProg=o.done[i]>0&&o.done[i]<o.days[i];
-      const cls=inProg?'mtd':(o.act[i]>=o.goal[i]?'over':'under');
+      const cls=barCls(o,i,o.act[i],o.goal[i]);
       const h=v=>Math.max(1.5,(v/max)*100);
       return '<div class="mo'+(i===best?' best':'')+'"><div class="bars">'+
         '<div class="gm" style="bottom:'+h(o.goal[i])+'%"></div>'+
         '<div class="sm" style="bottom:'+h(o.stretch[i])+'%"></div>'+
         '<div class="bar lyb" style="height:'+h(lyOf(o,i))+'%" data-t="'+MO[i]+' last year: '+full(lyOf(o,i))+' after write-offs"></div>'+
-        '<div class="bar ab '+cls+'" style="height:'+h(o.act[i])+'%" data-t="'+MO[i]+' '+LIVE_YEAR+': '+full(o.act[i])+' \u00b7 main goal '+full(o.goal[i])+' \u00b7 stretch '+full(o.stretch[i])+fair(i)+'">'+
+        '<div class="bar ab '+cls+'" style="height:'+h(o.act[i])+'%" data-t="'+MO[i]+' '+LIVE_YEAR+(going(o,i)?' so far':'')+': '+full(o.act[i])+' \u00b7 main goal '+full(o.goal[i])+' \u00b7 stretch '+full(o.stretch[i])+fair(i)+'">'+
           '<span class="bval">'+money(o.act[i])+'</span></div>'+
         '</div><div class="molab">'+MO[i]+(i===best?' \u2605':'')+'</div></div>';
     }).join('');
     // A PHONE: one row per month (see the CSS note above .mlist).
     let rmax=0; L.forEach(i=>{ rmax=Math.max(rmax,o.act[i]||0,o.goal[i]||0,o.stretch[i]||0,lyOf(o,i)); }); rmax=rmax*1.03||1;   // the rows' own scale
     const rows=L.map(i=>{
-      const inProg=o.done[i]>0&&o.done[i]<o.days[i], a=o.act[i], g=o.goal[i], st=o.stretch[i], w=v=>Math.min(100,Math.max(0,(v/rmax)*100));
+      const inProg=going(o,i), a=o.act[i], g=o.goal[i], st=o.stretch[i], w=v=>Math.min(100,Math.max(0,(v/rmax)*100));
       return '<div class="mrow'+(i===best?' best':'')+'"><span class="mm">'+MO[i]+(i===best?' \u2605':'')+'</span>'+
-        '<span class="mtrack"><i class="ty '+(inProg?'mtd':a>=g?'over':'under')+'" style="width:'+w(a)+'%"></i><i class="ly" style="width:'+w(lyOf(o,i))+'%"></i>'+
+        '<span class="mtrack"><i class="ty '+barCls(o,i,a,g)+'" style="width:'+w(a)+'%"></i><i class="ly" style="width:'+w(lyOf(o,i))+'%"></i>'+
           (g?'<i class="tg" style="left:'+w(g)+'%"></i>':'')+(st?'<i class="ts" style="left:'+w(st)+'%"></i>':'')+'</span>'+
         '<span class="mv">'+money(a)+(g?'<small>'+Math.round(a/g*100)+'% of goal</small>':'')+'</span>'+
         '<span class="ro" hidden><b>'+MOFULL[i]+' '+LIVE_YEAR+': '+money(a)+(inProg?' so far':'')+'</b>'+
@@ -910,7 +925,7 @@ const OFFICES=[
       chartToggle()+
       '<div class="legend"><span><i class="sw" style="background:var(--ly)"></i> Last year ('+(LIVE_YEAR-1)+'), after write-offs</span>'+
         '<span><i class="sw" style="background:var(--good)"></i> '+LIVE_YEAR+' at/above goal</span>'+
-        '<span><i class="sw" style="background:var(--bad)"></i> '+LIVE_YEAR+' under goal</span>'+
+        '<span><i class="sw" style="background:var(--bad)"></i> '+LIVE_YEAR+' under goal</span>'+goingKey(o,L,o.act,o.goal)+
         '<span><i class="swline"></i> Main goal</span><span><i class="swdot"></i> Stretch goal</span></div>'+
       '<div class="chartwrap"><div class="plot">'+axis(max,true)+'<div class="chart">'+cols+'</div></div></div><div class="mlist">'+rows+'</div><div class="readout" id="readout"></div></div>';
   }
@@ -1389,7 +1404,7 @@ const OFFICES=[
 })();
 </script>
 <script>PH.nav('dashboard');PH.dechrome();document.addEventListener('ph-signed-in',function(){PH.mount();PH.dechrome();if(PH.reloadPeople)PH.reloadPeople();if(PH.reloadAccess)PH.reloadAccess();if(window.DASH&&DASH.identity)DASH.identity();});document.addEventListener('ph-identity',function(){if(window.DASH&&DASH.identity)DASH.identity();if(window.DASH&&DASH.loadAudit)DASH.loadAudit();});</script>
-<script src="tour.js?v=hc397"></script>
+<script src="tour.js?v=hc398"></script>
 <script>
 Tour.init([
   {sel:'.viewas', title:'You only see your offices', body:'Everyone can see <b>All Offices</b> \u2014 the practice total as one number. What your location decides is which offices you can <b>open individually</b>. Switch to the Carlsbad manager: she keeps the group total, the leaderboard and Carlsbad, but can\u2019t open the other offices on their own.'},

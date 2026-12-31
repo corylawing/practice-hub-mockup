@@ -8,8 +8,12 @@
 
 ## 0. WHERE WE ARE RIGHT NOW (read before anything else)
 
-**CURRENT STATE (30/12/2026): production = hc397 (commit `9c1215e`, 98 files, prodpatch89). Sandbox = the same. Next stamp hc398, next deploy folder prodpatch90. Open work and how-to: `HANDOFF.md` (private, on Cory's Mac only).
+**CURRENT STATE (30/12/2026): production = hc397 (commit `9c1215e`, 98 files, prodpatch89). Sandbox = hc398 (waits for Cory's "deploy"). Next stamp hc399, next deploy folder prodpatch90. Open work and how-to: `HANDOFF.md` (private, on Cory's Mac only).
 Older notes below each say what was true on their own date.**
+
+**hc398 (SANDBOX 31/12/2026): THE MONTH STILL GOING IS TINTED AND DOTTED IN THE DASHBOARD'S MONTH CHARTS** (Cory, December orange at 106% of goal: "Why is the december month ... showing orange where above it shows they reached the goal?" -> "It should be green tint but dotted (like we have done in other dashboards) to show its not a finished month").
+- index.html only. One rule for Production and Starts, computer and phone: barCls / going (the month partial() names) / goingKey. Finished = solid green or red as before. Still going = light tint + dotted edge: green once its goal is reached, amber until then, NEVER red (it was solid amber whatever the goal; Starts on a computer had no "still going" at all). The key says it: "December so far, goal reached". Hover says "so far". The last day counted = solid.
+- The amounts are centred over their bars (December's was cut at the right edge on a laptop) with a white edge, so a goal line behind one no longer looks like it crosses it out. Tests: dashyoy 25.
 
 **hc397 LIVE 30/12/2026 (Cory "Deploy"; prodpatch89, commit 9c1215e, verified 98/98 and on the real Payroll -> Settings; an office's own side checked on the sandbox only): HEATHER'S ANSWERS ON PAYROLL.** "It's 768. I did already pay the Clovis to Lubbock commute. We will use whatever the IRS rate is for each time it changes"; "maybe we don't allow for the OMs to add a person to payroll. I will add them in the admin section with their employee ID and if I forget it will make them ask me."
 - LUBBOCK-CRUCES LCO = 768 miles (payrules.js MILES): every pair has its miles now. The #1 commute she paid herself needs nothing: commuter pay starts with #2.
@@ -2844,7 +2848,7 @@ paySenders/reloadPaySenders/paySenderOffices, payLevel).
   mobile" - index.html "Month by month" (and Starts) was 660px min-width in a ~310px card: sideways scroll, $ labels
   over the goal lines and neighbours, last one cut off, hover-only figures. First fix (hc151: squeeze 11 months of
   paired bars into the width, tap readout) -> Cory: "Even your photos don't look super clean". Now (hc152) <=520px
-  shows ONE ROW PER MONTH (.mlist/.mrow; the column chart is hidden): this year's bar (green/red/amber in progress),
+  shows ONE ROW PER MONTH (.mlist/.mrow; the column chart is hidden): this year's bar (green/red; tinted + dotted while going, hc398),
   last year as a thin grey bar under it, navy tick = main goal, purple dotted tick = stretch, amount + "% of goal" at
   the row end; rows scaled to their own max (x1.03) so bars fill the row; tap a row -> readout line (latest month
   first). Phone wording in .tapnote, computer wording in .hovnote. Computers unchanged. Sharp checks: scratchpad

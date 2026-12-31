@@ -37,5 +37,19 @@ t('last year’s own book is read only when Home-Brace keeps one', /ix\.years\[y
   t('the grey bars show the same last year as the comparison (in 2027: 2026 after write-offs), all offices too', body.length>500 && !/o\.ly\[i\]/.test(body) && (body.match(/lyOf\(o,i\)/g)||[]).length>=5 && /G\.ly\[i\]\+=lyOf\(o,i\)/.test(I));
   t('...and a past year on screen never borrows it', /ly:Z\(\), lyBook:null,/.test(I)); }
 t('the Monthly Report and the Dashboard count it the same way (actual + write-offs, both years, months in both)', /const net=\(x,i\)=>\(\+x\.act\[i\]\|\|0\)\+\(\+\(x\.adj\|\|\[\]\)\[i\]\|\|0\);/.test(M));
+/* THE MONTH STILL GOING IN THE MONTH CHARTS (31/12/2026, Cory: "It should be green tint but dotted ... to show its not a finished month"). */
+{ const cut=I.slice(I.indexOf('  const going=(o,i)=>'), I.indexOf('  function startsChart(o){')), P=I.slice(I.indexOf('  const calMonth='), I.indexOf('  const sum=(arr,idx)'));
+  const run=(o,now,y)=>{ const c={LIVE_YEAR:2026, year:y||2026, MOFULL:['January','February','March','April','May','June','July','August','September','October','November','December'], Date:class{ getMonth(){ return now; } }};
+    vm.createContext(c); vm.runInContext(P+cut+';this.barCls=barCls; this.goingKey=goingKey;', c); return {cls:i=>c.barCls(o,i,o.act[i],o.goal[i]), key:()=>c.goingKey(o,[9,10,11],o.act,o.goal)}; };
+  const O=(act,done)=>({act:row({10:90, 11:120, 12:act}), goal:row({10:100, 11:100, 12:100}), days:row({10:20, 11:20, 12:20}), done:row({10:20, 11:20, 12:done})});
+  const hit=run(O(106,19),11), low=run(O(60,12),11), full=run(O(106,20),11), none=run(O(0,0),11);
+  t('the month still going, goal reached: green tint and dotted, and the key says so', hit.cls(11)==='wip over' && /sw wip over"><\/i> December so far, goal reached</.test(hit.key()));
+  t('...goal not reached yet: dotted but not green, never red', low.cls(11)==='wip togo' && /December so far, goal not reached yet</.test(low.key()) && none.cls(11)==='wip togo');
+  t('...the last day counted: a plain green bar, nothing extra in the key', full.cls(11)==='over' && full.key()==='');
+  t('finished months stay as they were', hit.cls(9)==='under' && hit.cls(10)==='over');
+  t('a closed-out year has no month still going', run(Object.assign(O(106,19),{noGoals:true}),11,2025).cls(11)==='over');
+  const body=I.slice(I.indexOf('  function startsChart(o){'), I.indexOf('  function axis(max,money$){'));
+  t('both charts, computer and phone, use the one rule', (body.match(/barCls\(o,i,/g)||[]).length===4 && (body.match(/goingKey\(o,L,/g)||[]).length===2 && !/'mtd'/.test(body));
+  t('...and it is drawn dotted everywhere', /\.bar\.ab\.wip\{border:2px dotted/.test(I) && /\.ty\.wip\{border:1\.5px dotted/.test(I) && /\.sw\.wip\{border:2px dotted\}/.test(I)); }
 if(bad.length) console.log(bad.map(s=>'  FAIL  '+s).join('\n'));
 console.log('\n'+ok.length+' passed, '+bad.length+' failed'); process.exit(bad.length?1:0);
